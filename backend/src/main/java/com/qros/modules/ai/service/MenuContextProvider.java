@@ -1,5 +1,6 @@
 package com.qros.modules.ai.service;
 
+import com.qros.modules.ai.dto.request.AiMenuDescriptionRequest;
 import com.qros.modules.inventory.service.InventoryAvailabilityService;
 import com.qros.modules.menu.model.Category;
 import com.qros.modules.menu.model.Combo;
@@ -245,6 +246,27 @@ public class MenuContextProvider {
 
         return "%,.0fđ".formatted(price).replace(",", ".");
     }
+
+    public MenuDescriptionContext buildMenuDescriptionContext(AiMenuDescriptionRequest request) {
+        String itemName = request != null && request.itemName() != null
+                ? request.itemName().trim()
+                : "";
+        String categoryName = request != null && request.categoryName() != null
+                ? request.categoryName().trim()
+                : "";
+        String price =
+                request != null && request.price() != null ? request.price().trim() : "";
+        String ingredients = request != null && request.ingredients() != null
+                ? request.ingredients().stream()
+                        .filter(Objects::nonNull)
+                        .map(String::trim)
+                        .filter(s -> !s.isBlank())
+                        .collect(Collectors.joining(", "))
+                : "";
+        return new MenuDescriptionContext(itemName, categoryName, price, ingredients);
+    }
+
+    public record MenuDescriptionContext(String itemName, String categoryName, String price, String ingredients) {}
 
     public record MenuCatalogSnapshot(Map<Long, MenuItem> menuItemsById, Map<Long, Combo> combosById) {
         public MenuCatalogSnapshot {

@@ -209,7 +209,12 @@ public class OrderStatusService {
                             item, fromItemStatus, OrderItemStatus.CANCELLED, changedBy, auditReason);
                 });
 
-        order.setStatus(OrderStatus.CANCELLED);
+        try {
+            orderStateFactory.validateTransition(fromStatus, OrderStatus.CANCELLED);
+            orderStateFactory.getState(OrderStatus.CANCELLED).handleRequest(order);
+        } catch (IllegalStateException e) {
+            throw new BusinessException(ErrorCode.ORDER_INVALID_STATE, e.getMessage());
+        }
         order.setPaymentStatus(PaymentStatus.CANCELLED);
 
         orderAuditService.recordOrderStatus(order, fromStatus, order.getStatus(), changedBy, auditReason);

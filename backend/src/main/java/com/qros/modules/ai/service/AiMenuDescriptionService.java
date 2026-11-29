@@ -4,6 +4,7 @@ import com.qros.modules.ai.dto.request.AiChatRequest;
 import com.qros.modules.ai.dto.request.AiMenuDescriptionRequest;
 import com.qros.modules.ai.dto.response.AiMenuDescriptionResponse;
 import com.qros.modules.ai.gateway.AiChatGateway;
+import com.qros.modules.ai.service.MenuContextProvider.MenuDescriptionContext;
 import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.shared.exception.BusinessException;
@@ -12,6 +13,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -20,16 +22,20 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AiMenuDescriptionService {
 
+    private final MenuContextProvider menuContextProvider;
     private final AiChatGateway aiChatGateway;
     private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
     private final Counter aiRequestsCounter;
 
+    @Autowired
     public AiMenuDescriptionService(
+            MenuContextProvider menuContextProvider,
             AiChatGateway aiChatGateway,
             AiPromptBuilder promptBuilder,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry) {
+        this.menuContextProvider = menuContextProvider;
         this.aiChatGateway = aiChatGateway;
         this.promptBuilder = promptBuilder;
         this.objectMapper = objectMapper;
@@ -40,11 +46,10 @@ public class AiMenuDescriptionService {
     }
 
     public AiMenuDescriptionResponse generate(AiMenuDescriptionRequest request) {
-        String ingredients = request.ingredients() != null ? String.join(", ", request.ingredients()) : "";
-        String price = request.price() != null ? request.price() : "";
+        MenuDescriptionContext context = menuContextProvider.buildMenuDescriptionContext(request);
 
         String systemPrompt = promptBuilder.buildMenuDescriptionPrompt(
-                request.itemName(), request.categoryName(), price, ingredients);
+                context.itemName(), context.categoryName(), context.price(), context.ingredients());
 
         AiChatRequest chatRequest = new AiChatRequest("Tạo mô tả món ăn", null);
         String reply = aiChatGateway.chat(chatRequest, systemPrompt, "");

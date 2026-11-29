@@ -11,19 +11,18 @@ import com.qros.modules.ai.dto.response.AiComboSuggestionsResponse;
 import com.qros.modules.ai.dto.response.AiComboSuggestionsResponse.ComboItemProposal;
 import com.qros.modules.ai.dto.response.AiComboSuggestionsResponse.ComboProposal;
 import com.qros.modules.ai.gateway.AiChatGateway;
-import com.qros.modules.ai.service.MenuContextProvider.MenuCatalogSnapshot;
+import com.qros.modules.ai.service.MerchandisingContextProvider.CoOccurrencePair;
+import com.qros.modules.ai.service.MerchandisingContextProvider.ComboContextData;
 import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.modules.analytics.dto.projection.TopSellingItemProjection;
 import com.qros.modules.analytics.service.AnalyticsLookupService;
-import com.qros.modules.menu.model.Combo;
 import com.qros.modules.menu.model.MenuItem;
 import com.qros.modules.menu.service.MenuCatalogLookupService;
 import com.qros.modules.order.service.OrderLookupService;
 import com.qros.shared.time.AppTime;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,9 +32,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -46,30 +44,57 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AiComboSuggestionService {
 
-    private static final int PAIRING_LOOKBACK_DAYS = 60;
-    private static final int TRAFFIC_LOOKBACK_DAYS = 30;
+    private static final int PAIRING_LOOKBACK_DAYS = MerchandisingContextProvider.PAIRING_LOOKBACK_DAYS;
     private static final int MAX_SUGGESTIONS = 3;
     private static final int MAX_COMBO_ITEMS = 4;
     private static final int MAX_ITEM_QTY = 3;
 
-    private final MenuContextProvider menuContextProvider;
-    private final MenuCatalogLookupService menuCatalogLookupService;
-    private final OrderLookupService orderLookupService;
-    private final AnalyticsLookupService analyticsLookupService;
+    private final MerchandisingContextProvider merchandisingContextProvider;
     private final AiChatGateway aiChatGateway;
     private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
 
+    @Autowired
+    public AiComboSuggestionService(
+            MerchandisingContextProvider merchandisingContextProvider,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper) {
+        this.merchandisingContextProvider = merchandisingContextProvider;
+        this.aiChatGateway = aiChatGateway;
+        this.promptBuilder = promptBuilder;
+        this.objectMapper = objectMapper;
+    }
+
+    public AiComboSuggestionService(
+            MenuContextProvider menuContextProvider,
+            MenuCatalogLookupService menuCatalogLookupService,
+            OrderLookupService orderLookupService,
+            AnalyticsLookupService analyticsLookupService,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper) {
+        this(
+                new MerchandisingContextProvider(
+                        menuContextProvider,
+                        menuCatalogLookupService,
+                        orderLookupService,
+                        analyticsLookupService,
+                        null,
+                        null),
+                aiChatGateway,
+                promptBuilder,
+                objectMapper);
+    }
+
     public AiComboSuggestionsResponse suggestCombos(AiMerchandisingRequest request, Runnable onAiCall) {
         String language = normalizeLanguage(request != null ? request.language() : null);
         LocalDateTime now = AppTime.now();
-        LocalDate today = now.toLocalDate();
 
-        MenuCatalogSnapshot snapshot = menuContextProvider.loadAvailableCatalog();
-        Map<Long, MenuItem> availableItems = snapshot.menuItemsById();
+        ComboContextData contextData = merchandisingContextProvider.loadComboContext(now);
+        Map<Long, MenuItem> availableItems = contextData.availableItems();
         if (availableItems.size() < 2) {
             String emptyMsg = isEnglish(language)
                     ? "At least 2 active, available menu items are required to recommend combos."
@@ -77,14 +102,11 @@ public class AiComboSuggestionService {
             return new AiComboSuggestionsResponse(language, emptyMsg, List.of(), now, false);
         }
 
-        List<CoOccurrencePair> validPairs = loadValidCoOccurrencePairs(now, availableItems);
-        List<TopSellingItemProjection> topSellers = analyticsLookupService.topSellingItems(
-                today.minusDays(TRAFFIC_LOOKBACK_DAYS - 1L), today.plusDays(1), 15);
-        List<Combo> existingCombos = menuCatalogLookupService.findAllActiveCombosWithItems();
-        Set<Set<Long>> existingSignatures = buildExistingComboSignatures(existingCombos);
+        List<CoOccurrencePair> validPairs = contextData.validPairs();
+        List<TopSellingItemProjection> topSellers = contextData.topSellers();
+        Set<Set<Long>> existingSignatures = contextData.existingSignatures();
 
-        String context = buildComboContext(availableItems, validPairs, topSellers, existingCombos);
-        String systemPrompt = promptBuilder.buildComboSuggestionPrompt(context, language);
+        String systemPrompt = promptBuilder.buildComboSuggestionPrompt(contextData.formattedContext(), language);
         String rawReply = aiChatGateway.chat(
                 new AiChatRequest("Suggest profitable menu combos from co-occurrence and top sellers.", List.of()),
                 systemPrompt,
@@ -295,43 +317,6 @@ public class AiComboSuggestionService {
                 name, truncate(description, 200), items, originalTotal, suggestedPrice, discountPercent, rationale);
     }
 
-    private List<CoOccurrencePair> loadValidCoOccurrencePairs(LocalDateTime now, Map<Long, MenuItem> availableItems) {
-        List<Object[]> rawPairs = orderLookupService.findFrequentlyPairedMenuItems(
-                now.minusDays(PAIRING_LOOKBACK_DAYS), PageRequest.of(0, 12));
-        List<CoOccurrencePair> valid = new ArrayList<>();
-        for (Object[] row : rawPairs) {
-            if (row == null || row.length < 5 || !(row[0] instanceof Number) || !(row[2] instanceof Number)) {
-                continue;
-            }
-            Long id1 = ((Number) row[0]).longValue();
-            Long id2 = ((Number) row[2]).longValue();
-            long count = row[4] instanceof Number num ? num.longValue() : 0L;
-            if (availableItems.containsKey(id1) && availableItems.containsKey(id2) && !Objects.equals(id1, id2)) {
-                valid.add(new CoOccurrencePair(id1, id2, count));
-            }
-        }
-        return valid;
-    }
-
-    private static Set<Set<Long>> buildExistingComboSignatures(List<Combo> existingCombos) {
-        Set<Set<Long>> signatures = new LinkedHashSet<>();
-        for (Combo combo : existingCombos) {
-            if (combo.getItems() == null) {
-                continue;
-            }
-            Set<Long> itemIds = combo.getItems().stream()
-                    .filter(ci -> !ci.isDeleted()
-                            && ci.getMenuItem() != null
-                            && ci.getMenuItem().getId() != null)
-                    .map(ci -> ci.getMenuItem().getId())
-                    .collect(Collectors.toSet());
-            if (itemIds.size() >= 2) {
-                signatures.add(itemIds);
-            }
-        }
-        return signatures;
-    }
-
     private static List<MenuItem> buildPrioritizedItemPool(
             Map<Long, MenuItem> availableItems, List<TopSellingItemProjection> topSellers) {
         LinkedHashMap<Long, MenuItem> ordered = new LinkedHashMap<>();
@@ -346,77 +331,6 @@ public class AiComboSuggestionService {
         }
         availableItems.values().forEach(item -> ordered.putIfAbsent(item.getId(), item));
         return List.copyOf(ordered.values());
-    }
-
-    private static String buildComboContext(
-            Map<Long, MenuItem> availableItems,
-            List<CoOccurrencePair> pairs,
-            List<TopSellingItemProjection> topSellers,
-            List<Combo> existingCombos) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("AVAILABLE_MENU_ITEMS:\n");
-        availableItems.values().stream()
-                .limit(45)
-                .forEach(item -> sb.append("- id=")
-                        .append(item.getId())
-                        .append(" | name=")
-                        .append(item.getName())
-                        .append(" | category=")
-                        .append(item.getCategory() != null ? item.getCategory().getName() : "N/A")
-                        .append(" | priceVND=")
-                        .append(safeCurrency(item.getPrice()))
-                        .append('\n'));
-
-        sb.append("FREQUENT_CO_OCCURRENCE_PAIRS:\n");
-        if (pairs.isEmpty()) {
-            sb.append("- NONE\n");
-        } else {
-            pairs.forEach(p -> sb.append("- [")
-                    .append(p.firstId())
-                    .append("] ")
-                    .append(availableItems.get(p.firstId()).getName())
-                    .append(" + [")
-                    .append(p.secondId())
-                    .append("] ")
-                    .append(availableItems.get(p.secondId()).getName())
-                    .append(" -> ")
-                    .append(p.pairCount())
-                    .append(" shared orders\n"));
-        }
-
-        sb.append("TOP_SELLING_ITEMS_30D:\n");
-        topSellers.stream()
-                .filter(t -> t != null && t.getMenuItemId() != null && availableItems.containsKey(t.getMenuItemId()))
-                .forEach(t -> sb.append("- [")
-                        .append(t.getMenuItemId())
-                        .append("] ")
-                        .append(t.getItemName())
-                        .append(" | sold=")
-                        .append(t.getQuantitySold())
-                        .append('\n'));
-
-        sb.append("EXISTING_COMBOS:\n");
-        if (existingCombos.isEmpty()) {
-            sb.append("- NONE\n");
-        } else {
-            existingCombos.forEach(c -> {
-                String components = c.getItems() == null
-                        ? ""
-                        : c.getItems().stream()
-                                .filter(ci -> !ci.isDeleted() && ci.getMenuItem() != null)
-                                .map(ci -> ci.getMenuItem().getId() + ":"
-                                        + ci.getMenuItem().getName())
-                                .collect(Collectors.joining(", "));
-                sb.append("- ")
-                        .append(c.getName())
-                        .append(" (price=")
-                        .append(safeCurrency(c.getPrice()))
-                        .append(") -> [")
-                        .append(components)
-                        .append("]\n");
-            });
-        }
-        return sb.toString();
     }
 
     private static BigDecimal calculateOriginalTotal(List<ComboItemProposal> items) {
@@ -488,6 +402,4 @@ public class AiComboSuggestionService {
     private static BigDecimal safeCurrency(BigDecimal value) {
         return (value == null ? BigDecimal.ZERO : value).setScale(2, RoundingMode.HALF_UP);
     }
-
-    private record CoOccurrencePair(Long firstId, Long secondId, long pairCount) {}
 }

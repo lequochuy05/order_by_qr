@@ -10,6 +10,7 @@ import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderItemRepository;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.state.OrderStateFactory;
 import com.qros.modules.table.model.enums.TableSessionStatus;
 import com.qros.modules.table.service.TableSessionService;
 import com.qros.modules.user.model.User;
@@ -40,6 +41,7 @@ public class OrderItemWorkflowService {
     private final OrderMapper orderMapper;
     private final OrderPaymentPort orderPaymentPort;
     private final TableSessionService tableSessionService;
+    private final OrderStateFactory orderStateFactory;
 
     public OrderItemWorkflowService(
             OrderItemRepository orderItemRepository,
@@ -66,7 +68,39 @@ public class OrderItemWorkflowService {
                 eventPublisher,
                 orderMapper,
                 null,
-                null);
+                null,
+                OrderStateFactory.defaultInstance());
+    }
+
+    public OrderItemWorkflowService(
+            OrderItemRepository orderItemRepository,
+            OrderRepository orderRepository,
+            UserLookupService userRepository,
+            OrderInventoryReservationPort inventoryReservationPort,
+            OrderPricingService orderPricingService,
+            OrderAuditService orderAuditService,
+            OrderStatusService orderStatusService,
+            OrderTableSyncService orderTableSyncService,
+            OrderCacheInvalidationService orderCacheInvalidationService,
+            ApplicationEventPublisher eventPublisher,
+            OrderMapper orderMapper,
+            OrderPaymentPort orderPaymentPort,
+            TableSessionService tableSessionService) {
+        this(
+                orderItemRepository,
+                orderRepository,
+                userRepository,
+                inventoryReservationPort,
+                orderPricingService,
+                orderAuditService,
+                orderStatusService,
+                orderTableSyncService,
+                orderCacheInvalidationService,
+                eventPublisher,
+                orderMapper,
+                orderPaymentPort,
+                tableSessionService,
+                OrderStateFactory.defaultInstance());
     }
 
     @Autowired
@@ -83,7 +117,8 @@ public class OrderItemWorkflowService {
             ApplicationEventPublisher eventPublisher,
             OrderMapper orderMapper,
             OrderPaymentPort orderPaymentPort,
-            TableSessionService tableSessionService) {
+            TableSessionService tableSessionService,
+            OrderStateFactory orderStateFactory) {
         this.orderItemRepository = orderItemRepository;
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
@@ -97,6 +132,7 @@ public class OrderItemWorkflowService {
         this.orderMapper = orderMapper;
         this.orderPaymentPort = orderPaymentPort;
         this.tableSessionService = tableSessionService;
+        this.orderStateFactory = orderStateFactory;
     }
 
     @Transactional
@@ -317,7 +353,12 @@ public class OrderItemWorkflowService {
         if (!hasBillableItems) {
             OrderStatus fromStatus = lockedOrder.getStatus();
 
-            lockedOrder.setStatus(OrderStatus.CANCELLED);
+            try {
+                orderStateFactory.validateTransition(fromStatus, OrderStatus.CANCELLED);
+                orderStateFactory.getState(OrderStatus.CANCELLED).handleRequest(lockedOrder);
+            } catch (IllegalStateException e) {
+                throw new BusinessException(ErrorCode.ORDER_INVALID_STATE, e.getMessage());
+            }
             lockedOrder.setPaymentStatus(PaymentStatus.CANCELLED);
 
             orderAuditService.recordOrderStatus(

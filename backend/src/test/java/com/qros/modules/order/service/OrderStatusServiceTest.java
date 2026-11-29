@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,7 @@ import com.qros.modules.order.model.enums.OrderItemStatus;
 import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.state.CancelledState;
 import com.qros.modules.order.state.OrderState;
 import com.qros.modules.order.state.OrderStateFactory;
 import com.qros.modules.table.model.TableSession;
@@ -63,6 +65,7 @@ class OrderStatusServiceTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(orderStateFactory.getState(OrderStatus.CANCELLED)).thenReturn(new CancelledState());
         orderStatusService = new OrderStatusService(
                 orderRepository,
                 orderStateFactory,
@@ -114,6 +117,8 @@ class OrderStatusServiceTest {
 
         orderStatusService.cancelOrder(11L);
 
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.CANCELLED);
+        verify(orderStateFactory).validateTransition(OrderStatus.SERVING, OrderStatus.CANCELLED);
         verify(tableSessionService).closeSession(eq(88L), eq(TableSessionStatus.CANCELLED), eq("order-cancelled"));
     }
 

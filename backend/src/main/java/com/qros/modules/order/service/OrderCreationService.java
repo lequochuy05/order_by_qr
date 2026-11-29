@@ -23,6 +23,7 @@ import com.qros.modules.order.model.enums.OrderType;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
 import com.qros.modules.order.repository.projection.ActiveOrderLockProjection;
+import com.qros.modules.order.state.OrderStateFactory;
 import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.modules.table.model.DiningTable;
 import com.qros.modules.table.model.TableSession;
@@ -45,8 +46,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -54,7 +55,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class OrderCreationService {
 
     private static final List<OrderStatus> ACTIVE_ORDER_STATUSES = OrderStatus.ACTIVE_STATUSES;
@@ -74,8 +74,76 @@ public class OrderCreationService {
     private final TableSessionService tableSessionService;
     private final OrderPaymentPort orderPaymentPort;
     private final SystemSettingsService settingsService;
+    private final OrderStateFactory orderStateFactory;
 
     private Counter ordersCreatedCounter;
+
+    public OrderCreationService(
+            OrderRepository orderRepository,
+            MenuCatalogLookupService menuCatalogLookupService,
+            ApplicationEventPublisher eventPublisher,
+            OrderPricingService orderPricingService,
+            OrderStatusService orderStatusService,
+            OrderTableSyncService orderTableSyncService,
+            OrderMapper orderMapper,
+            MeterRegistry meterRegistry,
+            OrderCacheInvalidationService orderCacheInvalidationService,
+            OrderInventoryReservationPort inventoryReservationService,
+            OrderValidator orderValidator,
+            TableSessionService tableSessionService,
+            OrderPaymentPort orderPaymentPort,
+            SystemSettingsService settingsService) {
+        this(
+                orderRepository,
+                menuCatalogLookupService,
+                eventPublisher,
+                orderPricingService,
+                orderStatusService,
+                orderTableSyncService,
+                orderMapper,
+                meterRegistry,
+                orderCacheInvalidationService,
+                inventoryReservationService,
+                orderValidator,
+                tableSessionService,
+                orderPaymentPort,
+                settingsService,
+                OrderStateFactory.defaultInstance());
+    }
+
+    @Autowired
+    public OrderCreationService(
+            OrderRepository orderRepository,
+            MenuCatalogLookupService menuCatalogLookupService,
+            ApplicationEventPublisher eventPublisher,
+            OrderPricingService orderPricingService,
+            OrderStatusService orderStatusService,
+            OrderTableSyncService orderTableSyncService,
+            OrderMapper orderMapper,
+            MeterRegistry meterRegistry,
+            OrderCacheInvalidationService orderCacheInvalidationService,
+            OrderInventoryReservationPort inventoryReservationService,
+            OrderValidator orderValidator,
+            TableSessionService tableSessionService,
+            OrderPaymentPort orderPaymentPort,
+            SystemSettingsService settingsService,
+            OrderStateFactory orderStateFactory) {
+        this.orderRepository = orderRepository;
+        this.menuCatalogLookupService = menuCatalogLookupService;
+        this.eventPublisher = eventPublisher;
+        this.orderPricingService = orderPricingService;
+        this.orderStatusService = orderStatusService;
+        this.orderTableSyncService = orderTableSyncService;
+        this.orderMapper = orderMapper;
+        this.meterRegistry = meterRegistry;
+        this.orderCacheInvalidationService = orderCacheInvalidationService;
+        this.inventoryReservationService = inventoryReservationService;
+        this.orderValidator = orderValidator;
+        this.tableSessionService = tableSessionService;
+        this.orderPaymentPort = orderPaymentPort;
+        this.settingsService = settingsService;
+        this.orderStateFactory = orderStateFactory;
+    }
 
     @PostConstruct
     public void initCounters() {
@@ -176,7 +244,12 @@ public class OrderCreationService {
         if (autoConfirmIfEnabled
                 && order.getStatus() == OrderStatus.PENDING
                 && Boolean.TRUE.equals(settingsService.getSettingsEntity().getAutoConfirmOrders())) {
-            order.setStatus(OrderStatus.SERVING);
+            try {
+                orderStateFactory.validateTransition(order.getStatus(), OrderStatus.SERVING);
+                orderStateFactory.getState(OrderStatus.SERVING).handleRequest(order);
+            } catch (IllegalStateException e) {
+                throw new BusinessException(ErrorCode.ORDER_INVALID_STATE, e.getMessage());
+            }
         }
 
         Order saved = orderRepository.save(order);

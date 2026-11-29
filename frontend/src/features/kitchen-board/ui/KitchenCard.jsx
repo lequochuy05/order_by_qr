@@ -56,7 +56,7 @@ const KitchenCard = ({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border bg-white/95 backdrop-blur-sm shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-[#0F172A]/95 ${priority.card}`}
+      className={`overflow-hidden rounded-2xl border bg-white/95 backdrop-blur-sm shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900/95 ${priority.card}`}
     >
       <div className={`h-1 ${priority.bar}`} />
 

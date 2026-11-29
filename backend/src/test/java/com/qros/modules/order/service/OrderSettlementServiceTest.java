@@ -300,4 +300,30 @@ class OrderSettlementServiceTest {
         assertThat(order.getStatus()).isEqualTo(OrderStatus.SERVING);
         verify(orderTableSyncService, never()).recalcTableStatus(any());
     }
+
+    @Test
+    void earlySettlementFromAwaitingPaymentTransitionsToServingViaStateFactory() {
+        OrderItem cooking =
+                OrderItem.builder().id(1L).status(OrderItemStatus.COOKING).build();
+        Order order = Order.builder()
+                .id(41L)
+                .status(OrderStatus.AWAITING_PAYMENT)
+                .paymentStatus(PaymentStatus.PENDING)
+                .subtotalAmount(BigDecimal.valueOf(80_000))
+                .discountAmount(BigDecimal.ZERO)
+                .finalAmount(BigDecimal.valueOf(80_000))
+                .orderItems(new LinkedHashSet<>(Set.of(cooking)))
+                .build();
+
+        when(orderStateFactory.getState(OrderStatus.SERVING))
+                .thenReturn(new com.qros.modules.order.state.ServingState());
+        when(orderRepository.save(order)).thenReturn(order);
+
+        settlementService.settleAfterPayment(
+                order, PaymentMethod.CASH, null, BigDecimal.valueOf(80_000), "payment-cash");
+
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.SERVING);
+        assertThat(order.getPaymentStatus()).isEqualTo(PaymentStatus.PAID);
+        verify(orderStateFactory).validateTransition(OrderStatus.AWAITING_PAYMENT, OrderStatus.SERVING);
+    }
 }

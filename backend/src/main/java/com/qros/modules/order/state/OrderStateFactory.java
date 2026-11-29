@@ -1,5 +1,6 @@
 package com.qros.modules.order.state;
 
+import com.qros.modules.order.model.Order;
 import com.qros.modules.order.model.enums.OrderStatus;
 import java.util.EnumMap;
 import java.util.List;
@@ -57,5 +58,30 @@ public class OrderStateFactory {
             throw new IllegalStateException("Cannot transition from " + current + " to " + target + ". "
                     + "Allowed source statuses for " + target + ": " + targetState.allowedTransitionsFrom());
         }
+    }
+
+    /**
+     * Validates and executes the state transition on the given order through the state machine.
+     *
+     * @param order  The order entity to transition
+     * @param target The desired new status
+     * @throws IllegalStateException if the transition or target state invariant is violated
+     */
+    public void transition(Order order, OrderStatus target) {
+        validateTransition(order.getStatus(), target);
+        getState(target).handleRequest(order);
+    }
+
+    /**
+     * Creates a default in-memory factory wired with all standard {@link OrderState} handlers,
+     * intended for unit tests that construct services without a Spring context.
+     */
+    public static OrderStateFactory defaultInstance() {
+        return new OrderStateFactory(List.of(
+                new PendingState(),
+                new ServingState(),
+                new AwaitingPaymentState(),
+                new CompletedState(),
+                new CancelledState()));
     }
 }

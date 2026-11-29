@@ -10,18 +10,15 @@ import com.qros.modules.ai.dto.request.AiMerchandisingRequest;
 import com.qros.modules.ai.dto.response.AiPromotionSuggestionsResponse;
 import com.qros.modules.ai.dto.response.AiPromotionSuggestionsResponse.PromotionProposal;
 import com.qros.modules.ai.gateway.AiChatGateway;
+import com.qros.modules.ai.service.MerchandisingContextProvider.PromotionContextData;
 import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.modules.analytics.dto.projection.DayOfWeekTrafficProjection;
 import com.qros.modules.analytics.dto.projection.HourlyTrafficProjection;
 import com.qros.modules.analytics.service.AnalyticsLookupService;
-import com.qros.modules.promotion.model.Promotion;
 import com.qros.modules.promotion.service.PromotionLookupService;
-import com.qros.modules.settings.dto.response.PublicSettingsResponse;
 import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.shared.time.AppTime;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,7 +26,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -37,8 +33,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -49,41 +45,58 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AiPromotionSuggestionService {
 
-    private static final int TRAFFIC_LOOKBACK_DAYS = 30;
+    private static final int TRAFFIC_LOOKBACK_DAYS = MerchandisingContextProvider.TRAFFIC_LOOKBACK_DAYS;
     private static final int MAX_SUGGESTIONS = 3;
     private static final double MIN_PROMO_DISCOUNT = 5.0;
     private static final double MAX_PROMO_DISCOUNT = 40.0;
-    private static final LocalTime DEFAULT_OPENING_TIME = LocalTime.of(8, 0);
-    private static final LocalTime DEFAULT_CLOSING_TIME = LocalTime.of(22, 0);
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
-    private final AnalyticsLookupService analyticsLookupService;
-    private final PromotionLookupService promotionLookupService;
-    private final SystemSettingsService systemSettingsService;
+    private final MerchandisingContextProvider merchandisingContextProvider;
     private final AiChatGateway aiChatGateway;
     private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
+
+    @Autowired
+    public AiPromotionSuggestionService(
+            MerchandisingContextProvider merchandisingContextProvider,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper) {
+        this.merchandisingContextProvider = merchandisingContextProvider;
+        this.aiChatGateway = aiChatGateway;
+        this.promptBuilder = promptBuilder;
+        this.objectMapper = objectMapper;
+    }
+
+    public AiPromotionSuggestionService(
+            AnalyticsLookupService analyticsLookupService,
+            PromotionLookupService promotionLookupService,
+            SystemSettingsService systemSettingsService,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper) {
+        this(
+                new MerchandisingContextProvider(
+                        null, null, null, analyticsLookupService, promotionLookupService, systemSettingsService),
+                aiChatGateway,
+                promptBuilder,
+                objectMapper);
+    }
 
     public AiPromotionSuggestionsResponse suggestPromotions(AiMerchandisingRequest request, Runnable onAiCall) {
         String language = normalizeLanguage(request != null ? request.language() : null);
         LocalDateTime now = AppTime.now();
         LocalDate today = now.toLocalDate();
 
-        List<HourlyTrafficProjection> hourlyTraffic = analyticsLookupService.hourlyOrderTraffic(
-                today.minusDays(TRAFFIC_LOOKBACK_DAYS - 1L), today.plusDays(1));
-        List<DayOfWeekTrafficProjection> dayTraffic = analyticsLookupService.dayOfWeekOrderTraffic(
-                today.minusDays(TRAFFIC_LOOKBACK_DAYS - 1L), today.plusDays(1));
-        PublicSettingsResponse settings = systemSettingsService.getPublicSettings();
-        List<Promotion> existingPromotions = promotionLookupService.findAllWithDays();
+        PromotionContextData contextData = merchandisingContextProvider.loadPromotionContext(today);
+        LocalTime openTime = contextData.openTime();
+        LocalTime closeTime = contextData.closeTime();
+        List<HourlyTrafficProjection> hourlyTraffic = contextData.hourlyTraffic();
+        List<DayOfWeekTrafficProjection> dayTraffic = contextData.dayTraffic();
 
-        LocalTime openTime = resolveOpeningTime(settings);
-        LocalTime closeTime = resolveClosingTime(settings, openTime);
-
-        String context = buildTrafficContext(openTime, closeTime, hourlyTraffic, dayTraffic, existingPromotions);
-        String systemPrompt = promptBuilder.buildPromotionSuggestionPrompt(context, language);
+        String systemPrompt = promptBuilder.buildPromotionSuggestionPrompt(contextData.formattedContext(), language);
         String rawReply = aiChatGateway.chat(
                 new AiChatRequest("Suggest off-peak promotion slots based on restaurant traffic.", List.of()),
                 systemPrompt,
@@ -302,83 +315,6 @@ public class AiPromotionSuggestionService {
                 .toList();
     }
 
-    private static String buildTrafficContext(
-            LocalTime openTime,
-            LocalTime closeTime,
-            List<HourlyTrafficProjection> hourlyTraffic,
-            List<DayOfWeekTrafficProjection> dayTraffic,
-            List<Promotion> existingPromotions) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("OPERATING_HOURS: ")
-                .append(openTime.format(TIME_FORMATTER))
-                .append(" - ")
-                .append(closeTime.format(TIME_FORMATTER))
-                .append('\n');
-
-        sb.append("HOURLY_TRAFFIC_30D:\n");
-        if (hourlyTraffic.isEmpty()) {
-            sb.append("- NO_ORDERS_RECORDED\n");
-        } else {
-            hourlyTraffic.stream()
-                    .sorted(Comparator.comparingInt(h -> h.getHourOfDay() != null ? h.getHourOfDay() : 0))
-                    .forEach(h -> sb.append("- hour=")
-                            .append(h.getHourOfDay())
-                            .append(":00 | orders=")
-                            .append(h.getOrderCount())
-                            .append(" | revenue=")
-                            .append(safeCurrency(h.getRevenue()))
-                            .append('\n'));
-        }
-
-        sb.append("WEEKDAY_TRAFFIC_30D:\n");
-        if (dayTraffic.isEmpty()) {
-            sb.append("- NO_ORDERS_RECORDED\n");
-        } else {
-            dayTraffic.stream()
-                    .sorted(Comparator.comparingInt(d -> d.getIsoDayOfWeek() != null ? d.getIsoDayOfWeek() : 1))
-                    .forEach(d -> sb.append("- ")
-                            .append(DayOfWeek.of(Math.max(1, Math.min(7, d.getIsoDayOfWeek())))
-                                    .name())
-                            .append(" | orders=")
-                            .append(d.getOrderCount())
-                            .append('\n'));
-        }
-
-        sb.append("EXISTING_PROMOTIONS:\n");
-        if (existingPromotions.isEmpty()) {
-            sb.append("- NONE\n");
-        } else {
-            existingPromotions.forEach(p -> sb.append("- ")
-                    .append(p.getName())
-                    .append(" | ")
-                    .append(p.getDiscountPercent())
-                    .append('%')
-                    .append(" | ")
-                    .append(p.getStartTime())
-                    .append('-')
-                    .append(p.getEndTime())
-                    .append(" | days=")
-                    .append(p.getDaysOfWeek())
-                    .append(" | active=")
-                    .append(p.getActive())
-                    .append('\n'));
-        }
-        return sb.toString();
-    }
-
-    private static LocalTime resolveOpeningTime(PublicSettingsResponse settings) {
-        return settings != null && settings.openingTime() != null ? settings.openingTime() : DEFAULT_OPENING_TIME;
-    }
-
-    private static LocalTime resolveClosingTime(PublicSettingsResponse settings, LocalTime openTime) {
-        if (settings != null
-                && settings.closingTime() != null
-                && settings.closingTime().isAfter(openTime.plusHours(1))) {
-            return settings.closingTime();
-        }
-        return DEFAULT_CLOSING_TIME.isAfter(openTime.plusHours(1)) ? DEFAULT_CLOSING_TIME : openTime.plusHours(8);
-    }
-
     private static LocalTime parseTimeSafe(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
@@ -419,10 +355,6 @@ public class AiPromotionSuggestionService {
                     .formatted(count);
         }
         return "Đề xuất %d khung giờ khuyến mãi thấp điểm phù hợp với giờ mở cửa của quán.".formatted(count);
-    }
-
-    private static BigDecimal safeCurrency(BigDecimal value) {
-        return (value == null ? BigDecimal.ZERO : value).setScale(2, RoundingMode.HALF_UP);
     }
 
     private record TimeSlot(LocalTime start, LocalTime end) {}
