@@ -1,15 +1,13 @@
 import { CheckCircle2, Clock3, Flame } from 'lucide-react';
 
-// eslint-disable-next-line no-restricted-imports
-import { ORDER_ITEM_STATUSES } from '../../../entities/order/lib/orderConstants.js';
-// eslint-disable-next-line no-restricted-imports
-import {
-  analyzeCustomerNote,
-  RISK_LEVELS,
-} from '../../../entities/ai/lib/noteSafety.js';
+import { ORDER_ITEM_STATUSES } from '@entities/order';
+import { analyzeCustomerNote, RISK_LEVELS } from '@entities/ai';
+import { translations } from '@shared/lib/i18n';
 
 const DEFAULT_OVERDUE_MINUTES = 20;
 export const OVERDUE_MINUTES = DEFAULT_OVERDUE_MINUTES;
+
+const DEFAULT_KITCHEN_COPY = translations.vi.kitchen;
 
 const VISIBLE_KITCHEN_STATUSES = [
   ORDER_ITEM_STATUSES.PENDING,
@@ -19,22 +17,28 @@ const VISIBLE_KITCHEN_STATUSES = [
 
 export const KITCHEN_COLUMNS = [
   {
-    title: 'Chờ nấu',
-    subtitle: 'Ưu tiên món chờ lâu nhất',
+    titleKey: 'pendingColumn',
+    subtitleKey: 'pendingSub',
+    title: DEFAULT_KITCHEN_COPY.pendingColumn,
+    subtitle: DEFAULT_KITCHEN_COPY.pendingSub,
     status: ORDER_ITEM_STATUSES.PENDING,
     icon: Clock3,
     tone: 'orange',
   },
   {
-    title: 'Đang nấu',
-    subtitle: 'Các món đang được chế biến',
+    titleKey: 'cookingColumn',
+    subtitleKey: 'cookingSub',
+    title: DEFAULT_KITCHEN_COPY.cookingColumn,
+    subtitle: DEFAULT_KITCHEN_COPY.cookingSub,
     status: ORDER_ITEM_STATUSES.COOKING,
     icon: Flame,
     tone: 'blue',
   },
   {
-    title: 'Hoàn thành',
-    subtitle: 'Chờ phục vụ hoặc thanh toán',
+    titleKey: 'finishedColumn',
+    subtitleKey: 'finishedSub',
+    title: DEFAULT_KITCHEN_COPY.finishedColumn,
+    subtitle: DEFAULT_KITCHEN_COPY.finishedSub,
     status: ORDER_ITEM_STATUSES.FINISHED,
     icon: CheckCircle2,
     tone: 'green',
@@ -47,8 +51,18 @@ const minutesSince = (dateValue, now) => {
   return Math.max(0, Math.floor((now - timestamp) / 60_000));
 };
 
-export const buildKitchenItems = (orders, now, overdueMinutes = DEFAULT_OVERDUE_MINUTES) =>
-  orders.flatMap((order) =>
+export const buildKitchenItems = (
+  orders,
+  now,
+  overdueMinutes = DEFAULT_OVERDUE_MINUTES,
+  labels = DEFAULT_KITCHEN_COPY,
+) => {
+  const unknownDish = labels?.unknownDish ?? DEFAULT_KITCHEN_COPY.unknownDish;
+  const otherCategory = labels?.otherCategory ?? DEFAULT_KITCHEN_COPY.otherCategory;
+  const takeawayLabel = labels?.takeaway ?? DEFAULT_KITCHEN_COPY.takeaway;
+  const unassignedTable = labels?.unassignedTable ?? DEFAULT_KITCHEN_COPY.unassignedTable;
+
+  return orders.flatMap((order) =>
     (order.orderItems || [])
       .filter((item) => VISIBLE_KITCHEN_STATUSES.includes(item.status))
       .map((item) => {
@@ -56,13 +70,13 @@ export const buildKitchenItems = (orders, now, overdueMinutes = DEFAULT_OVERDUE_
         const statusUpdatedAt = item.updatedAt || createdAt;
         const waitMinutes = minutesSince(createdAt, now);
         const itemName =
-          item.itemNameSnapshot || item.menuItem?.name || item.combo?.name || 'Món chưa xác định';
+          item.itemNameSnapshot || item.menuItem?.name || item.combo?.name || unknownDish;
         const noteSafety = analyzeCustomerNote(item.notes);
 
         return {
           ...item,
           itemName,
-          category: item.menuItem?.category?.name || (item.combo ? 'Combo' : 'Khác'),
+          category: item.menuItem?.category?.name || (item.combo ? 'Combo' : otherCategory),
           menuItemId: item.menuItem?.id ?? null,
           comboId: item.combo?.id ?? null,
           isCombo: Boolean(item.combo),
@@ -72,7 +86,8 @@ export const buildKitchenItems = (orders, now, overdueMinutes = DEFAULT_OVERDUE_
               ? item.menuItem.available !== false
               : true,
           tableName:
-            order.table?.tableNumber || (order.orderType === 'TAKEAWAY' ? 'Mang về' : 'Chưa gán'),
+            order.table?.tableNumber ||
+            (order.orderType === 'TAKEAWAY' ? takeawayLabel : unassignedTable),
           orderType: order.orderType || 'DINE_IN',
           orderPaymentStatus: order.paymentStatus || null,
           orderId: order.id,
@@ -93,6 +108,7 @@ export const buildKitchenItems = (orders, now, overdueMinutes = DEFAULT_OVERDUE_
         };
       }),
   );
+};
 
 export const aggregateBatchCookingItems = (items) => {
   const activeItems = items.filter(

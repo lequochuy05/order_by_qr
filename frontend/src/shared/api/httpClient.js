@@ -4,7 +4,7 @@ let accessToken = null;
 let refreshPromise = null;
 const authFailureListeners = new Set();
 const API_PREFIX = '/api/v1';
-const configuredApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const configuredApiUrl = (import.meta.env?.VITE_API_URL || '').replace(/\/+$/, '');
 const API_BASE_URL = configuredApiUrl.endsWith(API_PREFIX)
   ? configuredApiUrl
   : `${configuredApiUrl}${API_PREFIX}`;

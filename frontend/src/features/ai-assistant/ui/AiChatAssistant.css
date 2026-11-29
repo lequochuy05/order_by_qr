@@ -24,7 +24,7 @@
   height: 64px;
   border: 0;
   border-radius: 999px;
-  color: #fff;
+  color: var(--color-white);
   cursor: grab;
   display: grid;
   place-items: center;
@@ -37,7 +37,12 @@
       rgba(255, 255, 255, 0.16) 19%,
       transparent 28%
     ),
-    linear-gradient(145deg, #4f46e5 0%, #6366f1 48%, #8b5cf6 100%);
+    linear-gradient(
+      145deg,
+      var(--color-brand-primary-hover) 0%,
+      var(--color-brand-primary) 48%,
+      var(--color-brand-secondary) 100%
+    );
   box-shadow:
     0 14px 34px rgba(99, 102, 241, 0.38),
     0 6px 18px rgba(139, 92, 246, 0.28);
@@ -106,7 +111,7 @@
   width: 9px;
   height: 9px;
   border-radius: inherit;
-  background: #10b981;
+  background: var(--color-emerald-500);
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
   animation: ai-chat-status-pulse 1.6s ease-in-out infinite;
 }

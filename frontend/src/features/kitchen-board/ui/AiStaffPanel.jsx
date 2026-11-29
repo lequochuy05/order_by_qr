@@ -10,17 +10,21 @@ import {
 } from 'lucide-react';
 
 import { aiStaffService } from '@entities/ai';
+import { translations, useTranslation } from '@shared/lib/i18n';
 
-
-const WELCOME_MESSAGE =
-  'Mình đang theo dõi dữ liệu bếp hiện tại. Hỏi nhanh về bàn chờ lâu, món cần ưu tiên hoặc tóm tắt một order nhé.';
-
-const SUGGESTIONS = ['Bàn nào đang chờ lâu?', 'Món nào cần làm trước?', 'Tóm tắt order bàn 1'];
-
-const ERROR_REPLY = 'Không thể gọi trợ lý lúc này. Bạn thử lại sau hoặc làm mới trang bếp nhé.';
+const isStaffWelcomeMessage = (content) =>
+  Object.values(translations).some((locale) => locale?.kitchen?.staffAiWelcome === content);
 
 const AiStaffPanel = () => {
-  const [messages, setMessages] = useState([{ role: 'assistant', content: WELCOME_MESSAGE }]);
+  const { copy } = useTranslation('kitchen');
+  const welcomeMessage = copy.staffAiWelcome;
+  const errorReply = copy.staffAiError;
+  const suggestions = useMemo(
+    () => [copy.staffAiSuggestion1, copy.staffAiSuggestion2, copy.staffAiSuggestion3],
+    [copy.staffAiSuggestion1, copy.staffAiSuggestion2, copy.staffAiSuggestion3],
+  );
+
+  const [messages, setMessages] = useState([{ role: 'assistant', content: welcomeMessage }]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
@@ -30,10 +34,27 @@ const AiStaffPanel = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, isLoading]);
 
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setMessages((current) => {
+        if (
+          current.length === 1 &&
+          current[0]?.role === 'assistant' &&
+          isStaffWelcomeMessage(current[0].content) &&
+          current[0].content !== welcomeMessage
+        ) {
+          return [{ role: 'assistant', content: welcomeMessage }];
+        }
+        return current;
+      });
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [welcomeMessage]);
+
   const history = useMemo(
     () =>
       messages
-        .filter((message) => message.content !== WELCOME_MESSAGE)
+        .filter((message) => !isStaffWelcomeMessage(message.content))
         .slice(-10)
         .map((message) => ({
           role: message.role === 'assistant' ? 'model' : 'user',
@@ -43,10 +64,10 @@ const AiStaffPanel = () => {
   );
 
   const resetChat = useCallback(() => {
-    setMessages([{ role: 'assistant', content: WELCOME_MESSAGE }]);
+    setMessages([{ role: 'assistant', content: welcomeMessage }]);
     setInput('');
     window.setTimeout(() => inputRef.current?.focus(), 0);
-  }, []);
+  }, [welcomeMessage]);
 
   const sendMessage = useCallback(
     async (messageText) => {
@@ -61,16 +82,16 @@ const AiStaffPanel = () => {
         const response = await aiStaffService.query(trimmed, history);
         setMessages((current) => [
           ...current,
-          { role: 'assistant', content: response?.reply || ERROR_REPLY },
+          { role: 'assistant', content: response?.reply || errorReply },
         ]);
       } catch (error) {
         console.error('Failed to query staff AI:', error);
-        setMessages((current) => [...current, { role: 'assistant', content: ERROR_REPLY }]);
+        setMessages((current) => [...current, { role: 'assistant', content: errorReply }]);
       } finally {
         setIsLoading(false);
       }
     },
-    [history, isLoading],
+    [errorReply, history, isLoading],
   );
 
   const handleSend = useCallback(() => sendMessage(input), [input, sendMessage]);
@@ -93,9 +114,11 @@ const AiStaffPanel = () => {
             <Sparkles size={20} />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-white">Trợ lý bếp</h2>
+            <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-white">
+              {copy.staffAiTitle}
+            </h2>
             <p className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Dữ liệu bếp, bàn và order gần đây
+              {copy.staffAiSubtitle}
             </p>
           </div>
         </div>
@@ -103,10 +126,10 @@ const AiStaffPanel = () => {
           type="button"
           onClick={resetChat}
           className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200/80 px-3.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 active:scale-95 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-          title="Xoá phiên chat"
+          title={copy.staffAiResetTitle}
         >
           <RotateCcw size={15} />
-          Làm mới chat
+          {copy.staffAiReset}
         </button>
       </div>
 
@@ -147,7 +170,7 @@ const AiStaffPanel = () => {
                 </span>
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200/80 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300">
                   <Loader2 size={15} className="animate-spin text-indigo-600 dark:text-indigo-400" />
-                  Đang xem dữ liệu bếp...
+                  {copy.staffAiLoading}
                 </div>
               </div>
             )}
@@ -164,7 +187,7 @@ const AiStaffPanel = () => {
                 disabled={isLoading}
                 maxLength={500}
                 rows={2}
-                placeholder="Hỏi tình trạng bếp..."
+                placeholder={copy.staffAiPlaceholder}
                 className="min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-xs font-medium text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-wait dark:text-slate-100"
               />
               <button
@@ -172,7 +195,7 @@ const AiStaffPanel = () => {
                 onClick={handleSend}
                 disabled={!input.trim() || isLoading}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-800"
-                aria-label="Gửi câu hỏi cho trợ lý bếp"
+                aria-label={copy.staffAiSendAria}
               >
                 {isLoading ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} />}
               </button>
@@ -183,10 +206,10 @@ const AiStaffPanel = () => {
         <aside className="border-t border-slate-100 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60 lg:border-l lg:border-t-0">
           <div className="mb-3 flex items-center gap-2 text-xs font-black tracking-wider uppercase text-slate-500 dark:text-slate-400">
             <MessageSquareText size={15} />
-            Câu hỏi nhanh
+            {copy.staffAiQuickPrompts}
           </div>
           <div className="flex flex-col gap-2">
-            {SUGGESTIONS.map((suggestion) => (
+            {suggestions.map((suggestion) => (
               <button
                 key={suggestion}
                 type="button"

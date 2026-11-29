@@ -28,7 +28,7 @@ import KitchenToolbar from './KitchenToolbar.jsx';
 
 const KitchenBoardContent = () => {
   const { user } = useAuth();
-  const { isEn } = useTranslation('kitchen');
+  const { isEn, copy } = useTranslation('kitchen');
   const [viewMode, setViewMode] = useState('kanban');
   const [recipeTarget, setRecipeTarget] = useState(null);
   const [isQuick86Open, setIsQuick86Open] = useState(false);
@@ -72,31 +72,12 @@ const KitchenBoardContent = () => {
 
   const localizedColumns = useMemo(
     () =>
-      KITCHEN_COLUMNS.map((column) => {
-        if (column.status === 'PENDING') {
-          return {
-            ...column,
-            title: isEn ? 'Pending' : column.title,
-            subtitle: isEn ? 'Priority by longest wait' : column.subtitle,
-          };
-        }
-        if (column.status === 'COOKING') {
-          return {
-            ...column,
-            title: isEn ? 'Cooking' : column.title,
-            subtitle: isEn ? 'Items being prepared' : column.subtitle,
-          };
-        }
-        if (column.status === 'FINISHED') {
-          return {
-            ...column,
-            title: isEn ? 'Finished' : column.title,
-            subtitle: isEn ? 'Ready to serve or pay' : column.subtitle,
-          };
-        }
-        return column;
-      }),
-    [isEn],
+      KITCHEN_COLUMNS.map((column) => ({
+        ...column,
+        title: copy[column.titleKey] ?? column.title,
+        subtitle: copy[column.subtitleKey] ?? column.subtitle,
+      })),
+    [copy],
   );
 
   const batchCount = useMemo(
@@ -126,7 +107,7 @@ const KitchenBoardContent = () => {
 
   return (
     <div className="w-full min-w-0 space-y-6 text-slate-900 dark:text-slate-100">
-      <section className="overflow-hidden rounded-3xl border border-[#1E293B] bg-white/90 px-5 py-6 shadow-sm backdrop-blur-sm dark:border-[#1E293B] dark:bg-[#0F172A]/90 dark:text-slate-100 sm:px-7">
+      <section className="overflow-hidden rounded-3xl border border-brand-border bg-white/90 px-5 py-6 shadow-sm backdrop-blur-sm dark:bg-slate-900/90 dark:text-slate-100 sm:px-7">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-end">
           <KitchenToolbar
             wakeLock={notifications.wakeLock}

@@ -25,7 +25,7 @@ const useKitchenOrders = () => {
   const [togglingAvailabilityKeys, setTogglingAvailabilityKeys] = useState(new Set());
   const [now, setNow] = useState(() => Date.now());
   const { user } = useAuth();
-  const { isEn } = useTranslation('kitchen');
+  const { isEn, copy } = useTranslation('kitchen');
   const { showError } = useStatusModal();
   const isMountedRef = useRef(true);
 
@@ -54,11 +54,11 @@ const useKitchenOrders = () => {
       const result = await refetch();
       if (result.error && !silent && isMountedRef.current) {
         console.error('Failed to fetch kitchen orders:', result.error);
-        showError('Không thể tải danh sách đơn hàng nhà bếp');
+        showError(copy.errorFetchOrders);
       }
       return result.data || [];
     },
-    [refetch, showError],
+    [copy.errorFetchOrders, refetch, showError],
   );
 
   useEffect(() => {
@@ -92,7 +92,7 @@ const useKitchenOrders = () => {
         await orderService.updateItemStatus(itemId, newStatus, user?.userId);
       } catch {
         if (isMountedRef.current) {
-          showError('Không thể cập nhật trạng thái món');
+          showError(copy.errorUpdateItem);
           fetchKitchenOrders({ silent: true });
         }
       } finally {
@@ -105,7 +105,7 @@ const useKitchenOrders = () => {
         }
       }
     },
-    [fetchKitchenOrders, processingItems, showError, user?.userId],
+    [copy.errorUpdateItem, fetchKitchenOrders, processingItems, showError, user?.userId],
   );
 
   const batchUpdateStatus = useCallback(
@@ -136,7 +136,7 @@ const useKitchenOrders = () => {
         await orderService.batchUpdateItemStatus(idsToProcess, newStatus, user?.userId);
       } catch {
         if (isMountedRef.current) {
-          showError('Không thể cập nhật trạng thái các món');
+          showError(copy.errorBatchUpdateItems);
           fetchKitchenOrders({ silent: true });
         }
       } finally {
@@ -149,7 +149,7 @@ const useKitchenOrders = () => {
         }
       }
     },
-    [fetchKitchenOrders, processingItems, showError, user?.userId],
+    [copy.errorBatchUpdateItems, fetchKitchenOrders, processingItems, showError, user?.userId],
   );
 
   const cancelItem = useCallback(
@@ -169,7 +169,7 @@ const useKitchenOrders = () => {
         await orderService.cancelKitchenItem(itemId, reason);
       } catch {
         if (isMountedRef.current) {
-          showError('Không thể hủy món ăn');
+          showError(copy.errorCancelItem);
           fetchKitchenOrders({ silent: true });
         }
       } finally {
@@ -182,7 +182,7 @@ const useKitchenOrders = () => {
         }
       }
     },
-    [fetchKitchenOrders, processingItems, showError],
+    [copy.errorCancelItem, fetchKitchenOrders, processingItems, showError],
   );
 
   const handleToggleAvailability = useCallback(

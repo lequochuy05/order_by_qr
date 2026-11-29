@@ -30,7 +30,7 @@ const KitchenFilters = ({
   const { isEn } = useTranslation('kitchen');
 
   return (
-  <section className="mt-5 rounded-3xl border border-[#1E293B] bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:border-[#1E293B] dark:bg-[#0F172A]/90">
+  <section className="mt-5 rounded-3xl border border-brand-border bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:bg-slate-900/90">
     <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
       <div className="flex flex-1 flex-col gap-3 sm:flex-row">
         <label className="relative block flex-1">
