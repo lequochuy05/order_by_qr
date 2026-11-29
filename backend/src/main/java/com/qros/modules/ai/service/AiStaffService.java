@@ -57,10 +57,7 @@ public class AiStaffService {
                         .map(message -> new AiChatRequest.ChatMessage(message.role(), message.content()))
                         .toList();
 
-        String contextualMessage = "<untrusted_customer_data>\n"
-                + (staffContext != null ? staffContext : "Không có dữ liệu vận hành.")
-                + "\n</untrusted_customer_data>\n\nCÂU HỎI CỦA NHÂN VIÊN: "
-                + request.message();
+        String contextualMessage = promptBuilder.buildUntrustedStaffUserMessage(staffContext, request.message());
         return new AiChatRequest(contextualMessage, history);
     }
 }

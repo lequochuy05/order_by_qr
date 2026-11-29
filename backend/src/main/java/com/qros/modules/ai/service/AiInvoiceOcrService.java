@@ -9,6 +9,7 @@ import static com.qros.modules.ai.support.AiJsonExtractor.truncate;
 import com.qros.modules.ai.dto.response.AiInvoiceOcrResponse;
 import com.qros.modules.ai.dto.response.AiInvoiceOcrResponse.ExtractedInvoiceLine;
 import com.qros.modules.ai.gateway.AiChatGateway;
+import com.qros.modules.ai.service.InventoryAiContextProvider.InvoiceCatalogContextData;
 import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.modules.ai.support.NoteSafetyAnalyzer;
@@ -26,15 +27,14 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
@@ -44,16 +44,34 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AiInvoiceOcrService {
 
-    private static final int MAX_CATALOG_ITEMS = 120;
     private static final int MAX_LINES = 50;
     private static final BigDecimal THOUSAND = new BigDecimal("1000");
 
     private final ImageFileValidator imageFileValidator;
-    private final InventoryLookupService inventoryLookupService;
+    private final InventoryAiContextProvider inventoryAiContextProvider;
     private final AiChatGateway aiChatGateway;
     private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
     private final Counter aiRequestsCounter;
+
+    @Autowired
+    public AiInvoiceOcrService(
+            ImageFileValidator imageFileValidator,
+            InventoryAiContextProvider inventoryAiContextProvider,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper,
+            MeterRegistry meterRegistry) {
+        this.imageFileValidator = imageFileValidator;
+        this.inventoryAiContextProvider = inventoryAiContextProvider;
+        this.aiChatGateway = aiChatGateway;
+        this.promptBuilder = promptBuilder;
+        this.objectMapper = objectMapper;
+        this.aiRequestsCounter = Counter.builder("ai.requests.total")
+                .tag("feature", "invoice-ocr")
+                .description("AI supplier invoice vision OCR extraction requests")
+                .register(meterRegistry);
+    }
 
     public AiInvoiceOcrService(
             ImageFileValidator imageFileValidator,
@@ -62,15 +80,13 @@ public class AiInvoiceOcrService {
             AiPromptBuilder promptBuilder,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry) {
-        this.imageFileValidator = imageFileValidator;
-        this.inventoryLookupService = inventoryLookupService;
-        this.aiChatGateway = aiChatGateway;
-        this.promptBuilder = promptBuilder;
-        this.objectMapper = objectMapper;
-        this.aiRequestsCounter = Counter.builder("ai.requests.total")
-                .tag("feature", "invoice-ocr")
-                .description("AI supplier invoice vision OCR extraction requests")
-                .register(meterRegistry);
+        this(
+                imageFileValidator,
+                new InventoryAiContextProvider(inventoryLookupService, null, null),
+                aiChatGateway,
+                promptBuilder,
+                objectMapper,
+                meterRegistry);
     }
 
     public AiInvoiceOcrResponse parseInvoice(MultipartFile file, String language) {
@@ -98,13 +114,11 @@ public class AiInvoiceOcrService {
         }
         String mimeType = file.getContentType() != null ? file.getContentType().toLowerCase(Locale.ROOT) : "image/jpeg";
 
-        List<InventoryItem> activeItems = inventoryLookupService.findActiveInventoryItemsOrdered();
-        Map<Long, InventoryItem> activeById = activeItems.stream()
-                .collect(Collectors.toMap(
-                        InventoryItem::getId, Function.identity(), (left, right) -> left, LinkedHashMap::new));
+        InvoiceCatalogContextData catalogData = inventoryAiContextProvider.loadInvoiceCatalogContext();
+        List<InventoryItem> activeItems = catalogData.activeItems();
+        Map<Long, InventoryItem> activeById = catalogData.activeById();
 
-        String catalogContext = buildCatalogContext(activeItems);
-        String systemPrompt = promptBuilder.buildInvoiceOcrPrompt(catalogContext, normLang);
+        String systemPrompt = promptBuilder.buildInvoiceOcrPrompt(catalogData.formattedContext(), normLang);
         String userPrompt = isEnglish(normLang)
                 ? "Extract supplier details and all purchased inventory lines from this receipt."
                 : "Đọc ảnh hóa đơn nhập hàng này và trích xuất đầy đủ các dòng nguyên liệu.";
@@ -393,25 +407,6 @@ public class AiInvoiceOcrService {
         }
         return new AiInvoiceOcrResponse(
                 language, null, null, null, null, List.of(), List.of(warning), generatedAt, false);
-    }
-
-    private String buildCatalogContext(List<InventoryItem> activeItems) {
-        if (activeItems.isEmpty()) {
-            return "- NONE\n";
-        }
-        StringBuilder sb = new StringBuilder();
-        activeItems.stream()
-                .limit(MAX_CATALOG_ITEMS)
-                .forEach(item -> sb.append("- id=")
-                        .append(item.getId())
-                        .append(" | name=")
-                        .append(item.getName())
-                        .append(" | unit=")
-                        .append(item.getUnit())
-                        .append(" | unitCost=")
-                        .append(item.getUnitCost() != null ? item.getUnitCost() : BigDecimal.ZERO)
-                        .append('\n'));
-        return sb.toString();
     }
 
     private static Set<String> tokenize(String foldedText) {

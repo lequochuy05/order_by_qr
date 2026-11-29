@@ -65,11 +65,29 @@ public class AiAssistantService {
         String menuContext = menuContextProvider.buildCurrentMenuContext();
         String settingsContext = settingsContextProvider.buildSettingsContext();
         String systemPrompt = promptBuilder.buildSystemPrompt(menuContext, settingsContext);
-        String rawReply = aiChatGateway.chat(request, systemPrompt, menuContext);
+        AiChatRequest safeRequest = wrapCustomerChatRequest(request);
+        String rawReply = aiChatGateway.chat(safeRequest, systemPrompt, menuContext);
 
         aiRequestsCounter.increment();
 
         return parseAndHydrateResponse(rawReply);
+    }
+
+    private AiChatRequest wrapCustomerChatRequest(AiChatRequest request) {
+        String wrappedMessage = AiPromptBuilder.wrapUntrustedCustomerData(request.message());
+        List<AiChatRequest.ChatMessage> wrappedHistory = request.history() == null
+                ? null
+                : request.history().stream()
+                        .map(msg -> {
+                            boolean isModelTurn =
+                                    "assistant".equalsIgnoreCase(msg.role()) || "model".equalsIgnoreCase(msg.role());
+                            String content = isModelTurn
+                                    ? msg.content()
+                                    : AiPromptBuilder.wrapUntrustedCustomerData(msg.content());
+                            return new AiChatRequest.ChatMessage(msg.role(), content);
+                        })
+                        .toList();
+        return new AiChatRequest(wrappedMessage, wrappedHistory);
     }
 
     private AiChatResponse parseAndHydrateResponse(String rawReply) {

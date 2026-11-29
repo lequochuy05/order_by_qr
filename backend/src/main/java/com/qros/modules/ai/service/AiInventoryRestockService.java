@@ -11,13 +11,11 @@ import com.qros.modules.ai.dto.request.AiRestockSuggestionRequest;
 import com.qros.modules.ai.dto.response.AiRestockSuggestionResponse;
 import com.qros.modules.ai.dto.response.AiRestockSuggestionResponse.RestockItemProposal;
 import com.qros.modules.ai.gateway.AiChatGateway;
+import com.qros.modules.ai.service.InventoryAiContextProvider.RestockContextData;
 import com.qros.modules.ai.service.RestockForecastCalculator.ForecastEvaluation;
 import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
-import com.qros.modules.analytics.dto.projection.MenuItemDemandProjection;
 import com.qros.modules.analytics.service.AnalyticsLookupService;
-import com.qros.modules.inventory.model.InventoryItem;
-import com.qros.modules.inventory.model.RecipeItem;
 import com.qros.modules.inventory.service.InventoryLookupService;
 import com.qros.shared.time.AppTime;
 import io.micrometer.core.instrument.Counter;
@@ -30,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -41,22 +40,20 @@ public class AiInventoryRestockService {
     private static final int DEFAULT_FORECAST_DAYS = 7;
     private static final int MAX_RECOMMENDATIONS = 4;
 
-    private final InventoryLookupService inventoryLookupService;
-    private final AnalyticsLookupService analyticsLookupService;
+    private final InventoryAiContextProvider inventoryAiContextProvider;
     private final AiChatGateway aiChatGateway;
     private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
     private final Counter aiRequestsCounter;
 
+    @Autowired
     public AiInventoryRestockService(
-            InventoryLookupService inventoryLookupService,
-            AnalyticsLookupService analyticsLookupService,
+            InventoryAiContextProvider inventoryAiContextProvider,
             AiChatGateway aiChatGateway,
             AiPromptBuilder promptBuilder,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry) {
-        this.inventoryLookupService = inventoryLookupService;
-        this.analyticsLookupService = analyticsLookupService;
+        this.inventoryAiContextProvider = inventoryAiContextProvider;
         this.aiChatGateway = aiChatGateway;
         this.promptBuilder = promptBuilder;
         this.objectMapper = objectMapper;
@@ -66,6 +63,21 @@ public class AiInventoryRestockService {
                 .register(meterRegistry);
     }
 
+    public AiInventoryRestockService(
+            InventoryLookupService inventoryLookupService,
+            AnalyticsLookupService analyticsLookupService,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper,
+            MeterRegistry meterRegistry) {
+        this(
+                new InventoryAiContextProvider(inventoryLookupService, analyticsLookupService, null),
+                aiChatGateway,
+                promptBuilder,
+                objectMapper,
+                meterRegistry);
+    }
+
     public AiRestockSuggestionResponse suggestRestock(AiRestockSuggestionRequest request) {
         LocalDateTime now = AppTime.now();
         LocalDate today = now.toLocalDate();
@@ -73,20 +85,13 @@ public class AiInventoryRestockService {
                 request != null && request.forecastDays() != null ? request.forecastDays() : DEFAULT_FORECAST_DAYS;
         String language = normalizeLanguage(request != null ? request.language() : null);
 
-        List<InventoryItem> activeItems = inventoryLookupService.findActiveInventoryItemsOrdered();
-        if (activeItems.isEmpty()) {
+        RestockContextData contextData = inventoryAiContextProvider.loadRestockContext(forecastDays, language, today);
+        if (contextData.empty()) {
             return buildEmptyResponse(forecastDays, language, now);
         }
 
-        List<MenuItemDemandProjection> menuDemand = analyticsLookupService.menuItemDemandIncludingCombos(
-                today.minusDays(RestockForecastCalculator.DEMAND_LOOKBACK_DAYS), today);
-        List<RecipeItem> activeRecipes = inventoryLookupService.findAllActiveRecipesWithMenuAndInventory();
-
-        ForecastEvaluation evaluation = RestockForecastCalculator.evaluateFromMenuDemand(
-                activeItems, menuDemand, activeRecipes, forecastDays, language);
-
-        String restockContext = RestockForecastCalculator.buildContextString(forecastDays, evaluation);
-        String systemPrompt = promptBuilder.buildRestockPrompt(restockContext, forecastDays, language);
+        ForecastEvaluation evaluation = contextData.evaluation();
+        String systemPrompt = promptBuilder.buildRestockPrompt(contextData.formattedContext(), forecastDays, language);
         String rawReply = aiChatGateway.chat(
                 new AiChatRequest("Forecast inventory restock for next %d days.".formatted(forecastDays), List.of()),
                 systemPrompt,

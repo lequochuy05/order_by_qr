@@ -10,25 +10,18 @@ import com.qros.modules.ai.dto.request.AiNoteTriageRequest;
 import com.qros.modules.ai.dto.response.AiNoteTriageResponse;
 import com.qros.modules.ai.dto.response.AiNoteTriageResponse.TriagedNoteAlert;
 import com.qros.modules.ai.gateway.AiChatGateway;
+import com.qros.modules.ai.service.NoteTriageContextProvider.CandidateNote;
+import com.qros.modules.ai.service.NoteTriageContextProvider.PrioritizedNotesContext;
 import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.modules.ai.support.NoteSafetyAnalyzer;
 import com.qros.modules.ai.support.NoteSafetyAnalyzer.NoteSafetyResult;
-import com.qros.modules.kitchen.dto.response.KitchenOrderResponse;
-import com.qros.modules.kitchen.dto.response.KitchenOrderResponse.KitchenOrderItemResponse;
 import com.qros.modules.kitchen.service.KitchenService;
-import com.qros.modules.order.model.enums.OrderItemStatus;
-import com.qros.modules.order.model.enums.OrderType;
-import com.qros.modules.table.model.TableServiceRequest;
-import com.qros.modules.table.model.enums.ServiceRequestReason;
-import com.qros.modules.table.model.enums.ServiceRequestStatus;
 import com.qros.modules.table.service.TableLookupService;
 import com.qros.shared.time.AppTime;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -37,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -45,16 +39,31 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AiNoteTriageService {
 
-    private static final String SOURCE_KITCHEN_ITEM = "KITCHEN_ITEM";
-    private static final String SOURCE_SERVICE_REQUEST = "SERVICE_REQUEST";
-    private static final int MAX_PROMPT_NOTES = 30;
+    private static final String SOURCE_KITCHEN_ITEM = NoteTriageContextProvider.SOURCE_KITCHEN_ITEM;
+    private static final String SOURCE_SERVICE_REQUEST = NoteTriageContextProvider.SOURCE_SERVICE_REQUEST;
 
-    private final KitchenService kitchenService;
-    private final TableLookupService tableLookupService;
+    private final NoteTriageContextProvider noteTriageContextProvider;
     private final AiChatGateway aiChatGateway;
     private final AiPromptBuilder promptBuilder;
     private final ObjectMapper objectMapper;
     private final Counter aiRequestsCounter;
+
+    @Autowired
+    public AiNoteTriageService(
+            NoteTriageContextProvider noteTriageContextProvider,
+            AiChatGateway aiChatGateway,
+            AiPromptBuilder promptBuilder,
+            ObjectMapper objectMapper,
+            MeterRegistry meterRegistry) {
+        this.noteTriageContextProvider = noteTriageContextProvider;
+        this.aiChatGateway = aiChatGateway;
+        this.promptBuilder = promptBuilder;
+        this.objectMapper = objectMapper;
+        this.aiRequestsCounter = Counter.builder("ai.requests.total")
+                .tag("feature", "note-triage")
+                .description("AI customer allergy and urgent note triage requests")
+                .register(meterRegistry);
+    }
 
     public AiNoteTriageService(
             KitchenService kitchenService,
@@ -63,15 +72,12 @@ public class AiNoteTriageService {
             AiPromptBuilder promptBuilder,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry) {
-        this.kitchenService = kitchenService;
-        this.tableLookupService = tableLookupService;
-        this.aiChatGateway = aiChatGateway;
-        this.promptBuilder = promptBuilder;
-        this.objectMapper = objectMapper;
-        this.aiRequestsCounter = Counter.builder("ai.requests.total")
-                .tag("feature", "note-triage")
-                .description("AI customer allergy and urgent note triage requests")
-                .register(meterRegistry);
+        this(
+                new NoteTriageContextProvider(kitchenService, tableLookupService),
+                aiChatGateway,
+                promptBuilder,
+                objectMapper,
+                meterRegistry);
     }
 
     public AiNoteTriageResponse triage(AiNoteTriageRequest request) {
@@ -82,7 +88,7 @@ public class AiNoteTriageService {
         String language = normalizeLanguage(request != null ? request.language() : null);
         LocalDateTime now = AppTime.now();
 
-        List<CandidateNote> candidates = collectCandidates(now, language);
+        List<CandidateNote> candidates = noteTriageContextProvider.collectCandidates(now, language);
         if (candidates.isEmpty()) {
             String emptySummary = isEnglish(language)
                     ? "No active kitchen or service request notes currently need triage."
@@ -94,23 +100,11 @@ public class AiNoteTriageService {
             quotaCheck.run();
         }
 
-        List<CandidateNote> prioritizedCandidates = candidates.stream()
-                .sorted(Comparator.<CandidateNote>comparingInt(c ->
-                                NoteSafetyAnalyzer.rankRisk(c.deterministic().riskLevel()))
-                        .reversed()
-                        .thenComparing(Comparator.comparingLong(CandidateNote::waitMinutes)
-                                .reversed())
-                        .thenComparingLong(CandidateNote::sourceId))
-                .limit(MAX_PROMPT_NOTES)
-                .toList();
-
-        String notesContext = buildNotesContext(prioritizedCandidates);
+        PrioritizedNotesContext notesContext = noteTriageContextProvider.prepareNotesContext(candidates);
+        List<CandidateNote> prioritizedCandidates = notesContext.prioritizedCandidates();
         // Keep untrusted customer notes out of system_instruction to mitigate indirect prompt injection.
         String systemPrompt = promptBuilder.buildNoteTriagePrompt("", language);
-        String userPayload = "Triage active kitchen and table service notes for safety & priority.\n"
-                + "<untrusted_customer_data>\n"
-                + notesContext
-                + "</untrusted_customer_data>";
+        String userPayload = promptBuilder.buildUntrustedNoteTriageUserMessage(notesContext.formattedContext());
         String rawReply = aiChatGateway.chat(new AiChatRequest(userPayload, List.of()), systemPrompt, "");
         aiRequestsCounter.increment();
 
@@ -120,69 +114,6 @@ public class AiNoteTriageService {
 
         AiNoteTriageResponse parsed = tryParseAiResponse(language, prioritizedCandidates, rawReply, now);
         return parsed != null ? parsed : buildDeterministicResponse(language, prioritizedCandidates, now);
-    }
-
-    private List<CandidateNote> collectCandidates(LocalDateTime now, String language) {
-        List<CandidateNote> candidates = new ArrayList<>();
-
-        List<KitchenOrderResponse> kitchenOrders = kitchenService.getKitchenOrders();
-        if (kitchenOrders != null) {
-            for (KitchenOrderResponse order : kitchenOrders) {
-                if (order == null || order.orderItems() == null) {
-                    continue;
-                }
-                String tableLabel = resolveOrderTableLabel(order, language);
-                for (KitchenOrderItemResponse item : order.orderItems()) {
-                    if (item == null
-                            || item.id() == null
-                            || (item.status() != OrderItemStatus.PENDING && item.status() != OrderItemStatus.COOKING)
-                            || item.notes() == null
-                            || item.notes().isBlank()) {
-                        continue;
-                    }
-                    String itemName = resolveOrderItemName(item);
-                    String rawNote = item.notes().trim();
-                    long waitMinutes = computeWaitMinutes(item.createdAt(), now);
-                    candidates.add(new CandidateNote(
-                            SOURCE_KITCHEN_ITEM,
-                            item.id(),
-                            tableLabel,
-                            itemName,
-                            rawNote,
-                            waitMinutes,
-                            NoteSafetyAnalyzer.analyze(rawNote)));
-                }
-            }
-        }
-
-        List<TableServiceRequest> openRequests = tableLookupService.findServiceRequestsByStatuses(
-                List.of(ServiceRequestStatus.PENDING, ServiceRequestStatus.CLAIMED), null, null);
-        if (openRequests != null) {
-            for (TableServiceRequest req : openRequests) {
-                if (req == null
-                        || req.getId() == null
-                        || req.getNote() == null
-                        || req.getNote().isBlank()) {
-                    continue;
-                }
-                String tableLabel = req.getTable() != null && req.getTable().getTableNumber() != null
-                        ? (isEnglish(language) ? "Table " : "Bàn ")
-                                + req.getTable().getTableNumber()
-                        : "-";
-                String rawNote = req.getNote().trim();
-                long waitMinutes = computeWaitMinutes(req.getCreatedAt(), now);
-                candidates.add(new CandidateNote(
-                        SOURCE_SERVICE_REQUEST,
-                        req.getId(),
-                        tableLabel,
-                        formatReasonLabel(req.getReason(), language),
-                        rawNote,
-                        waitMinutes,
-                        NoteSafetyAnalyzer.analyze(rawNote)));
-            }
-        }
-
-        return candidates;
     }
 
     private AiNoteTriageResponse tryParseAiResponse(
@@ -308,37 +239,6 @@ public class AiNoteTriageService {
                 alerts.stream().filter(a -> riskLevel.equals(a.riskLevel())).count();
     }
 
-    private String buildNotesContext(List<CandidateNote> candidates) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("ACTIVE_NOTES:\n");
-        for (CandidateNote c : candidates) {
-            NoteSafetyResult det = c.deterministic();
-            sb.append("- sourceType=")
-                    .append(c.sourceType())
-                    .append(" | sourceId=")
-                    .append(c.sourceId())
-                    .append(" | table=")
-                    .append(c.tableLabel())
-                    .append(" | item=")
-                    .append(c.itemName())
-                    .append(" | waitMin=")
-                    .append(c.waitMinutes())
-                    .append(" | deterministicRisk=")
-                    .append(det.riskLevel())
-                    .append(" | detectedAllergens=")
-                    .append(det.allergens())
-                    .append(" | detectedUrgency=")
-                    .append(det.urgencyFlags())
-                    .append(" | detectedDietary=")
-                    .append(det.dietaryFlags())
-                    .append(" | rawNote=\"")
-                    .append(c.rawNote().replace('"', '\''))
-                    .append('"')
-                    .append('\n');
-        }
-        return sb.toString();
-    }
-
     private static String buildFallbackSummary(String language, int criticalCount, int highCount, int totalCount) {
         if (isEnglish(language)) {
             return "Triaged %d active note(s): %d allergy/critical alert(s) and %d high-priority request(s)."
@@ -380,56 +280,6 @@ public class AiNoteTriageService {
                 : "Lưu ý phục vụ theo ghi chú khách: \"%s\".".formatted(truncate(rawNote, 80));
     }
 
-    private static String resolveOrderTableLabel(KitchenOrderResponse order, String language) {
-        if (order.orderType() == OrderType.TAKEAWAY
-                || order.table() == null
-                || order.table().tableNumber() == null) {
-            return isEnglish(language) ? "Takeaway" : "Mang về";
-        }
-        return (isEnglish(language) ? "Table " : "Bàn ") + order.table().tableNumber();
-    }
-
-    private static String resolveOrderItemName(KitchenOrderItemResponse item) {
-        if (item.menuItem() != null && item.menuItem().name() != null) {
-            return item.menuItem().name();
-        }
-        if (item.combo() != null && item.combo().name() != null) {
-            return item.combo().name();
-        }
-        return "-";
-    }
-
-    private static String formatReasonLabel(ServiceRequestReason reason, String language) {
-        if (reason == null) {
-            return isEnglish(language) ? "Service request" : "Yêu cầu phục vụ";
-        }
-        if (isEnglish(language)) {
-            return switch (reason) {
-                case WATER_ICE -> "Water / Ice";
-                case UTENSILS_NAPKINS -> "Utensils / Napkins";
-                case CLEAN_TABLE -> "Clean table";
-                case ORDER_ASSISTANCE -> "Order assistance";
-                case REQUEST_BILL -> "Request bill";
-                case OTHER -> "Other request";
-            };
-        }
-        return switch (reason) {
-            case WATER_ICE -> "Xin thêm nước / đá";
-            case UTENSILS_NAPKINS -> "Xin bát đũa / khăn giấy";
-            case CLEAN_TABLE -> "Dọn bàn";
-            case ORDER_ASSISTANCE -> "Hỗ trợ gọi món";
-            case REQUEST_BILL -> "Yêu cầu thanh toán";
-            case OTHER -> "Yêu cầu khác";
-        };
-    }
-
-    private static long computeWaitMinutes(LocalDateTime createdAt, LocalDateTime now) {
-        if (createdAt == null) {
-            return 0L;
-        }
-        return Math.max(0L, ChronoUnit.MINUTES.between(createdAt, now));
-    }
-
     private static List<String> readUppercaseTags(JsonNode node) {
         if (node == null || !node.isArray()) {
             return List.of();
@@ -442,20 +292,6 @@ public class AiNoteTriageService {
             }
         }
         return List.copyOf(tags);
-    }
-
-    private record CandidateNote(
-            String sourceType,
-            Long sourceId,
-            String tableLabel,
-            String itemName,
-            String rawNote,
-            long waitMinutes,
-            NoteSafetyResult deterministic) {
-
-        String key() {
-            return sourceType + ":" + sourceId;
-        }
     }
 
     private record AiTriagedPatch(String riskLevel, List<String> extraAllergens, String actionInstruction) {}
