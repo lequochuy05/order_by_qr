@@ -224,7 +224,7 @@ public class OrderSettlementService {
         if (hasUnfinishedItems) {
             // Early settlement / prepaid takeaway: keep order active in kitchen until all items finish.
             if (order.getStatus() == OrderStatus.AWAITING_PAYMENT) {
-                order.setStatus(OrderStatus.SERVING);
+                transitionTo(order, fromStatus, OrderStatus.SERVING);
             }
             Order savedOrder = orderRepository.save(order);
             orderAuditService.recordOrderStatus(
@@ -240,7 +240,7 @@ public class OrderSettlementService {
         }
 
         List<String> tableCodes = orderCacheInvalidationService.resolveTableCodes(order);
-        transitionToCompleted(order, fromStatus);
+        transitionTo(order, fromStatus, OrderStatus.COMPLETED);
 
         Order savedOrder = orderRepository.save(order);
 
@@ -341,14 +341,14 @@ public class OrderSettlementService {
         return value != null ? value : BigDecimal.ZERO;
     }
 
-    private void transitionToCompleted(Order order, OrderStatus fromStatus) {
+    private void transitionTo(Order order, OrderStatus fromStatus, OrderStatus targetStatus) {
         try {
-            orderStateFactory.validateTransition(fromStatus, OrderStatus.COMPLETED);
+            orderStateFactory.validateTransition(fromStatus, targetStatus);
         } catch (IllegalStateException e) {
             throw new BusinessException(ErrorCode.ORDER_INVALID_STATE, e.getMessage());
         }
 
-        OrderState state = orderStateFactory.getState(OrderStatus.COMPLETED);
+        OrderState state = orderStateFactory.getState(targetStatus);
         state.handleRequest(order);
     }
 }
