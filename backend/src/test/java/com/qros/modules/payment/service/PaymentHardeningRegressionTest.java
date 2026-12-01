@@ -265,4 +265,34 @@ class PaymentHardeningRegressionTest {
         assertThat(orphanTx.getStatus()).isEqualTo(PaymentTransactionStatus.EXPIRED);
         verify(voucherService).releaseReservedUsageByCode("ORPHAN10");
     }
+
+    @Test
+    void confirmWebhookDoesNotFallbackToPrimaryKeyLookupWhenGatewayOrderCodeMissing() {
+        PaymentTransactionRepository transactionRepository = mock(PaymentTransactionRepository.class);
+        OrderSettlementService orderSettlementService = mock(OrderSettlementService.class);
+        PaymentCompletionService completionService = mock(PaymentCompletionService.class);
+        UserLookupService userLookupService = mock(UserLookupService.class);
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        VoucherService voucherService = mock(VoucherService.class);
+
+        when(transactionRepository.findWithOrderByGatewayOrderCodeForUpdate(123L))
+                .thenReturn(Optional.empty());
+
+        PaymentPersistenceService persistenceService = new PaymentPersistenceService(
+                transactionRepository,
+                orderSettlementService,
+                completionService,
+                userLookupService,
+                settingsService,
+                voucherService);
+
+        assertThatThrownBy(() -> persistenceService.confirmWebhook(
+                        new PaymentWebhookResult(123L, BigDecimal.valueOf(3_000), "pl-ping", "{}")))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND));
+
+        verify(transactionRepository, never()).findWithOrderByIdForUpdate(123L);
+        verifyNoInteractions(completionService);
+    }
 }

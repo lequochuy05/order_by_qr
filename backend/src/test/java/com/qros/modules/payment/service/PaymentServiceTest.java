@@ -339,28 +339,19 @@ class PaymentServiceTest {
     }
 
     @Test
-    void confirmPaymentFromWebhookFallsBackToLegacyTransactionId() {
-        Order orderReference = Order.builder().id(1L).build();
-        Order lockedOrder = payableOrder();
-        PaymentTransaction lockedTransaction = PaymentTransaction.builder()
-                .id(99L)
-                .order(orderReference)
-                .amount(BigDecimal.valueOf(125_000))
-                .status(PaymentTransactionStatus.PENDING)
-                .paymentMethod(PaymentMethod.PAYOS)
-                .build();
-
+    void confirmPaymentFromWebhookRejectsUnknownGatewayOrderCodeWithoutPrimaryKeyFallback() {
         when(transactionRepository.findWithOrderByGatewayOrderCodeForUpdate(99L))
                 .thenReturn(Optional.empty());
-        when(transactionRepository.findWithOrderByIdForUpdate(99L)).thenReturn(Optional.of(lockedTransaction));
-        when(orderSettlementService.loadForPayment(1L)).thenReturn(lockedOrder);
 
-        paymentService.confirmPaymentFromWebhook(
-                new PaymentWebhookResult(99L, BigDecimal.valueOf(125_000), "payos-ref", "{}"));
+        assertThatThrownBy(() -> paymentService.confirmPaymentFromWebhook(
+                        new PaymentWebhookResult(99L, BigDecimal.valueOf(125_000), "payos-ref", "{}")))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND));
 
         verify(transactionRepository).findWithOrderByGatewayOrderCodeForUpdate(99L);
-        verify(transactionRepository).findWithOrderByIdForUpdate(99L);
-        verify(paymentCompletionService).completeSuccessfulTransaction(lockedTransaction);
+        verify(transactionRepository, never()).findWithOrderByIdForUpdate(99L);
+        verify(paymentCompletionService, never()).completeSuccessfulTransaction(any(PaymentTransaction.class));
     }
 
     private Order payableOrder() {

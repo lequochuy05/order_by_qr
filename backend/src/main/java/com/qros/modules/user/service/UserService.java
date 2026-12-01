@@ -110,7 +110,7 @@ public class UserService {
         }
         SubscriptionEntitlementPort port = entitlementPortProvider.getIfAvailable();
         if (port != null) {
-            port.assertUserLimitNotExceeded(userRepository.countByStatus(UserStatus.ACTIVE));
+            port.assertUserLimitNotExceeded(() -> userRepository.countByStatus(UserStatus.ACTIVE));
         }
     }
 
@@ -147,6 +147,10 @@ public class UserService {
         String phone = StringUtils.hasText(req.phone()) ? req.phone().trim() : null;
         UserRole nextRole = req.role() != null ? req.role() : u.getRole();
         UserStatus nextStatus = req.status() != null ? req.status() : u.getStatus();
+
+        if (u.getStatus() != UserStatus.ACTIVE && nextStatus == UserStatus.ACTIVE) {
+            assertUserPlanLimit();
+        }
 
         boolean removingActiveAdmin = isActiveAdmin(u) && !isActiveAdmin(nextRole, nextStatus);
         boolean removingActiveManager = isActiveManager(u) && !isActiveManager(nextRole, nextStatus);

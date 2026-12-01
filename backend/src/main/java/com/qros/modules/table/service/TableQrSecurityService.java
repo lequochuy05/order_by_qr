@@ -3,6 +3,7 @@ package com.qros.modules.table.service;
 import com.qros.shared.config.AppProperties;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.security.SecretValidator;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -34,7 +35,7 @@ public class TableQrSecurityService {
             throw new IllegalStateException(
                     "app.security.qr-secret (or app.qr.secret) must be configured using QR_SIGNING_SECRET");
         }
-        this.secret = configuredSecret.trim();
+        this.secret = SecretValidator.requireStrongHmacSecret("app.security.qr-secret", configuredSecret);
     }
 
     public String generateSignature(@NonNull String tableCode) {

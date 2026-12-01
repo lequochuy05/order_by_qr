@@ -194,6 +194,11 @@ public class OrderSettlementService {
                 order.getTableSession().getId(), tableCode, sessionToken);
     }
 
+    @Transactional(readOnly = true)
+    public Long requireSelfCheckoutSessionId(@NonNull String tableCode, @NonNull String sessionToken) {
+        return tableSessionService.requireSessionIdForTableToken(tableCode, sessionToken);
+    }
+
     @Transactional
     public Order settleAfterPayment(
             @NonNull Order order,

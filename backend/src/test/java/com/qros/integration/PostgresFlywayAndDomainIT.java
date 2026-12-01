@@ -23,11 +23,15 @@ import com.qros.modules.promotion.model.Voucher;
 import com.qros.modules.promotion.model.enums.VoucherType;
 import com.qros.modules.promotion.repository.VoucherRepository;
 import com.qros.modules.settings.service.SystemSettingsService;
+import com.qros.modules.user.dto.request.UpdateUserRequest;
 import com.qros.modules.user.model.User;
 import com.qros.modules.user.model.enums.UserRole;
 import com.qros.modules.user.model.enums.UserStatus;
 import com.qros.modules.user.repository.UserRepository;
+import com.qros.modules.user.service.UserService;
 import com.qros.shared.enums.PaymentMethod;
+import com.qros.shared.exception.BusinessException;
+import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.idempotency.IdempotencyRequestRepository;
 import com.qros.shared.time.AppTime;
 import com.redis.testcontainers.RedisContainer;
@@ -126,6 +130,9 @@ class PostgresFlywayAndDomainIT {
 
     @Autowired
     private SystemSettingsService systemSettingsService;
+
+    @Autowired
+    private UserService userService;
 
     @Test
     void flywayV1ToV126IndexesColumnWidthsAndCheckConstraintsAreEnforcedOnPostgres16() {
@@ -333,5 +340,85 @@ class PostgresFlywayAndDomainIT {
                 "SELECT request_hash FROM idempotency_requests WHERE namespace = 'ORDER_IT' AND request_key = 'idem-key-1'",
                 String.class);
         assertThat(storedHash).isEqualTo("hash-v2");
+    }
+
+    @Test
+    void concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock() throws Exception {
+        // Ensure FREE plan active and bring active user count to 4 (1 slot left under freeMaxUsers=5)
+        jdbcTemplate.update(
+                "UPDATE restaurant_subscriptions SET plan_tier = 'FREE', status = 'ACTIVE', expires_at = NULL WHERE id = 1");
+        long existingActive = userRepository.countByStatus(UserStatus.ACTIVE);
+        for (long i = existingActive; i < 4; i++) {
+            userRepository.saveAndFlush(User.builder()
+                    .email("quota-active-" + i + "-" + System.nanoTime() + "@qros.test")
+                    .password("$2a$10$abcdefghijklmnopqrstuv1234567890123456789012345678901")
+                    .fullName("Quota Active " + i)
+                    .role(UserRole.STAFF)
+                    .status(UserStatus.ACTIVE)
+                    .build());
+        }
+        User inactiveA = userRepository.saveAndFlush(User.builder()
+                .email("quota-inactive-a-" + System.nanoTime() + "@qros.test")
+                .password("$2a$10$abcdefghijklmnopqrstuv1234567890123456789012345678901")
+                .fullName("Inactive A")
+                .role(UserRole.STAFF)
+                .status(UserStatus.INACTIVE)
+                .build());
+        User inactiveB = userRepository.saveAndFlush(User.builder()
+                .email("quota-inactive-b-" + System.nanoTime() + "@qros.test")
+                .password("$2a$10$abcdefghijklmnopqrstuv1234567890123456789012345678901")
+                .fullName("Inactive B")
+                .role(UserRole.STAFF)
+                .status(UserStatus.INACTIVE)
+                .build());
+
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(2);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            java.util.concurrent.Future<String> resA = pool.submit(() -> {
+                ready.countDown();
+                start.await();
+                try {
+                    userService.update(
+                            inactiveA.getId(),
+                            new UpdateUserRequest(
+                                    inactiveA.getFullName(),
+                                    inactiveA.getEmail(),
+                                    null,
+                                    UserRole.STAFF,
+                                    UserStatus.ACTIVE));
+                    return "OK";
+                } catch (BusinessException ex) {
+                    return ex.getErrorCode().name();
+                }
+            });
+            java.util.concurrent.Future<String> resB = pool.submit(() -> {
+                ready.countDown();
+                start.await();
+                try {
+                    userService.update(
+                            inactiveB.getId(),
+                            new UpdateUserRequest(
+                                    inactiveB.getFullName(),
+                                    inactiveB.getEmail(),
+                                    null,
+                                    UserRole.STAFF,
+                                    UserStatus.ACTIVE));
+                    return "OK";
+                } catch (BusinessException ex) {
+                    return ex.getErrorCode().name();
+                }
+            });
+
+            ready.await();
+            start.countDown();
+
+            List<String> outcomes = List.of(resA.get(), resB.get());
+            assertThat(outcomes).containsExactlyInAnyOrder("OK", ErrorCode.PLAN_LIMIT_EXCEEDED.name());
+            assertThat(userRepository.countByStatus(UserStatus.ACTIVE)).isEqualTo(5L);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }

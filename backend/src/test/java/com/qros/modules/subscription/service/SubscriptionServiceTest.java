@@ -282,4 +282,46 @@ class SubscriptionServiceTest {
         assertThat(response.proActive()).isFalse();
         assertThat(response.enabledFeatures()).isEmpty();
     }
+
+    @Test
+    void nonPositiveSubscriptionPriceFailsFastInsteadOfFallingBackToDemoPrice() {
+        properties.setMonthlyPriceVnd(BigDecimal.ZERO);
+
+        assertThatThrownBy(() -> service.getAvailablePlans())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("positive amount");
+    }
+
+    @Test
+    void lockedPlanLimitChecksAcquireSubscriptionRowLockBeforeCountingResources() {
+        RestaurantSubscription freeSub = RestaurantSubscription.builder()
+                .id(1L)
+                .planTier(PlanTier.FREE)
+                .status(SubscriptionStatus.ACTIVE)
+                .trialUsed(false)
+                .build();
+        when(subscriptionRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(freeSub));
+
+        java.util.function.LongSupplier userCounter = mock(java.util.function.LongSupplier.class);
+        when(userCounter.getAsLong()).thenReturn(5L);
+
+        assertThatThrownBy(() -> service.assertUserLimitNotExceeded(userCounter))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PLAN_LIMIT_EXCEEDED));
+
+        java.util.function.LongSupplier tableCounter = mock(java.util.function.LongSupplier.class);
+        when(tableCounter.getAsLong()).thenReturn(10L);
+
+        assertThatThrownBy(() -> service.assertTableLimitNotExceeded(tableCounter))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PLAN_LIMIT_EXCEEDED));
+
+        org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(subscriptionRepository, userCounter, tableCounter);
+        inOrder.verify(subscriptionRepository).findByIdForUpdate(1L);
+        inOrder.verify(userCounter).getAsLong();
+        inOrder.verify(subscriptionRepository).findByIdForUpdate(1L);
+        inOrder.verify(tableCounter).getAsLong();
+    }
 }

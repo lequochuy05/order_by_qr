@@ -1,5 +1,6 @@
 package com.qros.core.config;
 
+import com.qros.shared.constants.ApiRoutes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;
@@ -14,6 +15,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
-        registry.addInterceptor(subscriptionFeatureInterceptor).addPathPatterns("/api/v1/**");
+        registry.addInterceptor(subscriptionFeatureInterceptor).addPathPatterns(ApiRoutes.PREFIX + "/**");
     }
 }

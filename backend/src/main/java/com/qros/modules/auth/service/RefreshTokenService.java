@@ -18,8 +18,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RefreshTokenService {
@@ -68,17 +70,25 @@ public class RefreshTokenService {
         String jti = Objects.toString(jwtService.extractJti(refreshToken), "");
         String familyId = extractFamilyId(refreshToken);
 
-        boolean consumed;
-        if (familyId != null) {
-            consumed = !jti.isBlank()
-                    && refreshTokenStore.consumeSessionAtomically(
-                            userSessionsIndexKey(userId), sessionKey(userId, familyId), jti);
+        RefreshTokenStore.ConsumeResult consumeResult;
+        if (jti.isBlank()) {
+            consumeResult = RefreshTokenStore.ConsumeResult.NOT_FOUND;
+        } else if (familyId != null) {
+            consumeResult = refreshTokenStore.consumeSessionOrRevokeOnReuse(
+                    userSessionsIndexKey(userId), sessionKey(userId, familyId), jti);
         } else {
             // Backward compatibility for legacy single-slot tokens issued before multi-device support.
-            consumed = !jti.isBlank() && refreshTokenStore.consumeAtomically(legacyKey(userId), jti);
+            consumeResult = refreshTokenStore.consumeOrRevokeOnReuse(legacyKey(userId), jti);
         }
 
-        if (!consumed) {
+        if (consumeResult == RefreshTokenStore.ConsumeResult.REUSED) {
+            log.warn(
+                    "Detected refresh token reuse for userId={} familyId={}; revoked session family",
+                    userId,
+                    familyId != null ? familyId : "legacy");
+            throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN, "Refresh token has expired or was revoked");
+        }
+        if (consumeResult != RefreshTokenStore.ConsumeResult.CONSUMED) {
             throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN, "Refresh token has expired or was revoked");
         }
 

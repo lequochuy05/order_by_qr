@@ -296,6 +296,22 @@ public class TableSessionService {
     }
 
     @Transactional(readOnly = true)
+    public Long requireSessionIdForTableToken(@NonNull String tableCode, @NonNull String sessionToken) {
+        if (sessionToken.isBlank() || tableCode.isBlank()) {
+            throw new BusinessException(ErrorCode.TABLE_SESSION_INVALID);
+        }
+        String tokenHash = TableSessionTokenSupport.hashToken(sessionToken);
+        TableSessionToken token = tokenRepository
+                .findFirstByTokenHash(tokenHash)
+                .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_SESSION_INVALID));
+        Long sessionId = token.getSession() != null ? token.getSession().getId() : null;
+        if (sessionId == null || !membershipRepository.existsAnyBySessionIdAndTableCode(sessionId, tableCode)) {
+            throw new BusinessException(ErrorCode.TABLE_SESSION_INVALID);
+        }
+        return sessionId;
+    }
+
+    @Transactional(readOnly = true)
     public TableSession requireOpenSessionForRead(@NonNull String tableCode, @NonNull String sessionToken) {
         TableSession session = requireSessionForRead(tableCode, sessionToken);
         validateOpenSession(session);

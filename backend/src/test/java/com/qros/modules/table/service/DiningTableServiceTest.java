@@ -125,6 +125,51 @@ class DiningTableServiceTest {
         verify(tableQrService, never()).generate(org.mockito.ArgumentMatchers.anyString());
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateStatusEnforcesPlanLimitWhenReactivatingInactiveTable() {
+        com.qros.shared.subscription.SubscriptionEntitlementPort entitlementPort =
+                mock(com.qros.shared.subscription.SubscriptionEntitlementPort.class);
+        org.springframework.beans.factory.ObjectProvider<com.qros.shared.subscription.SubscriptionEntitlementPort>
+                provider = mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(entitlementPort);
+
+        DiningTableService quotaAwareService = new DiningTableService(
+                tableRepository,
+                mock(TableCodeGenerator.class),
+                tableQrService,
+                mock(DiningTableMapper.class),
+                mock(ApplicationEventPublisher.class),
+                mock(TransactionSideEffectService.class),
+                sessionRepository,
+                mock(TableSessionTableRepository.class),
+                activeOrderChecker,
+                com.qros.shared.transaction.TransactionExecutor.direct(),
+                provider);
+
+        DiningTable inactiveTable = table(TableStatus.INACTIVE);
+        when(tableRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(inactiveTable));
+        when(tableRepository.countByStatusNot(TableStatus.INACTIVE)).thenReturn(10L);
+        org.mockito.Mockito.doAnswer(invocation -> {
+                    java.util.function.LongSupplier counter = invocation.getArgument(0);
+                    if (counter.getAsLong() >= 10L) {
+                        throw new BusinessException(ErrorCode.PLAN_LIMIT_EXCEEDED);
+                    }
+                    return null;
+                })
+                .when(entitlementPort)
+                .assertTableLimitNotExceeded(org.mockito.ArgumentMatchers.any(java.util.function.LongSupplier.class));
+
+        assertThatThrownBy(
+                        () -> quotaAwareService.updateStatus(5L, new UpdateTableStatusRequest(TableStatus.AVAILABLE)))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> org.assertj.core.api.Assertions.assertThat(ex.getErrorCode())
+                                .isEqualTo(ErrorCode.PLAN_LIMIT_EXCEEDED));
+
+        verify(tableRepository, never()).save(inactiveTable);
+    }
+
     private DiningTable table(TableStatus status) {
         return DiningTable.builder()
                 .id(5L)

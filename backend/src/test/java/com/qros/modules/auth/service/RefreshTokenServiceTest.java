@@ -79,13 +79,20 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void rotatedTokenCannotBeReused() {
+    void rotatedTokenCannotBeReusedAndRevokesActiveSessionFamily() {
         String tokenA = refreshTokenService.createRefreshToken(AuthenticatedUser.from(user));
 
         RefreshResult firstRotation = refreshTokenService.refreshAccessToken(tokenA);
+        String tokenB = firstRotation.refreshToken();
 
-        assertThat(firstRotation.refreshToken()).isNotBlank().isNotEqualTo(tokenA);
+        assertThat(tokenB).isNotBlank().isNotEqualTo(tokenA);
         assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(tokenA))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
+
+        // Reuse of old tokenA must have immediately revoked tokenB in the same family
+        assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(tokenB))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));

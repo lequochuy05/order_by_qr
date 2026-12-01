@@ -25,6 +25,10 @@ import vn.payos.model.webhooks.WebhookData;
 @RequiredArgsConstructor
 public class PayosGateway implements PaymentGateway {
 
+    private static final long PAYOS_DASHBOARD_TEST_ORDER_CODE = 123L;
+    private static final String PAYOS_DASHBOARD_TEST_PAYMENT_LINK_ID = "124c33293c43417ab7879e14c8d9eb18";
+    private static final String PAYOS_DASHBOARD_TEST_REFERENCE = "TF230204212323";
+
     private final PayOS payOS;
     private final AppProperties appProperties;
 
@@ -125,24 +129,59 @@ public class PayosGateway implements PaymentGateway {
     }
 
     public PaymentWebhookResult verifyWebhook(Webhook webhook) {
+        if (webhook == null) {
+            throw new BusinessException(ErrorCode.PAYMENT_WEBHOOK_INVALID, "Invalid PayOS webhook payload");
+        }
         try {
-            if ("00".equals(webhook.getCode())
-                    && webhook.getData() != null
-                    && webhook.getData().getOrderCode() != null
-                    && webhook.getData().getOrderCode() == 0) {
+            WebhookData data = payOS.webhooks().verify(webhook);
+            boolean isSuccessful = Boolean.TRUE.equals(webhook.getSuccess())
+                    && "00".equals(webhook.getCode())
+                    && data != null
+                    && "00".equals(data.getCode());
+            if (!isSuccessful) {
+                log.info(
+                        "Ignoring non-success PayOS webhook: success={}, code={}, dataCode={}, orderCode={}",
+                        webhook.getSuccess(),
+                        webhook.getCode(),
+                        data != null ? data.getCode() : null,
+                        data != null ? data.getOrderCode() : null);
                 return null;
             }
-
-            WebhookData data = payOS.webhooks().verify(webhook);
+            if (isPayosTestWebhook(data)) {
+                log.info("Ignoring PayOS test ping webhook: orderCode={}", data.getOrderCode());
+                return null;
+            }
+            if (data.getAmount() == null || data.getAmount() < 0L) {
+                throw new BusinessException(ErrorCode.PAYMENT_WEBHOOK_INVALID, "Invalid PayOS webhook amount");
+            }
 
             return new PaymentWebhookResult(
                     data.getOrderCode(),
                     BigDecimal.valueOf(data.getAmount()),
                     data.getPaymentLinkId(),
                     providerPayload("PAYOS", "WEBHOOK_PAID", data.getPaymentLinkId()));
+        } catch (BusinessException e) {
+            throw e;
         } catch (Exception e) {
             throw new BusinessException(ErrorCode.PAYMENT_WEBHOOK_INVALID, "Invalid PayOS webhook signature", e);
         }
+    }
+
+    private boolean isPayosTestWebhook(WebhookData data) {
+        Long orderCode = data.getOrderCode();
+        if (orderCode == null || orderCode <= 0L) {
+            return true;
+        }
+        if (orderCode == PAYOS_DASHBOARD_TEST_ORDER_CODE) {
+            String paymentLinkId = data.getPaymentLinkId();
+            String description = data.getDescription();
+            String reference = data.getReference();
+            return PAYOS_DASHBOARD_TEST_PAYMENT_LINK_ID.equals(paymentLinkId)
+                    || PAYOS_DASHBOARD_TEST_REFERENCE.equals(reference)
+                    || "VQRIO123".equalsIgnoreCase(description)
+                    || "Ma giao dich thu nghiem".equalsIgnoreCase(description);
+        }
+        return false;
     }
 
     private String providerPayload(String provider, String event, String reference) {

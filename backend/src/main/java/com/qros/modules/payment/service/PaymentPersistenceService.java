@@ -411,7 +411,7 @@ public class PaymentPersistenceService {
     private PaymentTransaction lockTransactionByGatewayOrderCode(Long gatewayOrderCode) {
         return transactionRepository
                 .findWithOrderByGatewayOrderCodeForUpdate(gatewayOrderCode)
-                .orElseGet(() -> lockTransaction(gatewayOrderCode));
+                .orElseThrow(() -> new BusinessException(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND));
     }
 
     private void lockTransactionOrder(PaymentTransaction transaction) {

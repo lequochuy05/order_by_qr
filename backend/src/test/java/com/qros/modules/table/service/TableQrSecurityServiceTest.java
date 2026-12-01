@@ -31,7 +31,7 @@ class TableQrSecurityServiceTest {
     @Test
     void signsAndValidatesTableCodesWithTheConfiguredSecret() {
         AppProperties properties = new AppProperties();
-        properties.getSecurity().setQrSecret("test-qr-signing-secret");
+        properties.getSecurity().setQrSecret("test-qr-signing-secret-0123456789");
         TableQrSecurityService service = new TableQrSecurityService(properties);
 
         String signature = service.generateSignature("T-01");
@@ -40,6 +40,21 @@ class TableQrSecurityServiceTest {
         assertThat(service.isSignatureValid("T-01", signature)).isTrue();
         assertThat(service.isSignatureValid("T-02", signature)).isFalse();
         assertThatThrownBy(() -> service.validateSignature("T-01", "invalid")).isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void rejectsShortOrPlaceholderQrSigningSecrets() {
+        AppProperties shortProps = new AppProperties();
+        shortProps.getSecurity().setQrSecret("short-qr-secret");
+        assertThatThrownBy(() -> new TableQrSecurityService(shortProps))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("at least 32 bytes");
+
+        AppProperties placeholderProps = new AppProperties();
+        placeholderProps.getSecurity().setQrSecret("replace-with-separate-64-char-hex-secret-for-qr-signing");
+        assertThatThrownBy(() -> new TableQrSecurityService(placeholderProps))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("placeholder");
     }
 
     @Test

@@ -108,6 +108,8 @@ public class AppProperties {
         private String defaultAdminEmail;
         private String defaultAdminPassword;
         private boolean trustProxyHeaders;
+        private boolean trustCloudflareHeader;
+        private int trustedProxyHops;
         private String qrSecret;
 
         public boolean isEnableDefaultAdmin() {
@@ -140,6 +142,22 @@ public class AppProperties {
 
         public void setTrustProxyHeaders(boolean trustProxyHeaders) {
             this.trustProxyHeaders = trustProxyHeaders;
+        }
+
+        public boolean isTrustCloudflareHeader() {
+            return trustCloudflareHeader;
+        }
+
+        public void setTrustCloudflareHeader(boolean trustCloudflareHeader) {
+            this.trustCloudflareHeader = trustCloudflareHeader;
+        }
+
+        public int getTrustedProxyHops() {
+            return trustedProxyHops;
+        }
+
+        public void setTrustedProxyHops(int trustedProxyHops) {
+            this.trustedProxyHops = trustedProxyHops;
         }
 
         public String getQrSecret() {

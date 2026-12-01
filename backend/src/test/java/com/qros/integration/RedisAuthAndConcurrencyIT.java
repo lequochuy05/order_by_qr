@@ -92,17 +92,20 @@ class RedisAuthAndConcurrencyIT {
         String deviceAToken2 = deviceARotated.refreshToken();
         assertThat(deviceAToken2).isNotBlank().isNotEqualTo(deviceAToken1);
 
-        // Device B is completely unaffected by Device A's rotation
-        RefreshResult deviceBRotated = refreshTokenService.refreshAccessToken(deviceBToken1);
-        String deviceBToken2 = deviceBRotated.refreshToken();
-        assertThat(deviceBToken2).isNotBlank().isNotEqualTo(deviceBToken1);
-
-        // Revoking Device A does NOT kick out Device B
-        refreshTokenService.revokeRefreshToken(deviceAToken2);
+        // Replaying old Device A token revokes Device A's active family (deviceAToken2), while Device B stays intact
+        assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(deviceAToken1))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
         assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(deviceAToken2))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
+
+        // Device B is completely unaffected by Device A's rotation or family revocation
+        RefreshResult deviceBRotated = refreshTokenService.refreshAccessToken(deviceBToken1);
+        String deviceBToken2 = deviceBRotated.refreshToken();
+        assertThat(deviceBToken2).isNotBlank().isNotEqualTo(deviceBToken1);
 
         RefreshResult deviceBRotatedAgain = refreshTokenService.refreshAccessToken(deviceBToken2);
         String deviceBToken3 = deviceBRotatedAgain.refreshToken();
@@ -130,7 +133,11 @@ class RedisAuthAndConcurrencyIT {
 
         String ticket = admin2faService.initiate2fa(admin);
 
-        // Immediate resend is atomically blocked by cooldown lock
+        // Immediate re-login or resend is atomically blocked by email-scoped cooldown lock
+        assertThatThrownBy(() -> admin2faService.initiate2fa(admin))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.COOLDOWN_2FA));
         assertThatThrownBy(() -> admin2faService.resend2fa(ticket))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
@@ -144,8 +151,8 @@ class RedisAuthAndConcurrencyIT {
         assertThat(redisTemplate.opsForHash().get("qros:2fa:ticket:" + ticket, "attempts"))
                 .isEqualTo("1");
 
-        // Expire cooldown, then resend -> preserves attempts = 1 while updating otpHash and resends = 1
-        redisTemplate.delete("qros:2fa:cooldown:" + ticket);
+        // Expire email cooldown, then resend -> preserves attempts = 1 while updating otpHash and resends = 1
+        redisTemplate.delete(Admin2faService.cooldownKeyForEmail("admin-it@qros.vn"));
         admin2faService.resend2fa(ticket);
 
         assertThat(redisTemplate.opsForHash().get("qros:2fa:ticket:" + ticket, "attempts"))
@@ -161,6 +168,13 @@ class RedisAuthAndConcurrencyIT {
         // Verifying with latest OTP succeeds and consumes ticket atomically
         assertThat(admin2faService.verify2fa(ticket, latestOtp)).isEqualTo("admin-it@qros.vn");
         assertThat(redisTemplate.hasKey("qros:2fa:ticket:" + ticket)).isFalse();
+
+        // Issuing a second login ticket after cooldown revokes the earlier ticket
+        String ticketA = admin2faService.initiate2fa(admin);
+        redisTemplate.delete(Admin2faService.cooldownKeyForEmail("admin-it@qros.vn"));
+        String ticketB = admin2faService.initiate2fa(admin);
+        assertThat(redisTemplate.hasKey("qros:2fa:ticket:" + ticketA)).isFalse();
+        assertThat(redisTemplate.hasKey("qros:2fa:ticket:" + ticketB)).isTrue();
     }
 
     @Test

@@ -54,22 +54,26 @@ public class StaffOrderController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
     public ApiResponse<Page<OrderResponse>> getAllOrders(
             @PageableDefault(size = 15, sort = "createdAt", direction = Direction.DESC) @NonNull Pageable pageable) {
         return ApiResponse.success(orderService.getAllOrders(pageable));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
     public ApiResponse<OrderResponse> getOrderById(@PathVariable @NonNull Long id) {
         return ApiResponse.success(orderService.getOrderById(id));
     }
 
     @GetMapping("/active")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<List<OrderResponse>> getActiveOrders() {
         return ApiResponse.success(orderService.getActiveOrders());
     }
 
     @GetMapping("/active-takeaway")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<List<OrderResponse>> getActiveTakeawayOrders() {
         return ApiResponse.success(orderService.getActiveTakeawayOrders());
     }

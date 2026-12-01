@@ -65,7 +65,10 @@ public final class SecurityRoutes {
     };
 
     public static final String[] CASHIER_ORDER_HISTORY_GET = {
-        ApiRoutes.ANALYTICS + "/orders/history", ApiRoutes.ANALYTICS + "/orders/summary"
+        ApiRoutes.ANALYTICS + "/orders/history",
+        ApiRoutes.ANALYTICS + "/orders/summary",
+        ApiRoutes.ORDERS,
+        ApiRoutes.ORDERS + "/{id:\\d+}"
     };
 
     public static final String[] ANALYTICS_GET = {ApiRoutes.ANALYTICS + "/**", ApiRoutes.FORECAST + "/**"};
@@ -80,14 +83,13 @@ public final class SecurityRoutes {
     };
 
     public static final String[] OPERATION_GET = {
-        ApiRoutes.ORDERS,
-        ApiRoutes.ORDERS + "/*",
+        ApiRoutes.ORDERS + "/active",
+        ApiRoutes.ORDERS + "/active-takeaway",
         ApiRoutes.ORDERS + "/table-board",
         ApiRoutes.ORDERS + "/table/*/current",
         ApiRoutes.ORDERS + "/table/*/preview",
         ApiRoutes.TABLES,
-        ApiRoutes.TABLES + "/**",
-        ApiRoutes.ORDERS + "/active"
+        ApiRoutes.TABLES + "/**"
     };
 
     public static final String[] INVENTORY_READ_GET = {ApiRoutes.INVENTORY + "/**"};

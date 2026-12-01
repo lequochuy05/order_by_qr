@@ -3,6 +3,8 @@ package com.qros.shared.ratelimit;
 import com.qros.shared.config.AppProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.InetAddress;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -22,13 +24,16 @@ public class ClientAddressResolver {
         String remoteAddr = normalizeValidIp(request.getRemoteAddr());
         if (appProperties.getSecurity().isTrustProxyHeaders()
                 && (remoteAddr == null || isInternalProxyAddress(remoteAddr))) {
-            String cfConnectingIp = normalizeValidIp(request.getHeader("CF-Connecting-IP"));
-            if (cfConnectingIp != null) {
-                return cfConnectingIp;
+            if (appProperties.getSecurity().isTrustCloudflareHeader()) {
+                String cfConnectingIp = normalizeValidIp(request.getHeader("CF-Connecting-IP"));
+                if (cfConnectingIp != null) {
+                    return cfConnectingIp;
+                }
             }
 
             String forwardedFor = request.getHeader("X-Forwarded-For");
-            String forwardedAddress = resolveTrustedForwardedAddress(forwardedFor);
+            String forwardedAddress = resolveTrustedForwardedAddress(
+                    forwardedFor, appProperties.getSecurity().getTrustedProxyHops());
             if (forwardedAddress != null) {
                 return forwardedAddress;
             }
@@ -45,14 +50,16 @@ public class ClientAddressResolver {
     /**
      * Traverses X-Forwarded-For from right to left so client-supplied spoofed prefixes
      * on the left are ignored when reverse proxies append the connecting client IP.
-     * Skips internal/private proxy hops and returns the rightmost public IP (or the
-     * rightmost valid private IP if all hops are private).
+     * Skips internal/private proxy hops and optionally skips {@code trustedProxyHops}
+     * rightmost public reverse proxies (e.g. Vercel -> Render) before returning the
+     * connecting client IP.
      */
-    private String resolveTrustedForwardedAddress(String forwardedFor) {
+    private String resolveTrustedForwardedAddress(String forwardedFor, int trustedProxyHops) {
         if (!StringUtils.hasText(forwardedFor)) {
             return null;
         }
         String[] parts = forwardedFor.split(",");
+        List<String> publicIpsRightToLeft = new ArrayList<>();
         String fallbackPrivateIp = null;
 
         for (int i = parts.length - 1; i >= 0; i--) {
@@ -61,13 +68,17 @@ public class ClientAddressResolver {
                 continue;
             }
             if (!isInternalProxyAddress(ip)) {
-                return ip;
-            }
-            if (fallbackPrivateIp == null) {
+                publicIpsRightToLeft.add(ip);
+            } else if (fallbackPrivateIp == null) {
                 fallbackPrivateIp = ip;
             }
         }
-        return fallbackPrivateIp;
+        if (publicIpsRightToLeft.isEmpty()) {
+            return fallbackPrivateIp;
+        }
+        int hopsToSkip = Math.max(0, trustedProxyHops);
+        int targetIndex = Math.min(hopsToSkip, publicIpsRightToLeft.size() - 1);
+        return publicIpsRightToLeft.get(targetIndex);
     }
 
     private String normalizeValidIp(String rawCandidate) {

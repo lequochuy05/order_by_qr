@@ -194,6 +194,35 @@ class RbacHardeningSecurityTest {
         verify(tableSessionService).closeEmptySession(eq(100L), eq("staff@qros.vn"));
     }
 
+    @Test
+    void orderHistoryAndOrderByIdRestrictToManagerAndCashierWhileActiveRoutesRemainAccessibleToStaffAndChef()
+            throws Exception {
+        for (String deniedRole : java.util.List.of("STAFF", "CHEF")) {
+            mockMvc.perform(get(ApiRoutes.ORDERS).with(user("u@qros.vn").roles(deniedRole)))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(get(ApiRoutes.ORDERS + "/123")
+                            .with(user("u@qros.vn").roles(deniedRole)))
+                    .andExpect(status().isForbidden());
+        }
+
+        for (String allowedRole : java.util.List.of("CASHIER", "MANAGER", "ADMIN")) {
+            mockMvc.perform(get(ApiRoutes.ORDERS).with(user("c@qros.vn").roles(allowedRole)))
+                    .andExpect(status().isOk());
+            mockMvc.perform(get(ApiRoutes.ORDERS + "/123")
+                            .with(user("c@qros.vn").roles(allowedRole)))
+                    .andExpect(status().isOk());
+        }
+
+        for (String operationalRole : java.util.List.of("STAFF", "CHEF", "CASHIER", "MANAGER", "ADMIN")) {
+            mockMvc.perform(get(ApiRoutes.ORDERS + "/active")
+                            .with(user("op@qros.vn").roles(operationalRole)))
+                    .andExpect(status().isOk());
+            mockMvc.perform(get(ApiRoutes.ORDERS + "/active-takeaway")
+                            .with(user("op@qros.vn").roles(operationalRole)))
+                    .andExpect(status().isOk());
+        }
+    }
+
     @TestConfiguration
     @EnableConfigurationProperties({AppProperties.class, RateLimitProperties.class})
     static class PropertiesConfiguration {}

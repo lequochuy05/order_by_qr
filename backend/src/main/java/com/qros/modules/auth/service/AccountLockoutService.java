@@ -1,12 +1,16 @@
 package com.qros.modules.auth.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.qros.modules.auth.config.AuthLockoutProperties;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -21,6 +25,7 @@ public class AccountLockoutService {
 
     private static final String LOCKOUT_ATTEMPTS_PREFIX = "auth:lockout:failed:";
     private static final String LOCKOUT_LOCKED_PREFIX = "auth:lockout:locked:";
+    private static final long LOCAL_FALLBACK_MAX_ENTRIES = 50_000L;
 
     private static final DefaultRedisScript<Long> RECORD_FAILED_SCRIPT = new DefaultRedisScript<>("""
             local current = redis.call('INCR', KEYS[1])
@@ -36,6 +41,14 @@ public class AccountLockoutService {
 
     private final StringRedisTemplate redisTemplate;
     private final AuthLockoutProperties properties;
+    private final Cache<String, LocalAttemptWindow> localFailedAttempts = Caffeine.newBuilder()
+            .maximumSize(LOCAL_FALLBACK_MAX_ENTRIES)
+            .expireAfterWrite(Duration.ofHours(2))
+            .build();
+    private final Cache<String, Long> localLockedUntil = Caffeine.newBuilder()
+            .maximumSize(LOCAL_FALLBACK_MAX_ENTRIES)
+            .expireAfterWrite(Duration.ofHours(2))
+            .build();
 
     /**
      * Checks if the account associated with the given email is currently locked.
@@ -45,17 +58,13 @@ public class AccountLockoutService {
      */
     public void checkLocked(@NonNull String email) {
         String hash = digest(normalize(email));
+        checkLocalLock(hash);
         String lockedKey = LOCKOUT_LOCKED_PREFIX + hash;
 
         try {
             Long remainingSeconds = redisTemplate.getExpire(lockedKey, TimeUnit.SECONDS);
             if (remainingSeconds != null && remainingSeconds > 0) {
-                long remainingMinutes = Math.max(1, (remainingSeconds + 59) / 60);
-                throw new BusinessException(
-                        ErrorCode.ACCOUNT_LOCKED,
-                        "Account is temporarily locked due to exceeding " + properties.getMaxFailedAttempts()
-                                + " failed attempts. Please try again after " + remainingMinutes + " minute(s).",
-                        Map.of("retryAfterSeconds", remainingSeconds));
+                throwLocked(remainingSeconds);
             }
         } catch (BusinessException ex) {
             throw ex;
@@ -67,6 +76,7 @@ public class AccountLockoutService {
     /**
      * Records a failed password attempt for the account.
      * If failed attempts reach the threshold, locks the account and throws ACCOUNT_LOCKED.
+     * Falls back to a bounded local Caffeine cache when Redis is unavailable.
      *
      * @param email The account email
      */
@@ -86,17 +96,16 @@ public class AccountLockoutService {
                     Integer.toString(maxAttempts));
 
             if (currentAttempts != null && currentAttempts >= maxAttempts) {
-                long remainingMinutes = Math.max(1, (durationSeconds + 59) / 60);
-                throw new BusinessException(
-                        ErrorCode.ACCOUNT_LOCKED,
-                        "Account has been temporarily locked for " + remainingMinutes + " minute(s) due to "
-                                + maxAttempts + " consecutive failed attempts.",
-                        Map.of("retryAfterSeconds", durationSeconds));
+                throwThresholdLocked(maxAttempts, durationSeconds);
             }
         } catch (BusinessException ex) {
             throw ex;
         } catch (RuntimeException ex) {
-            log.warn("Redis unavailable during recording failed attempt for email hash={}: {}", hash, ex.getMessage());
+            log.warn(
+                    "Redis unavailable during recording failed attempt for email hash={}; using local fallback: {}",
+                    hash,
+                    ex.getMessage());
+            recordLocalFailedAttempt(hash, maxAttempts, durationSeconds);
         }
     }
 
@@ -116,6 +125,8 @@ public class AccountLockoutService {
      */
     public void unlock(@NonNull String email) {
         String hash = digest(normalize(email));
+        localFailedAttempts.invalidate(hash);
+        localLockedUntil.invalidate(hash);
         String attemptsKey = LOCKOUT_ATTEMPTS_PREFIX + hash;
         String lockedKey = LOCKOUT_LOCKED_PREFIX + hash;
 
@@ -126,6 +137,55 @@ public class AccountLockoutService {
         }
     }
 
+    private void checkLocalLock(String hash) {
+        Long lockedUntilMs = localLockedUntil.getIfPresent(hash);
+        if (lockedUntilMs == null) {
+            return;
+        }
+        long remainingMs = lockedUntilMs - System.currentTimeMillis();
+        if (remainingMs > 0) {
+            long remainingSeconds = Math.max(1L, (remainingMs + 999L) / 1000L);
+            throwLocked(remainingSeconds);
+        }
+        localLockedUntil.invalidate(hash);
+    }
+
+    private void recordLocalFailedAttempt(String hash, int maxAttempts, long durationSeconds) {
+        long nowMs = System.currentTimeMillis();
+        long durationMs = Math.max(1L, durationSeconds) * 1000L;
+        LocalAttemptWindow window = localFailedAttempts.asMap().compute(hash, (key, existing) -> {
+            if (existing == null || existing.expiresAtMs() <= nowMs) {
+                return new LocalAttemptWindow(new AtomicInteger(1), nowMs + durationMs);
+            }
+            existing.attempts().incrementAndGet();
+            return existing;
+        });
+
+        if (window != null && window.attempts().get() >= maxAttempts) {
+            localLockedUntil.put(hash, nowMs + durationMs);
+            localFailedAttempts.invalidate(hash);
+            throwThresholdLocked(maxAttempts, durationSeconds);
+        }
+    }
+
+    private void throwLocked(long remainingSeconds) {
+        long remainingMinutes = Math.max(1, (remainingSeconds + 59) / 60);
+        throw new BusinessException(
+                ErrorCode.ACCOUNT_LOCKED,
+                "Account is temporarily locked due to exceeding " + properties.getMaxFailedAttempts()
+                        + " failed attempts. Please try again after " + remainingMinutes + " minute(s).",
+                Map.of("retryAfterSeconds", remainingSeconds));
+    }
+
+    private void throwThresholdLocked(int maxAttempts, long durationSeconds) {
+        long remainingMinutes = Math.max(1, (durationSeconds + 59) / 60);
+        throw new BusinessException(
+                ErrorCode.ACCOUNT_LOCKED,
+                "Account has been temporarily locked for " + remainingMinutes + " minute(s) due to " + maxAttempts
+                        + " consecutive failed attempts.",
+                Map.of("retryAfterSeconds", durationSeconds));
+    }
+
     private String normalize(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
@@ -133,4 +193,6 @@ public class AccountLockoutService {
     private String digest(String value) {
         return com.qros.shared.security.HashUtils.sha256Hex(value);
     }
+
+    private record LocalAttemptWindow(AtomicInteger attempts, long expiresAtMs) {}
 }

@@ -167,7 +167,7 @@ public class DiningTableService {
             allEntries = true)
     public DiningTableResponse create(@NonNull CreateDiningTableRequest req) {
         transactionExecutor.readOnly(() -> {
-            assertTablePlanLimit();
+            assertTablePlanLimitReadOnly();
             if (tableRepo.existsByTableNumberIgnoreCase(req.tableNumber())) {
                 throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
             }
@@ -179,7 +179,7 @@ public class DiningTableService {
 
         try {
             return transactionExecutor.write(() -> {
-                assertTablePlanLimit();
+                assertTablePlanLimitLocked();
                 if (tableRepo.existsByTableNumberIgnoreCase(req.tableNumber())) {
                     throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
                 }
@@ -232,6 +232,9 @@ public class DiningTableService {
         DiningTable table = getEntityByIdForUpdate(id);
         assertVersionMatches(table.getVersion(), req.version());
         validateStatusTransition(table, req.status());
+        if (table.getStatus() == TableStatus.INACTIVE && req.status() != TableStatus.INACTIVE) {
+            assertTablePlanLimitLocked();
+        }
 
         table.setStatus(req.status());
 
@@ -350,13 +353,23 @@ public class DiningTableService {
         return new TableUsage(hasOpenSession, hasActiveOrders);
     }
 
-    private void assertTablePlanLimit() {
+    private void assertTablePlanLimitReadOnly() {
         if (entitlementPortProvider == null) {
             return;
         }
         SubscriptionEntitlementPort port = entitlementPortProvider.getIfAvailable();
         if (port != null) {
             port.assertTableLimitNotExceeded(tableRepo.countByStatusNot(TableStatus.INACTIVE));
+        }
+    }
+
+    private void assertTablePlanLimitLocked() {
+        if (entitlementPortProvider == null) {
+            return;
+        }
+        SubscriptionEntitlementPort port = entitlementPortProvider.getIfAvailable();
+        if (port != null) {
+            port.assertTableLimitNotExceeded(() -> tableRepo.countByStatusNot(TableStatus.INACTIVE));
         }
     }
 
