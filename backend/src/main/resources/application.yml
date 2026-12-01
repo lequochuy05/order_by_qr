@@ -156,12 +156,32 @@ rate-limit:
     - scope: public:start-session
       path: /api/v1/public/tables/*/start-session
       method: POST
-      max-requests: 5
+      max-requests: 20
+      window: 1m
+    - scope: public:request-payment
+      path: /api/v1/public/tables/*/request-payment
+      method: POST
+      max-requests: 10
       window: 1m
     - scope: public:service-requests
       path: /api/v1/public/tables/*/service-requests
       method: POST
       max-requests: 6
+      window: 1m
+    - scope: public:service-requests-cancel
+      path: /api/v1/public/tables/*/service-requests/*/cancel
+      method: POST
+      max-requests: 10
+      window: 1m
+    - scope: public:service-requests-read
+      path: /api/v1/public/tables/*/service-requests
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:current-order
+      path: /api/v1/public/tables/*/current-order
+      method: GET
+      max-requests: 60
       window: 1m
     - scope: public:self-checkout
       path: /api/v1/public/tables/*/self-checkout/**
@@ -207,6 +227,8 @@ cloudinary:
 app:
   base-url: ${APP_BASE_URL}
   security:
+    trust-cloudflare-header: ${APP_TRUST_CLOUDFLARE_HEADER:false}
+    trusted-proxy-hops: ${APP_TRUSTED_PROXY_HOPS:0}
     qr-secret: ${QR_SIGNING_SECRET:}
   frontend:
     base-url: ${APP_FRONTEND_BASE_URL}
@@ -219,8 +241,8 @@ app:
     brevo-api-key: ${BREVO_API_KEY:}
   subscription:
     enforcement-enabled: ${SUBSCRIPTION_ENFORCEMENT_ENABLED:true}
-    monthly-price-vnd: ${SUBSCRIPTION_MONTHLY_PRICE_VND:2000}
-    yearly-price-vnd: ${SUBSCRIPTION_YEARLY_PRICE_VND:5000}
+    monthly-price-vnd: ${SUBSCRIPTION_MONTHLY_PRICE_VND:49000}
+    yearly-price-vnd: ${SUBSCRIPTION_YEARLY_PRICE_VND:599000}
     trial-days: ${SUBSCRIPTION_TRIAL_DAYS:14}
     free-max-tables: ${SUBSCRIPTION_FREE_MAX_TABLES:10}
     free-max-users: ${SUBSCRIPTION_FREE_MAX_USERS:5}

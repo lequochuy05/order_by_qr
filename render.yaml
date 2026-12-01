@@ -77,12 +77,30 @@ services:
         value: https://wqros.vercel.app,https://localhost,capacitor://localhost
       - key: APP_TRUST_PROXY_HEADERS
         value: true
+      - key: APP_TRUST_CLOUDFLARE_HEADER
+        value: false
+      - key: APP_TRUSTED_PROXY_HOPS
+        value: 0
       - key: PAYOS_CLIENT_ID
         sync: false
       - key: PAYOS_API_KEY
         sync: false
       - key: PAYOS_CHECKSUM_KEY
         sync: false
+      - key: SUBSCRIPTION_ENFORCEMENT_ENABLED
+        value: true
+      - key: SUBSCRIPTION_MONTHLY_PRICE_VND
+        value: 49000
+      - key: SUBSCRIPTION_YEARLY_PRICE_VND
+        value: 599000
+      - key: SUBSCRIPTION_TRIAL_DAYS
+        value: 14
+      - key: SUBSCRIPTION_FREE_MAX_TABLES
+        value: 10
+      - key: SUBSCRIPTION_FREE_MAX_USERS
+        value: 5
+      - key: SUBSCRIPTION_INVOICE_EXPIRES_MINUTES
+        value: 15
       - key: GEMINI_ENABLED
         value: true
       - key: GEMINI_API_KEY
