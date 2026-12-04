@@ -122,6 +122,23 @@ Toàn bộ token được chuẩn hóa đồng bộ với [figma-tokens.json](./
 | **Biểu đồ (Area & Donut)** | Biểu đồ miền dùng đường mượt nét `3px` kèm tô chuyển sắc nhạt dưới đường và tooltip kính mờ; biểu đồ Donut hiển thị con số tổng ngay tâm kèm chú giải gọn phía dưới. |
 | **Bảng Dữ liệu (Data Table)** | Header chữ hoa nhỏ tương phản nhẹ, hàng đổi màu mượt khi hover, huy hiệu Vàng/Bạc/Đồng cho Top 3 món bán chạy, thanh tiến độ tỷ trọng và phân trang tối giản. |
 
+### 5.1 Quy chuẩn Định dạng Hiển thị & Thuật ngữ Dùng chung (Data Display & Microcopy Standards)
+
+Mọi màn hình từ Khách hàng (`PER-01`) tới Quản trị (`PER-02` → `PER-06`) và Hóa đơn in đều tuân thủ một hệ định dạng duy nhất trên cả **Tiếng Việt (`VI`)** và **Tiếng Anh (`EN`)** theo múi giờ vận hành Việt Nam (`Asia/Ho_Chi_Minh`):
+
+| Hạng mục hiển thị | Quy chuẩn Tiếng Việt (`VI`) | Quy chuẩn Tiếng Anh (`EN`) | Quy tắc thiết kế |
+|---|---|---|---|
+| **Ngày / Giờ / Ngày giờ** | `01/12/2026` · `17:30` · `01/12/2026 17:30` | `01/12/2026` · `17:30` · `01/12/2026 17:30` | Luôn dùng định dạng 24 giờ; chỉ bổ sung giây (`HH:mm:ss`) ở nhật ký thời gian thực |
+| **Tiền tệ (VND)** | `150.000 VND` | `150.000 VND` | Phân tách hàng nghìn bằng dấu chấm `.`, không số thập phân, hậu tố đồng nhất `VND` (không dùng ký hiệu `₫` hoặc `VNĐ`) |
+| **Số lượng & Phần trăm** | `1.250` · `1,5 kg` · `12,5%` | `1.250` · `1,5 kg` · `12,5%` | Phân tách hàng nghìn bằng `.`, bỏ số `0` thập phân thừa; phần trăm tối đa 1 chữ số thập phân |
+| **Số điện thoại (VN)** | `0901 234 567` | `0901 234 567` | Nhóm 4-3-3 dễ đọc trên hồ sơ, nhân sự và hóa đơn; cho phép nhập linh hoạt đầu số `0`, `84`, `+84` |
+| **Mã đơn hàng** | `#123` · `Đơn #123` | `#123` · `Order #123` | Hiển thị đầy đủ mã số (không cắt ngắn); ô tìm kiếm hỗ trợ nhập kèm dấu `#` |
+| **Nguồn đơn / Vị trí bàn** | `Bàn 01` · `Bàn 01 + 02` · `Mang về` · `Chưa gán bàn` | `Table 01` · `Table 01 + 02` · `Takeaway` · `Unassigned` | Không lặp tiền tố ("Bàn Bàn 01") và không trộn lẫn ngôn ngữ trên tên bàn ghép |
+| **Phương thức thanh toán** | `VietQR (PayOS)` · `Tiền mặt` | `VietQR (PayOS)` · `Cash` | Tên phương thức chuyển khoản đồng nhất trên toàn bộ POS, màn hình khách, lịch sử và hóa đơn |
+| **Đếm món · Rỗng · Vô hạn** | `12 món` · `—` · `Vô hạn` | `12 items` · `—` · `Unlimited` | Thống nhất một danh từ đếm món, một ký tự gạch ngang `—` cho ô trống và một nhãn cho hạn mức không giới hạn |
+| **Thời lượng & Đếm ngược** | `15 phút` (`15p`) · `1g 20p` · `04:59` · `30 giây` | `15 mins` (`15m`) · `1h 20m` · `04:59` · `30s` | Dưới 60 phút dùng phút (rút gọn trong badge hẹp), từ 60 phút dùng giờ + phút; đếm ngược thanh toán/OTP luôn dạng `MM:SS` |
+| **Trạng thái danh mục & Nhân sự** | `Đang bán` / `Ngừng bán` · `Còn món` / `Hết món` · `Hoạt động` / `Ngừng hoạt động` / `Đã khóa` | `Active` / `Inactive` · `Available` / `Sold out` · `Active` / `Inactive` / `Banned` | Dùng đúng 5 nhóm màu ngữ nghĩa (§2.3) đảm bảo tương phản Light/Dark Mode WCAG 2.1 AA |
+
 ---
 
 ## 6. Ghi chú Bàn giao Design-to-Dev (Handoff Note)
