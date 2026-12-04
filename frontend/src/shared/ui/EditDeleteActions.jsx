@@ -10,7 +10,9 @@ const EditDeleteActions = ({
   editLabel = 'Sửa',
   className = '',
 }) => (
-  <div className={`mt-auto flex gap-2 border-t border-slate-100/80 pt-3.5 dark:border-slate-800/80 ${className}`}>
+  <div
+    className={`mt-auto flex gap-2 border-t border-slate-100/80 pt-3.5 dark:border-slate-800/80 ${className}`}
+  >
     <button
       type="button"
       onClick={onEdit}

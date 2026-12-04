@@ -13,6 +13,7 @@ import {
 
 import { useAuth } from '@entities/session';
 import { useAdminPreferences } from '@shared/hooks/useAdminPreferences.js';
+import { isValidHotlinePhone, isValidVnPhone, normalizeVnPhone } from '@shared/lib';
 import { getErrorDetails } from '@shared/lib/errorMessages.js';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 import { useUpdateSettingsMutation, useUploadLogoMutation } from '@entities/settings';
@@ -142,13 +143,24 @@ const SettingsPage = () => {
       setActiveTab('restaurant');
       return;
     }
+    const rawPhone = String(settings.restaurantPhone || '').trim();
+    if (rawPhone && !isValidHotlinePhone(rawPhone)) {
+      setSettingsErrors({ restaurantPhone: copy.errors.restaurantPhoneInvalid });
+      setActiveTab('restaurant');
+      return;
+    }
     if (!settings.cashPaymentEnabled && !settings.onlinePaymentEnabled) {
       showErrorToast(copy.errors.paymentMethodRequired);
       setActiveTab('payment');
       return;
     }
 
-    updateMutation.mutate(toSettingsPayload(settings));
+    const normalizedSettings =
+      rawPhone && isValidVnPhone(rawPhone)
+        ? { ...settings, restaurantPhone: normalizeVnPhone(rawPhone) }
+        : settings;
+
+    updateMutation.mutate(toSettingsPayload(normalizedSettings));
   };
 
   const saving = updateMutation.isPending;

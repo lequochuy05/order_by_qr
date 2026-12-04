@@ -2,11 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { useAuth } from '@entities/session';
-import {
-  PLAN_FEATURES,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, UpgradeProModal, useSubscription } from '@entities/subscription';
 import { ErrorBoundary } from '@shared/ui';
 import { AiNoteTriageCard } from '@entities/ai';
 import { showBrowserNotification } from '@shared/lib/browserNotification.js';
@@ -60,9 +56,7 @@ const KitchenBoardContent = () => {
         const matchesCombo = target.comboId && current.comboId === target.comboId;
         const matchesMenu =
           !target.comboId && target.menuItemId && current.menuItemId === target.menuItemId;
-        return matchesCombo || matchesMenu
-          ? { ...current, isAvailable: nextAvailable }
-          : current;
+        return matchesCombo || matchesMenu ? { ...current, isAvailable: nextAvailable } : current;
       });
     }
     return nextAvailable;

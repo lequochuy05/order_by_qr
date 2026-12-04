@@ -1,10 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { inventoryService } from '@entities/inventory';
-import {
-  defaultInventoryForm,
-  INVENTORY_UNITS,
-} from '../lib/inventoryConstants.js';
+import { defaultInventoryForm, INVENTORY_UNITS } from '../lib/inventoryConstants.js';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 const useInventoryItemForm = ({ onSaved }) => {

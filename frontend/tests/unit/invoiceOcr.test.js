@@ -69,7 +69,7 @@ test('convertInvoiceUnit converts kg<->g, l<->ml, aliases, identical, and incomp
   assert.equal(kgToG.convertedUnitCost, 200);
   assert.equal(kgToG.unitConverted, true);
   assert.equal(kgToG.unitMismatch, false);
-  assert.match(kgToG.note, /2500 g/);
+  assert.match(kgToG.note, /2\.500 g/);
 
   const gToKg = convertInvoiceUnit(500, 180, 'gam', 'kg', 'en');
   assert.equal(gToKg.convertedQuantity, 0.5);

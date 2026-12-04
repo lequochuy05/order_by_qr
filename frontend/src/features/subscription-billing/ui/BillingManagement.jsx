@@ -27,9 +27,16 @@ import {
   useSubscriptionPlansQuery,
   useSyncSubscriptionInvoiceMutation,
 } from '@entities/subscription';
-import { fmtVND } from '@shared/lib/formatters.js';
+import {
+  EMPTY_VALUE,
+  formatCurrency,
+  formatDateTime,
+  formatNumber,
+  formatUnlimited,
+} from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
+import PaginationControls from '@shared/ui/PaginationControls.jsx';
 import SubscriptionQrModal from './modals/SubscriptionQrModal.jsx';
 
 const INVOICE_STATUS_META = {
@@ -53,19 +60,6 @@ const INVOICE_STATUS_META = {
     en: 'Expired',
     cls: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300',
   },
-};
-
-const formatDateTime = (value, isEn) => {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString(isEn ? 'en-US' : 'vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 };
 
 const BillingManagement = () => {
@@ -92,11 +86,18 @@ const BillingManagement = () => {
     refetch: refetchPlans,
   } = useSubscriptionPlansQuery();
 
+  const [invoicePage, setInvoicePage] = useState(0);
+  const invoicePageSize = 10;
+
   const {
-    data: invoices = [],
+    data: invoicePageData,
     isLoading: isInvoicesLoading,
     refetch: refetchInvoices,
-  } = useSubscriptionInvoicesQuery();
+  } = useSubscriptionInvoicesQuery({ page: invoicePage, size: invoicePageSize });
+
+  const invoices = invoicePageData?.content || [];
+  const totalInvoicePages = invoicePageData?.totalPages || 0;
+  const totalInvoices = invoicePageData?.totalElements ?? invoices.length;
 
   const { mutateAsync: activateTrial, isPending: isActivatingTrial } = useActivateTrialMutation();
   const { mutateAsync: createCheckout, isPending: isCreatingCheckout } =
@@ -282,11 +283,11 @@ const BillingManagement = () => {
                         <span>
                           {isEn ? 'Valid until:' : 'Hiệu lực đến:'}{' '}
                           <strong className="font-mono text-slate-700 dark:text-slate-200">
-                            {formatDateTime(expiresAt, isEn)}
+                            {formatDateTime(expiresAt, { fallback: EMPTY_VALUE })}
                           </strong>
                           {remainingDays != null && isPro && (
                             <span className="ml-1.5 font-bold text-indigo-600 dark:text-indigo-400">
-                              ({remainingDays} {isEn ? 'days left' : 'ngày còn lại'})
+                              ({formatNumber(remainingDays)} {isEn ? 'days left' : 'ngày còn lại'})
                             </span>
                           )}
                         </span>
@@ -359,8 +360,10 @@ const BillingManagement = () => {
                   {isEn ? 'Active Tables' : 'Bàn đang hoạt động'}
                 </span>
                 <span className="font-mono tabular-nums text-slate-900 dark:text-white">
-                  {usage?.activeTables ?? 0} /{' '}
-                  {usage?.maxTables != null ? usage.maxTables : isEn ? 'Unlimited' : 'Không giới hạn'}
+                  {formatNumber(usage?.activeTables ?? 0)} /{' '}
+                  {usage?.maxTables != null
+                    ? formatNumber(usage.maxTables)
+                    : formatUnlimited(language)}
                 </span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
@@ -380,8 +383,10 @@ const BillingManagement = () => {
                   {isEn ? 'Active Staff Accounts' : 'Tài khoản nhân sự'}
                 </span>
                 <span className="font-mono tabular-nums text-slate-900 dark:text-white">
-                  {usage?.activeUsers ?? 0} /{' '}
-                  {usage?.maxUsers != null ? usage.maxUsers : isEn ? 'Unlimited' : 'Không giới hạn'}
+                  {formatNumber(usage?.activeUsers ?? 0)} /{' '}
+                  {usage?.maxUsers != null
+                    ? formatNumber(usage.maxUsers)
+                    : formatUnlimited(language)}
                 </span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
@@ -483,11 +488,15 @@ const BillingManagement = () => {
 
                     <div className="mt-4 flex items-baseline gap-1.5">
                       <span className="font-mono text-3xl font-black tabular-nums text-slate-900 dark:text-white">
-                        {Number(plan.priceVnd || 0) === 0 ? (isEn ? '0đ' : 'Miễn phí') : fmtVND(plan.priceVnd)}
+                        {Number(plan.priceVnd || 0) === 0
+                          ? isEn
+                            ? 'Free'
+                            : 'Miễn phí'
+                          : formatCurrency(plan.priceVnd)}
                       </span>
                       {plan.durationDays && (
                         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                          / {plan.durationDays} {isEn ? 'days' : 'ngày'}
+                          / {formatNumber(plan.durationDays)} {isEn ? 'days' : 'ngày'}
                         </span>
                       )}
                     </div>
@@ -540,11 +549,11 @@ const BillingManagement = () => {
                         <span>
                           {isPro
                             ? isEn
-                              ? 'Extend via VietQR'
-                              : 'Gia hạn thêm qua VietQR'
+                              ? 'Extend via VietQR (PayOS)'
+                              : 'Gia hạn qua VietQR (PayOS)'
                             : isEn
-                              ? 'Upgrade via VietQR'
-                              : 'Nâng cấp qua VietQR'}
+                              ? 'Upgrade via VietQR (PayOS)'
+                              : 'Nâng cấp qua VietQR (PayOS)'}
                         </span>
                       </button>
                     )}
@@ -566,7 +575,7 @@ const BillingManagement = () => {
             </h2>
           </div>
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {invoices.length} {isEn ? 'record(s)' : 'giao dịch'}
+            {formatNumber(totalInvoices)} {isEn ? 'record(s)' : 'giao dịch'}
           </span>
         </div>
 
@@ -610,7 +619,7 @@ const BillingManagement = () => {
                         {formatBillingCycleLabel(inv.billingCycle, language)}
                       </td>
                       <td className="py-3 pr-3 font-mono font-bold tabular-nums">
-                        {fmtVND(inv.amount)}
+                        {formatCurrency(inv.amount)}
                       </td>
                       <td className="py-3 pr-3">
                         <span
@@ -620,7 +629,7 @@ const BillingManagement = () => {
                         </span>
                       </td>
                       <td className="py-3 pr-3 text-slate-500 dark:text-slate-400">
-                        {formatDateTime(inv.paidAt || inv.createdAt, isEn)}
+                        {formatDateTime(inv.paidAt || inv.createdAt, { fallback: EMPTY_VALUE })}
                       </td>
                       <td className="py-3 text-right">
                         {isAdmin && inv.status === 'PENDING' ? (
@@ -644,7 +653,7 @@ const BillingManagement = () => {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-400">{EMPTY_VALUE}</span>
                         )}
                       </td>
                     </tr>
@@ -652,6 +661,16 @@ const BillingManagement = () => {
                 })}
               </tbody>
             </table>
+            <div className="mt-4">
+              <PaginationControls
+                currentPage={invoicePage}
+                totalPages={totalInvoicePages}
+                totalElements={totalInvoices}
+                itemLabel={isEn ? 'invoices' : 'hóa đơn'}
+                loading={isInvoicesLoading}
+                onPageChange={setInvoicePage}
+              />
+            </div>
           </div>
         )}
       </section>

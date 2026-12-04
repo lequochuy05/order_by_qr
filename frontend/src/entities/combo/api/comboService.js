@@ -42,7 +42,8 @@ export const comboService = {
   create: (data) => api.post('/combos', data),
   update: (id, data) => api.put(`/combos/${id}`, data),
   delete: (id, version) => api.delete(`/combos/${id}`, { params: { version } }),
-  toggleActive: (id, version) => api.patch(`/combos/${id}/toggle-active`, null, { params: { version } }),
+  toggleActive: (id, version) =>
+    api.patch(`/combos/${id}/toggle-active`, null, { params: { version } }),
   toggleAvailable: (id, version) => {
     const config = version != null ? { params: { version } } : undefined;
     return api.patch(`/combos/${id}/toggle-available`, null, config);

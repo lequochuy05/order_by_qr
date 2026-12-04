@@ -20,7 +20,9 @@ const ProfilePasswordForm = ({
           <Lock size={22} />
         </div>
         <div className="min-w-0">
-          <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Đổi mật khẩu</h2>
+          <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+            Đổi mật khẩu
+          </h2>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
             Yêu cầu mật khẩu hiện tại để bảo vệ tài khoản.
           </p>

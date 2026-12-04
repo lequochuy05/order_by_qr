@@ -1,4 +1,5 @@
 import { RefreshCw, UserCheck, Wifi, WifiOff, X } from 'lucide-react';
+import { formatNumber } from '@shared/lib';
 
 const ServiceRequestFilters = ({
   copy,
@@ -7,6 +8,7 @@ const ServiceRequestFilters = ({
   mineOnly,
   onToggleMineOnly,
   tableIdFilter,
+  tableFilterLabel,
   onClearTableFilter,
   wsConnected,
   isFetching,
@@ -46,7 +48,7 @@ const ServiceRequestFilters = ({
                       : 'bg-slate-200/80 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                   }`}
                 >
-                  {tab.count}
+                  {formatNumber(tab.count)}
                 </span>
               )}
             </button>
@@ -72,7 +74,7 @@ const ServiceRequestFilters = ({
             onClick={onClearTableFilter}
             className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-700/60 dark:bg-indigo-950/40 dark:text-indigo-300"
           >
-            <span>#{tableIdFilter}</span>
+            <span>{tableFilterLabel || `#${tableIdFilter}`}</span>
             <X size={13} aria-label={copy.clearingTableFilter} />
           </button>
         )}

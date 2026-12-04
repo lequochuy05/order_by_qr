@@ -1,11 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { useCurrentSubscriptionQuery } from '../api/subscriptionQueries.js';
-import {
-  getRemainingDays,
-  hasPlanFeature,
-  isProActive,
-} from '../lib/subscriptionHelpers.js';
+import { getRemainingDays, hasPlanFeature, isProActive } from '../lib/subscriptionHelpers.js';
 
 export const useSubscription = (options = {}) => {
   const query = useCurrentSubscriptionQuery(options);

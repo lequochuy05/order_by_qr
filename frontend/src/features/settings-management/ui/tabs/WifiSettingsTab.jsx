@@ -2,11 +2,7 @@ import { QrCode, Wifi } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { SaveButton } from '@shared/ui';
 
-import {
-  SectionHeader,
-  SettingsGroup,
-  TextField,
-} from '../components/FormControls.jsx';
+import { SectionHeader, SettingsGroup, TextField } from '../components/FormControls.jsx';
 import { setSettingsValue } from '@features/settings-management/lib/settingsUtils.js';
 
 const WifiSettingsTab = ({

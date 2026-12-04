@@ -9,19 +9,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Lightbulb,
-  Sparkles,
-  TrendingUp,
-} from 'lucide-react';
-import { fmtCompactVND, fmtVND } from '@shared/lib/formatters.js';
-import {
-  getForecastSummary,
-  getRevenueInsight,
-  getTrendLabel,
-} from '../lib/forecastUtils.js';
+import { ArrowDownRight, ArrowUpRight, Lightbulb, Sparkles, TrendingUp } from 'lucide-react';
+import { formatCompactCurrency, formatCurrency, formatDate, formatPercent } from '@shared/lib';
+import { getForecastSummary, getRevenueInsight, getTrendLabel } from '../lib/forecastUtils.js';
 
 const CustomForecastTooltip = ({ active, payload, label, language = 'vi' }) => {
   if (active && payload && payload.length) {
@@ -29,7 +19,7 @@ const CustomForecastTooltip = ({ active, payload, label, language = 'vi' }) => {
     return (
       <div className="rounded-2xl border border-[#1E293B] bg-white/95 p-3.5 shadow-xl backdrop-blur-md dark:border-[#1E293B] dark:bg-slate-900/95">
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
-          {data.date || label}
+          {data.date ? formatDate(data.date) : label}
         </p>
         <div className="space-y-1.5">
           {payload.map((entry, index) => {
@@ -55,7 +45,7 @@ const CustomForecastTooltip = ({ active, payload, label, language = 'vi' }) => {
                   :
                 </span>
                 <span className="font-bold text-slate-900 dark:text-slate-100 font-mono">
-                  {fmtVND(entry.value)}
+                  {formatCurrency(entry.value)}
                 </span>
               </div>
             );
@@ -105,7 +95,7 @@ const RevenueForecastCard = ({ revenueForecastData, isEn, language }) => {
               {isEn ? 'Tomorrow forecast' : 'Dự báo ngày mai'}
             </p>
             <p className="mt-1 text-lg font-black text-indigo-600 dark:text-indigo-400 font-mono">
-              {fmtVND(forecastSummary.forecastTomorrow)}
+              {formatCurrency(forecastSummary.forecastTomorrow)}
             </p>
           </div>
 
@@ -119,8 +109,7 @@ const RevenueForecastCard = ({ revenueForecastData, isEn, language }) => {
               ) : (
                 <ArrowDownRight size={18} className="text-rose-500" />
               )}
-              {forecastSummary.diffPercent >= 0 ? '+' : ''}
-              {Math.round(forecastSummary.diffPercent)}%
+              {formatPercent(forecastSummary.diffPercent, { showSign: true })}
             </p>
           </div>
 
@@ -189,7 +178,7 @@ const RevenueForecastCard = ({ revenueForecastData, isEn, language }) => {
                 dy={5}
               />
               <YAxis
-                tickFormatter={fmtCompactVND}
+                tickFormatter={formatCompactCurrency}
                 tick={{ fontSize: 11, fill: '#64748B' }}
                 axisLine={false}
                 tickLine={false}

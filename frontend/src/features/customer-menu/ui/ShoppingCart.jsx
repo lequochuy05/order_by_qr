@@ -1,6 +1,6 @@
 import { forwardRef, useRef, useEffect, useState } from 'react';
 import { ShoppingCart } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency } from '@shared/lib';
 
 const ShoppingCartButton = forwardRef(({ cart, onOpenCart }, ref) => {
   const [bumping, setBumping] = useState(false);
@@ -48,7 +48,9 @@ const ShoppingCartButton = forwardRef(({ cart, onOpenCart }, ref) => {
           </div>
           <span className="font-bold text-xs uppercase tracking-wider">Xem giỏ hàng</span>
         </div>
-        <span className="font-black font-mono text-base sm:text-lg">{fmtVND(cartAmount)}</span>
+        <span className="font-black font-mono text-base sm:text-lg">
+          {formatCurrency(cartAmount)}
+        </span>
       </button>
     </div>
   );

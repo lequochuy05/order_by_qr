@@ -5,6 +5,8 @@ import { useServiceRequestsQueueQuery } from '@entities/service-request';
 import { useAdminPreferences } from '@shared/hooks/useAdminPreferences.js';
 import { useSettingsQuery } from '@entities/settings';
 import { useSubscription } from '@entities/subscription';
+import { formatNumber } from '@shared/lib';
+import { getAdminRouteTitle } from '../lib/adminRouteMeta.js';
 import {
   LayoutDashboard,
   Layers,
@@ -36,7 +38,7 @@ const menuItems = [
     roles: ['ADMIN', 'MANAGER'],
   },
   {
-    title: 'Bán mang về',
+    title: 'Đơn mang về',
     path: '/admin/takeaway',
     icon: <ShoppingBag size={20} />,
     roles: ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'],
@@ -115,7 +117,7 @@ const menuItems = [
     children: [
       { title: 'Doanh thu', path: '/admin/statistics/revenue', roles: ['ADMIN', 'MANAGER'] },
       { title: 'Món ăn bán chạy', path: '/admin/statistics/top-dishes' },
-      { title: 'Nhân viên', path: '/admin/statistics/staff' },
+      { title: 'Hiệu suất nhân viên', path: '/admin/statistics/staff' },
     ],
   },
   {
@@ -132,7 +134,11 @@ const menuItems = [
     children: [
       { title: 'Thông tin cá nhân', path: '/admin/profile' },
       { title: 'Cài đặt nhà hàng', path: '/admin/settings', roles: ['ADMIN'] },
-      { title: 'Tùy chọn cá nhân', path: '/admin/settings', roles: ['MANAGER', 'CASHIER', 'STAFF', 'CHEF'] },
+      {
+        title: 'Tùy chọn cá nhân',
+        path: '/admin/settings',
+        roles: ['MANAGER', 'CASHIER', 'STAFF', 'CHEF'],
+      },
     ],
   },
 ];
@@ -150,8 +156,8 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
   });
   const canSeeServiceRequests = Boolean(
     user?.role &&
-      ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].includes(user.role) &&
-      !user.mustChangePassword,
+    ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].includes(user.role) &&
+    !user.mustChangePassword,
   );
   const { data: openServiceRequests } = useServiceRequestsQueueQuery(
     { status: 'OPEN', mineOnly: false, tableId: null },
@@ -162,7 +168,12 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
     : 0;
   const restaurantName = settings?.restaurantName?.trim() || 'QROS';
   const initial = restaurantName.charAt(0).toUpperCase();
-  const label = (text) => getMenuLabel(text, preferences.language);
+  const label = (text, path) => {
+    if (path && path !== '/admin/settings') {
+      return getAdminRouteTitle(path, preferences.language);
+    }
+    return getMenuLabel(text, preferences.language);
+  };
 
   // State để quản lý menu nào đang mở (lưu theo title)
   const [expandedMenu, setExpandedMenu] = useState(null);
@@ -258,8 +269,7 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
           const isActive = !hasChildren
             ? location.pathname === item.path
             : item.children.some((child) => child.path === location.pathname);
-          const itemBadgeCount =
-            item.badgeKey === 'serviceRequests' ? openServiceRequestCount : 0;
+          const itemBadgeCount = item.badgeKey === 'serviceRequests' ? openServiceRequestCount : 0;
 
           return (
             <div key={index}>
@@ -296,7 +306,7 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
                   {/* Tooltip on collapsed sidebar */}
                   {!isOpen && (
                     <div className="absolute left-16 bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-2xl border border-slate-700/80">
-                      {label(item.title)}
+                      {label(item.title, item.path)}
                     </div>
                   )}
                 </div>
@@ -323,19 +333,17 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
                   {isOpen && (
                     <>
                       <span className="whitespace-nowrap animate-in fade-in slide-in-from-left-2 text-xs font-semibold">
-                        {label(item.title)}
+                        {label(item.title, item.path)}
                       </span>
                       {itemBadgeCount > 0 && (
                         <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                          {itemBadgeCount}
+                          {formatNumber(itemBadgeCount, { maximumFractionDigits: 0 })}
                         </span>
                       )}
                       {item.badgeKey === 'subscriptionTier' && (
                         <span
                           className={`ml-auto inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black uppercase ${
-                            isPro
-                              ? 'bg-amber-400 text-slate-950'
-                              : 'bg-slate-700 text-slate-200'
+                            isPro ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-200'
                           }`}
                         >
                           {isPro ? 'PRO' : 'FREE'}
@@ -353,7 +361,7 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
 
                   {!isOpen && (
                     <div className="absolute left-16 bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-2xl border border-slate-700/80">
-                      {label(item.title)}
+                      {label(item.title, item.path)}
                     </div>
                   )}
                 </Link>
@@ -378,9 +386,13 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
                       >
                         <Circle
                           size={6}
-                          className={isChildActive ? 'fill-indigo-400 text-indigo-400' : 'fill-transparent text-slate-600'}
+                          className={
+                            isChildActive
+                              ? 'fill-indigo-400 text-indigo-400'
+                              : 'fill-transparent text-slate-600'
+                          }
                         />
-                        <span className="whitespace-nowrap">{label(child.title)}</span>
+                        <span className="whitespace-nowrap">{label(child.title, child.path)}</span>
                       </Link>
                     );
                   })}
@@ -395,30 +407,12 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
 };
 
 const englishMenuLabels = {
-  'Bảng điều khiển': 'Dashboard',
-  'Quản lý bàn': 'Tables',
-  'Yêu cầu bàn': 'Service requests',
-  'Nhà bếp': 'Kitchen',
-  'Quản lý danh mục': 'Categories',
-  'Quản lý món ăn': 'Menu items',
-  'Quản lý combo': 'Combos',
-  'Quản lý kho': 'Inventory',
-  'Quản lý voucher': 'Vouchers',
-  'Quản lý khuyến mãi': 'Promotions',
-  'Quản lý nhân viên': 'Staff',
-  'Lịch sử đơn hàng': 'Order history',
   'Thống kê': 'Statistics',
-  'Doanh thu': 'Revenue',
-  'Món ăn bán chạy': 'Top dishes',
-  'Nhân viên': 'Staff',
-  'Bán mang về': 'Takeaway',
-  'Gói dịch vụ': 'Billing & Plan',
   'Cài đặt': 'Settings',
-  'Thông tin cá nhân': 'Profile',
-  'Cài đặt nhà hàng': 'Restaurant settings',
+  'Cài đặt nhà hàng': 'Restaurant Settings',
   'Tùy chọn cá nhân': 'Preferences',
-  'Đổi mật khẩu': 'Change password',
-  'Yêu cầu bảo mật': 'Security requirement',
+  'Đổi mật khẩu': 'Change Password',
+  'Yêu cầu bảo mật': 'Security Requirement',
 };
 
 const getMenuLabel = (text, language) => {

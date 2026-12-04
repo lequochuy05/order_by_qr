@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  DATE_PRESETS,
+  getDatePresets,
   getOrderHistoryDateRange,
 } from '../../src/features/order-management/lib/orderHistoryDates.js';
 
-const TODAY = new Date(2026, 5, 20, 12, 0, 0);
+const TODAY = new Date('2026-06-20T12:00:00+07:00');
 
-test('order history exposes expected date presets', () => {
+test('order history exposes expected date presets in VI and EN', () => {
   assert.deepEqual(
-    DATE_PRESETS.map((preset) => preset.value),
+    getDatePresets('vi').map((preset) => preset.value),
     ['all', 'today', 'yesterday', '7days', '30days'],
   );
+  assert.equal(getDatePresets('en')[1].label, 'Today');
 });
 
 test('today range uses the same local date for both ends', () => {
@@ -51,8 +52,11 @@ test('all range has no date boundaries', () => {
 });
 
 test('date range correctly crosses a year boundary', () => {
-  assert.deepEqual(getOrderHistoryDateRange('7days', new Date(2026, 0, 3, 12, 0, 0)), {
-    startDate: '2025-12-28',
-    endDate: '2026-01-03',
-  });
+  assert.deepEqual(
+    getOrderHistoryDateRange('7days', new Date('2026-01-03T12:00:00+07:00')),
+    {
+      startDate: '2025-12-28',
+      endDate: '2026-01-03',
+    },
+  );
 });

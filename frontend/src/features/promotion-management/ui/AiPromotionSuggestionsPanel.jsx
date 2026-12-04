@@ -12,24 +12,10 @@ import {
 
 import { aiMerchandisingService } from '@entities/ai';
 import { useAuth } from '@entities/session';
-import {
-  PLAN_FEATURES,
-  ProBadge,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, ProBadge, UpgradeProModal, useSubscription } from '@entities/subscription';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
+import { formatDaysOfWeekSummary, formatPercent, formatTimeRange } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
-
-const DAY_LABELS = {
-  MONDAY: { vi: 'T2', en: 'Mon' },
-  TUESDAY: { vi: 'T3', en: 'Tue' },
-  WEDNESDAY: { vi: 'T4', en: 'Wed' },
-  THURSDAY: { vi: 'T5', en: 'Thu' },
-  FRIDAY: { vi: 'T6', en: 'Fri' },
-  SATURDAY: { vi: 'T7', en: 'Sat' },
-  SUNDAY: { vi: 'CN', en: 'Sun' },
-};
 
 const AiPromotionSuggestionsPanel = ({ onUseDraft }) => {
   const { user } = useAuth();
@@ -87,7 +73,11 @@ const AiPromotionSuggestionsPanel = ({ onUseDraft }) => {
               {!canUseAiOps && <ProBadge size="xs" />}
               {result && (
                 <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  {result.aiGenerated ? 'Gemini AI' : isEn ? 'Traffic Analysis' : 'Phân tích lưu lượng'}
+                  {result.aiGenerated
+                    ? 'Gemini AI'
+                    : isEn
+                      ? 'Traffic Analysis'
+                      : 'Phân tích lưu lượng'}
                 </span>
               )}
             </div>
@@ -175,24 +165,18 @@ const AiPromotionSuggestionsPanel = ({ onUseDraft }) => {
                             {proposal.name}
                           </h3>
                           <span className="shrink-0 rounded-lg bg-indigo-100 px-2 py-0.5 font-mono text-[11px] font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-                            -{proposal.discountPercent}%
+                            -{formatPercent(proposal.discountPercent)}
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
                           <span className="inline-flex items-center gap-1 font-mono font-bold text-slate-800 dark:text-slate-100">
                             <Clock3 size={13} className="text-indigo-500" />
-                            {proposal.startTime} - {proposal.endTime}
+                            {formatTimeRange(proposal.startTime, proposal.endTime)}
                           </span>
                           <span className="inline-flex items-center gap-1 text-[11px]">
                             <CalendarDays size={13} className="text-slate-400" />
-                            {proposal.daysOfWeek?.length > 0
-                              ? proposal.daysOfWeek
-                                  .map((day) => DAY_LABELS[day]?.[isEn ? 'en' : 'vi'] || day)
-                                  .join(', ')
-                              : isEn
-                                ? 'Every day'
-                                : 'Hàng ngày'}
+                            {formatDaysOfWeekSummary(proposal.daysOfWeek, { language })}
                           </span>
                         </div>
 

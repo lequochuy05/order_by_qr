@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { ORDER_ITEM_STATUSES } from '@entities/order';
 import { useConfirm } from '@shared/hooks/useConfirmModal.js';
-import { fmtTime } from '@shared/lib/formatters.js';
+import { formatElapsedDuration, formatOrderSource, formatStatus, formatTime } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { NoteSafetyBadges } from '@entities/ai';
 import { aggregateBatchCookingItems } from '../lib/kitchenItems.js';
@@ -37,14 +37,22 @@ const BatchCookingView = ({
 
   const handleCancelItem = async (item) => {
     if (!onCancelItem || processingItems.has(item.id)) return;
-    const isTakeaway = item.orderType === 'TAKEAWAY';
-    const destinationLabel = isTakeaway ? 'đơn Mang về' : `Bàn ${item.tableName}`;
+    const destinationLabel = formatOrderSource(
+      {
+        orderType: item.orderType,
+        tableDisplayName: item.tableDisplayName,
+        tableNumber: item.tableName,
+      },
+      { language },
+    );
     const confirmed = await confirm(
-      'Hủy món ăn',
-      `Bạn có chắc chắn muốn hủy món "${item.itemName}" của ${destinationLabel}?\nKho nguyên liệu sẽ được tự động hoàn trả.`,
+      isEn ? 'Cancel item' : 'Hủy món ăn',
+      isEn
+        ? `Are you sure you want to cancel "${item.itemName}" for ${destinationLabel}?\nInventory will be automatically restored.`
+        : `Bạn có chắc chắn muốn hủy món "${item.itemName}" của ${destinationLabel}?\nKho nguyên liệu sẽ được tự động hoàn trả.`,
     );
     if (confirmed) {
-      await onCancelItem(item.id, 'Bếp hủy món');
+      await onCancelItem(item.id, isEn ? 'Kitchen cancelled' : 'Bếp hủy món');
     }
   };
 
@@ -110,7 +118,7 @@ const BatchCookingView = ({
                       {!isAvailable && (
                         <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-black uppercase text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
                           <Ban size={10} />
-                          {isEn ? 'Out of stock' : 'Tạm hết món'}
+                          {formatStatus('available', false, language).label}
                         </span>
                       )}
                     </div>
@@ -127,7 +135,11 @@ const BatchCookingView = ({
                     }`}
                   >
                     {group.isOverdue ? <AlertTriangle size={13} /> : <Clock3 size={13} />}
-                    {group.maxWaitMinutes} {isEn ? 'mins' : 'phút'}
+                    {formatElapsedDuration(group.maxWaitMinutes, {
+                      language,
+                      compact: true,
+                      isMinutes: true,
+                    })}
                   </span>
                 </div>
 
@@ -230,11 +242,18 @@ const BatchCookingView = ({
                             <div className="flex flex-wrap items-center gap-1.5">
                               {isTakeaway ? (
                                 <span className="rounded bg-violet-600 px-1.5 py-0.5 font-bold text-white">
-                                  Mang về
+                                  {formatOrderSource({ orderType: 'TAKEAWAY' }, { language })}
                                 </span>
                               ) : (
                                 <span className="rounded bg-slate-800 px-1.5 py-0.5 font-bold text-white dark:bg-slate-700">
-                                  Bàn {item.tableName}
+                                  {formatOrderSource(
+                                    {
+                                      orderType: item.orderType,
+                                      tableDisplayName: item.tableDisplayName,
+                                      tableNumber: item.tableName,
+                                    },
+                                    { language },
+                                  )}
                                 </span>
                               )}
                               <span className="font-mono font-black text-indigo-600 dark:text-indigo-400">
@@ -280,7 +299,13 @@ const BatchCookingView = ({
                             )}
 
                             <span className="mt-0.5 block text-[10px] text-slate-400">
-                              Nhận: {fmtTime(item.createdAt)} ({item.waitMinutes}p)
+                              {isEn ? 'Received:' : 'Nhận:'} {formatTime(item.createdAt)} (
+                              {formatElapsedDuration(item.waitMinutes, {
+                                language,
+                                compact: true,
+                                isMinutes: true,
+                              })}
+                              )
                             </span>
                           </div>
 
@@ -288,9 +313,7 @@ const BatchCookingView = ({
                             {item.status === ORDER_ITEM_STATUSES.PENDING && (
                               <button
                                 type="button"
-                                onClick={() =>
-                                  onUpdateStatus(item.id, ORDER_ITEM_STATUSES.COOKING)
-                                }
+                                onClick={() => onUpdateStatus(item.id, ORDER_ITEM_STATUSES.COOKING)}
                                 disabled={isItemProcessing}
                                 className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600 transition hover:bg-indigo-100 disabled:opacity-50 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                                 title="Nấu món này"
@@ -344,9 +367,7 @@ const BatchCookingView = ({
                   {group.pendingQuantity > 0 && (
                     <button
                       type="button"
-                      onClick={() =>
-                        onBatchUpdateStatus(pendingIds, ORDER_ITEM_STATUSES.COOKING)
-                      }
+                      onClick={() => onBatchUpdateStatus(pendingIds, ORDER_ITEM_STATUSES.COOKING)}
                       disabled={hasPendingProcessing}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-xs font-black text-white shadow-md shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
@@ -361,9 +382,7 @@ const BatchCookingView = ({
                   {group.cookingQuantity > 0 && (
                     <button
                       type="button"
-                      onClick={() =>
-                        onBatchUpdateStatus(cookingIds, ORDER_ITEM_STATUSES.FINISHED)
-                      }
+                      onClick={() => onBatchUpdateStatus(cookingIds, ORDER_ITEM_STATUSES.FINISHED)}
                       disabled={hasCookingProcessing}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-600/25 transition hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >

@@ -77,7 +77,9 @@ const PayosQrPanel = ({ status, data, loading, error, onCreate, onCancel, onExpi
         <h4 className="text-xl font-black text-emerald-700 dark:text-emerald-300">
           Thanh toán thành công!
         </h4>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Hệ thống đang chuẩn bị in hóa đơn...</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Hệ thống đang chuẩn bị in hóa đơn...
+        </p>
       </div>
     )}
   </div>

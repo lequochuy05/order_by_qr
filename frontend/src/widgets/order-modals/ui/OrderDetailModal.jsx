@@ -3,6 +3,7 @@ import { X, CheckCircle, Trash2, Edit3, Save, UtensilsCrossed, Loader2 } from 'l
 import { orderService } from '@entities/order';
 import { ORDER_ITEM_STATUSES } from '@entities/order';
 import { useAuth } from '@entities/session';
+import { formatOrderCode, formatOrderSource } from '@shared/lib';
 import { useWebSocket } from '@shared/hooks/useWebSocket.js';
 import { useTranslation } from '@shared/lib/i18n';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
@@ -35,9 +36,12 @@ const OrderDetailModal = ({ isOpen, onClose, table, order, onOrderUpdate }) => {
     orderIdRef.current = order?.id;
   }, [order?.id]);
 
-  useEffect(() => () => {
-    if (wsTimerRef.current) clearTimeout(wsTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (wsTimerRef.current) clearTimeout(wsTimerRef.current);
+    },
+    [],
+  );
 
   // Realtime: tự động reload order khi có thay đổi từ WebSocket
   const handleWsMessage = useCallback(() => {
@@ -129,21 +133,27 @@ const OrderDetailModal = ({ isOpen, onClose, table, order, onOrderUpdate }) => {
     }
   };
 
+  const hasTable = Boolean(table?.displayName || table?.tableNumber);
+  const sourceLabel = formatOrderSource(hasTable ? table : order, { language });
+  const orderCode = formatOrderCode(order, { fallback: '' });
+
   return (
     <SharedModal
       isOpen={isOpen}
       onClose={onClose}
-      ariaLabel={table?.tableNumber ? `Chi tiết đơn bàn ${table.tableNumber}` : 'Chi tiết đơn'}
+      ariaLabel={`Chi tiết đơn ${sourceLabel}`}
       className="max-w-2xl !h-[calc(100dvh-1rem)] !w-[calc(100vw-1rem)] !overflow-hidden !rounded-2xl !p-0 sm:!h-[80vh] sm:!w-full"
     >
       <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/80 px-6 py-4 transition-colors dark:border-slate-800/80 dark:bg-slate-950/80">
         <div>
           <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">
-            {table?.tableNumber ? (
-              <>Bàn <span className="font-mono text-indigo-600 dark:text-indigo-400">{table.tableNumber}</span> - </>
-            ) : order?.id ? (
-              <>Đơn mang về <span className="font-mono text-indigo-600 dark:text-indigo-400">#{order.id}</span> - </>
-            ) : ''}
+            <span className="text-indigo-600 dark:text-indigo-400">{sourceLabel}</span>
+            {!hasTable && orderCode ? (
+              <span className="ml-1.5 font-mono text-indigo-600 dark:text-indigo-400">
+                {orderCode}
+              </span>
+            ) : null}
+            {' - '}
             {items.length > 0 ? 'Chi tiết đơn' : 'Trạng thái'}
           </h3>
           <span
@@ -154,8 +164,10 @@ const OrderDetailModal = ({ isOpen, onClose, table, order, onOrderUpdate }) => {
             }`}
           >
             {items.length > 0 ? (
-              <>Mã đơn: <span className="ml-1 font-mono font-black">#{order?.id}</span></>
-            ) : table?.tableNumber ? (
+              <>
+                Mã đơn: <span className="ml-1 font-mono font-black">{orderCode}</span>
+              </>
+            ) : hasTable ? (
               'Bàn trống'
             ) : (
               'Đơn chưa có món'
@@ -312,7 +324,11 @@ const OrderDetailModal = ({ isOpen, onClose, table, order, onOrderUpdate }) => {
                           disabled={isSavingEdit}
                           className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                          {isSavingEdit ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                          {isSavingEdit ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            <Save size={15} />
+                          )}
                           {isSavingEdit ? 'Đang lưu...' : 'Lưu'}
                         </button>
                         <button
@@ -330,7 +346,11 @@ const OrderDetailModal = ({ isOpen, onClose, table, order, onOrderUpdate }) => {
                           disabled={isDeleting}
                           className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 px-3 py-2 text-xs font-bold text-white shadow-md shadow-rose-600/25 transition hover:from-rose-500 hover:to-red-500 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                          {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+                          {isDeleting ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={13} />
+                          )}
                           {isDeleting ? 'Đang hủy...' : 'Xác nhận hủy'}
                         </button>
                         <button

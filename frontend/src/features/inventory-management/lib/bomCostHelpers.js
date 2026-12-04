@@ -100,8 +100,7 @@ export const calculateLocalBomAnalysis = (sellingPrice, recipeRows = [], invento
   const grossProfit = Math.round((safePrice - totalFoodCost) * 100) / 100;
   const foodCostPercent =
     safePrice > 0 ? Math.round((totalFoodCost / safePrice) * 1000) / 10 : null;
-  const recommendedMinPrice =
-    totalFoodCost > 0 ? Math.ceil(totalFoodCost / 0.35 / 1000) * 1000 : 0;
+  const recommendedMinPrice = totalFoodCost > 0 ? Math.ceil(totalFoodCost / 0.35 / 1000) * 1000 : 0;
 
   let marginStatus = 'HEALTHY';
   if (missingUnitCostCount > 0) {

@@ -1,11 +1,7 @@
 import { Building2, Image as ImageIcon, Loader2, Upload } from 'lucide-react';
 import { SaveButton } from '@shared/ui';
 
-import {
-  SectionHeader,
-  SettingsGroup,
-  TextField,
-} from '../components/FormControls.jsx';
+import { SectionHeader, SettingsGroup, TextField } from '../components/FormControls.jsx';
 import { setSettingsValue } from '@features/settings-management/lib/settingsUtils.js';
 
 const RestaurantSettingsTab = ({

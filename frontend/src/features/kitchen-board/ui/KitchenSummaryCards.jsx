@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { AlertTriangle, CheckCircle2, Clock3, Flame } from 'lucide-react';
+import { formatElapsedDuration, formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 
 const TONES = {
@@ -37,10 +38,16 @@ const SummaryCard = ({ label, value, icon, tone }) => {
     <div className="group rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800/80 dark:bg-slate-900/90">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{label}</p>
-          <p className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white">{value}</p>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            {label}
+          </p>
+          <p className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
+            {value}
+          </p>
         </div>
-        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr ${currentTone.gradient} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr ${currentTone.gradient} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}
+        >
           {createElement(icon, { size: 20 })}
         </div>
       </div>
@@ -49,22 +56,45 @@ const SummaryCard = ({ label, value, icon, tone }) => {
 };
 
 const KitchenSummaryCards = ({ summary, overdueMinutes }) => {
-  const { isEn } = useTranslation('kitchen');
+  const { isEn, language } = useTranslation('kitchen');
 
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5 sm:gap-4">
-      <SummaryCard label={isEn ? 'Pending' : 'Chờ nấu'} value={summary.pending} icon={Clock3} tone="orange" />
-      <SummaryCard label={isEn ? 'Cooking' : 'Đang nấu'} value={summary.cooking} icon={Flame} tone="blue" />
-      <SummaryCard label={isEn ? 'Finished' : 'Vừa hoàn thành'} value={summary.finished} icon={CheckCircle2} tone="green" />
       <SummaryCard
-        label={isEn ? `Overdue (${overdueMinutes}m)` : `Quá ${overdueMinutes} phút`}
-        value={summary.overdue}
+        label={isEn ? 'Pending' : 'Chờ nấu'}
+        value={formatNumber(summary.pending)}
+        icon={Clock3}
+        tone="orange"
+      />
+      <SummaryCard
+        label={isEn ? 'Cooking' : 'Đang nấu'}
+        value={formatNumber(summary.cooking)}
+        icon={Flame}
+        tone="blue"
+      />
+      <SummaryCard
+        label={isEn ? 'Finished' : 'Vừa hoàn thành'}
+        value={formatNumber(summary.finished)}
+        icon={CheckCircle2}
+        tone="green"
+      />
+      <SummaryCard
+        label={
+          isEn
+            ? `Overdue (${formatElapsedDuration(overdueMinutes, { language, compact: true, isMinutes: true })})`
+            : `Quá ${formatElapsedDuration(overdueMinutes, { language, isMinutes: true })}`
+        }
+        value={formatNumber(summary.overdue)}
         icon={AlertTriangle}
         tone="red"
       />
       <SummaryCard
         label={isEn ? 'Average wait' : 'Chờ trung bình'}
-        value={isEn ? `${summary.averageWait}m` : `${summary.averageWait}p`}
+        value={formatElapsedDuration(summary.averageWait, {
+          language,
+          compact: true,
+          isMinutes: true,
+        })}
         icon={Clock3}
         tone="slate"
       />

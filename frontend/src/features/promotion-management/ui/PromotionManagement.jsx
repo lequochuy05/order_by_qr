@@ -4,6 +4,7 @@ import { useAuth } from '@entities/session';
 import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 import { useCrudModal } from '@shared/hooks/useCrudModal.js';
 import { useDebouncedValue } from '@shared/hooks/useDebouncedValue.js';
+import { formatDayOfWeek, formatPercent, formatTimeRange } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { promotionProposalToDraft } from '@entities/ai';
 import { getErrorDetails } from '@shared/lib/errorMessages.js';
@@ -14,7 +15,6 @@ import PaginationControls from '@shared/ui/PaginationControls.jsx';
 import AiPromotionSuggestionsPanel from './AiPromotionSuggestionsPanel.jsx';
 import {
   PROMOTION_STATUSES,
-  formatPromotionTime,
   isEveryDayPromotion,
   resolvePromotionStatus,
   sortDaysOfWeek,
@@ -34,16 +34,10 @@ const STATUS_BADGE_CLASSES = {
     'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
 };
 
-const formatDiscountPercent = (value) => {
-  const num = Number(value);
-  if (Number.isNaN(num)) return value;
-  return Number.isInteger(num) ? `${num}%` : `${num}%`;
-};
-
 const PromotionManagement = () => {
   const { user } = useAuth();
   const canManage = user?.role === 'ADMIN' || user?.role === 'MANAGER';
-  const { copy } = useTranslation('promotions');
+  const { copy, language } = useTranslation('promotions');
   const { confirm } = useConfirmModal();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -187,7 +181,8 @@ const PromotionManagement = () => {
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
           {promotions.map((promotion) => {
             const statusKey = resolvePromotionStatus(promotion);
-            const statusMeta = statusMetaMap[statusKey] || statusMetaMap[PROMOTION_STATUSES.INACTIVE];
+            const statusMeta =
+              statusMetaMap[statusKey] || statusMetaMap[PROMOTION_STATUSES.INACTIVE];
             const sortedDays = sortDaysOfWeek(promotion.daysOfWeek);
             const everyDay = isEveryDayPromotion(sortedDays);
 
@@ -215,7 +210,7 @@ const PromotionManagement = () => {
                 </h3>
 
                 <div className="mb-4 text-2xl font-black font-mono tracking-tight text-indigo-600 dark:text-indigo-400">
-                  -{formatDiscountPercent(promotion.discountPercent)}
+                  -{formatPercent(promotion.discountPercent)}
                 </div>
 
                 <div className="mb-6 space-y-3 text-xs text-slate-500 dark:text-slate-400">
@@ -225,8 +220,7 @@ const PromotionManagement = () => {
                       {copy.timeSlot}:
                     </span>
                     <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                      {formatPromotionTime(promotion.startTime)} -{' '}
-                      {formatPromotionTime(promotion.endTime)}
+                      {formatTimeRange(promotion.startTime, promotion.endTime)}
                     </span>
                   </div>
 
@@ -246,7 +240,7 @@ const PromotionManagement = () => {
                             key={day}
                             className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
                           >
-                            {copy[`dayShort${day}`]}
+                            {formatDayOfWeek(day, { language })}
                           </span>
                         ))}
                       </div>
@@ -285,9 +279,7 @@ const PromotionManagement = () => {
       />
 
       <PromotionModal
-        key={
-          crud.isOpen ? crud.editingItem?.id || crud.editingItem?._draftKey || 'new' : 'closed'
-        }
+        key={crud.isOpen ? crud.editingItem?.id || crud.editingItem?._draftKey || 'new' : 'closed'}
         isOpen={crud.isOpen}
         onClose={crud.close}
         initialData={crud.editingItem}

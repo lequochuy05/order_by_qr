@@ -111,6 +111,8 @@ export const settingsCopy = {
       load: 'Không thể tải cài đặt',
       invalidData: 'Dữ liệu chưa hợp lệ',
       restaurantNameRequired: 'Tên quán không được để trống.',
+      restaurantPhoneInvalid:
+        'Số điện thoại quán không hợp lệ (6-30 ký tự số, hỗ trợ 0/+84 hoặc hotline).',
       paymentMethodRequired: 'Cần bật ít nhất một phương thức thanh toán.',
     },
     restaurant: {
@@ -143,14 +145,15 @@ export const settingsCopy = {
       methodsTitle: 'Phương thức được phép',
       cash: 'Thanh toán tiền mặt',
       cashDesc: 'Cho phép nhân viên xác nhận thanh toán tiền mặt tại quầy.',
-      online: 'QR / PayOS',
+      online: 'VietQR (PayOS)',
       onlineDesc: 'Cho phép tạo mã QR chuyển khoản qua PayOS.',
       expiryTitle: 'Thời hạn thanh toán online',
       expiry: 'QR hết hạn sau (phút)',
       expiryHelp: 'Áp dụng cho giao dịch PayOS mới, từ 1 đến 120 phút.',
       settlementTitle: 'Quy định thanh toán',
       allowSettlementWithUnfinishedItems: 'Thanh toán khi còn món chưa hoàn thành',
-      allowSettlementWithUnfinishedItemsDesc: 'Cho phép thu ngân quyết toán đơn bàn ngay cả khi bếp vẫn còn món đang chế biến.',
+      allowSettlementWithUnfinishedItemsDesc:
+        'Cho phép thu ngân quyết toán đơn bàn ngay cả khi bếp vẫn còn món đang chế biến.',
       customerSelfCheckoutEnabled: 'Khách tự thanh toán VietQR tại bàn',
       customerSelfCheckoutEnabledDesc:
         'Cho phép khách tự nhập voucher và quét mã PayOS thanh toán ngay trên điện thoại.',
@@ -264,6 +267,8 @@ export const settingsCopy = {
       load: 'Unable to load settings',
       invalidData: 'Invalid data',
       restaurantNameRequired: 'Restaurant name is required.',
+      restaurantPhoneInvalid:
+        'Invalid restaurant phone number (6-30 digits, supports VN mobile or hotline).',
       paymentMethodRequired: 'Enable at least one payment method.',
     },
     restaurant: {
@@ -296,14 +301,15 @@ export const settingsCopy = {
       methodsTitle: 'Allowed methods',
       cash: 'Cash payment',
       cashDesc: 'Allow staff to confirm cash payments.',
-      online: 'QR / PayOS',
+      online: 'VietQR (PayOS)',
       onlineDesc: 'Allow PayOS bank transfer QR creation.',
       expiryTitle: 'Online payment expiration',
       expiry: 'QR expires after (minutes)',
       expiryHelp: 'Applied to new PayOS transactions, from 1 to 120 minutes.',
       settlementTitle: 'Settlement rules',
       allowSettlementWithUnfinishedItems: 'Allow settlement with unfinished items',
-      allowSettlementWithUnfinishedItemsDesc: 'Allow cashier to settle table bill even when kitchen items are still being prepared.',
+      allowSettlementWithUnfinishedItemsDesc:
+        'Allow cashier to settle table bill even when kitchen items are still being prepared.',
       customerSelfCheckoutEnabled: 'Customer self-checkout via VietQR',
       customerSelfCheckoutEnabledDesc:
         'Allow dine-in customers to apply vouchers and pay directly via PayOS QR on their phone.',

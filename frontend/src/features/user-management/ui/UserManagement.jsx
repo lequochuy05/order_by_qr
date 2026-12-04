@@ -19,7 +19,7 @@ import PaginationControls from '@shared/ui/PaginationControls.jsx';
 import UserCard from './UserCard';
 import UserModal from './UserModal';
 import EmptyState from '@shared/ui/EmptyState.jsx';
-import { USER_STATUS } from '@shared/lib/formatters.js';
+import { USER_STATUS } from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 const staffStatusFilterOptions = Object.entries(USER_STATUS).map(([id, meta]) => ({
@@ -101,7 +101,9 @@ const StaffManager = () => {
         } catch (avatarError) {
           console.error('Error uploading avatar:', avatarError);
           crud.setEditingItem(result);
-          showErrorToast('Đã lưu thông tin nhân viên, nhưng chưa tải được avatar. Vui lòng thử lại.');
+          showErrorToast(
+            'Đã lưu thông tin nhân viên, nhưng chưa tải được avatar. Vui lòng thử lại.',
+          );
           return;
         }
       }

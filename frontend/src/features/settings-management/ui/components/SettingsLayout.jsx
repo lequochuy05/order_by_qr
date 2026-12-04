@@ -2,7 +2,9 @@ const SettingsLayout = ({ title, subtitle, tabs, activeTabId, onTabChange, child
   <div className="grid w-full min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
     <aside className="min-w-0 space-y-4 rounded-3xl border border-[#1E293B] bg-white/90 p-5 shadow-sm backdrop-blur-sm transition-colors dark:border-[#1E293B] dark:bg-[#0F172A]/90">
       <div className="px-2 py-1">
-        <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">{title}</h1>
+        <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
+          {title}
+        </h1>
         <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">{subtitle}</p>
       </div>
       <nav className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1">

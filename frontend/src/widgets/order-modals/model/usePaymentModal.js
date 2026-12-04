@@ -31,7 +31,7 @@ const usePaymentModal = (props) => {
       preview.previewData?.discountPromotion ??
       (!props.order?.voucherCode && !payment.payosData?.voucherCode
         ? discountAmount
-        : preview.amounts.discountPromotion ?? 0);
+        : (preview.amounts.discountPromotion ?? 0));
     const voucherDiscountAmount = Math.max(0, discountAmount - discountPromotion);
     const finalAmount =
       preview.previewData?.finalAmount ??

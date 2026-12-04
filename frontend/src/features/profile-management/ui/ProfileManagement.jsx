@@ -10,6 +10,12 @@ import {
   useUpdateProfileMutation,
   useUploadProfileAvatarMutation,
 } from '@entities/user';
+import {
+  PASSWORD_RULES,
+  isValidVnPhone,
+  normalizeVnPhone,
+  validatePasswordPolicy,
+} from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 import ProfileAvatarCard from './ProfileAvatarCard.jsx';
@@ -30,16 +36,10 @@ const initialPassword = {
   confirmPassword: '',
 };
 
-const passwordRules = [
-  { label: '8+ ký tự', test: (value) => value.length >= 8 },
-  { label: 'Chữ hoa', test: (value) => /[A-Z]/.test(value) },
-  { label: 'Số', test: (value) => /\d/.test(value) },
-  { label: 'Ký tự đặc biệt', test: (value) => /[^A-Za-z0-9\s]/.test(value) },
-];
-
-const utf8ByteLength = (value) => new TextEncoder().encode(String(value || '')).length;
-const hasValidPasswordPolicy = (value) =>
-  passwordRules.every((rule) => rule.test(value)) && utf8ByteLength(value) <= 72;
+const passwordRules = PASSWORD_RULES.map((rule) => ({
+  label: rule.label.vi,
+  test: rule.test,
+}));
 
 const strengthMeta = [
   { label: 'Yếu', barClass: 'bg-rose-500', textClass: 'text-rose-600' },
@@ -52,7 +52,8 @@ const ProfilePage = () => {
   const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const isForceChange = searchParams.get('forceChangePassword') === 'true' || Boolean(user?.mustChangePassword);
+  const isForceChange =
+    searchParams.get('forceChangePassword') === 'true' || Boolean(user?.mustChangePassword);
   const passwordSectionRef = useRef(null);
   const { showError } = useStatusModal();
   const fileInputRef = useRef(null);
@@ -130,7 +131,7 @@ const ProfilePage = () => {
       nextErrors.fullName = 'Họ và tên phải có ít nhất 2 ký tự';
     }
 
-    if (profile.phone && !/^(84|0)[0-9]{9}$/.test(profile.phone.trim())) {
+    if (profile.phone && !isValidVnPhone(profile.phone)) {
       nextErrors.phone = 'Số điện thoại không hợp lệ';
     }
 
@@ -150,7 +151,7 @@ const ProfilePage = () => {
     try {
       const updated = await updateProfileMut({
         fullName: profile.fullName.trim(),
-        phone: profile.phone.trim() || null,
+        phone: profile.phone.trim() ? normalizeVnPhone(profile.phone) : null,
       });
       setProfile((prev) => ({ ...prev, ...updated, phone: updated.phone || '' }));
       updateUser({
@@ -179,7 +180,7 @@ const ProfilePage = () => {
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      showError('Kích thước file ảnh đại diện không được vượt quá 5MB.', 'Dung lượng quá lớn');
+      showError('Kích thước file ảnh đại diện không được vượt quá 5 MB.', 'Dung lượng quá lớn');
       return;
     }
 
@@ -214,11 +215,9 @@ const ProfilePage = () => {
     if (!passwordForm.currentPassword) {
       nextErrors.currentPassword = 'Vui lòng nhập mật khẩu hiện tại';
     }
-    if (!hasValidPasswordPolicy(passwordForm.newPassword)) {
-      nextErrors.newPassword =
-        utf8ByteLength(passwordForm.newPassword) > 72
-          ? 'Mật khẩu không được vượt quá 72 byte (UTF-8)'
-          : 'Mật khẩu cần 8 ký tự, chữ hoa, số và ký tự đặc biệt';
+    const passwordCheck = validatePasswordPolicy(passwordForm.newPassword);
+    if (!passwordCheck.valid) {
+      nextErrors.newPassword = passwordCheck.error;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       nextErrors.confirmPassword = 'Mật khẩu xác nhận không trùng khớp';
@@ -272,7 +271,8 @@ const ProfilePage = () => {
               Yêu cầu đổi mật khẩu bảo mật
             </h3>
             <p className="text-sm font-medium text-amber-800/90 dark:text-amber-300/90">
-              Tài khoản của bạn vừa được cấp mới hoặc đặt lại mật khẩu. Vui lòng đổi sang mật khẩu mới trước khi tiếp tục thao tác trên hệ thống.
+              Tài khoản của bạn vừa được cấp mới hoặc đặt lại mật khẩu. Vui lòng đổi sang mật khẩu
+              mới trước khi tiếp tục thao tác trên hệ thống.
             </p>
           </div>
         </div>

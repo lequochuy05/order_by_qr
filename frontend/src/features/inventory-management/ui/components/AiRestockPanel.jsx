@@ -12,9 +12,8 @@ import {
 import { aiInventoryService } from '@entities/ai';
 import { ProBadge } from '@entities/subscription';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
-import { fmtQty } from '@features/inventory-management/lib/inventoryFormat.js';
 import {
   FORECAST_DAY_OPTIONS,
   getUrgencyMeta,
@@ -181,11 +180,11 @@ const AiRestockPanel = ({ onQuickRestock, locked = false, onRequestUpgrade = nul
                     {isEn ? 'Urgent / Shortfall' : 'Khẩn cấp / Thiếu hụt'}
                   </p>
                   <p className="mt-1 font-mono text-2xl font-black text-rose-700 dark:text-rose-200">
-                    {result.criticalCount + result.highCount}
+                    {formatNumber(result.criticalCount + result.highCount)}
                   </p>
                   <p className="mt-0.5 text-[11px] font-semibold text-rose-600/80 dark:text-rose-300/80">
-                    {result.criticalCount} {isEn ? 'critical' : 'khẩn cấp'} · {result.highCount}{' '}
-                    {isEn ? 'shortfall' : 'thiếu hụt'}
+                    {formatNumber(result.criticalCount)} {isEn ? 'critical' : 'khẩn cấp'} ·{' '}
+                    {formatNumber(result.highCount)} {isEn ? 'shortfall' : 'thiếu hụt'}
                   </p>
                 </div>
 
@@ -194,10 +193,12 @@ const AiRestockPanel = ({ onQuickRestock, locked = false, onRequestUpgrade = nul
                     {isEn ? 'Est. Restock Budget' : 'Dự toán chi phí nhập'}
                   </p>
                   <p className="mt-1 font-mono text-xl font-black text-indigo-600 dark:text-indigo-400">
-                    {fmtVND(result.totalEstimatedCost)}
+                    {formatCurrency(result.totalEstimatedCost)}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    {isEn ? `Next ${result.forecastDays} days` : `Kỳ dự báo ${result.forecastDays} ngày`}
+                    {isEn
+                      ? `Next ${result.forecastDays} days`
+                      : `Kỳ dự báo ${result.forecastDays} ngày`}
                   </p>
                 </div>
               </div>
@@ -240,39 +241,46 @@ const AiRestockPanel = ({ onQuickRestock, locked = false, onRequestUpgrade = nul
                       >
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className={`rounded-lg border px-2 py-0.5 text-[11px] font-black ${meta.badgeClass}`}>
+                            <span
+                              className={`rounded-lg border px-2 py-0.5 text-[11px] font-black ${meta.badgeClass}`}
+                            >
                               {meta.label}
                             </span>
                             <h3 className="text-sm font-black text-slate-900 dark:text-white">
                               {item.name}
                             </h3>
-                            {item.daysUntilStockout !== null && item.daysUntilStockout !== undefined && (
-                              <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                                {isEn ? `~${item.daysUntilStockout}d left` : `Còn ~${item.daysUntilStockout} ngày`}
-                              </span>
-                            )}
+                            {item.daysUntilStockout !== null &&
+                              item.daysUntilStockout !== undefined && (
+                                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                  {isEn
+                                    ? `~${formatNumber(item.daysUntilStockout)}d left`
+                                    : `Còn ~${formatNumber(item.daysUntilStockout)} ngày`}
+                                </span>
+                              )}
                           </div>
 
-                          <p className="text-xs text-slate-600 dark:text-slate-300">{item.reason}</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-300">
+                            {item.reason}
+                          </p>
 
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                             <span>
                               {isEn ? 'Available' : 'Khả dụng'}:{' '}
                               <strong className="font-mono text-slate-800 dark:text-slate-200">
-                                {fmtQty(item.availableQuantity)} {item.unit}
+                                {formatNumber(item.availableQuantity)} {item.unit}
                               </strong>
                             </span>
                             <span>
                               {isEn ? 'Projected' : 'Dự báo cần'}:{' '}
                               <strong className="font-mono text-slate-800 dark:text-slate-200">
-                                {fmtQty(item.projectedUsage)} {item.unit}
+                                {formatNumber(item.projectedUsage)} {item.unit}
                               </strong>
                             </span>
                             {Number(item.unitCost) > 0 && (
                               <span>
                                 {isEn ? 'Est. cost' : 'Ước chi'}:{' '}
                                 <strong className="font-mono text-indigo-600 dark:text-indigo-400">
-                                  {fmtVND(item.estimatedCost)}
+                                  {formatCurrency(item.estimatedCost)}
                                 </strong>
                               </span>
                             )}
@@ -295,7 +303,7 @@ const AiRestockPanel = ({ onQuickRestock, locked = false, onRequestUpgrade = nul
                           >
                             <PackagePlus size={14} />
                             {Number(item.suggestedRestockQty) > 0
-                              ? `+${fmtQty(item.suggestedRestockQty)} ${item.unit}`
+                              ? `+${formatNumber(item.suggestedRestockQty)} ${item.unit}`
                               : isEn
                                 ? 'Restock'
                                 : 'Nhập nhanh'}

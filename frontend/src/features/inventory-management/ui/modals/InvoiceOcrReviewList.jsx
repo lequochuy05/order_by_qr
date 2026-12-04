@@ -1,5 +1,5 @@
 import { CheckCircle2, Loader2, Lock, Plus, Trash2 } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatNumber } from '@shared/lib';
 
 const MATCH_BADGE_MAP = {
   MATCHED: {
@@ -137,10 +137,13 @@ const InvoiceOcrReviewList = ({
                       </div>
                       {(row.invoiceQuantity || row.invoiceUnit || row.invoiceUnitPrice) && (
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {isEn ? 'Receipt:' : 'Hóa đơn:'} {row.invoiceQuantity || '?'}{' '}
+                          {isEn ? 'Receipt:' : 'Hóa đơn:'}{' '}
+                          {row.invoiceQuantity !== '' && row.invoiceQuantity != null
+                            ? formatNumber(row.invoiceQuantity)
+                            : '?'}{' '}
                           {row.invoiceUnit}
                           {row.invoiceUnitPrice !== '' && Number(row.invoiceUnitPrice) > 0
-                            ? ` · ${fmtVND(row.invoiceUnitPrice)}`
+                            ? ` · ${formatCurrency(row.invoiceUnitPrice)}`
                             : ''}
                         </p>
                       )}
@@ -215,7 +218,7 @@ const InvoiceOcrReviewList = ({
                             {isEn ? 'Unit Cost' : 'Đơn giá'} ({row.unit || 'đv'})
                           </span>
                           <span className="font-normal text-slate-400">
-                            {isEn ? 'Cur:' : 'Hiện tại:'} {fmtVND(row.currentUnitCost || 0)}
+                            {isEn ? 'Cur:' : 'Hiện tại:'} {formatCurrency(row.currentUnitCost || 0)}
                           </span>
                         </span>
                         <input
@@ -276,7 +279,7 @@ const InvoiceOcrReviewList = ({
         </span>
         {estimatedTotal > 0 && (
           <span>
-            {isEn ? 'Estimated value:' : 'Giá trị ước tính:'} {fmtVND(estimatedTotal)}
+            {isEn ? 'Estimated value:' : 'Giá trị ước tính:'} {formatCurrency(estimatedTotal)}
           </span>
         )}
       </div>

@@ -2,6 +2,7 @@ import { CheckCircle2, Clock3, Flame } from 'lucide-react';
 
 import { ORDER_ITEM_STATUSES } from '@entities/order';
 import { analyzeCustomerNote, RISK_LEVELS } from '@entities/ai';
+import { parseBusinessDate } from '@shared/lib';
 import { translations } from '@shared/lib/i18n';
 
 const DEFAULT_OVERDUE_MINUTES = 20;
@@ -46,9 +47,9 @@ export const KITCHEN_COLUMNS = [
 ];
 
 const minutesSince = (dateValue, now) => {
-  const timestamp = new Date(dateValue).getTime();
-  if (Number.isNaN(timestamp)) return 0;
-  return Math.max(0, Math.floor((now - timestamp) / 60_000));
+  const parsed = parseBusinessDate(dateValue);
+  if (!parsed) return 0;
+  return Math.max(0, Math.floor((now - parsed.getTime()) / 60_000));
 };
 
 export const buildKitchenItems = (
@@ -85,6 +86,7 @@ export const buildKitchenItems = (
             : item.menuItem
               ? item.menuItem.available !== false
               : true,
+          tableDisplayName: order.tableDisplayName || order.table?.displayName || null,
           tableName:
             order.table?.tableNumber ||
             (order.orderType === 'TAKEAWAY' ? takeawayLabel : unassignedTable),
@@ -113,8 +115,7 @@ export const buildKitchenItems = (
 export const aggregateBatchCookingItems = (items) => {
   const activeItems = items.filter(
     (item) =>
-      item.status === ORDER_ITEM_STATUSES.PENDING ||
-      item.status === ORDER_ITEM_STATUSES.COOKING,
+      item.status === ORDER_ITEM_STATUSES.PENDING || item.status === ORDER_ITEM_STATUSES.COOKING,
   );
 
   const groupsMap = new Map();
@@ -201,7 +202,9 @@ export const groupKitchenItems = (items) => {
   grouped[ORDER_ITEM_STATUSES.PENDING].sort((a, b) => b.waitMinutes - a.waitMinutes);
   grouped[ORDER_ITEM_STATUSES.COOKING].sort((a, b) => b.waitMinutes - a.waitMinutes);
   grouped[ORDER_ITEM_STATUSES.FINISHED].sort(
-    (a, b) => new Date(b.statusUpdatedAt) - new Date(a.statusUpdatedAt),
+    (a, b) =>
+      (parseBusinessDate(b.statusUpdatedAt)?.getTime() || 0) -
+      (parseBusinessDate(a.statusUpdatedAt)?.getTime() || 0),
   );
   return grouped;
 };

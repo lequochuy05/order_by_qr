@@ -7,13 +7,11 @@ import {
   TrendingUp,
   UtensilsCrossed,
 } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatNumber, formatPercent } from '@shared/lib';
 
 const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderValue, isEn }) => {
   const occupancyPercent =
-    tablesContext.total > 0
-      ? Math.round((tablesContext.occupied / tablesContext.total) * 100)
-      : 0;
+    tablesContext.total > 0 ? (tablesContext.occupied / tablesContext.total) * 100 : 0;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -25,7 +23,7 @@ const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderV
               {isEn ? 'Revenue today' : 'Doanh thu hôm nay'}
             </p>
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-              {fmtVND(todayRevenue)}
+              {formatCurrency(todayRevenue)}
             </h3>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-110 transition-transform duration-300">
@@ -49,7 +47,7 @@ const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderV
               {isEn ? 'Orders today' : 'Đơn hàng hôm nay'}
             </p>
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-              {todayOrders.total}
+              {formatNumber(todayOrders.total)}
             </h3>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:scale-110 transition-transform duration-300">
@@ -59,10 +57,11 @@ const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderV
         <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#1E293B]/15 dark:border-[#1E293B]/60 text-xs text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md">
             <CheckCircle2 size={12} />
-            {todayOrders.completed} {isEn ? 'completed' : 'hoàn thành'}
+            {formatNumber(todayOrders.completed)} {isEn ? 'completed' : 'hoàn thành'}
           </span>
           <span>
-            {todayOrders.total - todayOrders.completed} {isEn ? 'processing' : 'đang xử lý'}
+            {formatNumber(todayOrders.total - todayOrders.completed)}{' '}
+            {isEn ? 'processing' : 'đang xử lý'}
           </span>
         </div>
       </div>
@@ -75,9 +74,9 @@ const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderV
               {isEn ? 'Tables serving' : 'Bàn đang phục vụ'}
             </p>
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              {tablesContext.occupied}
+              {formatNumber(tablesContext.occupied)}
               <span className="text-lg font-bold text-slate-400 dark:text-slate-500 ml-1">
-                / {tablesContext.total}
+                / {formatNumber(tablesContext.total)}
               </span>
             </h3>
           </div>
@@ -87,7 +86,7 @@ const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderV
         </div>
         <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#1E293B]/15 dark:border-[#1E293B]/60 text-xs text-slate-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1 font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-2 py-0.5 rounded-md">
-            {occupancyPercent}% {isEn ? 'occupancy' : 'công suất'}
+            {formatPercent(occupancyPercent)} {isEn ? 'occupancy' : 'công suất'}
           </span>
           <span>{isEn ? 'Currently occupied' : 'Đang có khách ngồi'}</span>
         </div>
@@ -101,7 +100,7 @@ const DashboardKpiCards = ({ todayRevenue, todayOrders, tablesContext, avgOrderV
               {isEn ? 'Avg order value' : 'Giá trị TB / đơn'}
             </p>
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-              {fmtVND(avgOrderValue)}
+              {formatCurrency(avgOrderValue)}
             </h3>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-110 transition-transform duration-300">

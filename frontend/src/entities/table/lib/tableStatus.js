@@ -1,4 +1,4 @@
-import { getStatusClasses } from '@shared/lib/statusClasses.js';
+import { getStatusClasses } from '@shared/lib';
 
 export const TABLE_STATUSES = Object.freeze({
   AVAILABLE: 'AVAILABLE',
@@ -23,9 +23,10 @@ export const TABLE_STATUS_EN = {
 
 export const getTableStatusMeta = (status, language = 'vi') => {
   const statusDict = language === 'en' ? TABLE_STATUS_EN : TABLE_STATUS;
-  const meta = statusDict[status] || TABLE_STATUS[status] || {
-    label: status || (language === 'en' ? 'Unknown' : 'Không rõ'),
-    color: 'slate',
-  };
+  const meta = statusDict[status] ||
+    TABLE_STATUS[status] || {
+      label: status || (language === 'en' ? 'Unknown' : 'Không rõ'),
+      color: 'slate',
+    };
   return { ...meta, classes: getStatusClasses(meta.color) };
 };

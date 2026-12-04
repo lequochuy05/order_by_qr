@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Plus, ShoppingBag, SlidersHorizontal, Utensils } from 'lucide-react';
 
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency } from '@shared/lib';
 import { getQuickAddableSuggestions } from '../lib/chatSuggestions.js';
 
 const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
@@ -67,7 +67,8 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
         {suggestions.map((item) => {
           const itemKey = `${item.type}:${item.id}`;
           const inCartQty = orderBridge?.getSuggestionCartQty?.(item) || 0;
-          const isJustAdded = recentAddedKey === itemKey || (recentAddedKey === 'ALL' && !item.hasOptions);
+          const isJustAdded =
+            recentAddedKey === itemKey || (recentAddedKey === 'ALL' && !item.hasOptions);
           const isDisabled = !canOrder || orderingBlocked || !item.available;
 
           return (
@@ -105,7 +106,7 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
 
                 <div className="mt-1 flex items-center gap-2">
                   <span className="font-mono text-xs font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">
-                    {fmtVND(item.price)}
+                    {formatCurrency(item.price)}
                   </span>
                   {item.quantity > 1 && (
                     <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, Receipt } from 'lucide-react';
 import { getOrderFinalAmount, getOrderStatusMeta } from '@entities/order';
-import { fmtTime, fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatOrderCode, formatOrderSource, formatTime } from '@shared/lib';
 
 const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
   <div className="min-w-0 relative rounded-3xl bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-sm border border-[#1E293B] p-6 sm:p-7 shadow-sm hover:shadow-[0_12px_32px_rgba(30,41,59,0.08)] transition-all duration-300">
@@ -19,9 +19,18 @@ const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
 
     <div className="space-y-3">
       {recentOrders.map((order, idx) => {
-        const tableNumber = order.table?.tableNumber || order.tableNumber;
         const orderAmount = order.finalAmount ?? getOrderFinalAmount(order);
         const statusMeta = getOrderStatusMeta(order.status, language);
+        const hasTable = Boolean(
+          order.orderType !== 'TAKEAWAY' &&
+          (order.tableDisplayName ||
+            order.tableNumber ||
+            order.table?.displayName ||
+            order.table?.tableNumber),
+        );
+        const sourceLabel = formatOrderSource(hasTable ? order : { orderType: 'TAKEAWAY' }, {
+          language,
+        });
 
         return (
           <div
@@ -35,20 +44,14 @@ const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-900 dark:text-white">
-                    #{order.id}
+                    {formatOrderCode(order)}
                   </span>
                   <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200/60 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                    {tableNumber
-                      ? isEn
-                        ? `Table ${tableNumber}`
-                        : `Bàn ${tableNumber}`
-                      : isEn
-                        ? 'Takeaway'
-                        : 'Mang đi'}
+                    {sourceLabel}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                  {fmtTime(order.paymentTime || order.createdAt)}
+                  {formatTime(order.paymentTime || order.createdAt)}
                 </p>
               </div>
             </div>
@@ -60,7 +63,7 @@ const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
                 {statusMeta.label}
               </span>
               <span className="text-xs font-black text-slate-900 dark:text-white font-mono">
-                {fmtVND(orderAmount)}
+                {formatCurrency(orderAmount)}
               </span>
             </div>
           </div>

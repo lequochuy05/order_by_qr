@@ -67,68 +67,76 @@ const AppRouter = () => {
           <Route path="/:tableCode/menu" element={<CustomerOrderingRoute />} />
           <Route path="/menu" element={<CustomerOrderingRoute />} />
           <Route path="/login" element={<AuthRoute />} />
-          <Route path="/forgot-password" element={
-            <ErrorBoundary fullScreen>
-              <ForgotPasswordPage />
-            </ErrorBoundary>
-          } />
-          <Route path="/reset-password" element={
-            <ErrorBoundary fullScreen>
-              <ResetPasswordPage />
-            </ErrorBoundary>
-          } />
+          <Route
+            path="/forgot-password"
+            element={
+              <ErrorBoundary fullScreen>
+                <ForgotPasswordPage />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <ErrorBoundary fullScreen>
+                <ResetPasswordPage />
+              </ErrorBoundary>
+            }
+          />
 
-        <Route
-          element={
-            <ErrorBoundary fullScreen>
-              <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CASHIER', 'STAFF', 'CHEF']} />
-            </ErrorBoundary>
-          }
-        >
-          <Route element={<AdminLayout />}>
-            <Route path="/admin/profile" element={<ProfilePage />} />
-            <Route path="/admin/settings" element={<SettingsPage />} />
+          <Route
+            element={
+              <ErrorBoundary fullScreen>
+                <ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CASHIER', 'STAFF', 'CHEF']} />
+              </ErrorBoundary>
+            }
+          >
+            <Route element={<AdminLayout />}>
+              <Route path="/admin/profile" element={<ProfilePage />} />
+              <Route path="/admin/settings" element={<SettingsPage />} />
 
-            <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER']} />}>
-              <Route path="/admin/dashboard" element={<DashboardPage />} />
-              <Route path="/admin/billing" element={<BillingPage />} />
-              <Route path="/admin/statistics/revenue" element={<RevenueStatsPage />} />
-              <Route path="/admin/categories" element={<CategoryPage />} />
-              <Route path="/admin/menu" element={<MenuPage />} />
-              <Route path="/admin/combo" element={<ComboPage />} />
-              <Route path="/admin/voucher" element={<VoucherPage />} />
-              <Route path="/admin/promotions" element={<PromotionPage />} />
-              <Route path="/admin/staffs" element={<UserPage />} />
-              <Route path="/admin/statistics/top-dishes" element={<TopDishesStatsPage />} />
-              <Route path="/admin/statistics/staff" element={<StaffStatsPage />} />
-            </Route>
+              <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER']} />}>
+                <Route path="/admin/dashboard" element={<DashboardPage />} />
+                <Route path="/admin/billing" element={<BillingPage />} />
+                <Route path="/admin/statistics/revenue" element={<RevenueStatsPage />} />
+                <Route path="/admin/categories" element={<CategoryPage />} />
+                <Route path="/admin/menu" element={<MenuPage />} />
+                <Route path="/admin/combo" element={<ComboPage />} />
+                <Route path="/admin/voucher" element={<VoucherPage />} />
+                <Route path="/admin/promotions" element={<PromotionPage />} />
+                <Route path="/admin/staffs" element={<UserPage />} />
+                <Route path="/admin/statistics/top-dishes" element={<TopDishesStatsPage />} />
+                <Route path="/admin/statistics/staff" element={<StaffStatsPage />} />
+              </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CASHIER']} />}>
-              <Route path="/admin/history" element={<OrderHistoryPage />} />
-            </Route>
+              <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CASHIER']} />}>
+                <Route path="/admin/history" element={<OrderHistoryPage />} />
+              </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CASHIER', 'STAFF']} />}>
-              <Route path="/admin/tables" element={<TableMapPage />} />
-              <Route path="/admin/service-requests" element={<ServiceRequestsPage />} />
-              <Route path="/admin/takeaway" element={<TakeawayPage />} />
-            </Route>
+              <Route
+                element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CASHIER', 'STAFF']} />}
+              >
+                <Route path="/admin/tables" element={<TableMapPage />} />
+                <Route path="/admin/service-requests" element={<ServiceRequestsPage />} />
+                <Route path="/admin/takeaway" element={<TakeawayPage />} />
+              </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CHEF']} />}>
-              <Route path="/admin/kitchen" element={<KitchenPage />} />
-              <Route path="/admin/inventory" element={<InventoryPage />} />
+              <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'MANAGER', 'CHEF']} />}>
+                <Route path="/admin/kitchen" element={<KitchenPage />} />
+                <Route path="/admin/inventory" element={<InventoryPage />} />
+              </Route>
             </Route>
           </Route>
-        </Route>
 
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
-        <Route path="/not-found" element={<NotFoundPage />} />
-        <Route path="/offline" element={<SystemStatusPage statusCode="offline" />} />
-        <Route path="/error/:statusCode" element={<SystemStatusPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
-  </ErrorBoundary>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/not-found" element={<NotFoundPage />} />
+          <Route path="/offline" element={<SystemStatusPage statusCode="offline" />} />
+          <Route path="/error/:statusCode" element={<SystemStatusPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 

@@ -2,7 +2,16 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authService } from '@entities/session';
 import { AuthRainBackground } from '@features/auth';
-import { Mail, ArrowLeft, Loader2, AlertCircle, CheckCircle, KeyRound, ShieldAlert } from 'lucide-react';
+import { formatDurationSeconds } from '@shared/lib';
+import {
+  Mail,
+  ArrowLeft,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  KeyRound,
+  ShieldAlert,
+} from 'lucide-react';
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -25,7 +34,9 @@ const ForgotPasswordPage = () => {
       setSent(true);
     } catch (err) {
       if (err.data?.details?.retryAfterSeconds) {
-        setError(`Vui lòng thử lại sau ${err.data.details.retryAfterSeconds} giây`);
+        setError(
+          `Vui lòng thử lại sau ${formatDurationSeconds(err.data.details.retryAfterSeconds)}`,
+        );
       } else if (err.status === 429) {
         setError('Gửi yêu cầu quá nhiều lần. Vui lòng thử lại sau.');
       } else {
@@ -48,7 +59,11 @@ const ForgotPasswordPage = () => {
               Yêu Cầu Đã Được Tiếp Nhận
             </h1>
             <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Nếu địa chỉ email <span className="font-mono font-bold text-slate-900 dark:text-slate-100">{email}</span> tồn tại trong hệ thống QROS, liên kết đặt lại mật khẩu đã được gửi về hộp thư của bạn.
+              Nếu địa chỉ email{' '}
+              <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                {email}
+              </span>{' '}
+              tồn tại trong hệ thống QROS, liên kết đặt lại mật khẩu đã được gửi về hộp thư của bạn.
             </p>
             <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
               Vui lòng kiểm tra hộp thư đến (bao gồm cả thư mục Thư rác/Spam) trong vài phút.
@@ -112,7 +127,9 @@ const ForgotPasswordPage = () => {
                   />
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">Lưu ý:</span> Để bảo mật thông tin, nếu email tồn tại trong hệ thống thì liên kết đặt lại mật khẩu sẽ được gửi về hộp thư của bạn.
+                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">Lưu ý:</span>{' '}
+                  Để bảo mật thông tin, nếu email tồn tại trong hệ thống thì liên kết đặt lại mật
+                  khẩu sẽ được gửi về hộp thư của bạn.
                 </p>
               </div>
 

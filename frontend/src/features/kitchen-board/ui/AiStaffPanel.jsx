@@ -169,7 +169,10 @@ const AiStaffPanel = () => {
                   <Bot size={14} />
                 </span>
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200/80 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300">
-                  <Loader2 size={15} className="animate-spin text-indigo-600 dark:text-indigo-400" />
+                  <Loader2
+                    size={15}
+                    className="animate-spin text-indigo-600 dark:text-indigo-400"
+                  />
                   {copy.staffAiLoading}
                 </div>
               </div>

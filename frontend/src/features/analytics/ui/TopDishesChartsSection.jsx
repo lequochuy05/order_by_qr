@@ -11,7 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { BarChart3, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatItemCount, formatNumber } from '@shared/lib';
 
 const CustomBarTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
@@ -23,13 +23,13 @@ const CustomBarTooltip = ({ active, payload }) => {
           <div className="flex items-center justify-between gap-4">
             <span className="text-slate-500 dark:text-slate-400">Số lượng bán:</span>
             <span className="font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
-              {data.quantity.toLocaleString()} suất
+              {formatItemCount(data.quantity)}
             </span>
           </div>
           <div className="flex items-center justify-between gap-4">
             <span className="text-slate-500 dark:text-slate-400">Doanh thu:</span>
             <span className="font-extrabold text-slate-900 dark:text-slate-100 font-mono">
-              {fmtVND(data.revenue)}
+              {formatCurrency(data.revenue)}
             </span>
           </div>
         </div>
@@ -51,7 +51,7 @@ const CustomTrendTooltip = ({ active, payload, label }) => {
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
           <span className="text-slate-600 dark:text-slate-300 font-medium">Tổng bán ra:</span>
           <span className="font-bold text-slate-900 dark:text-white font-mono">
-            {Number(data.value).toLocaleString()} suất
+            {formatItemCount(data.value)}
           </span>
         </div>
       </div>
@@ -98,6 +98,7 @@ const TopDishesChartsSection = ({ barData, trendData }) => (
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: '#64748B', fontSize: 11 }}
+                tickFormatter={formatNumber}
               />
               <YAxis
                 type="category"
@@ -131,7 +132,7 @@ const TopDishesChartsSection = ({ barData, trendData }) => (
         </h3>
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-        Tổng số suất ăn phục vụ qua từng mốc thời gian
+        Tổng số món phục vụ qua từng mốc thời gian
       </p>
 
       <div className="h-[380px] w-full">
@@ -162,6 +163,7 @@ const TopDishesChartsSection = ({ barData, trendData }) => (
                 tickLine={false}
                 tick={{ fill: '#64748B', fontSize: 11 }}
                 allowDecimals={false}
+                tickFormatter={formatNumber}
                 width={40}
               />
               <RechartsTooltip content={<CustomTrendTooltip />} />

@@ -1,11 +1,7 @@
 import { useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { useAuth } from '@entities/session';
-import {
-  PLAN_FEATURES,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, UpgradeProModal, useSubscription } from '@entities/subscription';
 
 import { STOCK_FILTER_OPTIONS } from '../lib/inventoryConstants.js';
 import useInventoryManagement from '../model/useInventoryManagement.js';
@@ -37,13 +33,15 @@ const InventoryManagement = () => {
 
   const canUseAiOps = hasFeature(PLAN_FEATURES.AI_OPERATIONS_SUITE);
 
-  const guardAiOps = (fn) => (...args) => {
-    if (!canUseAiOps) {
-      setUpgradeFeature(PLAN_FEATURES.AI_OPERATIONS_SUITE);
-      return;
-    }
-    fn?.(...args);
-  };
+  const guardAiOps =
+    (fn) =>
+    (...args) => {
+      if (!canUseAiOps) {
+        setUpgradeFeature(PLAN_FEATURES.AI_OPERATIONS_SUITE);
+        return;
+      }
+      fn?.(...args);
+    };
 
   return (
     <div className="w-full min-w-0 space-y-4 p-0 sm:space-y-6 sm:p-3 lg:p-6">

@@ -1,20 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { formatCountdown } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
 import { calculatePayosTimeLeft } from '../lib/paymentExpiry.js';
-
-const formatCountdown = (seconds) => {
-  const safe = Math.max(0, Number(seconds || 0));
-  const minutes = Math.floor(safe / 60);
-  const remaining = safe % 60;
-  return `${minutes.toString().padStart(2, '0')}:${remaining.toString().padStart(2, '0')}`;
-};
 
 /**
  * Isolated 1-second countdown badge for PayOS VietQR expiration.
  * Keeping the 1s tick inside this leaf component prevents parent payment modals
  * and customer order sheets from re-rendering every second.
  */
-const PayosCountdown = ({ expiresAt, active = false, onExpire }) => {
+const PayosCountdown = ({ expiresAt, active = false, onExpire, language }) => {
+  const { isEn: contextIsEn } = useTranslation('common');
+  const isEn = language ? language === 'en' : contextIsEn;
+
   const [timeLeft, setTimeLeft] = useState(() =>
     expiresAt ? calculatePayosTimeLeft(expiresAt) : 0,
   );
@@ -57,7 +55,7 @@ const PayosCountdown = ({ expiresAt, active = false, onExpire }) => {
       }`}
     >
       <Loader2 size={12} className={active ? 'animate-spin' : ''} />
-      Hết hạn sau: {formatCountdown(timeLeft)}
+      {isEn ? 'Expires in:' : 'Hết hạn sau:'} {formatCountdown(timeLeft)}
     </span>
   );
 };

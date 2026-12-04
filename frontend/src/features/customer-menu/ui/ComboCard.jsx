@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Plus, Minus, Flame } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatStatus } from '@shared/lib';
 
 const ComboCard = ({ combo, onAddToCart, quantity = 0, onFly }) => {
   const cardRef = useRef(null);
@@ -34,7 +34,7 @@ const ComboCard = ({ combo, onAddToCart, quantity = 0, onFly }) => {
           </span>
           {!available && (
             <span className="bg-white text-rose-600 text-xs px-2.5 py-0.5 rounded-full uppercase font-bold shadow-sm">
-              Hết hàng
+              {formatStatus('available', false).label}
             </span>
           )}
         </div>
@@ -46,7 +46,9 @@ const ComboCard = ({ combo, onAddToCart, quantity = 0, onFly }) => {
 
       <div className="relative z-10 mt-6 flex items-end justify-between">
         <div>
-          <span className="font-black font-mono text-xl sm:text-2xl drop-shadow-md">{fmtVND(combo.price)}</span>
+          <span className="font-black font-mono text-xl sm:text-2xl drop-shadow-md">
+            {formatCurrency(combo.price)}
+          </span>
         </div>
 
         <div className="flex items-center gap-2.5 bg-white/20 backdrop-blur-md rounded-full px-2 py-1 shadow-lg border border-white/30">

@@ -85,7 +85,7 @@ const MenuItemModal = ({
     if (!String(formData.price || '').trim()) {
       newErrors.price = 'Giá món không được để trống';
     } else if (Number(formData.price) < 1000) {
-      newErrors.price = 'Giá món tối thiểu là 1,000đ';
+      newErrors.price = 'Giá món tối thiểu là 1.000 VND';
     }
 
     if (!formData.categoryId) {
@@ -99,7 +99,9 @@ const MenuItemModal = ({
     // Validate Item Options
     if (formData.itemOptions && formData.itemOptions.length > 0) {
       // D-fix: check for duplicate option group names
-      const optionNames = formData.itemOptions.map((o) => o.name?.trim().toLowerCase()).filter(Boolean);
+      const optionNames = formData.itemOptions
+        .map((o) => o.name?.trim().toLowerCase())
+        .filter(Boolean);
       const dupOptNames = optionNames.filter((n, i) => optionNames.indexOf(n) !== i);
 
       formData.itemOptions.forEach((opt, optIdx) => {
@@ -123,7 +125,9 @@ const MenuItemModal = ({
 
         if (opt.optionValues && opt.optionValues.length > 0) {
           // D-fix: check for duplicate value names within the same group
-          const valNames = opt.optionValues.map((v) => v.name?.trim().toLowerCase()).filter(Boolean);
+          const valNames = opt.optionValues
+            .map((v) => v.name?.trim().toLowerCase())
+            .filter(Boolean);
           const dupValNames = valNames.filter((n, i) => valNames.indexOf(n) !== i);
 
           opt.optionValues.forEach((val, valIdx) => {
@@ -233,7 +237,7 @@ const MenuItemModal = ({
                 type="number"
                 min="0"
                 placeholder="0"
-                suffix="đ"
+                suffix="VND"
                 inputClassName="font-mono font-black text-indigo-600 dark:text-indigo-400"
                 value={formData.price}
                 onChange={(value) => {
@@ -425,7 +429,8 @@ const MenuItemModal = ({
                 <div className="space-y-4">
                   <div className="flex justify-between items-center px-1">
                     <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                      <span className="h-0.5 w-3 bg-slate-200 dark:bg-slate-700" /> Các giá trị lựa chọn
+                      <span className="h-0.5 w-3 bg-slate-200 dark:bg-slate-700" /> Các giá trị lựa
+                      chọn
                     </p>
                     {errors[`option_${optIdx}_values`] && (
                       <p className="text-red-500 text-[10px] font-bold flex items-center gap-1">
@@ -443,10 +448,7 @@ const MenuItemModal = ({
 
                   <div className="grid grid-cols-1 gap-2.5">
                     {opt.optionValues.map((val, valIdx) => (
-                      <div
-                        key={valIdx}
-                        className="grid grid-cols-12 items-center gap-3"
-                      >
+                      <div key={valIdx} className="grid grid-cols-12 items-center gap-3">
                         <div className="col-span-7">
                           <input
                             type="text"
@@ -467,7 +469,7 @@ const MenuItemModal = ({
                             <input
                               type="number"
                               placeholder="+0"
-                              className="w-full rounded-xl border border-slate-200/80 bg-white py-3 pl-3 pr-8 font-mono text-xs font-bold text-indigo-600 shadow-sm outline-none transition focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-indigo-400"
+                              className="w-full rounded-xl border border-slate-200/80 bg-white py-3 pl-3 pr-11 font-mono text-xs font-bold text-indigo-600 shadow-sm outline-none transition focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-indigo-400"
                               value={val.extraPrice}
                               onChange={(e) =>
                                 updateValue(
@@ -479,7 +481,7 @@ const MenuItemModal = ({
                               }
                             />
                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-slate-400 dark:text-slate-500">
-                              đ
+                              VND
                             </span>
                           </div>
                           {errors[`option_${optIdx}_val_${valIdx}_extraPrice`] && (

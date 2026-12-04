@@ -1,7 +1,7 @@
 import React from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Layers } from 'lucide-react';
-import { fmtCompactVND, fmtVND } from '@shared/lib/formatters.js';
+import { formatCompactCurrency, formatCurrency, formatPercent } from '@shared/lib';
 
 const PIE_COLORS = [
   '#6366F1', // Indigo
@@ -21,7 +21,7 @@ const CustomPieTooltip = ({ active, payload }) => {
       <div className="rounded-2xl border border-[#1E293B] bg-white/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md dark:border-[#1E293B] dark:bg-slate-900/95">
         <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">{data.name}</p>
         <p className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
-          {fmtVND(data.value)}
+          {formatCurrency(data.value)}
         </p>
       </div>
     );
@@ -87,7 +87,7 @@ const CategorySharesCard = ({ categoryShares, isEn }) => {
                 {isEn ? 'Total' : 'Tổng cộng'}
               </span>
               <span className="text-xs font-black text-slate-800 dark:text-slate-200 font-mono">
-                {fmtCompactVND(totalCategoryRevenue)}
+                {formatCompactCurrency(totalCategoryRevenue)}
               </span>
             </div>
           )}
@@ -97,9 +97,7 @@ const CategorySharesCard = ({ categoryShares, isEn }) => {
         <div className="mt-4 flex flex-wrap gap-2">
           {categoryShares.map((entry, index) => {
             const percent =
-              totalCategoryRevenue > 0
-                ? Math.round((entry.value / totalCategoryRevenue) * 100)
-                : 0;
+              totalCategoryRevenue > 0 ? (entry.value / totalCategoryRevenue) * 100 : 0;
             const color = PIE_COLORS[index % PIE_COLORS.length];
             return (
               <div
@@ -112,7 +110,7 @@ const CategorySharesCard = ({ categoryShares, isEn }) => {
                 />
                 <span className="font-medium truncate max-w-[90px]">{entry.name}</span>
                 <span className="font-bold text-slate-900 dark:text-white font-mono">
-                  {percent}%
+                  {formatPercent(percent)}
                 </span>
               </div>
             );

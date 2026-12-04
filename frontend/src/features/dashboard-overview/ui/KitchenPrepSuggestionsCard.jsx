@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChefHat } from 'lucide-react';
+import { formatItemCount } from '@shared/lib';
 import { getDemandLevel } from '../lib/forecastUtils.js';
 
 const RANK_COLORS = [
@@ -26,16 +27,15 @@ const KitchenPrepSuggestionsCard = ({ popularDishesForecast, isEn, language }) =
       </div>
       <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
         {isEn
-          ? 'Estimated servings to prep ahead to optimize cook time.'
-          : 'Dự kiến số lượng suất ăn cần chuẩn bị trước để tối ưu thời gian ra món.'}
+          ? 'Estimated items to prep ahead to optimize cook time.'
+          : 'Dự kiến số lượng món cần chuẩn bị trước để tối ưu thời gian ra món.'}
       </p>
 
       <div className="space-y-3.5">
         {popularDishesForecast.map((dish, idx) => {
           const demand = getDemandLevel(dish.estimatedQty, language);
           const badgeColor =
-            RANK_COLORS[idx] ||
-            'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            RANK_COLORS[idx] || 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
 
           return (
             <div
@@ -59,9 +59,8 @@ const KitchenPrepSuggestionsCard = ({ popularDishesForecast, isEn, language }) =
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {isEn ? 'Est. sold:' : 'Dự kiến bán:'}{' '}
                       <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
-                        {dish.estimatedQty}
-                      </span>{' '}
-                      {isEn ? 'servings' : 'suất'}
+                        {formatItemCount(dish.estimatedQty, language)}
+                      </span>
                     </p>
                   </div>
                 </div>

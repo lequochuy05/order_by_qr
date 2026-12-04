@@ -65,7 +65,7 @@ export const en = {
     discount: 'Discount',
     finalAmount: 'Final amount',
     cash: 'Cash',
-    online: 'QR PayOS',
+    online: 'VietQR (PayOS)',
     cashReceived: 'Cash received',
     changeAmount: 'Change return',
     confirmPayment: 'Confirm payment',
@@ -128,7 +128,8 @@ export const en = {
     staffAiQuickPrompts: 'Quick prompts',
     staffAiWelcome:
       'I am monitoring live kitchen data. Ask about overdue tables, priority items, or an order summary.',
-    staffAiError: 'Unable to reach the assistant right now. Please try again or refresh the kitchen page.',
+    staffAiError:
+      'Unable to reach the assistant right now. Please try again or refresh the kitchen page.',
     staffAiSuggestion1: 'Which table has been waiting longest?',
     staffAiSuggestion2: 'Which dishes should be cooked first?',
     staffAiSuggestion3: 'Summarize table 1 order',
@@ -172,7 +173,7 @@ export const en = {
     reprintInvoice: 'Print invoice',
     searchPlaceholder: 'Search order code, table...',
     cash: 'Cash',
-    online: 'QR PayOS',
+    online: 'VietQR (PayOS)',
     noOrdersFound: 'No orders found within this date range.',
     orderTypeDineIn: 'Dine-in',
     orderTypeTakeaway: 'Takeaway',
@@ -313,13 +314,15 @@ export const en = {
     customerClaimedText: 'is heading to your table.',
     customerResolvedText: 'Completed by staff.',
     customerCancelledText: 'Request cancelled.',
-    customerRequestBillHint: 'A staff member will assist you with billing without locking menu ordering.',
+    customerRequestBillHint:
+      'A staff member will assist you with billing without locking menu ordering.',
     customerSubmitSuccess: 'Service request sent to staff!',
     customerCancelSuccess: 'Service request cancelled.',
     customerOfflineBanner: 'Live sync is temporarily offline. Pull down to refresh.',
   },
   aiAssistant: {
-    welcome: 'Hi! Tell me your taste, group size, or budget and I can add dishes straight to your cart.',
+    welcome:
+      'Hi! Tell me your taste, group size, or budget and I can add dishes straight to your cart.',
     title: 'QROS Assistant',
     online: 'Online',
     openLabel: 'Open AI assistant',
@@ -339,10 +342,6 @@ export const en = {
     comboLabel: 'Combo',
     soldOut: 'Sold out',
     orderingUnavailable: 'Ordering paused',
-    suggestions: [
-      'Recommend dishes under 150k for 2',
-      'Any value combos?',
-      'Refreshing drinks?',
-    ],
+    suggestions: ['Recommend dishes under 150k for 2', 'Any value combos?', 'Refreshing drinks?'],
   },
 };

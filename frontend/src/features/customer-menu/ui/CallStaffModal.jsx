@@ -20,6 +20,7 @@ import {
   SERVICE_REQUEST_REASONS,
   SERVICE_REQUEST_STATUSES,
 } from '@entities/service-request';
+import { formatDurationSeconds, formatTime } from '@shared/lib';
 import SharedModal from '@shared/ui/SharedModal.jsx';
 
 const REASON_ICONS = {
@@ -35,13 +36,6 @@ const REASON_ICONS = {
 const renderReasonIcon = (iconName, size = 15) => {
   const Icon = REASON_ICONS[iconName] || BellRing;
   return <Icon size={size} className="shrink-0" />;
-};
-
-const formatTimeShort = (timestamp) => {
-  if (!timestamp) return '';
-  const date = new Date(timestamp);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 };
 
 const CallStaffModal = ({
@@ -115,7 +109,9 @@ const CallStaffModal = ({
         {!wsConnected && (
           <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-300">
             <WifiOff size={15} className="shrink-0" />
-            <span>Kết nối trực tiếp đang gián đoạn. Vui lòng kéo làm mới để cập nhật trạng thái.</span>
+            <span>
+              Kết nối trực tiếp đang gián đoạn. Vui lòng kéo làm mới để cập nhật trạng thái.
+            </span>
           </div>
         )}
 
@@ -153,7 +149,7 @@ const CallStaffModal = ({
                         <span className="truncate">{reasonMeta.label}</span>
                         {req.createdAt && (
                           <span className="text-[10px] font-medium text-slate-400">
-                            • {formatTimeShort(req.createdAt)}
+                            • {formatTime(req.createdAt)}
                           </span>
                         )}
                       </div>
@@ -268,9 +264,7 @@ const CallStaffModal = ({
             >
               Ghi chú thêm{' '}
               <span className="font-normal text-slate-400">
-                {selectedReason === 'OTHER'
-                  ? '(bắt buộc tối thiểu 2 ký tự)'
-                  : '(tùy chọn)'}
+                {selectedReason === 'OTHER' ? '(bắt buộc tối thiểu 2 ký tự)' : '(tùy chọn)'}
               </span>
             </label>
             <span className="font-mono text-[11px] text-slate-400">
@@ -321,7 +315,7 @@ const CallStaffModal = ({
           ) : cooldownSeconds > 0 ? (
             <>
               <Clock3 size={16} />
-              <span>Gửi lại sau {cooldownSeconds}s</span>
+              <span>Gửi lại sau {formatDurationSeconds(cooldownSeconds, { compact: true })}</span>
             </>
           ) : (
             <>

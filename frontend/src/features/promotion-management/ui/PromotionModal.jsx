@@ -4,12 +4,12 @@ import {
   DAYS_OF_WEEK_ORDER,
   WEEKDAY_CODES,
   WEEKEND_CODES,
-  formatPromotionTime,
   isEveryDayPromotion,
   parseTimeToMinutes,
   sortDaysOfWeek,
   toApiLocalTime,
 } from '@entities/promotion';
+import { formatTime } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import {
   CheckboxCard,
@@ -45,8 +45,8 @@ const PromotionModal = ({
           initialData.discountPercent !== null && initialData.discountPercent !== undefined
             ? String(initialData.discountPercent)
             : '',
-        startTime: formatPromotionTime(initialData.startTime),
-        endTime: formatPromotionTime(initialData.endTime),
+        startTime: formatTime(initialData.startTime),
+        endTime: formatTime(initialData.endTime),
         daysOfWeek: sortDaysOfWeek(initialData.daysOfWeek),
         active: initialData.active ?? true,
       };
@@ -72,8 +72,8 @@ const PromotionModal = ({
         initialData.discountPercent !== null && initialData.discountPercent !== undefined
           ? String(initialData.discountPercent)
           : '',
-      startTime: formatPromotionTime(initialData.startTime),
-      endTime: formatPromotionTime(initialData.endTime),
+      startTime: formatTime(initialData.startTime),
+      endTime: formatTime(initialData.endTime),
       daysOfWeek: normalizeComparableDays(initialData.daysOfWeek),
       active: initialData.active ?? true,
     };
@@ -86,8 +86,8 @@ const PromotionModal = ({
       JSON.stringify({
         name: formData.name,
         discountPercent: formData.discountPercent,
-        startTime: formatPromotionTime(formData.startTime),
-        endTime: formatPromotionTime(formData.endTime),
+        startTime: formatTime(formData.startTime),
+        endTime: formatTime(formData.endTime),
         daysOfWeek: normalizeComparableDays(formData.daysOfWeek),
         active: formData.active,
       })

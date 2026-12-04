@@ -1,3 +1,5 @@
+import { formatNumber } from '@shared/lib';
+
 export const MAX_INVOICE_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_BATCH_STOCK_IN_LINES = 50;
 const ALLOWED_INVOICE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -7,12 +9,6 @@ const roundTo = (value, decimals) => {
   if (!Number.isFinite(num)) return 0;
   const factor = 10 ** decimals;
   return Math.round((num + Number.EPSILON) * factor) / factor;
-};
-
-const formatPlainNumber = (value) => {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return '0';
-  return String(num);
 };
 
 const normalizeUnitCode = (rawUnit) => {
@@ -64,11 +60,15 @@ export const validateInvoiceImageFile = (file, language = 'vi') => {
   if (!file) {
     return {
       valid: false,
-      error: isEn ? 'Please choose or capture an invoice photo.' : 'Vui lòng chọn hoặc chụp ảnh hóa đơn.',
+      error: isEn
+        ? 'Please choose or capture an invoice photo.'
+        : 'Vui lòng chọn hoặc chụp ảnh hóa đơn.',
     };
   }
 
-  const mime = String(file.type || '').trim().toLowerCase();
+  const mime = String(file.type || '')
+    .trim()
+    .toLowerCase();
   if (!ALLOWED_INVOICE_MIME_TYPES.includes(mime)) {
     return {
       valid: false,
@@ -102,7 +102,10 @@ export const convertInvoiceUnit = (quantity, unitPrice, fromUnit, toUnit, langua
   const isEn = language === 'en';
   const safeQty = roundTo(quantity, 3);
   const parsedPrice =
-    unitPrice !== null && unitPrice !== undefined && unitPrice !== '' && Number.isFinite(Number(unitPrice))
+    unitPrice !== null &&
+    unitPrice !== undefined &&
+    unitPrice !== '' &&
+    Number.isFinite(Number(unitPrice))
       ? roundTo(unitPrice, 2)
       : null;
 
@@ -134,8 +137,8 @@ export const convertInvoiceUnit = (quantity, unitPrice, fromUnit, toUnit, langua
     const convertedQuantity = roundTo(Number(quantity || 0) * factor, 3);
     const convertedUnitCost = parsedPrice !== null ? roundTo(parsedPrice / factor, 2) : null;
     const note = isEn
-      ? `Auto-converted ${formatPlainNumber(safeQty)} ${fromUnit} -> ${formatPlainNumber(convertedQuantity)} ${toUnit}`
-      : `Tự quy đổi ${formatPlainNumber(safeQty)} ${fromUnit} -> ${formatPlainNumber(convertedQuantity)} ${toUnit}`;
+      ? `Auto-converted ${formatNumber(safeQty)} ${fromUnit} -> ${formatNumber(convertedQuantity)} ${toUnit}`
+      : `Tự quy đổi ${formatNumber(safeQty)} ${fromUnit} -> ${formatNumber(convertedQuantity)} ${toUnit}`;
     return {
       convertedQuantity,
       convertedUnitCost,
@@ -192,7 +195,8 @@ export const mapOcrResponseToReviewRows = (response, inventoryItems = []) => {
   const lines = Array.isArray(response?.lines) ? response.lines : [];
 
   return lines.map((line) => {
-    const matchedId = line.matchedInventoryItemId != null ? Number(line.matchedInventoryItemId) : null;
+    const matchedId =
+      line.matchedInventoryItemId != null ? Number(line.matchedInventoryItemId) : null;
     const catalogItem = matchedId != null ? byId.get(matchedId) : null;
     const quantityValue =
       line.convertedQuantity != null ? line.convertedQuantity : line.invoiceQuantity;
@@ -296,7 +300,12 @@ export const recalculateRowForTargetItem = (
   };
 };
 
-export const buildBatchStockInPayload = (header = {}, rows = [], isManager = false, language = 'vi') => {
+export const buildBatchStockInPayload = (
+  header = {},
+  rows = [],
+  isManager = false,
+  language = 'vi',
+) => {
   const isEn = language === 'en';
   const selectedRows = (rows || []).filter((row) => row.selected);
 

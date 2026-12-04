@@ -14,15 +14,10 @@ import {
 
 import { comboService } from '@entities/combo';
 import { inventoryService } from '@entities/inventory';
+import { EMPTY_VALUE, formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { ModalHeader, SharedModal } from '@shared/ui';
 import { scaleRecipeItems } from '../lib/kitchenItems.js';
-
-const formatQty = (value) => {
-  const num = Number(value || 0);
-  if (!Number.isFinite(num)) return '0';
-  return Number(num.toFixed(3)).toString();
-};
 
 const RecipeTable = ({ rows, multiplier, isEn }) => {
   if (!rows || rows.length === 0) {
@@ -94,13 +89,15 @@ const RecipeTable = ({ rows, multiplier, isEn }) => {
                     {row.inventoryItemName || `#${row.inventoryItemId}`}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    {formatQty(row.quantityRequired)} {row.unit}
+                    {formatNumber(row.quantityRequired)} {row.unit}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-sm font-black text-indigo-700 dark:text-indigo-400">
-                    {formatQty(row.scaledQuantity)} {row.unit}
+                    {formatNumber(row.scaledQuantity)} {row.unit}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-xs font-bold text-slate-600 dark:text-slate-300">
-                    {row.hasStockInfo ? `${formatQty(row.availableQuantity)} ${row.unit}` : '—'}
+                    {row.hasStockInfo
+                      ? `${formatNumber(row.availableQuantity)} ${row.unit}`
+                      : EMPTY_VALUE}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <span
@@ -219,7 +216,9 @@ const KitchenRecipeModal = ({
   }, [scaledComboSections, scaledSingleRecipes, target]);
 
   const isAvailable = target?.isAvailable !== false;
-  const canToggleAvailability = Boolean(onToggleAvailability && (target?.menuItemId || target?.comboId));
+  const canToggleAvailability = Boolean(
+    onToggleAvailability && (target?.menuItemId || target?.comboId),
+  );
 
   return (
     <SharedModal

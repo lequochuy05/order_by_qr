@@ -1,20 +1,16 @@
 import { Calendar, Download, Filter } from 'lucide-react';
-import { formatBusinessDate } from '../lib/businessTime';
+import { addDaysToBusinessDate, formatBusinessDate, getBusinessToday } from '@shared/lib';
 
 const StatsToolbar = ({ dateRange, setDateRange, onApply, onExport, title }) => {
-  // Helper đổi ngày
   const handleDateChange = (type, value) => {
-    const newDate = new Date(value);
-    if (!isNaN(newDate.getTime())) {
-      setDateRange((prev) => ({ ...prev, [type]: newDate }));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      setDateRange((prev) => ({ ...prev, [type]: value }));
     }
   };
 
   const setPreset = (days) => {
-    const to = new Date();
-    to.setHours(0, 0, 0, 0);
-    const from = new Date(to);
-    from.setDate(to.getDate() - (days - 1));
+    const to = getBusinessToday();
+    const from = addDaysToBusinessDate(to, -(days - 1));
     setDateRange({ from, to });
   };
 
@@ -33,7 +29,9 @@ const StatsToolbar = ({ dateRange, setDateRange, onApply, onExport, title }) => 
             value={formatBusinessDate(dateRange.from)}
             onChange={(e) => handleDateChange('from', e.target.value)}
           />
-          <span className="hidden text-slate-400 dark:text-slate-500 min-[480px]:inline font-bold">-</span>
+          <span className="hidden text-slate-400 dark:text-slate-500 min-[480px]:inline font-bold">
+            -
+          </span>
           <input
             type="date"
             aria-label="Đến ngày"

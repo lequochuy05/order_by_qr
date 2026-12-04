@@ -77,4 +77,33 @@ test('invoice escapes user-controlled values before generating printable HTML', 
   assert.match(html, /Thuế VAT \(10%\):/);
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
   assert.doesNotMatch(html, /<img src=x onerror=alert\(1\)>/);
+
+  const takeawayPayosHtml = generateInvoice({
+    order: {
+      id: 456,
+      orderType: 'TAKEAWAY',
+      paymentMethod: 'PAYOS',
+      orderItems: [
+        {
+          itemNameSnapshot: 'Phở bò',
+          quantity: 1,
+          unitPrice: 65000,
+          lineTotal: 65000,
+        },
+      ],
+      subtotalAmount: 65000,
+      finalAmount: 65000,
+    },
+    table: null,
+    paidBy: 'Thu ngân',
+    settings: {
+      restaurantName: 'QROS Bistro',
+      restaurantPhone: '+84901234567',
+    },
+  });
+
+  assert.match(takeawayPayosHtml, /SĐT: 0901 234 567/);
+  assert.match(takeawayPayosHtml, /Mã đơn: <span class="bold">#456<\/span>/);
+  assert.match(takeawayPayosHtml, /Loại đơn: <span class="bold">Mang về<\/span>/);
+  assert.match(takeawayPayosHtml, /VietQR \(PayOS\)/);
 });

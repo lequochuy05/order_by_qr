@@ -10,35 +10,22 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
+import { calculatePayosTimeLeft } from '@entities/payment';
 import {
   formatBillingCycleLabel,
   useCancelSubscriptionInvoiceMutation,
   useSyncSubscriptionInvoiceMutation,
 } from '@entities/subscription';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCountdown, formatCurrency } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 import { ModalHeader, SharedModal } from '@shared/ui';
-
-const formatCountdown = (seconds) => {
-  const safe = Math.max(0, Number(seconds || 0));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
-
-const computeRemainingSeconds = (expiresAt) => {
-  if (!expiresAt) return 0;
-  const diff = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
-  return Math.max(0, diff);
-};
 
 const SubscriptionQrModal = ({ invoice, onClose, onInvoiceUpdated }) => {
   const { language, isEn } = useTranslation();
   const [, setTick] = useState(0);
 
-  const { mutateAsync: syncInvoice, isPending: isSyncing } =
-    useSyncSubscriptionInvoiceMutation();
+  const { mutateAsync: syncInvoice, isPending: isSyncing } = useSyncSubscriptionInvoiceMutation();
   const { mutateAsync: cancelInvoice, isPending: isCancelling } =
     useCancelSubscriptionInvoiceMutation();
 
@@ -54,10 +41,11 @@ const SubscriptionQrModal = ({ invoice, onClose, onInvoiceUpdated }) => {
 
   if (!invoice) return null;
 
-  const remainingSeconds = computeRemainingSeconds(invoice.expiresAt);
+  const remainingSeconds = calculatePayosTimeLeft(invoice.expiresAt);
 
   const isPaid = invoice.status === 'PAID';
-  const isExpired = invoice.status === 'EXPIRED' || (invoice.status === 'PENDING' && remainingSeconds <= 0);
+  const isExpired =
+    invoice.status === 'EXPIRED' || (invoice.status === 'PENDING' && remainingSeconds <= 0);
 
   const handleSync = async () => {
     if (busy) return;
@@ -122,7 +110,7 @@ const SubscriptionQrModal = ({ invoice, onClose, onInvoiceUpdated }) => {
               {isEn ? 'Amount due' : 'Số tiền thanh toán'}
             </p>
             <p className="font-mono text-2xl font-black tabular-nums text-slate-900 dark:text-white">
-              {fmtVND(invoice.amount)}
+              {formatCurrency(invoice.amount)}
             </p>
           </div>
           {invoice.status === 'PENDING' && (
@@ -134,7 +122,9 @@ const SubscriptionQrModal = ({ invoice, onClose, onInvoiceUpdated }) => {
               }`}
             >
               <Clock size={14} />
-              <span>{isExpired ? (isEn ? 'Expired' : 'Hết hạn') : formatCountdown(remainingSeconds)}</span>
+              <span>
+                {isExpired ? (isEn ? 'Expired' : 'Hết hạn') : formatCountdown(remainingSeconds)}
+              </span>
             </div>
           )}
         </div>

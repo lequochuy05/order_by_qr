@@ -1,5 +1,14 @@
 import { PAYMENT_METHODS } from '@shared/lib/paymentConstants.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import {
+  formatCurrency,
+  formatDateTime,
+  formatNumber,
+  formatOrderCode,
+  formatOrderSource,
+  formatPaymentMethod,
+  formatPercent,
+  formatPhone,
+} from '@shared/lib';
 import {
   getBillableOrderItems,
   getOrderDiscountAmount,
@@ -81,9 +90,9 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
         <td style="padding: 10px 0;">
           <div style="font-weight: bold; color: #000;">[COMBO] ${escapeHtml(c.name)}</div>
         </td>
-        <td style="text-align: center; padding: 10px 0;">${escapeHtml(c.qty)}</td>
-        <td style="text-align: right; padding: 10px 0;">${escapeHtml(fmtVND(c.price))}</td>
-        <td style="text-align: right; padding: 10px 0; font-weight: bold;">${escapeHtml(fmtVND(c.lineTotal))}</td>
+        <td style="text-align: center; padding: 10px 0;">${escapeHtml(formatNumber(c.qty))}</td>
+        <td style="text-align: right; padding: 10px 0;">${escapeHtml(formatCurrency(c.price))}</td>
+        <td style="text-align: right; padding: 10px 0; font-weight: bold;">${escapeHtml(formatCurrency(c.lineTotal))}</td>
       </tr>
     `;
     })
@@ -100,7 +109,8 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
       // Xử lý Options (Topping/Lựa chọn)
       const optionsHtml = (it.options || it.orderItemOptions || [])
         .map((opt) => {
-          const extra = opt.extraPrice > 0 ? ` (+${escapeHtml(fmtVND(opt.extraPrice))})` : '';
+          const extra =
+            opt.extraPrice > 0 ? ` (+${escapeHtml(formatCurrency(opt.extraPrice))})` : '';
           return `<div style="font-size: 11px; color: #4b5563; margin-left: 8px;">• ${escapeHtml(opt.optionName)}: ${escapeHtml(opt.optionValueName)}${extra}</div>`;
         })
         .join('');
@@ -116,17 +126,31 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
           ${optionsHtml}
           ${noteHtml}
         </td>
-        <td style="text-align: center; padding: 10px 0; border-bottom: 1px dashed #eee;">${escapeHtml(qty)}</td>
-        <td style="text-align: right; padding: 10px 0; border-bottom: 1px dashed #eee;">${escapeHtml(fmtVND(price))}</td>
-        <td style="text-align: right; padding: 10px 0; border-bottom: 1px dashed #eee; font-weight: bold;">${escapeHtml(fmtVND(lineTotal))}</td>
+        <td style="text-align: center; padding: 10px 0; border-bottom: 1px dashed #eee;">${escapeHtml(formatNumber(qty))}</td>
+        <td style="text-align: right; padding: 10px 0; border-bottom: 1px dashed #eee;">${escapeHtml(formatCurrency(price))}</td>
+        <td style="text-align: right; padding: 10px 0; border-bottom: 1px dashed #eee; font-weight: bold;">${escapeHtml(formatCurrency(lineTotal))}</td>
       </tr>
     `;
     })
     .join('');
 
-  const timeStr = paidAt
-    ? new Date(paidAt).toLocaleString('vi-VN')
-    : new Date().toLocaleString('vi-VN');
+  const timeStr = formatDateTime(paidAt || new Date());
+  const rawTableLabel =
+    table?.displayName ||
+    table?.tableNumber ||
+    table?.tableCode ||
+    order?.tableDisplayName ||
+    order?.tableNumber ||
+    order?.table?.displayName ||
+    order?.table?.tableNumber ||
+    order?.table?.tableCode ||
+    '';
+  const isTakeaway =
+    String(order.orderType || '').toUpperCase() === 'TAKEAWAY' || !String(rawTableLabel).trim();
+  const sourceRowHtml = isTakeaway
+    ? `<div class="info">Loại đơn: <span class="bold">${escapeHtml(formatOrderSource({ orderType: 'TAKEAWAY' }))}</span></div>`
+    : `<div class="info">Bàn: <span class="bold">${escapeHtml(formatOrderSource({ tableDisplayName: rawTableLabel }, { includePrefix: false }))}</span></div>`;
+  const paymentMethodLabel = formatPaymentMethod(order.paymentMethod || PAYMENT_METHODS.CASH);
 
   // Wifi footer section (only if wifi configured)
   const wifiHtml =
@@ -167,15 +191,15 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
       <div class="header">
         <div class="store-name">${escapeHtml(storeName)}</div>
         ${storeAddress ? `<div class="info">Đ/C: ${escapeHtml(storeAddress)}</div>` : ''}
-        ${storePhone ? `<div class="info">SĐT: ${escapeHtml(storePhone)}</div>` : ''}
+        ${storePhone ? `<div class="info">SĐT: ${escapeHtml(formatPhone(storePhone))}</div>` : ''}
         <div style="font-size: 16px; font-weight: bold; margin-top: 10px;">${escapeHtml(billTitle)}</div>
       </div>
 
-      <div class="info">Mã đơn: <span class="bold">#${escapeHtml(order.id || order.orderCode || '')}</span></div>
-      <div class="info">Bàn: <span class="bold">${escapeHtml(table?.tableNumber || table?.tableCode || order?.table?.tableNumber || order?.table?.tableCode || 'Mang về')}</span></div>
+      <div class="info">Mã đơn: <span class="bold">${escapeHtml(formatOrderCode(order, { fallback: '' }))}</span></div>
+      ${sourceRowHtml}
       <div class="info">Thời gian: ${escapeHtml(timeStr)}</div>
       <div class="info">Thu ngân: ${escapeHtml(paidBy || 'Hệ thống')}</div>
-      <div class="info">Hình thức thanh toán: <span class="bold">${order.paymentMethod === PAYMENT_METHODS.PAYOS ? 'Chuyển khoản (PayOS)' : 'Tiền mặt'}</span></div>
+      <div class="info">Hình thức thanh toán: <span class="bold">${escapeHtml(paymentMethodLabel)}</span></div>
 
       <div class="divider"></div>
 
@@ -199,7 +223,7 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
       <table>
         <tr>
           <td style="padding: 3px 0;">Tổng cộng món:</td>
-          <td style="text-align: right;">${escapeHtml(fmtVND(subtotalAmount))}</td>
+          <td style="text-align: right;">${escapeHtml(formatCurrency(subtotalAmount))}</td>
         </tr>
         ${
           discountAmount > 0
@@ -210,7 +234,7 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
               ? `Giảm giá (KM / ${escapeHtml(order.voucherCode)}):`
               : 'Khuyến mãi tự động:'
           }</td>
-          <td style="text-align: right;">-${escapeHtml(fmtVND(discountAmount))}</td>
+          <td style="text-align: right;">-${escapeHtml(formatCurrency(discountAmount))}</td>
         </tr>
         `
             : ''
@@ -219,8 +243,8 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
           serviceChargeAmount > 0
             ? `
         <tr>
-          <td style="padding: 3px 0;">Phí dịch vụ${serviceChargePercent > 0 ? ` (${escapeHtml(serviceChargePercent)}%)` : ''}:</td>
-          <td style="text-align: right;">${escapeHtml(fmtVND(serviceChargeAmount))}</td>
+          <td style="padding: 3px 0;">Phí dịch vụ${serviceChargePercent > 0 ? ` (${escapeHtml(formatPercent(serviceChargePercent))})` : ''}:</td>
+          <td style="text-align: right;">${escapeHtml(formatCurrency(serviceChargeAmount))}</td>
         </tr>
         `
             : ''
@@ -229,15 +253,15 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
           taxAmount > 0
             ? `
         <tr>
-          <td style="padding: 3px 0;">Thuế VAT${taxPercent > 0 ? ` (${escapeHtml(taxPercent)}%)` : ''}:</td>
-          <td style="text-align: right;">${escapeHtml(fmtVND(taxAmount))}</td>
+          <td style="padding: 3px 0;">Thuế VAT${taxPercent > 0 ? ` (${escapeHtml(formatPercent(taxPercent))})` : ''}:</td>
+          <td style="text-align: right;">${escapeHtml(formatCurrency(taxAmount))}</td>
         </tr>
         `
             : ''
         }
         <tr style="font-size: 16px; font-weight: bold;">
           <td style="padding: 10px 0;">TỔNG THANH TOÁN:</td>
-          <td style="text-align: right; padding: 10px 0;">${escapeHtml(fmtVND(finalAmount))}</td>
+          <td style="text-align: right; padding: 10px 0;">${escapeHtml(formatCurrency(finalAmount))}</td>
         </tr>
       </table>
 

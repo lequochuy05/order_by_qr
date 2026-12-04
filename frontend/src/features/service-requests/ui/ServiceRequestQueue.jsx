@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { AlertCircle, BellRing, WifiOff } from 'lucide-react';
 
+import { formatOrderSource } from '@shared/lib';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
 import { AiNoteTriageCard } from '@entities/ai';
-import {
-  PLAN_FEATURES,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, UpgradeProModal, useSubscription } from '@entities/subscription';
 import EmptyState from '@shared/ui/EmptyState.jsx';
 import useServiceRequestsQueue from '../model/useServiceRequestsQueue.js';
 import ServiceRequestCard from './ServiceRequestCard.jsx';
@@ -45,6 +42,17 @@ const ServiceRequestQueue = () => {
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const isAdmin = currentUser?.role === 'ADMIN';
   const canViewBilling = isAdmin || currentUser?.role === 'MANAGER';
+
+  const matchedTableRequest =
+    tableIdFilter != null
+      ? requests.find((item) => String(item.tableId) === String(tableIdFilter))
+      : null;
+  const tableFilterLabel =
+    tableIdFilter != null
+      ? matchedTableRequest
+        ? formatOrderSource(matchedTableRequest, { language })
+        : `${isEn ? 'Table' : 'Bàn'} #${tableIdFilter}`
+      : null;
 
   return (
     <div className="w-full min-w-0 space-y-5 p-0 sm:p-3 lg:p-6">
@@ -98,6 +106,7 @@ const ServiceRequestQueue = () => {
         mineOnly={mineOnly}
         onToggleMineOnly={setMineOnly}
         tableIdFilter={tableIdFilter}
+        tableFilterLabel={tableFilterLabel}
         onClearTableFilter={clearTableFilter}
         wsConnected={wsConnected}
         isFetching={isFetching}
@@ -152,7 +161,6 @@ const ServiceRequestQueue = () => {
               request={request}
               copy={copy}
               language={language}
-              isEn={isEn}
               currentUser={currentUser}
               nowMs={nowMs}
               isActing={actingId === request.id}

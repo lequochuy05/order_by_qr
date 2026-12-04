@@ -1,6 +1,6 @@
 import { Mail, Phone, ShieldCheck, User } from 'lucide-react';
 
-import { fmtRole } from '@shared/lib/formatters.js';
+import { formatRole } from '@shared/lib';
 import { SaveButton } from '@shared/ui';
 
 import ProfileFieldError from './ProfileFieldError.jsx';
@@ -20,7 +20,9 @@ const ProfileInfoForm = ({
         <User size={22} />
       </div>
       <div className="min-w-0">
-        <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Thông tin cá nhân</h2>
+        <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          Thông tin cá nhân
+        </h2>
         <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
           Cập nhật thông tin hiển thị trong hệ thống quản trị.
         </p>
@@ -31,7 +33,10 @@ const ProfileInfoForm = ({
       <label className="space-y-2">
         <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Họ và tên</span>
         <div className="relative">
-          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
+          <User
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            size={18}
+          />
           <input
             value={profile.fullName}
             disabled={disabled}
@@ -49,7 +54,10 @@ const ProfileInfoForm = ({
       <label className="space-y-2">
         <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Số điện thoại</span>
         <div className="relative">
-          <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
+          <Phone
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            size={18}
+          />
           <input
             value={profile.phone}
             disabled={disabled}
@@ -70,7 +78,10 @@ const ProfileInfoForm = ({
           Email đăng nhập
         </span>
         <div className="relative">
-          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
+          <Mail
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+            size={18}
+          />
           <input
             value={profile.email}
             disabled
@@ -87,7 +98,7 @@ const ProfileInfoForm = ({
             size={18}
           />
           <input
-            value={fmtRole(profile.role)}
+            value={formatRole(profile.role)}
             disabled
             className="w-full cursor-not-allowed rounded-2xl border border-slate-200/80 bg-slate-100/70 py-3 pl-11 pr-4 text-sm font-medium text-slate-500 outline-none dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-400"
           />

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Plus, Minus } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatStatus } from '@shared/lib';
 
 const MenuCard = ({ item, onAddToCart, quantity = 0, onFly }) => {
   const imageUrl = item.img;
@@ -33,13 +33,13 @@ const MenuCard = ({ item, onAddToCart, quantity = 0, onFly }) => {
         {/* Price overlay trên ảnh */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-3 pb-2 pt-8">
           <span className="text-white font-mono font-black text-sm sm:text-base drop-shadow-md">
-            {fmtVND(item.price)}
+            {formatCurrency(item.price)}
           </span>
         </div>
         {!available && (
           <div className="absolute inset-0 bg-slate-950/60 flex items-center justify-center">
             <span className="px-3 py-1 rounded-full bg-white text-rose-600 text-xs font-bold uppercase shadow-md">
-              Hết hàng
+              {formatStatus('available', false).label}
             </span>
           </div>
         )}
@@ -67,7 +67,7 @@ const MenuCard = ({ item, onAddToCart, quantity = 0, onFly }) => {
                 disabled={!available}
                 className="w-full h-8 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-full shadow-sm shadow-indigo-600/25 flex items-center justify-center text-white font-bold text-xs uppercase tracking-wider px-3 transition-all active:scale-95 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500"
               >
-                {available ? 'Tùy chọn' : 'Hết hàng'}
+                {available ? 'Tùy chọn' : formatStatus('available', false).label}
               </button>
             ) : (
               <>

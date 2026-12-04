@@ -1,7 +1,8 @@
 import { createElement } from 'react';
 import { PencilLine, PlusCircle, X } from 'lucide-react';
 
-const EDIT_TITLE_PATTERN = /(cập nhật|chỉnh sửa|sửa|thiết lập|định lượng|gộp|nhập kho|kiểm kê|edit|update)/i;
+const EDIT_TITLE_PATTERN =
+  /(cập nhật|chỉnh sửa|sửa|thiết lập|định lượng|gộp|nhập kho|kiểm kê|edit|update)/i;
 
 const ModalHeader = ({
   title,

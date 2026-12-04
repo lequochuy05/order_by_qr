@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@entities/session';
 import { authService } from '@entities/session';
+import { formatDurationSeconds, formatElapsedDuration } from '@shared/lib';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
 import { showSuccessToast } from '@shared/lib/toast.js';
 import {
@@ -16,7 +17,6 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { AuthRainBackground } from '@features/auth';
-
 
 const LoginPage = () => {
   const [credentials, setCredentials] = useState({ email: '', password: '' });
@@ -102,9 +102,13 @@ const LoginPage = () => {
       const retrySec = Number(err.data?.details?.retryAfterSeconds);
       if (err.data?.code === 'ACCOUNT_LOCKED' || err.status === 423) {
         const remainingMinutes = Math.max(1, Math.ceil((retrySec || 900) / 60));
-        setError(`Tài khoản bị tạm khóa do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau ${remainingMinutes} phút.`);
+        setError(
+          `Tài khoản bị tạm khóa do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau ${formatElapsedDuration(remainingMinutes, { isMinutes: true })}.`,
+        );
       } else if (retrySec > 0 || err.status === 429) {
-        setError(`Thao tác quá nhanh. Vui lòng thử lại sau ${retrySec || 60} giây.`);
+        setError(
+          `Thao tác quá nhanh. Vui lòng thử lại sau ${formatDurationSeconds(retrySec || 60)}.`,
+        );
       } else {
         const msg = buildErrorMessage(err, { includeDetails: false });
         setError(msg);
@@ -132,9 +136,11 @@ const LoginPage = () => {
     } catch (err) {
       const retrySec = Number(err.data?.details?.retryAfterSeconds);
       if (retrySec > 0 || err.status === 429) {
-        const cooldown = retrySec || 60;
+        const cooldown = Math.ceil(retrySec || 60);
         setRateLimitCooldown(cooldown);
-        setError(`Bạn đã thử xác thực quá nhiều lần. Vui lòng chờ ${cooldown} giây trước khi thử lại.`);
+        setError(
+          `Bạn đã thử xác thực quá nhiều lần. Vui lòng chờ ${formatDurationSeconds(cooldown)} trước khi thử lại.`,
+        );
       } else {
         const msg = buildErrorMessage(err, { includeDetails: false });
         setError(msg);
@@ -243,7 +249,7 @@ const LoginPage = () => {
                 <span>Hết hạn trong 5 phút</span>
                 {resendCooldown > 0 ? (
                   <span className="font-medium text-slate-400 dark:text-slate-500">
-                    Gửi lại mã ({resendCooldown}s)
+                    Gửi lại mã ({formatDurationSeconds(resendCooldown, { compact: true })})
                   </span>
                 ) : (
                   <button
@@ -271,7 +277,9 @@ const LoginPage = () => {
                 {isSubmitting ? (
                   <Loader2 className="animate-spin text-white" size={20} />
                 ) : rateLimitCooldown > 0 ? (
-                  <span className="text-white font-bold">THỬ LẠI SAU ({rateLimitCooldown}s)</span>
+                  <span className="text-white font-bold">
+                    THỬ LẠI SAU ({formatDurationSeconds(rateLimitCooldown, { compact: true })})
+                  </span>
                 ) : (
                   <span className="text-white font-bold">XÁC NHẬN ĐĂNG NHẬP</span>
                 )}

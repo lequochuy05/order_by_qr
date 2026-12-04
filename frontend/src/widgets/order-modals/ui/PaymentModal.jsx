@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 
 import { PAYMENT_METHODS } from '@entities/payment';
+import { formatOrderCode, formatOrderSource } from '@shared/lib';
 import usePaymentModal from '../model/usePaymentModal.js';
 import { ErrorBoundary } from '@shared/ui';
 import SharedModal from '@shared/ui/SharedModal.jsx';
@@ -17,8 +18,8 @@ const PaymentModalContent = (props) => {
 
   if (!isOpen || !table || !order) return null;
 
-  const orderTitle = table?.displayName || (table?.tableNumber ? `Bàn ${table.tableNumber}` : 'Đơn mang về');
-  const orderCode = order?.id ? `#${order.id.toString().slice(-6)}` : '';
+  const orderTitle = formatOrderSource(table?.displayName || table?.tableNumber ? table : order);
+  const orderCode = formatOrderCode(order, { fallback: '' });
 
   return (
     <SharedModal
@@ -29,7 +30,9 @@ const PaymentModalContent = (props) => {
     >
       <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4 transition-colors dark:border-slate-800 dark:bg-slate-950/60">
         <div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Thanh toán hóa đơn</h3>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+            Thanh toán hóa đơn
+          </h3>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {orderTitle} {orderCode ? `• ${orderCode}` : ''}
           </p>

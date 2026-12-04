@@ -1,5 +1,5 @@
 import { ImageIcon, ShoppingBag, ShoppingCart } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatStatus } from '@shared/lib';
 import { EditDeleteActions } from '@shared/ui';
 
 const MenuItemCard = ({ item, onEdit, onDelete, onToggleAvailable, isEditing = false }) => (
@@ -24,12 +24,12 @@ const MenuItemCard = ({ item, onEdit, onDelete, onToggleAvailable, isEditing = f
       {/* Status F-fix: show availability badges so staff can spot unlisted/sold-out items at a glance */}
       {!item.active && (
         <div className="absolute left-2.5 top-2.5 rounded-lg bg-slate-700/80 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-          Ngừng bán
+          {formatStatus('active', false).label}
         </div>
       )}
       {item.active && item.available === false && (
         <div className="absolute left-2.5 top-2.5 rounded-lg bg-amber-500/90 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-          Hết hàng
+          {formatStatus('available', false).label}
         </div>
       )}
     </div>
@@ -44,7 +44,7 @@ const MenuItemCard = ({ item, onEdit, onDelete, onToggleAvailable, isEditing = f
         </p>
       )}
       <p className="text-base font-black font-mono tracking-tight text-slate-900 dark:text-white">
-        {fmtVND(item.price)}
+        {formatCurrency(item.price)}
       </p>
     </div>
 
@@ -59,7 +59,7 @@ const MenuItemCard = ({ item, onEdit, onDelete, onToggleAvailable, isEditing = f
         }`}
       >
         {item.available !== false ? <ShoppingCart size={14} /> : <ShoppingBag size={14} />}
-        {item.available !== false ? 'Đánh dấu hết hàng' : 'Còn hàng trở lại'}
+        {item.available !== false ? 'Đánh dấu hết món' : 'Mở bán lại'}
       </button>
     )}
 

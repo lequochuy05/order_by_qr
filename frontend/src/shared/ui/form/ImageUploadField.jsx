@@ -61,7 +61,9 @@ const ImageUploadField = ({
             </div>
             <div className="space-y-0.5">
               <p className="text-xs font-bold text-slate-600 dark:text-slate-300">Tải ảnh lên</p>
-              <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">{helperText}</p>
+              <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                {helperText}
+              </p>
             </div>
           </div>
         )}

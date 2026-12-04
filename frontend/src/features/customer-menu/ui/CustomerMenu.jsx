@@ -7,7 +7,7 @@ import { publicMenuService } from '@entities/public-menu';
 import { useStatusModal } from '@shared/hooks/useStatusModal.js';
 import useFlyToCart from '../model/useFlyToCart.js';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatPercent, formatTime } from '@shared/lib';
 import { ErrorBoundary, PullToRefresh, SpotlightGrid } from '@shared/ui';
 import { ItemOptionsModal } from '@entities/menu-item';
 import CategoryFilter from './CategoryFilter.jsx';
@@ -56,7 +56,13 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
     return () => window.clearInterval(timer);
   }, []);
 
-  const { data: menuData, isLoading: loadingMenu, isError: isMenuError, error: menuError, refetch: refetchMenu } = useCustomerMenuQuery();
+  const {
+    data: menuData,
+    isLoading: loadingMenu,
+    isError: isMenuError,
+    error: menuError,
+    refetch: refetchMenu,
+  } = useCustomerMenuQuery();
   const restaurantSettings = normalizeRestaurantSettings(menuData?.settings);
   const closeCurrentOrderSheet = useCallback(() => setShowCurrentOrderSheet(false), []);
   const session = useCustomerMenuSession(tableCode, {
@@ -88,10 +94,7 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
     () => new Map(menuItems.map((item) => [item.id, item])),
     [menuItems],
   );
-  const combosById = useMemo(
-    () => new Map(combos.map((combo) => [combo.id, combo])),
-    [combos],
-  );
+  const combosById = useMemo(() => new Map(combos.map((combo) => [combo.id, combo])), [combos]);
   const hydrateRecommendationItems = useCallback(
     (items) =>
       (Array.isArray(items) ? items : [])
@@ -238,8 +241,14 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
   );
 
   const cartItemCount = useMemo(() => {
-    const itemsQty = Object.values(customerCart.cart.items).reduce((sum, item) => sum + item.qty, 0);
-    const combosQty = Object.values(customerCart.cart.combos).reduce((sum, combo) => sum + combo.qty, 0);
+    const itemsQty = Object.values(customerCart.cart.items).reduce(
+      (sum, item) => sum + item.qty,
+      0,
+    );
+    const combosQty = Object.values(customerCart.cart.combos).reduce(
+      (sum, combo) => sum + combo.qty,
+      0,
+    );
     return itemsQty + combosQty;
   }, [customerCart.cart]);
 
@@ -329,9 +338,7 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
               loadingWeather={loadingWeather}
               onCallStaff={serviceRequest.openModal}
               openServiceRequestCount={serviceRequest.openCount}
-              canCallStaff={
-                Boolean(tableCode) && session.data?.tableInfo?.status !== 'INACTIVE'
-              }
+              canCallStaff={Boolean(tableCode) && session.data?.tableInfo?.status !== 'INACTIVE'}
             />
 
             {currentOrder && (
@@ -363,15 +370,15 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
                       <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-600/90 dark:text-indigo-300">
                         <Clock3 size={11} className="shrink-0" />
                         <span className="font-mono">
-                          {String(activePromotion.startTime || '').slice(0, 5)} -{' '}
-                          {String(activePromotion.endTime || '').slice(0, 5)}
+                          {formatTime(activePromotion.startTime)} -{' '}
+                          {formatTime(activePromotion.endTime)}
                         </span>
                         <span>• Tự động giảm khi thanh toán</span>
                       </p>
                     </div>
                   </div>
                   <span className="shrink-0 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-1 font-mono text-xs font-black text-white shadow-xs">
-                    -{activePromotion.discountPercent}%
+                    -{formatPercent(activePromotion.discountPercent)}
                   </span>
                 </div>
               </div>
@@ -419,7 +426,6 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
             cart={customerCart.cart}
             activePromotion={activePromotion}
             restaurantSettings={restaurantSettings}
-            fmtVND={fmtVND}
             handleUpdateCartItemQty={customerCart.handleUpdateCartItemQty}
             handleUpdateCartComboQty={customerCart.handleUpdateCartComboQty}
             handleUpdateNote={customerCart.handleUpdateNote}

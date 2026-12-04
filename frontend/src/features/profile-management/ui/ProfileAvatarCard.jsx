@@ -1,6 +1,6 @@
 import { Camera, Loader2, ShieldCheck, Upload, User } from 'lucide-react';
 
-import { fmtRole } from '@shared/lib/formatters.js';
+import { formatRole } from '@shared/lib';
 
 const ProfileAvatarCard = ({
   profile,
@@ -47,7 +47,7 @@ const ProfileAvatarCard = ({
       </h2>
       <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-indigo-200/60 bg-indigo-50/80 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-indigo-700 shadow-sm dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300">
         <ShieldCheck size={14} />
-        {fmtRole(profile.role || user?.role)}
+        {formatRole(profile.role || user?.role)}
       </div>
 
       <button

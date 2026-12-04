@@ -39,9 +39,7 @@ export const crudModalReducer = (state, action) => {
       return { ...state, deletingId: action.payload ?? null };
     case 'SET_FORM_ERRORS': {
       const nextErrors =
-        typeof action.payload === 'function'
-          ? action.payload(state.formErrors)
-          : action.payload;
+        typeof action.payload === 'function' ? action.payload(state.formErrors) : action.payload;
       return { ...state, formErrors: nextErrors || {} };
     }
     case 'CLEAR_FORM_ERROR': {

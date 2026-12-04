@@ -14,7 +14,13 @@ import {
 } from 'lucide-react';
 import { ORDER_ITEM_STATUSES } from '@entities/order';
 import { useConfirm } from '@shared/hooks/useConfirmModal.js';
-import { fmtTime } from '@shared/lib/formatters.js';
+import {
+  formatElapsedDuration,
+  formatOrderCode,
+  formatOrderSource,
+  formatStatus,
+  formatTime,
+} from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { NoteSafetyBadges } from '@entities/ai';
 
@@ -35,24 +41,28 @@ const KitchenCard = ({
   const hasCatalogLink = Boolean(item.menuItemId || item.comboId);
   const isOrderPaid = item.orderPaymentStatus === 'PAID';
 
+  const isTakeaway = item.orderType === 'TAKEAWAY';
+  const sourceLabel = formatOrderSource(
+    {
+      orderType: item.orderType,
+      tableDisplayName: item.tableDisplayName,
+      tableNumber: item.tableName,
+    },
+    { language },
+  );
+
   const handleCancel = async () => {
     if (!onCancelItem || isProcessing) return;
-    const isTakeaway = item.orderType === 'TAKEAWAY';
-    const destinationLabel = isTakeaway
-      ? (isEn ? 'Takeaway order' : 'đơn Mang về')
-      : (isEn ? `Table ${item.tableName}` : `Bàn ${item.tableName}`);
     const confirmed = await confirm(
       isEn ? 'Cancel item' : 'Hủy món ăn',
       isEn
-        ? `Are you sure you want to cancel "${item.itemName}" for ${destinationLabel}?\nInventory will be automatically restored.`
-        : `Bạn có chắc chắn muốn hủy món "${item.itemName}" của ${destinationLabel}?\nKho nguyên liệu sẽ được tự động hoàn trả.`,
+        ? `Are you sure you want to cancel "${item.itemName}" for ${sourceLabel}?\nInventory will be automatically restored.`
+        : `Bạn có chắc chắn muốn hủy món "${item.itemName}" của ${sourceLabel}?\nKho nguyên liệu sẽ được tự động hoàn trả.`,
     );
     if (confirmed) {
       await onCancelItem(item.id, isEn ? 'Kitchen cancelled' : 'Bếp hủy món');
     }
   };
-
-  const isTakeaway = item.orderType === 'TAKEAWAY';
 
   return (
     <article
@@ -65,15 +75,17 @@ const KitchenCard = ({
           <div className="flex flex-wrap items-center gap-2">
             {isTakeaway ? (
               <span className="rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-2.5 py-1 text-xs font-black text-white shadow-sm">
-                {isEn ? 'Takeaway' : 'Mang về'}
+                {sourceLabel}
               </span>
             ) : (
               <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-black text-white dark:bg-slate-700">
-                {isEn ? `Table ${item.tableName}` : `Bàn ${item.tableName}`}
+                {sourceLabel}
               </span>
             )}
             <span className="text-xs font-semibold text-slate-400">
-              {isEn ? 'Order' : 'Đơn'} <span className="font-mono font-bold text-slate-600 dark:text-slate-300">#{item.orderId}</span>
+              <span className="font-mono font-bold text-slate-600 dark:text-slate-300">
+                {formatOrderCode(item.orderId, { withNoun: true, language })}
+              </span>
             </span>
             {item.batchNumber > 1 && (
               <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
@@ -85,17 +97,18 @@ const KitchenCard = ({
             <WaitBadge item={item} priority={priority} isEn={isEn} />
             {onCancelItem &&
               !isOrderPaid &&
-              (status === ORDER_ITEM_STATUSES.PENDING || status === ORDER_ITEM_STATUSES.COOKING) && (
-              <button
-                type="button"
-                onClick={handleCancel}
-                disabled={isProcessing}
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-rose-950/30"
-                title={isEn ? 'Cancel item' : 'Hủy món ăn'}
-              >
-                <Trash2 size={14} />
-              </button>
-            )}
+              (status === ORDER_ITEM_STATUSES.PENDING ||
+                status === ORDER_ITEM_STATUSES.COOKING) && (
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={isProcessing}
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-rose-950/30"
+                  title={isEn ? 'Cancel item' : 'Hủy món ăn'}
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
           </div>
         </div>
 
@@ -110,7 +123,7 @@ const KitchenCard = ({
                 {!isAvailable && (
                   <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-black uppercase text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
                     <Ban size={11} />
-                    {isEn ? 'Out of stock' : 'Tạm hết món'}
+                    {formatStatus('available', false, language).label}
                   </span>
                 )}
               </div>
@@ -158,9 +171,24 @@ const KitchenCard = ({
         )}
 
         <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
-          <span>{isEn ? `Received at ${fmtTime(item.createdAt)}` : `Nhận lúc ${fmtTime(item.createdAt)}`}</span>
-          {status === ORDER_ITEM_STATUSES.COOKING && <span>{isEn ? `Cooking for ${item.stageMinutes} mins` : `Đang nấu ${item.stageMinutes} phút`}</span>}
-          {status === ORDER_ITEM_STATUSES.FINISHED && <span>{isEn ? `Done at ${fmtTime(item.statusUpdatedAt)}` : `Xong lúc ${fmtTime(item.statusUpdatedAt)}`}</span>}
+          <span>
+            {isEn
+              ? `Received at ${formatTime(item.createdAt)}`
+              : `Nhận lúc ${formatTime(item.createdAt)}`}
+          </span>
+          {status === ORDER_ITEM_STATUSES.COOKING && (
+            <span>
+              {isEn ? 'Cooking' : 'Đang nấu'}{' '}
+              {formatElapsedDuration(item.stageMinutes, { language, isMinutes: true })}
+            </span>
+          )}
+          {status === ORDER_ITEM_STATUSES.FINISHED && (
+            <span>
+              {isEn
+                ? `Done at ${formatTime(item.statusUpdatedAt)}`
+                : `Xong lúc ${formatTime(item.statusUpdatedAt)}`}
+            </span>
+          )}
         </div>
 
         {hasCatalogLink && (onOpenRecipe || onToggleAvailability) && (
@@ -272,7 +300,11 @@ const WaitBadge = ({ item, priority, isEn }) => {
       className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-black ${priority.badge}`}
     >
       {item.isOverdue ? <AlertTriangle size={13} /> : <Clock3 size={13} />}
-      {item.waitMinutes} {isEn ? 'mins' : 'phút'}
+      {formatElapsedDuration(item.waitMinutes, {
+        language: isEn ? 'en' : 'vi',
+        compact: true,
+        isMinutes: true,
+      })}
     </span>
   );
 };

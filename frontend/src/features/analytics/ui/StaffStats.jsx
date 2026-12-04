@@ -13,7 +13,7 @@ import { analyticsService } from '@entities/analytics';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import StatsToolbar from '@shared/ui/StatsToolbar.jsx';
 
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatNumber } from '@shared/lib';
 import useDateRangeFilter from '../model/useDateRangeFilter.js';
 
 const COLORS = ['#6366F1', '#8B5CF6', '#10B981', '#06B6D4', '#F59E0B', '#94A3B8'];
@@ -85,7 +85,7 @@ const StaffStats = () => {
                       ))}
                     </Pie>
                     <RechartsTooltip
-                      formatter={(value) => [fmtVND(value), 'Doanh thu']}
+                      formatter={(value) => [formatCurrency(value), 'Doanh thu']}
                       contentStyle={{
                         borderRadius: '16px',
                         border: '1px solid #1E293B',
@@ -109,7 +109,7 @@ const StaffStats = () => {
                     Tổng
                   </span>
                   <span className="text-xs font-black font-mono text-slate-900 dark:text-white">
-                    {fmtVND(pieData.reduce((a, b) => a + b.value, 0))}
+                    {formatCurrency(pieData.reduce((a, b) => a + b.value, 0))}
                   </span>
                 </div>
               )}
@@ -157,16 +157,18 @@ const StaffStats = () => {
                         {emp.fullName}
                       </h4>
                       <p className="text-xs font-semibold font-mono text-slate-400 dark:text-slate-500">
-                        {emp.orders} đơn hàng
+                        {formatNumber(emp.orders)} đơn hàng
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-2.5">
                     <div className="flex justify-between text-xs items-end">
-                      <span className="text-slate-400 dark:text-slate-500 font-medium">Doanh thu</span>
+                      <span className="text-slate-400 dark:text-slate-500 font-medium">
+                        Doanh thu
+                      </span>
                       <span className="font-black font-mono text-slate-900 text-base dark:text-white">
-                        {fmtVND(emp.revenue)}
+                        {formatCurrency(emp.revenue)}
                       </span>
                     </div>
 

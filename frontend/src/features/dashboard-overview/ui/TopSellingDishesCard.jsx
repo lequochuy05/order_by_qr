@@ -1,6 +1,6 @@
 import React from 'react';
 import { UtensilsCrossed } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatItemCount } from '@shared/lib';
 
 const RANK_STYLES = [
   'bg-gradient-to-tr from-amber-400 to-amber-600 text-white shadow-amber-500/25',
@@ -30,8 +30,7 @@ const TopSellingDishesCard = ({ topDishes, isEn }) => {
       <div className="space-y-3.5">
         {topDishes.map((dish, idx) => {
           const rankClass =
-            RANK_STYLES[idx] ||
-            'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            RANK_STYLES[idx] || 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
           const barPercent = Math.min(
             100,
             Math.round((dish.totalRevenue / maxTopDishRevenue) * 100),
@@ -59,15 +58,14 @@ const TopSellingDishesCard = ({ topDishes, isEn }) => {
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {isEn ? 'Sold:' : 'Đã bán:'}{' '}
                       <span className="font-extrabold text-slate-800 dark:text-slate-200">
-                        {dish.totalQty}
-                      </span>{' '}
-                      {isEn ? 'servings' : 'phần'}
+                        {formatItemCount(dish.totalQty, isEn ? 'en' : 'vi')}
+                      </span>
                     </p>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-sm font-black text-indigo-600 dark:text-indigo-400 font-mono">
-                    {fmtVND(dish.totalRevenue)}
+                    {formatCurrency(dish.totalRevenue)}
                   </p>
                 </div>
               </div>

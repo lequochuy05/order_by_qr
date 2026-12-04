@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { UsersRound } from 'lucide-react';
 
-import { TABLE_STATUSES } from '@entities/table';
+import { getTableStatusMeta, TABLE_STATUSES } from '@entities/table';
+import { formatOrderSource } from '@shared/lib';
 import SharedModal from '@shared/ui/SharedModal.jsx';
 import ModalHeader from '@shared/ui/modal/ModalHeader.jsx';
 import ModalActions from '@shared/ui/modal/ModalActions.jsx';
@@ -58,7 +59,11 @@ const MergeTableModal = ({
     0,
   );
   const displayName = selectedTables.length
-    ? `Bàn ${selectedTables.map((table) => table.tableNumber).join(' + ')}`
+    ? formatOrderSource(
+        selectedTables
+          .map((table) => formatOrderSource(table, { includePrefix: false }))
+          .join(' + '),
+      )
     : 'Chưa chọn bàn';
 
   if (!isOpen) return null;
@@ -148,10 +153,10 @@ const MergeTableModal = ({
                     onChange={() => toggleTable(table.id)}
                     className="h-4 w-4 accent-indigo-600"
                   />
-                  <span className="font-black">Bàn {table.tableNumber}</span>
+                  <span className="font-black">{formatOrderSource(table)}</span>
                 </div>
                 <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {table.capacity} chỗ • {table.status}
+                  {table.capacity} chỗ • {getTableStatusMeta(table.status).label}
                 </p>
               </label>
             );
@@ -169,7 +174,7 @@ const MergeTableModal = ({
               <option value="">Chọn bàn chính</option>
               {selectedTables.map((table) => (
                 <option key={table.id} value={table.id}>
-                  Bàn {table.tableNumber}
+                  {formatOrderSource(table)}
                 </option>
               ))}
             </select>

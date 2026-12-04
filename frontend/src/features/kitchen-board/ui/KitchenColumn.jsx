@@ -16,7 +16,8 @@ const toneClasses = {
     count: 'bg-indigo-100 font-mono text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
   },
   green: {
-    column: 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20',
+    column:
+      'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/40 dark:bg-emerald-950/20',
     icon: 'bg-gradient-to-tr from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/25',
     count: 'bg-emerald-100 font-mono text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
   },
@@ -47,7 +48,9 @@ const KitchenColumn = ({
       <header className="sticky top-0 z-10 border-b border-white/80 bg-white/90 px-5 py-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3.5">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${classes.icon}`}>
+            <span
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${classes.icon}`}
+            >
               {React.createElement(icon, { size: 20 })}
             </span>
             <div>
@@ -57,7 +60,9 @@ const KitchenColumn = ({
                   {items.length}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                {subtitle}
+              </p>
             </div>
           </div>
 
@@ -72,14 +77,18 @@ const KitchenColumn = ({
       <div className="flex-1 space-y-3 overflow-y-auto p-3.5">
         {items.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white/50 px-4 text-center dark:border-slate-800 dark:bg-slate-900/40">
-            <span className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl ${classes.icon}`}>
+            <span
+              className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl ${classes.icon}`}
+            >
               <ChefHat size={24} />
             </span>
             <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
               {isEn ? 'No items in this column' : 'Không có món trong cột này'}
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              {isEn ? 'List updates automatically as orders change.' : 'Danh sách sẽ tự cập nhật khi có thay đổi.'}
+              {isEn
+                ? 'List updates automatically as orders change.'
+                : 'Danh sách sẽ tự cập nhật khi có thay đổi.'}
             </p>
           </div>
         ) : (

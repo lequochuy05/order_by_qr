@@ -1,5 +1,5 @@
-// eslint-disable-next-line no-restricted-imports -- relative path required for Node ESM unit tests
-import { createIdempotencyKey } from '../../../shared/lib/idempotency.js';
+import { getStatusClasses, parseBusinessDate } from '@shared/lib';
+import { createIdempotencyKey } from '@shared/lib/idempotency.js';
 
 export const SERVICE_REQUEST_SLA_MS = 5 * 60 * 1000;
 export const SERVICE_REQUEST_COOLDOWN_SECONDS = 60;
@@ -104,14 +104,13 @@ export const getServiceRequestStatusMeta = (status, language = 'vi') => {
   return {
     color: meta.color,
     label: language === 'en' ? meta.labelEn : meta.labelVi,
+    classes: getStatusClasses(meta.color),
   };
 };
 
 const parseServiceRequestTimestamp = (value) => {
-  if (!value) return null;
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? null : parsed;
+  const parsed = parseBusinessDate(value);
+  return parsed ? parsed.getTime() : null;
 };
 
 export const isServiceRequestOverdue = (request, nowMs = Date.now()) => {
@@ -176,8 +175,7 @@ export const computeCooldownRemaining = (cooldownEndsAtMs, nowMs = Date.now()) =
 export const sortServiceRequestQueue = (requests = [], statusFilter = 'OPEN') => {
   const items = Array.isArray(requests) ? [...requests] : [];
   const normalized = String(statusFilter || 'OPEN').toUpperCase();
-  const isHistory =
-    normalized === 'RESOLVED' || normalized === 'CANCELLED' || normalized === 'ALL';
+  const isHistory = normalized === 'RESOLVED' || normalized === 'CANCELLED' || normalized === 'ALL';
 
   return items.sort((a, b) => {
     const aMs = parseServiceRequestTimestamp(a?.createdAt) ?? 0;

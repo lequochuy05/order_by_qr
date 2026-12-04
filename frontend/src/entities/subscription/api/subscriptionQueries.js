@@ -19,9 +19,12 @@ export const useSubscriptionPlansQuery = (options = {}) =>
     ...options,
   });
 
-export const useSubscriptionInvoicesQuery = (options = {}) =>
-  useQuery({
-    queryKey: queryKeys.subscription.invoices,
-    queryFn: () => subscriptionService.getInvoices(),
+export const useSubscriptionInvoicesQuery = (params = {}, options = {}) => {
+  const page = Number(params.page ?? 0);
+  const size = Number(params.size ?? 20);
+  return useQuery({
+    queryKey: [...queryKeys.subscription.invoices, { page, size }],
+    queryFn: () => subscriptionService.getInvoices({ page, size }),
     ...options,
   });
+};

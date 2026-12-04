@@ -241,9 +241,7 @@ const ComboManager = () => {
       />
 
       <ComboModal
-        key={
-          crud.isOpen ? crud.editingItem?.id || crud.editingItem?._draftKey || 'new' : 'closed'
-        }
+        key={crud.isOpen ? crud.editingItem?.id || crud.editingItem?._draftKey || 'new' : 'closed'}
         isOpen={crud.isOpen}
         onClose={crud.close}
         menuItems={menuItems}

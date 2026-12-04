@@ -75,7 +75,11 @@ const ConfirmModal = ({
                 : 'border-amber-200/70 bg-amber-50 text-amber-600 ring-amber-500/5 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/5'
             }`}
           >
-            {isDeleteAction ? <Trash2 size={28} strokeWidth={2.2} /> : <AlertTriangle size={28} strokeWidth={2.2} />}
+            {isDeleteAction ? (
+              <Trash2 size={28} strokeWidth={2.2} />
+            ) : (
+              <AlertTriangle size={28} strokeWidth={2.2} />
+            )}
           </div>
 
           <span

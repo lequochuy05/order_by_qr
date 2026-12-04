@@ -1,3 +1,5 @@
+import { parseBusinessDate } from '@shared/lib';
+
 export const PLAN_TIERS = {
   FREE: 'FREE',
   PRO: 'PRO',
@@ -32,10 +34,9 @@ export const hasPlanFeature = (subscription, feature) => {
 };
 
 export const getRemainingDays = (expiresAt, nowMs = Date.now()) => {
-  if (!expiresAt) return null;
-  const expiryMs = new Date(expiresAt).getTime();
-  if (!Number.isFinite(expiryMs)) return null;
-  const diffMs = expiryMs - nowMs;
+  const expiryDate = parseBusinessDate(expiresAt);
+  if (!expiryDate) return null;
+  const diffMs = expiryDate.getTime() - nowMs;
   if (diffMs <= 0) return 0;
   return Math.ceil(diffMs / (24 * 60 * 60 * 1000));
 };
@@ -77,7 +78,9 @@ export const getFeaturePaywallCopy = (feature, language = 'vi') => {
       };
     case PLAN_FEATURES.UNLIMITED_RESOURCES:
       return {
-        title: isEn ? 'Unlock Unlimited Tables & Staff (Pro)' : 'Mở không giới hạn Bàn & Nhân sự (Pro)',
+        title: isEn
+          ? 'Unlock Unlimited Tables & Staff (Pro)'
+          : 'Mở không giới hạn Bàn & Nhân sự (Pro)',
         description: isEn
           ? 'You have reached the Free plan capacity limit. Upgrade to Pro for unlimited dining tables and internal staff accounts.'
           : 'Quán đã chạm hạn mức của gói Miễn phí. Nâng cấp lên Pro để tạo không giới hạn số lượng bàn ăn và tài khoản nhân sự.',

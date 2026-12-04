@@ -1,6 +1,6 @@
 import React from 'react';
 import { Award, ChevronLeft, ChevronRight, UtensilsCrossed } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatItemCount, formatNumber, formatPercent } from '@shared/lib';
 
 const RANK_COLORS = [
   'bg-gradient-to-r from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/25',
@@ -34,7 +34,7 @@ const TopDishesTableSection = ({
         </div>
       </div>
       <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-        {dishes.length} món
+        {formatItemCount(dishes.length)}
       </span>
     </div>
 
@@ -108,12 +108,12 @@ const TopDishesTableSection = ({
 
                 <td className="p-4 text-center">
                   <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-black font-mono bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400">
-                    {dish.totalQty}
+                    {formatNumber(dish.totalQty)}
                   </span>
                 </td>
 
                 <td className="p-4 text-right font-black font-mono text-slate-900 dark:text-white">
-                  {fmtVND(dish.totalRevenue)}
+                  {formatCurrency(dish.totalRevenue)}
                 </td>
 
                 <td className="p-4 pr-6">
@@ -125,7 +125,7 @@ const TopDishesTableSection = ({
                       />
                     </div>
                     <span className="text-[10px] font-bold text-slate-400 font-mono w-8 text-right">
-                      {percentOfTop}%
+                      {formatPercent(percentOfTop)}
                     </span>
                   </div>
                 </td>
@@ -153,14 +153,16 @@ const TopDishesTableSection = ({
         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
           Hiển thị{' '}
           <span className="font-bold text-slate-800 dark:text-slate-200">
-            {currentPage * itemsPerPage + 1}
+            {formatNumber(currentPage * itemsPerPage + 1)}
           </span>{' '}
           -{' '}
           <span className="font-bold text-slate-800 dark:text-slate-200">
-            {Math.min((currentPage + 1) * itemsPerPage, dishes.length)}
+            {formatNumber(Math.min((currentPage + 1) * itemsPerPage, dishes.length))}
           </span>{' '}
           trong tổng số{' '}
-          <span className="font-bold text-slate-800 dark:text-slate-200">{dishes.length}</span> món
+          <span className="font-bold text-slate-800 dark:text-slate-200">
+            {formatItemCount(dishes.length)}
+          </span>
         </span>
 
         <div className="flex items-center gap-2">

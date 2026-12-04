@@ -1,3 +1,5 @@
+import { formatPercent } from '@shared/lib';
+
 export const getForecastSummary = (revenueForecast = []) => {
   const actualPoints = revenueForecast.filter((item) => !item.forecasted);
   const forecastPoints = revenueForecast.filter((item) => item.forecasted);
@@ -12,23 +14,12 @@ export const getForecastSummary = (revenueForecast = []) => {
   // Lấy dự báo của ngày mai (phần tử dự báo đầu tiên)
   const forecastTomorrow = Number(forecastPoints[0]?.forecast || forecastPoints[0]?.revenue || 0);
 
-  const diffPercent = avgActual7d > 0
-    ? ((forecastTomorrow - avgActual7d) / avgActual7d) * 100
-    : 0;
+  const diffPercent = avgActual7d > 0 ? ((forecastTomorrow - avgActual7d) / avgActual7d) * 100 : 0;
 
-  const trend =
-    diffPercent >= 10
-      ? 'UP'
-      : diffPercent <= -10
-        ? 'DOWN'
-        : 'STABLE';
+  const trend = diffPercent >= 10 ? 'UP' : diffPercent <= -10 ? 'DOWN' : 'STABLE';
 
   const confidence =
-    actualPoints.length >= 28
-      ? 'MEDIUM'
-      : actualPoints.length >= 14
-        ? 'LOW'
-        : 'VERY_LOW';
+    actualPoints.length >= 28 ? 'MEDIUM' : actualPoints.length >= 14 ? 'LOW' : 'VERY_LOW';
 
   return {
     forecastTomorrow,
@@ -59,14 +50,14 @@ export const getRevenueInsight = (summary, language = 'vi') => {
 
   if (percent >= 15) {
     return language === 'en'
-      ? `Tomorrow's revenue is forecast to be ~${percent}% above the 7-day average. Consider staffing up and preparing more ingredients for peak hours.`
-      : `Doanh thu ngày mai được dự báo cao hơn trung bình 7 ngày khoảng ${percent}%. Nên chuẩn bị nhân sự và nguyên liệu tốt hơn cho khung giờ cao điểm.`;
+      ? `Tomorrow's revenue is forecast to be ~${formatPercent(percent)} above the 7-day average. Consider staffing up and preparing more ingredients for peak hours.`
+      : `Doanh thu ngày mai được dự báo cao hơn trung bình 7 ngày khoảng ${formatPercent(percent)}. Nên chuẩn bị nhân sự và nguyên liệu tốt hơn cho khung giờ cao điểm.`;
   }
 
   if (percent <= -15) {
     return language === 'en'
-      ? `Tomorrow's revenue is forecast to be ~${Math.abs(percent)}% below the 7-day average. Consider running a promotion or reviewing reservations.`
-      : `Doanh thu ngày mai được dự báo thấp hơn trung bình 7 ngày khoảng ${Math.abs(percent)}%. Có thể cân nhắc chương trình khuyến mãi hoặc kiểm tra lịch đặt bàn.`;
+      ? `Tomorrow's revenue is forecast to be ~${formatPercent(Math.abs(percent))} below the 7-day average. Consider running a promotion or reviewing reservations.`
+      : `Doanh thu ngày mai được dự báo thấp hơn trung bình 7 ngày khoảng ${formatPercent(Math.abs(percent))}. Có thể cân nhắc chương trình khuyến mãi hoặc kiểm tra lịch đặt bàn.`;
   }
 
   return language === 'en'

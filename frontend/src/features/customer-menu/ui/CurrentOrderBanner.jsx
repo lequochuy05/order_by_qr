@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, Clock3, ReceiptText } from 'lucide-react';
 
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatItemCount, formatOrderCode } from '@shared/lib';
 import { getOrderStatusMeta } from '@entities/order';
 import { calculateSelfCheckoutBreakdown } from '../lib/selfCheckoutHelpers.js';
 
@@ -43,7 +43,7 @@ const CurrentOrderBanner = ({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <p className="truncate text-xs font-mono font-bold text-slate-900 dark:text-white">
-              Đơn #{order.id}
+              {formatOrderCode(order, { withNoun: true })}
             </p>
             <span
               className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${status.classes}`}
@@ -55,17 +55,17 @@ const CurrentOrderBanner = ({
             <Clock3 size={11} />
             <span className="truncate">{status.helper}</span>
             <span className="shrink-0">•</span>
-            <span className="shrink-0">{itemCount} món</span>
+            <span className="shrink-0">{formatItemCount(itemCount)}</span>
           </div>
         </div>
 
         <div className="shrink-0 text-right">
           <p className="text-xs font-black font-mono text-indigo-600 dark:text-indigo-400">
-            {fmtVND(breakdown.finalAmount)}
+            {formatCurrency(breakdown.finalAmount)}
           </p>
           {breakdown.discountAmount > 0 && (
             <p className="mt-0.5 font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-              KM -{fmtVND(breakdown.discountAmount)}
+              KM -{formatCurrency(breakdown.discountAmount)}
             </p>
           )}
           <ChevronRight className="ml-auto mt-0.5 text-slate-400 dark:text-slate-500" size={15} />

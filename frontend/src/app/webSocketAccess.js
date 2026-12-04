@@ -20,4 +20,3 @@ export const canSubscribeToServiceRequests = (user, pathname = '') =>
   Boolean(user) &&
   isAdminRoute(pathname) &&
   ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].includes(user?.role);
-

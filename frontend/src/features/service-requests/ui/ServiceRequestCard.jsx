@@ -21,9 +21,8 @@ import {
   isServiceRequestOverdue,
   SERVICE_REQUEST_STATUSES,
 } from '@entities/service-request';
-import { fmtDateTime } from '@shared/lib/formatters.js';
+import { formatDateTime, formatElapsedDuration, formatOrderSource } from '@shared/lib';
 import { analyzeCustomerNote, RISK_LEVELS } from '@entities/ai';
-import { getStatusClasses } from '@shared/lib/statusClasses.js';
 import { NoteSafetyBadges } from '@entities/ai';
 
 const REASON_ICONS = {
@@ -36,26 +35,16 @@ const REASON_ICONS = {
   BellRing,
 };
 
-const formatWaitLabel = (request, nowMs, copy) => {
+const formatWaitLabel = (request, nowMs, copy, language) => {
   const mins = getServiceRequestWaitMinutes(request, nowMs);
   if (mins < 1) return copy.justNow;
-  if (mins < 60) return `${mins} ${copy.minutesAgo}`;
-  const hours = Math.floor(mins / 60);
-  return `${hours} ${copy.hoursAgo}`;
-};
-
-const formatTableDisplay = (request, isEn) => {
-  const raw = request.tableDisplayName || (request.tableNumber ? `Table ${request.tableNumber}` : '');
-  if (!raw) return isEn ? 'Table' : 'Bàn';
-  if (isEn) return raw;
-  return raw.startsWith('Table ') ? raw.replace(/^Table /, 'Bàn ') : raw;
+  return formatElapsedDuration(mins, { language, isMinutes: true });
 };
 
 const ServiceRequestCard = ({
   request,
   copy,
   language,
-  isEn,
   currentUser,
   nowMs,
   isActing,
@@ -70,8 +59,7 @@ const ServiceRequestCard = ({
 
   const isPending = request.status === SERVICE_REQUEST_STATUSES.PENDING;
   const isClaimed = request.status === SERVICE_REQUEST_STATUSES.CLAIMED;
-  const isManagerOrAdmin =
-    currentUser?.role === 'ADMIN' || currentUser?.role === 'MANAGER';
+  const isManagerOrAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'MANAGER';
   const isAssignedToCurrentUser =
     request.claimedByUserId != null &&
     currentUser?.id != null &&
@@ -91,27 +79,29 @@ const ServiceRequestCard = ({
           : 'border border-slate-200/80 bg-white/95 dark:border-slate-800 dark:bg-slate-900/95';
 
   return (
-    <div className={`flex flex-col justify-between rounded-3xl p-4 transition-all ${cardSurfaceClass}`}>
+    <div
+      className={`flex flex-col justify-between rounded-3xl p-4 transition-all ${cardSurfaceClass}`}
+    >
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate text-lg font-black tracking-tight text-slate-900 dark:text-white">
-              {formatTableDisplay(request, isEn)}
+              {formatOrderSource(request, { language })}
             </h3>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
               <Clock3 size={12} className="shrink-0" />
-              <span>{formatWaitLabel(request, nowMs, copy)}</span>
+              <span>{formatWaitLabel(request, nowMs, copy, language)}</span>
               {request.createdAt && (
-                <span className="text-[11px] opacity-75">• {fmtDateTime(request.createdAt)}</span>
+                <span className="text-[11px] opacity-75">
+                  • {formatDateTime(request.createdAt)}
+                </span>
               )}
             </p>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1">
             <span
-              className={`rounded-lg border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${getStatusClasses(
-                statusMeta.color,
-              )}`}
+              className={`rounded-lg border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${statusMeta.classes}`}
             >
               {statusMeta.label}
             </span>
@@ -182,7 +172,11 @@ const ServiceRequestCard = ({
               onClick={() => onClaim(request.id)}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-xs font-black text-white shadow-sm shadow-indigo-600/20 transition hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:opacity-50"
             >
-              {isActing ? <Loader2 size={14} className="animate-spin" /> : <HandHelping size={14} />}
+              {isActing ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <HandHelping size={14} />
+              )}
               <span>{copy.claimAction}</span>
             </button>
           )}
@@ -194,7 +188,11 @@ const ServiceRequestCard = ({
               onClick={() => onResolve(request.id)}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50"
             >
-              {isActing ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+              {isActing ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <CheckCircle2 size={14} />
+              )}
               <span>{copy.resolveAction}</span>
             </button>
           )}

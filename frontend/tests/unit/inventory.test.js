@@ -8,27 +8,24 @@ import {
   movementLabels,
   STOCK_FILTER_OPTIONS,
 } from '../../src/features/inventory-management/lib/inventoryConstants.js';
-import {
-  fmtQty,
-  getInventoryUnitOptions,
-  numberValue,
-} from '../../src/features/inventory-management/lib/inventoryFormat.js';
+import { formatNumber, toNumber } from '@shared/lib';
+import { getInventoryUnitOptions } from '../../src/features/inventory-management/lib/inventoryFormat.js';
 
-test('numberValue converts empty values to zero', () => {
-  assert.equal(numberValue(undefined), 0);
-  assert.equal(numberValue(''), 0);
+test('toNumber converts empty values to zero', () => {
+  assert.equal(toNumber(undefined), 0);
+  assert.equal(toNumber(''), 0);
 });
 
-test('numberValue converts numeric strings', () => {
-  assert.equal(numberValue('12.5'), 12.5);
+test('toNumber converts numeric strings', () => {
+  assert.equal(toNumber('12.5'), 12.5);
 });
 
-test('fmtQty formats whole quantities in Vietnamese locale', () => {
-  assert.equal(fmtQty(1200), '1.200');
+test('formatNumber formats whole quantities in Vietnamese locale', () => {
+  assert.equal(formatNumber(1200), '1.200');
 });
 
-test('fmtQty limits decimal quantities to three digits', () => {
-  assert.equal(fmtQty(1.23456), '1,235');
+test('formatNumber limits decimal quantities to three digits', () => {
+  assert.equal(formatNumber(1.23456), '1,235');
 });
 
 test('inventory unit options return standard units unchanged', () => {

@@ -55,12 +55,8 @@ const useCustomerSelfCheckout = ({
     [order?.id, tableCode],
   );
   const initialDraft = useMemo(() => readSelfCheckoutDraft(storageKey), [storageKey]);
-  const initialHasActiveQr = Boolean(
-    initialDraft?.transactionId && initialDraft?.qrCode,
-  );
-  const initialTimeLeft = initialHasActiveQr
-    ? calculatePayosTimeLeft(initialDraft.expiresAt)
-    : 0;
+  const initialHasActiveQr = Boolean(initialDraft?.transactionId && initialDraft?.qrCode);
+  const initialTimeLeft = initialHasActiveQr ? calculatePayosTimeLeft(initialDraft.expiresAt) : 0;
 
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(() => initialHasActiveQr);
   const [voucherCode, setVoucherCode] = useState(
@@ -72,9 +68,7 @@ const useCustomerSelfCheckout = ({
   const [voucherLoading, setVoucherLoading] = useState(false);
   const [voucherError, setVoucherError] = useState('');
 
-  const [payosData, setPayosData] = useState(() =>
-    initialHasActiveQr ? initialDraft : null,
-  );
+  const [payosData, setPayosData] = useState(() => (initialHasActiveQr ? initialDraft : null));
   const [payosStatus, setPayosStatus] = useState(() =>
     initialHasActiveQr ? (initialTimeLeft > 0 ? 'waiting' : 'expired') : 'idle',
   );
@@ -120,8 +114,7 @@ const useCustomerSelfCheckout = ({
 
   const normalizedInputCode = voucherCode.trim().toUpperCase();
   const normalizedAppliedCode = (
-    appliedVoucher?.code ||
-    (appliedVoucher ? '' : order?.voucherCode || '')
+    appliedVoucher?.code || (appliedVoucher ? '' : order?.voucherCode || '')
   )
     .trim()
     .toUpperCase();

@@ -7,20 +7,20 @@
   --font-body: 'Be Vietnam Pro', sans-serif;
 
   /* Modern Evondev Brand Tokens */
-  --color-brand-primary: #6366F1;
-  --color-brand-primary-hover: #4F46E5;
-  --color-brand-primary-light: #EEF2FF;
-  --color-brand-secondary: #8B5CF6;
-  --color-brand-secondary-hover: #7C3AED;
-  --color-brand-secondary-light: #F5F3FF;
-  --color-brand-surface: #F8FAFC;
-  --color-brand-surface-card: #FFFFFF;
-  --color-brand-surface-card-hover: #F1F5F9;
-  --color-brand-border: #E2E8F0;
+  --color-brand-primary: #6366f1;
+  --color-brand-primary-hover: #4f46e5;
+  --color-brand-primary-light: #eef2ff;
+  --color-brand-secondary: #8b5cf6;
+  --color-brand-secondary-hover: #7c3aed;
+  --color-brand-secondary-light: #f5f3ff;
+  --color-brand-surface: #f8fafc;
+  --color-brand-surface-card: #ffffff;
+  --color-brand-surface-card-hover: #f1f5f9;
+  --color-brand-border: #e2e8f0;
 
   /* Compatibility & Accent Tokens */
-  --color-bg-warm: #F8FAFC;
-  --color-surface-warm: #FFFFFF;
+  --color-bg-warm: #f8fafc;
+  --color-surface-warm: #ffffff;
 
   --animate-cart-bump: cart-bump 0.3s ease-out;
   --animate-fade-in-up: fade-in-up 0.4s ease-out;
@@ -29,18 +29,35 @@
 }
 
 @keyframes cart-bump {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
 }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.85); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 :root {
@@ -50,34 +67,34 @@
   --safe-area-inset-left: env(safe-area-inset-left, 0px);
 
   /* Modern Evondev Semantic Theme Tokens - Light */
-  --bg-app: #F8FAFC;
-  --bg-card: #FFFFFF;
-  --bg-card-hover: #F1F5F9;
-  --border-color: #E2E8F0;
-  --text-primary: #0F172A;
+  --bg-app: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --border-color: #e2e8f0;
+  --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94A3B8;
-  --brand-primary: #6366F1;
-  --brand-primary-hover: #4F46E5;
-  --brand-secondary: #8B5CF6;
-  --brand-secondary-hover: #7C3AED;
-  --brand-surface: #F8FAFC;
+  --text-muted: #94a3b8;
+  --brand-primary: #6366f1;
+  --brand-primary-hover: #4f46e5;
+  --brand-secondary: #8b5cf6;
+  --brand-secondary-hover: #7c3aed;
+  --brand-surface: #f8fafc;
 }
 
 .dark {
   /* Modern Evondev Semantic Theme Tokens - Dark */
-  --bg-app: #0B0F17;
-  --bg-card: #131B2E;
-  --bg-card-hover: #1E293B;
-  --border-color: #1E293B;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --brand-primary: #818CF8;
-  --brand-primary-hover: #A5B4FC;
-  --brand-secondary: #A78BFA;
-  --brand-secondary-hover: #C4B5FD;
-  --brand-surface: #0B0F17;
+  --bg-app: #0b0f17;
+  --bg-card: #131b2e;
+  --bg-card-hover: #1e293b;
+  --border-color: #1e293b;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --brand-primary: #818cf8;
+  --brand-primary-hover: #a5b4fc;
+  --brand-secondary: #a78bfa;
+  --brand-secondary-hover: #c4b5fd;
+  --brand-surface: #0b0f17;
 }
 
 @utility safe-top {

@@ -23,13 +23,7 @@ const PRO_HIGHLIGHTS = [
   },
 ];
 
-const UpgradeProModal = ({
-  isOpen,
-  onClose,
-  feature,
-  isAdmin = false,
-  canViewBilling = false,
-}) => {
+const UpgradeProModal = ({ isOpen, onClose, feature, isAdmin = false, canViewBilling = false }) => {
   const navigate = useNavigate();
   const { language, isEn } = useTranslation();
   const { trialUsed } = useSubscription({ enabled: Boolean(isOpen) });

@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { dashboardOverviewService } from '@entities/analytics';
-import { getBusinessToday } from '@shared/lib/businessTime.js';
-import { toNumber } from '@shared/lib/formatters.js';
+import { getBusinessToday, toNumber } from '@shared/lib';
 import { queryKeys } from '@shared/api/queryKeys.js';
 
 const buildCategoryShares = (dishes) => {

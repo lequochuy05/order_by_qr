@@ -1,6 +1,12 @@
 import { ORDER_ITEM_STATUSES, ORDER_STATUSES } from '@entities/order';
-import { PAYMENT_METHODS } from '@entities/payment';
-import { fmtVND, fmtDateTime } from '@shared/lib/formatters.js';
+import {
+  formatCurrency,
+  formatDateTime,
+  formatOrderCode,
+  formatOrderSource,
+  formatPaymentMethod,
+  formatPercent,
+} from '@shared/lib';
 import {
   getOrderDiscountAmount,
   getOrderFinalAmount,
@@ -10,12 +16,28 @@ import {
   getOrderTaxAmount,
   getOrderTaxPercent,
 } from '@entities/order';
-import { X, Receipt, Clock, Utensils, Printer, RotateCw, UserCheck, CreditCard } from 'lucide-react';
+import {
+  X,
+  Receipt,
+  Clock,
+  Utensils,
+  Printer,
+  RotateCw,
+  UserCheck,
+  CreditCard,
+} from 'lucide-react';
 import SharedModal from '@shared/ui/SharedModal.jsx';
 import { useTranslation } from '@shared/lib/i18n';
 
-export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingId, onPrint, onReconcile }) {
-  const { isEn } = useTranslation('orders');
+export default function OrderDetailsModal({
+  isOpen,
+  onClose,
+  order,
+  reconcilingId,
+  onPrint,
+  onReconcile,
+}) {
+  const { isEn, language } = useTranslation('orders');
   if (!isOpen || !order) return null;
   const subtotalAmount = getOrderSubtotalAmount(order);
   const discountAmount = getOrderDiscountAmount(order);
@@ -47,7 +69,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
             <p className="mt-0.5 text-xs font-semibold text-slate-400 dark:text-slate-500">
               {isEn ? 'Order ID' : 'Mã đơn'}:{' '}
               <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                #{order.id?.toString().substring(0, 8).toUpperCase() || order.id}
+                {formatOrderCode(order)}
               </span>
             </p>
           </div>
@@ -69,7 +91,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
               <Clock size={12} /> {isEn ? 'Time' : 'Thời gian'}
             </span>
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {fmtDateTime(order.createdAt)}
+              {formatDateTime(order.createdAt)}
             </span>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-slate-800/80 dark:bg-slate-900/60">
@@ -77,9 +99,15 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
               <Utensils size={12} /> {isEn ? 'Table' : 'Bàn'}
             </span>
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {order.table?.tableNumber
-                ? (isEn ? `Table ${order.table.tableNumber}` : `Bàn ${order.table.tableNumber}`)
-                : (isEn ? 'Takeaway' : 'Mang về')}
+              {formatOrderSource(
+                order.tableDisplayName ||
+                  order.tableNumber ||
+                  order.table?.displayName ||
+                  order.table?.tableNumber
+                  ? order
+                  : { orderType: 'TAKEAWAY' },
+                { language },
+              )}
             </span>
           </div>
           {order.paidByName && (
@@ -97,10 +125,8 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
               <span className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 <CreditCard size={12} /> {isEn ? 'Payment method' : 'Hình thức thanh toán'}
               </span>
-              <span className="text-xs font-bold uppercase text-slate-800 dark:text-slate-200">
-                {order.paymentMethod === PAYMENT_METHODS.PAYOS
-                  ? (isEn ? 'Bank transfer (PayOS)' : 'Chuyển khoản (PayOS)')
-                  : (isEn ? 'Cash' : 'Tiền mặt')}
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                {formatPaymentMethod(order.paymentMethod, language)}
               </span>
             </div>
           )}
@@ -159,7 +185,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
                         : 'text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    {fmtVND(item.lineTotal ?? item.unitPrice * item.quantity)}
+                    {formatCurrency(item.lineTotal ?? item.unitPrice * item.quantity)}
                   </span>
                 </div>
               );
@@ -172,24 +198,24 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
           <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>{isEn ? 'Subtotal' : 'Tổng tiền món'}</span>
             <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-              {fmtVND(subtotalAmount)}
+              {formatCurrency(subtotalAmount)}
             </span>
           </div>
           {discountAmount > 0 && (
             <div className="flex justify-between text-emerald-600 text-xs">
               <span>{isEn ? 'Discount' : 'Khuyến mãi'}</span>
-              <span className="font-mono font-bold">-{fmtVND(discountAmount)}</span>
+              <span className="font-mono font-bold">-{formatCurrency(discountAmount)}</span>
             </div>
           )}
           {serviceChargeAmount > 0 && (
             <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>
                 {isEn
-                  ? `Service charge${serviceChargePercent > 0 ? ` (${serviceChargePercent}%)` : ''}`
-                  : `Phí dịch vụ${serviceChargePercent > 0 ? ` (${serviceChargePercent}%)` : ''}`}
+                  ? `Service charge${serviceChargePercent > 0 ? ` (${formatPercent(serviceChargePercent)})` : ''}`
+                  : `Phí dịch vụ${serviceChargePercent > 0 ? ` (${formatPercent(serviceChargePercent)})` : ''}`}
               </span>
               <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                +{fmtVND(serviceChargeAmount)}
+                +{formatCurrency(serviceChargeAmount)}
               </span>
             </div>
           )}
@@ -197,18 +223,20 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
             <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>
                 {isEn
-                  ? `VAT${taxPercent > 0 ? ` (${taxPercent}%)` : ''}`
-                  : `Thuế VAT${taxPercent > 0 ? ` (${taxPercent}%)` : ''}`}
+                  ? `VAT${taxPercent > 0 ? ` (${formatPercent(taxPercent)})` : ''}`
+                  : `Thuế VAT${taxPercent > 0 ? ` (${formatPercent(taxPercent)})` : ''}`}
               </span>
               <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                +{fmtVND(taxAmount)}
+                +{formatCurrency(taxAmount)}
               </span>
             </div>
           )}
           <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-3 dark:border-slate-800">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">{isEn ? 'TOTAL' : 'THANH TOÁN'}</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
+              {isEn ? 'TOTAL' : 'THANH TOÁN'}
+            </span>
             <span className="text-2xl font-black font-mono tracking-tight text-indigo-600 dark:text-indigo-400">
-              {fmtVND(finalAmount)}
+              {formatCurrency(finalAmount)}
             </span>
           </div>
         </div>
@@ -221,8 +249,19 @@ export default function OrderDetailsModal({ isOpen, onClose, order, reconcilingI
           disabled={reconcilingId === order.id}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white py-3 text-xs font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
         >
-          <RotateCw size={16} className={reconcilingId === order.id ? 'animate-spin text-indigo-600' : ''} />
-          <span>{reconcilingId === order.id ? (isEn ? 'Reconciling...' : 'Đang tra soát...') : (isEn ? 'Reconcile' : 'Tra soát')}</span>
+          <RotateCw
+            size={16}
+            className={reconcilingId === order.id ? 'animate-spin text-indigo-600' : ''}
+          />
+          <span>
+            {reconcilingId === order.id
+              ? isEn
+                ? 'Reconciling...'
+                : 'Đang tra soát...'
+              : isEn
+                ? 'Reconcile'
+                : 'Tra soát'}
+          </span>
         </button>
         {order.status === ORDER_STATUSES.COMPLETED && (
           <button

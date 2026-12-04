@@ -102,11 +102,11 @@ const InventoryModal = ({
           type="number"
           min="0"
           step="100"
-          label={`Đơn giá nhập (đ / ${form.unit || 'đơn vị'})`}
+          label={`Đơn giá nhập (VND / ${form.unit || 'đơn vị'})`}
           value={form.unitCost ?? 0}
           onChange={(value) => updateField('unitCost', value)}
           error={errors.unitCost}
-          suffix="đ"
+          suffix="VND"
         />
 
         <CheckboxCard

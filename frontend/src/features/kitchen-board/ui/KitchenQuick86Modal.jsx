@@ -11,7 +11,7 @@ import {
 
 import { comboService } from '@entities/combo';
 import { menuItemService } from '@entities/menu-item';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatNumber, formatStatus } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { ModalHeader, SharedModal } from '@shared/ui';
 import { getAvailabilityTargetKey } from '../model/useKitchenOrders.js';
@@ -24,7 +24,7 @@ const KitchenQuick86Modal = ({
   togglingAvailabilityKeys = new Set(),
   lastAvailabilityUpdate = null,
 }) => {
-  const { isEn } = useTranslation('kitchen');
+  const { isEn, language } = useTranslation('kitchen');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [catalogItems, setCatalogItems] = useState([]);
@@ -153,14 +153,19 @@ const KitchenQuick86Modal = ({
   };
 
   const filterTabs = [
-    { id: 'ALL', label: isEn ? `All (${catalogItems.length})` : `Tất cả (${catalogItems.length})` },
+    {
+      id: 'ALL',
+      label: isEn
+        ? `All (${formatNumber(catalogItems.length)})`
+        : `Tất cả (${formatNumber(catalogItems.length)})`,
+    },
     {
       id: 'OUT_OF_STOCK',
-      label: isEn ? `Out of stock (${outOfStockCount})` : `Đang tạm hết (${outOfStockCount})`,
+      label: `${formatStatus('available', false, language).label} (${formatNumber(outOfStockCount)})`,
     },
     {
       id: 'AVAILABLE',
-      label: isEn ? 'Available' : 'Đang bán',
+      label: formatStatus('available', true, language).label,
     },
     {
       id: 'COMBO',
@@ -288,7 +293,7 @@ const KitchenQuick86Modal = ({
                       {!entry.isAvailable && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-black uppercase text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
                           <Ban size={11} />
-                          {isEn ? 'Out of stock' : 'Tạm hết món'}
+                          {formatStatus('available', false, language).label}
                         </span>
                       )}
                     </div>
@@ -296,7 +301,7 @@ const KitchenQuick86Modal = ({
                       {entry.itemName}
                     </p>
                     <p className="text-xs font-mono font-semibold text-slate-400">
-                      {fmtVND(entry.price)}
+                      {formatCurrency(entry.price)}
                     </p>
                   </div>
 
@@ -359,7 +364,7 @@ const KitchenQuick86Modal = ({
       <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
         <p className="text-xs text-slate-400">
           {isEn
-            ? "Changes sync immediately to QR menus and staff POS."
+            ? 'Changes sync immediately to QR menus and staff POS.'
             : 'Thay đổi có hiệu lực tức thì trên thực đơn QR của khách và màn hình phục vụ.'}
         </p>
         <button

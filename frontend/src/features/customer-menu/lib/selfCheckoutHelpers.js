@@ -32,10 +32,7 @@ const VOUCHER_STATUS_ERROR_MESSAGES = Object.freeze({
 
 export const getVoucherValidationError = (validationResult) => {
   if (validationResult?.applicable) return '';
-  return (
-    VOUCHER_STATUS_ERROR_MESSAGES[validationResult?.status] ||
-    'Mã giảm giá không hợp lệ.'
-  );
+  return VOUCHER_STATUS_ERROR_MESSAGES[validationResult?.status] || 'Mã giảm giá không hợp lệ.';
 };
 
 const getBillableOrderItemLineTotal = (item) => {
@@ -82,7 +79,13 @@ export const isPromotionActiveAt = (promotion, now = new Date()) => {
   if (!promotion || promotion.active === false) return false;
   const currentDate = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
   const normalizedDays = Array.isArray(promotion.daysOfWeek)
-    ? promotion.daysOfWeek.map((day) => String(day || '').trim().toUpperCase()).filter(Boolean)
+    ? promotion.daysOfWeek
+        .map((day) =>
+          String(day || '')
+            .trim()
+            .toUpperCase(),
+        )
+        .filter(Boolean)
     : [];
   const todayName = WEEKDAY_NAMES[currentDate.getDay()];
   const yesterdayName = WEEKDAY_NAMES[(currentDate.getDay() + 6) % 7];
@@ -180,9 +183,7 @@ export const calculateSelfCheckoutBreakdown = (
 
   const hasPayosAmounts =
     payosData &&
-    (payosData.discountAmount != null ||
-      payosData.finalAmount != null ||
-      payosData.amount != null);
+    (payosData.discountAmount != null || payosData.finalAmount != null || payosData.amount != null);
 
   if (hasPayosAmounts) {
     const totalDiscount = Math.min(
@@ -280,7 +281,10 @@ export const calculateSelfCheckoutSummary = (order, appliedVoucher = null) => {
   }
 
   if (order?.voucherCode || Number(order?.discountAmount ?? 0) > 0) {
-    const discountAmount = Math.min(subtotalAmount, Math.max(0, Number(order?.discountAmount ?? 0)));
+    const discountAmount = Math.min(
+      subtotalAmount,
+      Math.max(0, Number(order?.discountAmount ?? 0)),
+    );
     const finalAmount =
       order.finalAmount != null
         ? Math.max(0, Number(order.finalAmount))
@@ -297,9 +301,7 @@ export const calculateSelfCheckoutSummary = (order, appliedVoucher = null) => {
 
 export const hasUnfinishedOrderItems = (order) => {
   const items = order?.items || order?.orderItems || [];
-  return items.some(
-    (item) => item && item.status !== 'FINISHED' && item.status !== 'CANCELLED',
-  );
+  return items.some((item) => item && item.status !== 'FINISHED' && item.status !== 'CANCELLED');
 };
 
 export const canCustomerRequestPayment = (order) => {
@@ -335,10 +337,7 @@ export const createSelfCheckoutWithRetry = async ({
       sessionToken,
     );
 
-    if (
-      response?.status !== PAYMENT_CREATING_STATUS ||
-      attempt === maxAttempts
-    ) {
+    if (response?.status !== PAYMENT_CREATING_STATUS || attempt === maxAttempts) {
       return response;
     }
     await waitForRetry(400);

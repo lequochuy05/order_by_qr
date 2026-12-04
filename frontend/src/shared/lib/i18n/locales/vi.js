@@ -65,7 +65,7 @@ export const vi = {
     discount: 'Giảm giá',
     finalAmount: 'Cần thanh toán',
     cash: 'Tiền mặt',
-    online: 'QR PayOS',
+    online: 'VietQR (PayOS)',
     cashReceived: 'Tiền khách đưa',
     changeAmount: 'Tiền thừa',
     confirmPayment: 'Xác nhận thanh toán',
@@ -172,7 +172,7 @@ export const vi = {
     reprintInvoice: 'In hóa đơn',
     searchPlaceholder: 'Tìm theo mã đơn, bàn...',
     cash: 'Tiền mặt',
-    online: 'QR PayOS',
+    online: 'VietQR (PayOS)',
     noOrdersFound: 'Không tìm thấy đơn hàng nào trong khoảng thời gian này.',
     orderTypeDineIn: 'Tại bàn',
     orderTypeTakeaway: 'Mang về',
@@ -319,7 +319,8 @@ export const vi = {
     customerOfflineBanner: 'Kết nối trực tiếp đang gián đoạn. Vui lòng kéo làm mới để cập nhật.',
   },
   aiAssistant: {
-    welcome: 'Xin chào! Tôi có thể gợi ý món ngon và thêm nhanh vào giỏ cho bạn. Bạn đang muốn ăn gì nhỉ?',
+    welcome:
+      'Xin chào! Tôi có thể gợi ý món ngon và thêm nhanh vào giỏ cho bạn. Bạn đang muốn ăn gì nhỉ?',
     title: 'Trợ lý QROS',
     online: 'Online',
     openLabel: 'Mở trợ lý AI',
@@ -337,7 +338,7 @@ export const vi = {
     addAllSuffix: 'món vào giỏ',
     viewCart: 'Xem giỏ hàng',
     comboLabel: 'Combo',
-    soldOut: 'Hết hàng',
+    soldOut: 'Hết món',
     orderingUnavailable: 'Tạm khóa đặt món',
     suggestions: [
       'Gợi ý món dưới 150k cho 2 người',

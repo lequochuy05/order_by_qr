@@ -20,7 +20,9 @@ test('defines all 6 quick service request reasons with vi/en labels', () => {
   );
   assert.equal(getServiceRequestReasonMeta('WATER_ICE', 'vi').label, 'Thêm nước / Đá');
   assert.equal(getServiceRequestReasonMeta('WATER_ICE', 'en').label, 'Water / Ice');
-  assert.equal(getServiceRequestStatusMeta('CLAIMED', 'en').label, 'Claimed');
+  const claimedMeta = getServiceRequestStatusMeta('CLAIMED', 'en');
+  assert.equal(claimedMeta.label, 'Claimed');
+  assert.match(claimedMeta.classes, /dark:/);
 });
 
 test('validateServiceRequestInput enforces OTHER minimum length and 200-char max length', () => {

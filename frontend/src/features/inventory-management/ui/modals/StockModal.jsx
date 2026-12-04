@@ -1,5 +1,5 @@
 import { ArrowDownToLine, ClipboardCheck, Package } from 'lucide-react';
-import { fmtQty } from '@features/inventory-management/lib/inventoryFormat.js';
+import { formatNumber } from '@shared/lib';
 import { ModalActions, ModalHeader, SharedModal, TextField } from '@shared/ui';
 
 const StockModal = ({ action, form, setForm, onClose, onSubmit, isSubmitting = false }) => {
@@ -54,7 +54,7 @@ const StockModal = ({ action, form, setForm, onClose, onSubmit, isSubmitting = f
                 Hiện có
               </p>
               <p className="font-mono text-sm font-black text-indigo-600 dark:text-indigo-400">
-                {fmtQty(currentQty)} {action.item.unit}
+                {formatNumber(currentQty)} {action.item.unit}
               </p>
             </div>
           </div>
@@ -71,8 +71,8 @@ const StockModal = ({ action, form, setForm, onClose, onSubmit, isSubmitting = f
               }`}
             >
               {isStockIn
-                ? `${fmtQty(nextQty)} ${action.item.unit}`
-                : `${delta > 0 ? '+' : ''}${fmtQty(delta)} ${action.item.unit}`}
+                ? `${formatNumber(nextQty)} ${action.item.unit}`
+                : `${delta > 0 ? '+' : ''}${formatNumber(delta)} ${action.item.unit}`}
             </span>
           </div>
         </div>

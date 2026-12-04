@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '@entities/session';
 import { useAdminPreferences } from '@shared/hooks/useAdminPreferences.js';
 import { Bell, Menu, User, LogOut, Wifi, WifiOff, Maximize2, Minimize2 } from 'lucide-react';
-import { fmtRole } from '@shared/lib/formatters.js';
+import { formatRole } from '@shared/lib';
 import { adminWsService } from '@shared/lib/websocket.js';
+import { getAdminRouteTitle } from '../lib/adminRouteMeta.js';
 
 const AdminHeader = ({ toggleSidebar, isCompactViewport = false }) => {
   const { user, logout } = useAuth();
@@ -27,10 +28,7 @@ const AdminHeader = ({ toggleSidebar, isCompactViewport = false }) => {
     });
   }, []);
 
-  const getPageTitle = (path) => {
-    const titles = preferences.language === 'en' ? englishPageTitles : vietnamesePageTitles;
-    return titles[path] || titles['/admin/dashboard'];
-  };
+  const getPageTitle = (path) => getAdminRouteTitle(path, preferences.language);
 
   const toggleFullscreen = async () => {
     if (document.fullscreenElement) {
@@ -47,10 +45,7 @@ const AdminHeader = ({ toggleSidebar, isCompactViewport = false }) => {
       }`}
     >
       {/* Decorative diagonal rain animation */}
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        aria-hidden="true"
-      >
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {RAIN_STREAKS.map((streak) => (
           <span
             key={streak.id}
@@ -68,11 +63,15 @@ const AdminHeader = ({ toggleSidebar, isCompactViewport = false }) => {
       </div>
 
       {/* Left: Sidebar Toggle & Page Title */}
-      <div className={`relative z-10 flex min-w-0 items-center ${isCompactViewport ? 'gap-2' : 'gap-4'}`}>
+      <div
+        className={`relative z-10 flex min-w-0 items-center ${isCompactViewport ? 'gap-2' : 'gap-4'}`}
+      >
         <button
           onClick={toggleSidebar}
           className="flex shrink-0 p-2.5 hover:bg-slate-100 rounded-xl text-slate-600 transition-colors dark:text-slate-300 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-          aria-label={preferences.language === 'en' ? 'Toggle sidebar' : 'Chuyển đổi menu thanh bên'}
+          aria-label={
+            preferences.language === 'en' ? 'Toggle sidebar' : 'Chuyển đổi menu thanh bên'
+          }
         >
           <Menu size={22} />
         </button>
@@ -137,9 +136,7 @@ const AdminHeader = ({ toggleSidebar, isCompactViewport = false }) => {
                 {user?.fullName || (preferences.language === 'en' ? 'User' : 'Người dùng')}
               </p>
               <span className="inline-block text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md mt-0.5">
-                {preferences.language === 'en'
-                  ? formatEnglishRole(user?.role)
-                  : fmtRole(user?.role)}
+                {formatRole(user?.role, preferences.language)}
               </span>
             </div>
           )}
@@ -189,61 +186,6 @@ const AdminHeader = ({ toggleSidebar, isCompactViewport = false }) => {
       </div>
     </header>
   );
-};
-
-const vietnamesePageTitles = {
-  '/admin/dashboard': 'Bảng điều khiển',
-  '/admin/takeaway': 'Bán mang về',
-  '/admin/categories': 'Quản lý danh mục',
-  '/admin/menu': 'Quản lý món ăn',
-  '/admin/orders': 'Quản lý đơn hàng',
-  '/admin/tables': 'Quản lý bàn',
-  '/admin/staffs': 'Quản lý nhân viên',
-  '/admin/statistics': 'Thống kê',
-  '/admin/combo': 'Quản lý combo',
-  '/admin/inventory': 'Quản lý kho',
-  '/admin/voucher': 'Quản lý voucher',
-  '/admin/promotions': 'Quản lý khuyến mãi',
-  '/admin/statistics/revenue': 'Doanh thu',
-  '/admin/statistics/top-dishes': 'Món ăn bán chạy',
-  '/admin/statistics/staff': 'Hiệu suất nhân viên',
-  '/admin/history': 'Lịch sử đơn hàng',
-  '/admin/kitchen': 'Nhà bếp',
-  '/admin/profile': 'Cập nhật thông tin cá nhân',
-  '/admin/settings': 'Cài đặt',
-};
-
-const englishPageTitles = {
-  '/admin/dashboard': 'Dashboard',
-  '/admin/takeaway': 'Takeaway Orders',
-  '/admin/categories': 'Categories',
-  '/admin/menu': 'Menu items',
-  '/admin/orders': 'Orders',
-  '/admin/tables': 'Tables',
-  '/admin/staffs': 'Staff',
-  '/admin/statistics': 'Statistics',
-  '/admin/combo': 'Combos',
-  '/admin/inventory': 'Inventory',
-  '/admin/voucher': 'Vouchers',
-  '/admin/promotions': 'Promotions',
-  '/admin/statistics/revenue': 'Revenue',
-  '/admin/statistics/top-dishes': 'Top dishes',
-  '/admin/statistics/staff': 'Staff performance',
-  '/admin/history': 'Order history',
-  '/admin/kitchen': 'Kitchen',
-  '/admin/profile': 'Profile',
-  '/admin/settings': 'Settings',
-};
-
-const formatEnglishRole = (role) => {
-  const roles = {
-    ADMIN: 'Admin',
-    MANAGER: 'Manager',
-    CASHIER: 'Cashier',
-    STAFF: 'Staff',
-    CHEF: 'Chef',
-  };
-  return roles[role] || role;
 };
 
 const RAIN_STREAKS = [

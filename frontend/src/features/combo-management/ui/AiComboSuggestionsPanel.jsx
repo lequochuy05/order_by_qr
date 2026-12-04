@@ -1,23 +1,11 @@
 import { useState } from 'react';
-import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  Loader2,
-  PlusCircle,
-  Sparkles,
-} from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Loader2, PlusCircle, Sparkles } from 'lucide-react';
 
 import { aiMerchandisingService } from '@entities/ai';
 import { useAuth } from '@entities/session';
-import {
-  PLAN_FEATURES,
-  ProBadge,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, ProBadge, UpgradeProModal, useSubscription } from '@entities/subscription';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatPercent, formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 
 const AiComboSuggestionsPanel = ({ onUseDraft }) => {
@@ -76,7 +64,11 @@ const AiComboSuggestionsPanel = ({ onUseDraft }) => {
               {!canUseAiOps && <ProBadge size="xs" />}
               {result && (
                 <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  {result.aiGenerated ? 'Gemini AI' : isEn ? 'Order Co-occurrence' : 'Dữ liệu gọi kèm'}
+                  {result.aiGenerated
+                    ? 'Gemini AI'
+                    : isEn
+                      ? 'Order Co-occurrence'
+                      : 'Dữ liệu gọi kèm'}
                 </span>
               )}
             </div>
@@ -164,7 +156,7 @@ const AiComboSuggestionsPanel = ({ onUseDraft }) => {
                             {proposal.name}
                           </h3>
                           <span className="shrink-0 rounded-lg bg-emerald-100 px-2 py-0.5 font-mono text-[11px] font-black text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
-                            -{proposal.discountPercent}%
+                            -{formatPercent(proposal.discountPercent)}
                           </span>
                         </div>
 
@@ -180,17 +172,17 @@ const AiComboSuggestionsPanel = ({ onUseDraft }) => {
                               key={item.menuItemId}
                               className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                             >
-                              {item.name} x{item.quantity}
+                              {item.name} x{formatNumber(item.quantity)}
                             </span>
                           ))}
                         </div>
 
                         <div className="flex items-baseline gap-2 pt-1">
                           <span className="font-mono text-base font-black text-indigo-600 dark:text-indigo-400">
-                            {fmtVND(proposal.suggestedPrice)}
+                            {formatCurrency(proposal.suggestedPrice)}
                           </span>
                           <span className="font-mono text-xs text-slate-400 line-through">
-                            {fmtVND(proposal.originalTotalPrice)}
+                            {formatCurrency(proposal.originalTotalPrice)}
                           </span>
                         </div>
 

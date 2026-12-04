@@ -42,9 +42,7 @@ const CategoryCard = ({ category, onEdit, onDelete, isEditing = false, isDeletin
         deleting={isDeleting}
         deleteDisabled={hasItems}
         deleteTitle={
-          hasItems
-            ? `Không thể xóa danh mục đang chứa ${itemCount} món ăn`
-            : 'Xóa danh mục'
+          hasItems ? `Không thể xóa danh mục đang chứa ${itemCount} món ăn` : 'Xóa danh mục'
         }
       />
     </div>

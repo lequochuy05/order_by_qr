@@ -14,7 +14,15 @@ import ManagementHeader from '@shared/ui/ManagementHeader.jsx';
 import PaginationControls from '@shared/ui/PaginationControls.jsx';
 import EditDeleteActions from '@shared/ui/EditDeleteActions.jsx';
 import VoucherModal from './VoucherModal.jsx';
-import { fmtVND, fmtDate } from '@shared/lib/formatters.js';
+import {
+  formatCurrency,
+  formatDate,
+  formatNumber,
+  formatPercent,
+  formatUnlimited,
+  normalizeCode,
+  parseBusinessDate,
+} from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 const VOUCHER_STATUS = {
@@ -76,8 +84,8 @@ const VoucherManager = () => {
 
   const getStatusInfo = (v) => {
     const now = new Date();
-    const from = v.validFrom ? new Date(v.validFrom) : null;
-    const to = v.validTo ? new Date(v.validTo) : null;
+    const from = parseBusinessDate(v.validFrom);
+    const to = parseBusinessDate(v.validTo);
     const isUpcoming = from && now < from;
     const isExpired = to && now > to;
     const isExhausted = v.usageLimit > 0 && v.usedCount >= v.usageLimit;
@@ -101,13 +109,16 @@ const VoucherManager = () => {
       data.validTo && !data.validTo.includes('T') ? `${data.validTo}T23:59:59` : data.validTo;
 
     const parsedUsageLimit =
-      data.usageLimit === null || data.usageLimit === undefined || data.usageLimit === '' || data.usageLimit === 0
+      data.usageLimit === null ||
+      data.usageLimit === undefined ||
+      data.usageLimit === '' ||
+      data.usageLimit === 0
         ? null
         : parseInt(data.usageLimit, 10) || null;
 
     const payload = {
       ...data,
-      code: data.code.trim().toUpperCase(),
+      code: normalizeCode(data.code),
       type: data.discountPercent ? 'PERCENTAGE' : 'FIXED_AMOUNT',
       discountPercent: data.discountPercent ? parseFloat(data.discountPercent) : null,
       discountAmount: data.discountAmount ? parseFloat(data.discountAmount) : null,
@@ -195,26 +206,28 @@ const VoucherManager = () => {
                   {v.code}
                 </h3>
                 <div className="mb-4 text-2xl font-black font-mono tracking-tight text-indigo-600 dark:text-indigo-400">
-                  {v.discountPercent ? `${v.discountPercent}%` : fmtVND(v.discountAmount)}
+                  {v.discountPercent
+                    ? formatPercent(v.discountPercent)
+                    : formatCurrency(v.discountAmount)}
                 </div>
                 {/* ... Thông tin chi tiết ... */}
                 <div className="mb-6 space-y-2 text-xs text-slate-500 dark:text-slate-400">
                   <div className="flex justify-between">
                     <span>Đã dùng:</span>{' '}
                     <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
-                      {v.usedCount}
+                      {formatNumber(v.usedCount || 0)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Giới hạn:</span>{' '}
                     <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
-                      {v.usageLimit === 0 ? '∞' : v.usageLimit}
+                      {!v.usageLimit ? formatUnlimited() : formatNumber(v.usageLimit)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Hạn dùng:</span>{' '}
                     <span className="font-bold text-slate-800 dark:text-slate-200">
-                      {fmtDate(v.validTo) || 'Vô hạn'}
+                      {formatDate(v.validTo, { fallback: formatUnlimited() })}
                     </span>
                   </div>
                 </div>

@@ -15,16 +15,28 @@ import { DollarSign, Loader2, Receipt, ShoppingBag, TrendingUp } from 'lucide-re
 import { analyticsService } from '@entities/analytics';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import StatsToolbar from '@shared/ui/StatsToolbar.jsx';
-import { fmtVND, fmtDate, fmtDateTime } from '@shared/lib/formatters.js';
-import { getOrderFinalAmount } from '@entities/order';
+import {
+  EMPTY_VALUE,
+  formatCompactCurrency,
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatOrderCode,
+} from '@shared/lib';
+import { getOrderFinalAmount, getOrderStatusMeta, ORDER_STATUSES } from '@entities/order';
 import useDateRangeFilter from '../model/useDateRangeFilter.js';
 
 const ITEMS_PER_PAGE = 10;
 const EMPTY_LIST = [];
 
 const RevenueStats = () => {
-  const { dateRange, setDateRange, appliedDateRange, handleApplyFilters: applyFilters } =
-    useDateRangeFilter();
+  const {
+    dateRange,
+    setDateRange,
+    appliedDateRange,
+    handleApplyFilters: applyFilters,
+  } = useDateRangeFilter();
   const [page, setCurrentPage] = useState(0);
 
   const handleApplyFilters = () => applyFilters(() => setCurrentPage(0));
@@ -60,10 +72,11 @@ const RevenueStats = () => {
   // Format dữ liệu biểu đồ
   const chartData = useMemo(() => {
     return revenueData.map((item) => {
-      const dateKey = fmtDate(new Date(item.bucket + 'T00:00:00'));
+      const rawBucket = String(item.bucket || '');
+      const dateKey = formatDate(rawBucket);
       return {
         date: dateKey,
-        fullDate: fmtDateTime(new Date(item.bucket + 'T00:00:00')),
+        fullDate: rawBucket.includes('T') ? formatDateTime(rawBucket) : dateKey,
         revenue: Number(item.revenue || 0),
         orderCount: Number(item.orders || 0),
       };
@@ -107,7 +120,7 @@ const RevenueStats = () => {
                   Tổng doanh thu
                 </p>
                 <p className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white truncate">
-                  {fmtVND(kpi.totalRev)}
+                  {formatCurrency(kpi.totalRev)}
                 </p>
               </div>
             </div>
@@ -121,7 +134,7 @@ const RevenueStats = () => {
                   Tổng đơn hàng
                 </p>
                 <p className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white truncate">
-                  {kpi.totalOrd}
+                  {formatNumber(kpi.totalOrd)}
                 </p>
               </div>
             </div>
@@ -135,7 +148,7 @@ const RevenueStats = () => {
                   Giá trị TB / Đơn
                 </p>
                 <p className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white truncate">
-                  {fmtVND(kpi.avg)}
+                  {formatCurrency(kpi.avg)}
                 </p>
               </div>
             </div>
@@ -167,10 +180,10 @@ const RevenueStats = () => {
                       axisLine={false}
                       tickLine={false}
                       tick={{ fill: '#94a3b8', fontSize: 12 }}
-                      tickFormatter={(v) => `${v / 1000}k`}
+                      tickFormatter={formatCompactCurrency}
                     />
                     <Tooltip
-                      formatter={(v) => [fmtVND(v), 'Doanh thu']}
+                      formatter={(v) => [formatCurrency(v), 'Doanh thu']}
                       labelFormatter={(l, p) => p[0]?.payload.fullDate}
                       contentStyle={{
                         borderRadius: '16px',
@@ -210,10 +223,11 @@ const RevenueStats = () => {
                       tickLine={false}
                       tick={{ fill: '#94a3b8', fontSize: 12 }}
                       allowDecimals={false}
+                      tickFormatter={formatNumber}
                     />
                     <Tooltip
                       cursor={{ fill: '#f8fafc' }}
-                      formatter={(v) => [v, 'Đơn hàng']}
+                      formatter={(v) => [formatNumber(v), 'Đơn hàng']}
                       labelFormatter={(l, p) => p[0]?.payload.fullDate}
                       contentStyle={{
                         borderRadius: '16px',
@@ -236,7 +250,7 @@ const RevenueStats = () => {
                 Chi tiết giao dịch
               </h3>
               <span className="text-xs font-bold font-mono text-slate-500 dark:text-slate-400">
-                {totalElements} đơn hàng
+                {formatNumber(totalElements)} đơn hàng
               </span>
             </div>
 
@@ -254,42 +268,55 @@ const RevenueStats = () => {
                 <tbody className="text-sm">
                   {loadingOrders ? (
                     <tr key="loading-revenue-orders">
-                      <td colSpan="5" className="p-12 text-center text-slate-500 dark:text-slate-400">
+                      <td
+                        colSpan="5"
+                        className="p-12 text-center text-slate-500 dark:text-slate-400"
+                      >
                         <Loader2 className="animate-spin inline mr-2 text-indigo-600" size={18} />
                         Đang tải giao dịch...
                       </td>
                     </tr>
                   ) : orders.length === 0 ? (
                     <tr key="empty-revenue-row">
-                      <td colSpan="5" className="p-12 text-center text-slate-400 dark:text-slate-500 italic">
+                      <td
+                        colSpan="5"
+                        className="p-12 text-center text-slate-400 dark:text-slate-500 italic"
+                      >
                         Không có dữ liệu giao dịch trong khoảng thời gian này.
                       </td>
                     </tr>
                   ) : (
-                    orders.map((order) => (
-                      <tr
-                        key={order.id}
-                        className="border-b border-slate-100 last:border-0 hover:bg-indigo-50/30 transition-colors dark:border-slate-800/60 dark:hover:bg-slate-800/40"
-                      >
-                        <td className="p-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                          #{order.id}
-                        </td>
-                        <td className="p-4 text-xs font-medium text-slate-600 dark:text-slate-300">
-                          {fmtDateTime(order.paymentTime || order.createdAt)}
-                        </td>
-                        <td className="p-4 text-xs font-bold text-slate-800 dark:text-slate-100">
-                          {order.empName || '—'}
-                        </td>
-                        <td className="p-4 text-center">
-                          <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-bold dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/40">
-                            Đã thanh toán
-                          </span>
-                        </td>
-                        <td className="p-4 text-right font-mono font-black text-slate-900 dark:text-white">
-                          {fmtVND(getOrderFinalAmount(order))}
-                        </td>
-                      </tr>
-                    ))
+                    orders.map((order) => {
+                      const statusMeta = getOrderStatusMeta(
+                        order.status || ORDER_STATUSES.COMPLETED,
+                      );
+                      return (
+                        <tr
+                          key={order.id}
+                          className="border-b border-slate-100 last:border-0 hover:bg-indigo-50/30 transition-colors dark:border-slate-800/60 dark:hover:bg-slate-800/40"
+                        >
+                          <td className="p-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                            {formatOrderCode(order)}
+                          </td>
+                          <td className="p-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+                            {formatDateTime(order.paymentTime || order.createdAt)}
+                          </td>
+                          <td className="p-4 text-xs font-bold text-slate-800 dark:text-slate-100">
+                            {order.empName || EMPTY_VALUE}
+                          </td>
+                          <td className="p-4 text-center">
+                            <span
+                              className={`px-3 py-1 border rounded-full text-[11px] font-bold ${statusMeta.classes}`}
+                            >
+                              {statusMeta.label}
+                            </span>
+                          </td>
+                          <td className="p-4 text-right font-mono font-black text-slate-900 dark:text-white">
+                            {formatCurrency(getOrderFinalAmount(order))}
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -306,7 +333,7 @@ const RevenueStats = () => {
                   <span className="text-slate-500 text-xs font-bold px-4 dark:text-slate-400">
                     Trang {currentPage + 1} / {totalPages}
                     <span className="text-slate-400 ml-2 font-mono text-xs dark:text-slate-500">
-                      ({totalElements} đơn)
+                      ({formatNumber(totalElements)} đơn)
                     </span>
                   </span>
                   <button

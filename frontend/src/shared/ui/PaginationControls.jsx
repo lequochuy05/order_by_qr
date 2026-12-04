@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 
 const PaginationControls = ({
@@ -34,7 +35,7 @@ const PaginationControls = ({
         <span className="font-mono text-indigo-600 dark:text-indigo-400">{currentPage + 1}</span> /{' '}
         {totalPages}
         <span className="ml-2 font-medium text-slate-400 dark:text-slate-500">
-          ({totalElements} {resolvedItemLabel})
+          ({formatNumber(totalElements, { maximumFractionDigits: 0 })} {resolvedItemLabel})
         </span>
       </span>
       <button

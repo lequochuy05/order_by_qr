@@ -23,7 +23,12 @@ const SYSTEM_ERROR_CONTENT = {
     message: 'Tài khoản của bạn chưa được cấp quyền để mở khu vực này.',
     icon: 'shield',
     tone: 'red',
-    primaryAction: { type: 'link', label: 'Về trang quản trị', icon: 'home', to: '/admin/dashboard' },
+    primaryAction: {
+      type: 'link',
+      label: 'Về trang quản trị',
+      icon: 'home',
+      to: '/admin/dashboard',
+    },
     secondaryAction: { type: 'back', label: 'Quay lại', icon: 'back' },
   },
   404: {
@@ -139,7 +144,9 @@ const SYSTEM_ERROR_CONTENT = {
 const DEFAULT_SYSTEM_ERROR = SYSTEM_ERROR_CONTENT[500];
 
 export const normalizeSystemErrorKey = (statusCode) => {
-  const key = String(statusCode || '').trim().toLowerCase();
+  const key = String(statusCode || '')
+    .trim()
+    .toLowerCase();
   if (key === 'network') return 'offline';
   if (key === 'error') return 'runtime';
   return key;

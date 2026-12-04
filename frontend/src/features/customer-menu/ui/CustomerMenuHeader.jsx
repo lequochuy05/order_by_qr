@@ -1,4 +1,5 @@
 import { Moon, Sun, Wifi, WifiOff } from 'lucide-react';
+import { formatOrderSource } from '@shared/lib';
 import CallStaffButton from './CallStaffButton.jsx';
 
 const CustomerMenuHeader = ({
@@ -60,7 +61,7 @@ const CustomerMenuHeader = ({
     <div className="mt-3 flex items-center justify-between gap-2 text-sm text-slate-300">
       <div className="flex min-w-0 items-center gap-2">
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-0.5 text-xs font-bold text-white shadow-md shadow-indigo-600/25">
-          Bàn {tableNumber || '?'}
+          {formatOrderSource(tableNumber)}
         </span>
         {loadingWeather ? (
           <span className="inline-flex min-h-[22px] items-center gap-1 rounded-full bg-slate-800/80 border border-slate-700/60 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-sm">

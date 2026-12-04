@@ -14,14 +14,15 @@ import {
 
 import { analyticsService } from '@entities/analytics';
 import { useAuth } from '@entities/session';
-import {
-  PLAN_FEATURES,
-  ProBadge,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, ProBadge, UpgradeProModal, useSubscription } from '@entities/subscription';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
-import { fmtTime, fmtVND } from '@shared/lib/formatters.js';
+import {
+  formatCurrency,
+  formatDate,
+  formatElapsedDuration,
+  formatNumber,
+  formatTime,
+} from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import {
   computeInsightsDateRange,
@@ -126,8 +127,8 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {isEn
-              ? `Instant diagnosis of revenue delta, cancellations, kitchen bottlenecks (>20m), table SLA (>5m) & inventory alerts (${activeRange.from} → ${activeRange.to}).`
-              : `Đánh giá nhanh doanh thu so kỳ trước, đơn hủy, nghẽn bếp (>20p), phục vụ bàn (>5p) & cảnh báo kho (${activeRange.from} → ${activeRange.to}).`}
+              ? `Instant diagnosis of revenue delta, cancellations, kitchen bottlenecks (>20m), table SLA (>5m) & inventory alerts (${formatDate(activeRange.from)} → ${formatDate(activeRange.to)}).`
+              : `Đánh giá nhanh doanh thu so kỳ trước, đơn hủy, nghẽn bếp (>20p), phục vụ bàn (>5p) & cảnh báo kho (${formatDate(activeRange.from)} → ${formatDate(activeRange.to)}).`}
           </p>
         </div>
 
@@ -192,10 +193,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
         <div className="mt-5 space-y-3 animate-pulse">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[0, 1, 2, 3, 4].map((idx) => (
-              <div
-                key={idx}
-                className="h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/70"
-              />
+              <div key={idx} className="h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/70" />
             ))}
           </div>
           <div className="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/70" />
@@ -228,7 +226,10 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
       {!mutation.isPending && !errorMessage && !summary && (
         <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900/50">
           <div className="flex items-start gap-3">
-            <TrendingUp size={18} className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+            <TrendingUp
+              size={18}
+              className="mt-0.5 shrink-0 text-indigo-600 dark:text-indigo-400"
+            />
             <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               <span className="font-bold text-slate-900 dark:text-white">
                 {isEn ? 'On-demand executive report: ' : 'Báo cáo điều hành theo yêu cầu: '}
@@ -251,7 +252,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                 {isEn ? 'Period revenue' : 'Doanh thu kỳ'}
               </p>
               <p className="mt-1 font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
-                {fmtVND(summary.metrics.revenue)}
+                {formatCurrency(summary.metrics.revenue)}
               </p>
               {deltaText && (
                 <p
@@ -271,7 +272,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                 {isEn ? 'Orders (Done / Cancel)' : 'Đơn (Xong / Hủy)'}
               </p>
               <p className="mt-1 font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
-                {summary.metrics.completedOrders}{' '}
+                {formatNumber(summary.metrics.completedOrders)}{' '}
                 <span className="text-slate-400 dark:text-slate-500">/</span>{' '}
                 <span
                   className={
@@ -280,11 +281,11 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                       : 'text-slate-600 dark:text-slate-300'
                   }
                 >
-                  {summary.metrics.cancelledOrders}
+                  {formatNumber(summary.metrics.cancelledOrders)}
                 </span>
               </p>
               <p className="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                AOV: {fmtVND(summary.metrics.averageOrderValue)}
+                AOV: {formatCurrency(summary.metrics.averageOrderValue)}
               </p>
             </div>
 
@@ -293,7 +294,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                 {isEn ? 'Kitchen (>20m late)' : 'Bếp (Chờ / Trễ >20p)'}
               </p>
               <p className="mt-1 font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
-                {summary.metrics.activeKitchenItems}{' '}
+                {formatNumber(summary.metrics.activeKitchenItems)}{' '}
                 <span className="text-slate-400 dark:text-slate-500">/</span>{' '}
                 <span
                   className={
@@ -302,11 +303,16 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                       : 'text-emerald-600 dark:text-emerald-400'
                   }
                 >
-                  {summary.metrics.overdueKitchenItems}
+                  {formatNumber(summary.metrics.overdueKitchenItems)}
                 </span>
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                {isEn ? 'Max wait:' : 'Lâu nhất:'} {summary.metrics.maxKitchenWaitMinutes}m
+                {isEn ? 'Max wait:' : 'Lâu nhất:'}{' '}
+                {formatElapsedDuration(summary.metrics.maxKitchenWaitMinutes, {
+                  language,
+                  compact: true,
+                  isMinutes: true,
+                })}
               </p>
             </div>
 
@@ -315,7 +321,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                 {isEn ? 'Service SLA (>5m)' : 'Yêu cầu bàn (>5p)'}
               </p>
               <p className="mt-1 font-mono text-sm font-black tabular-nums text-slate-900 dark:text-white">
-                {summary.metrics.totalServiceRequests}{' '}
+                {formatNumber(summary.metrics.totalServiceRequests)}{' '}
                 <span className="text-slate-400 dark:text-slate-500">/</span>{' '}
                 <span
                   className={
@@ -324,11 +330,11 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                       : 'text-emerald-600 dark:text-emerald-400'
                   }
                 >
-                  {summary.metrics.overdueServiceRequests}
+                  {formatNumber(summary.metrics.overdueServiceRequests)}
                 </span>
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                {isEn ? 'Open:' : 'Đang mở:'} {summary.metrics.openServiceRequests}
+                {isEn ? 'Open:' : 'Đang mở:'} {formatNumber(summary.metrics.openServiceRequests)}
               </p>
             </div>
 
@@ -344,7 +350,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                       : 'text-emerald-600 dark:text-emerald-400'
                   }
                 >
-                  {summary.metrics.lowStockItems}
+                  {formatNumber(summary.metrics.lowStockItems)}
                 </span>{' '}
                 <span className="text-slate-400 dark:text-slate-500">/</span>{' '}
                 <span
@@ -354,7 +360,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                       : 'text-slate-600 dark:text-slate-300'
                   }
                 >
-                  {summary.metrics.outOfStockItems}
+                  {formatNumber(summary.metrics.outOfStockItems)}
                 </span>
               </p>
               <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
@@ -372,7 +378,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
               </p>
               {summary.generatedAt && (
                 <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  {fmtTime(summary.generatedAt)}
+                  {formatTime(summary.generatedAt)}
                 </span>
               )}
             </div>
@@ -446,10 +452,7 @@ const AiExecutiveSummaryCard = ({ businessToday }) => {
                   {summary.anomalies.map((alert, idx) => {
                     const meta = getSeverityMeta(alert.severity, language);
                     return (
-                      <div
-                        key={idx}
-                        className={`rounded-xl border p-3 ${meta.containerClass}`}
-                      >
+                      <div key={idx} className={`rounded-xl border p-3 ${meta.containerClass}`}>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-slate-900 dark:text-white">
                             {alert.title}

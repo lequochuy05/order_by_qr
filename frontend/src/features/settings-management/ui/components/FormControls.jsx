@@ -21,10 +21,14 @@ export const SettingsGroup = ({ title, description, children, className = '' }) 
     {(title || description) && (
       <div className="mb-4">
         {title && (
-          <h3 className="text-sm font-black tracking-tight text-slate-900 dark:text-white">{title}</h3>
+          <h3 className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
+            {title}
+          </h3>
         )}
         {description && (
-          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">{description}</p>
+          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {description}
+          </p>
         )}
       </div>
     )}
@@ -44,7 +48,9 @@ export const TextField = ({
   <label className={`min-w-0 space-y-2 ${className}`}>
     <span className="block text-sm font-bold text-slate-700 dark:text-slate-200">{label}</span>
     {description && (
-      <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">{description}</span>
+      <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+        {description}
+      </span>
     )}
     <input
       value={value ?? ''}
@@ -68,7 +74,9 @@ export const ToggleRow = ({ icon, title, description, checked, onChange }) => (
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-bold text-slate-900 dark:text-white">{title}</span>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 block">{description}</span>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 block">
+          {description}
+        </span>
       </span>
     </span>
     <input

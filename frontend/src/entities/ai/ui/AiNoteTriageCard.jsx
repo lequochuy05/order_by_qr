@@ -49,9 +49,7 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
   return (
     <section
       aria-label={
-        isEn
-          ? 'AI Allergy & Priority Note Triage'
-          : 'AI Cảnh báo dị ứng & Ưu tiên ghi chú khách'
+        isEn ? 'AI Allergy & Priority Note Triage' : 'AI Cảnh báo dị ứng & Ưu tiên ghi chú khách'
       }
       className="rounded-3xl border border-rose-200/80 bg-gradient-to-br from-rose-50/60 via-white to-amber-50/50 p-4 shadow-sm transition-colors sm:p-5 dark:border-rose-500/25 dark:from-rose-950/25 dark:via-slate-900 dark:to-amber-950/15"
     >
@@ -67,9 +65,7 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-black text-slate-900 sm:text-base dark:text-white">
-                {isEn
-                  ? 'AI Allergy & Note Triage'
-                  : 'AI Cảnh báo dị ứng & Ưu tiên ghi chú'}
+                {isEn ? 'AI Allergy & Note Triage' : 'AI Cảnh báo dị ứng & Ưu tiên ghi chú'}
               </h2>
               {locked && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">

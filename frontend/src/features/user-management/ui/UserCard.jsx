@@ -8,7 +8,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { useAuth } from '@entities/session';
-import { fmtRole, fmtStatus } from '@shared/lib/formatters.js';
+import { EMPTY_VALUE, formatPhone, formatRole, formatStatus } from '@shared/lib';
 import { EditDeleteActions } from '@shared/ui';
 
 const UserCard = ({ staff, onEdit, onDelete }) => {
@@ -20,7 +20,7 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
   const isPrivilegedTarget = staff.role === 'ADMIN' || staff.role === 'MANAGER';
   const canManage = !(isManager && isPrivilegedTarget);
 
-  const status = fmtStatus('staff', staff.status);
+  const status = formatStatus('staff', staff.status);
 
   const getRoleIcon = () => {
     switch (staff.role) {
@@ -67,7 +67,7 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
             </span>
           )}
           <span
-            className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${status.color}`}
+            className={`px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${status.classes}`}
           >
             {status.label}
           </span>
@@ -90,7 +90,7 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
           {staff.fullName}
         </h3>
         <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
-          {fmtRole(staff.role)}
+          {formatRole(staff.role)}
         </span>
       </div>
 
@@ -104,7 +104,7 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
         </div>
         <div className="flex items-center gap-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800/60 text-slate-600 dark:text-slate-300">
           <Phone size={15} className="shrink-0 text-slate-400 dark:text-slate-500" />
-          <span className="font-medium">{staff.phone || 'Chưa cập nhật'}</span>
+          <span className="font-medium font-mono">{formatPhone(staff.phone, EMPTY_VALUE)}</span>
         </div>
       </div>
 

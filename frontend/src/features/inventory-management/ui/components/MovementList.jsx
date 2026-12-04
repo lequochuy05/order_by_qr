@@ -1,7 +1,7 @@
 import { ClipboardList, History } from 'lucide-react';
 
 import { movementLabels } from '@features/inventory-management/lib/inventoryConstants.js';
-import { fmtQty } from '@features/inventory-management/lib/inventoryFormat.js';
+import { formatNumber } from '@shared/lib';
 
 const MovementList = ({ movements }) => (
   <div className="rounded-3xl border border-[#1E293B] bg-white/90 shadow-sm backdrop-blur-sm transition-colors dark:border-[#1E293B] dark:bg-[#0F172A]/90">
@@ -29,10 +29,10 @@ const MovementList = ({ movements }) => (
           </div>
           <div className="text-right">
             <p className="font-black font-mono text-slate-900 dark:text-white">
-              {fmtQty(movement.quantity)} {movement.unit}
+              {formatNumber(movement.quantity)} {movement.unit}
             </p>
             <p className="text-xs font-bold font-mono text-slate-400 dark:text-slate-500">
-              {fmtQty(movement.quantityBefore)} → {fmtQty(movement.quantityAfter)}
+              {formatNumber(movement.quantityBefore)} → {formatNumber(movement.quantityAfter)}
             </p>
           </div>
         </div>

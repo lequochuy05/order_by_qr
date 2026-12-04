@@ -1,6 +1,7 @@
 import { Banknote, QrCode } from 'lucide-react';
 
 import { PAYMENT_METHODS } from '@entities/payment';
+import { formatPaymentMethod } from '@shared/lib';
 
 const PaymentMethodTabs = ({
   paymentMethod,
@@ -22,7 +23,7 @@ const PaymentMethodTabs = ({
             : 'border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
         } ${payosStatus === 'waiting' ? 'cursor-not-allowed opacity-50' : ''}`}
       >
-        <Banknote size={20} /> Tiền mặt
+        <Banknote size={20} /> {formatPaymentMethod(PAYMENT_METHODS.CASH)}
       </button>
     )}
     {onlineEnabled && (
@@ -36,7 +37,7 @@ const PaymentMethodTabs = ({
             : 'border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
         }`}
       >
-        <QrCode size={20} /> Chuyển khoản
+        <QrCode size={20} /> {formatPaymentMethod(PAYMENT_METHODS.PAYOS)}
       </button>
     )}
   </div>

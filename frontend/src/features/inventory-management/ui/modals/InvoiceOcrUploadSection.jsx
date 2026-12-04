@@ -1,19 +1,6 @@
-import {
-  AlertTriangle,
-  Camera,
-  ImagePlus,
-  Loader2,
-  Sparkles,
-  Upload,
-} from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { AlertTriangle, Camera, ImagePlus, Loader2, Sparkles, Upload } from 'lucide-react';
+import { formatCurrency, formatDate, formatFileSize } from '@shared/lib';
 import { TextField } from '@shared/ui';
-
-const formatFileSizeKb = (size) => {
-  const kb = Math.round(Number(size || 0) / 1024);
-  if (kb >= 1024) return `${(kb / 1024).toFixed(2)} MB`;
-  return `${kb} KB`;
-};
 
 const InvoiceOcrUploadSection = ({
   isEn,
@@ -90,7 +77,7 @@ const InvoiceOcrUploadSection = ({
 
         {selectedFile && (
           <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
-            {selectedFile.name} ({formatFileSizeKb(selectedFile.size)})
+            {selectedFile.name} ({formatFileSize(selectedFile.size)})
           </p>
         )}
       </div>
@@ -131,12 +118,13 @@ const InvoiceOcrUploadSection = ({
           </span>
           {ocrResult.invoiceDate && (
             <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {isEn ? 'Date:' : 'Ngày:'} {ocrResult.invoiceDate}
+              {isEn ? 'Date:' : 'Ngày:'}{' '}
+              {formatDate(ocrResult.invoiceDate) || ocrResult.invoiceDate}
             </span>
           )}
           {ocrResult.totalAmount != null && Number(ocrResult.totalAmount) > 0 && (
             <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {isEn ? 'Invoice Total:' : 'Tổng HĐ:'} {fmtVND(ocrResult.totalAmount)}
+              {isEn ? 'Invoice Total:' : 'Tổng HĐ:'} {formatCurrency(ocrResult.totalAmount)}
             </span>
           )}
         </div>

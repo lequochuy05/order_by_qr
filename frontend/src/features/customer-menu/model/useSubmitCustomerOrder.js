@@ -32,7 +32,9 @@ const requestFingerprint = (payload) => JSON.stringify(payload);
 
 const loadPendingRequestId = (fingerprint) => {
   try {
-    const pending = JSON.parse(globalThis.sessionStorage?.getItem(PENDING_ORDER_REQUEST_KEY) || 'null');
+    const pending = JSON.parse(
+      globalThis.sessionStorage?.getItem(PENDING_ORDER_REQUEST_KEY) || 'null',
+    );
     return pending?.fingerprint === fingerprint ? pending.clientRequestId : null;
   } catch {
     return null;

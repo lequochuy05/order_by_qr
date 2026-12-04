@@ -14,7 +14,7 @@ import {
 import { aiInventoryService } from '@entities/ai';
 import { ProBadge } from '@entities/subscription';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { EMPTY_VALUE, formatCurrency, formatPercent, formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import {
   buildDraftRecipePayloadLines,
@@ -22,7 +22,6 @@ import {
   getMarginStatusMeta,
   mapSuggestedItemsToRecipeRows,
 } from '@features/inventory-management/lib/bomCostHelpers.js';
-import { fmtQty } from '@features/inventory-management/lib/inventoryFormat.js';
 import {
   FormLabel,
   ModalActions,
@@ -119,7 +118,12 @@ const RecipeModal = ({
       : 0;
 
   return (
-    <SharedModal isOpen onClose={onClose} className="max-w-3xl !p-0" ariaLabel="Định mức nguyên liệu">
+    <SharedModal
+      isOpen
+      onClose={onClose}
+      className="max-w-3xl !p-0"
+      ariaLabel="Định mức nguyên liệu"
+    >
       <ModalHeader
         title="Định mức nguyên liệu"
         subtitle={selectedMenuItem?.name || 'Định mức nguyên liệu tiêu hao cho mỗi phần'}
@@ -178,7 +182,9 @@ const RecipeModal = ({
             <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {isEn ? 'Live Food Cost Check' : 'Kiểm tra giá vốn món'}
             </span>
-            <span className={`rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${marginMeta.badgeClass}`}>
+            <span
+              className={`rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${marginMeta.badgeClass}`}
+            >
               {marginMeta.label}
             </span>
           </div>
@@ -189,7 +195,7 @@ const RecipeModal = ({
                 {isEn ? 'Menu Price' : 'Giá bán'}
               </p>
               <p className="font-mono text-sm font-black text-slate-900 dark:text-white">
-                {fmtVND(selectedMenuItem?.price || 0)}
+                {formatCurrency(selectedMenuItem?.price || 0)}
               </p>
             </div>
             <div>
@@ -197,7 +203,7 @@ const RecipeModal = ({
                 {isEn ? 'Est. Food Cost' : 'Giá vốn ước tính'}
               </p>
               <p className="font-mono text-sm font-black text-indigo-600 dark:text-indigo-400">
-                {fmtVND(localAnalysis.totalFoodCost)}
+                {formatCurrency(localAnalysis.totalFoodCost)}
               </p>
             </div>
             <div>
@@ -205,7 +211,9 @@ const RecipeModal = ({
                 {isEn ? 'Cost Ratio' : 'Tỷ lệ giá vốn'}
               </p>
               <p className="font-mono text-sm font-black text-slate-900 dark:text-white">
-                {localAnalysis.foodCostPercent !== null ? `${localAnalysis.foodCostPercent}%` : '—'}
+                {localAnalysis.foodCostPercent !== null
+                  ? formatPercent(localAnalysis.foodCostPercent)
+                  : EMPTY_VALUE}
               </p>
             </div>
             <div>
@@ -219,7 +227,7 @@ const RecipeModal = ({
                     : 'text-emerald-600 dark:text-emerald-400'
                 }`}
               >
-                {fmtVND(localAnalysis.grossProfit)}
+                {formatCurrency(localAnalysis.grossProfit)}
               </p>
             </div>
           </div>
@@ -236,16 +244,16 @@ const RecipeModal = ({
           {localAnalysis.missingUnitCostCount > 0 && (
             <p className="mt-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
               {isEn
-                ? `${localAnalysis.missingUnitCostCount} ingredient(s) have unit cost 0 — update in Inventory for accurate margin.`
-                : `${localAnalysis.missingUnitCostCount} nguyên liệu đang để đơn giá 0đ — hãy cập nhật giá nhập kho để tính lãi gộp chính xác.`}
+                ? `${localAnalysis.missingUnitCostCount} ingredient(s) have unit cost 0 VND — update in Inventory for accurate margin.`
+                : `${localAnalysis.missingUnitCostCount} nguyên liệu đang để đơn giá 0 VND — hãy cập nhật giá nhập kho để tính lãi gộp chính xác.`}
             </p>
           )}
           {localAnalysis.recommendedMinPrice > Number(selectedMenuItem?.price || 0) &&
             localAnalysis.totalFoodCost > 0 && (
               <p className="mt-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-300">
                 {isEn
-                  ? `Recommended min price (<=35% food cost): ${fmtVND(localAnalysis.recommendedMinPrice)}`
-                  : `Giá bán tối thiểu gợi ý (giữ giá vốn <= 35%): ${fmtVND(localAnalysis.recommendedMinPrice)}`}
+                  ? `Recommended min price (<=35% food cost): ${formatCurrency(localAnalysis.recommendedMinPrice)}`
+                  : `Giá bán tối thiểu gợi ý (giữ giá vốn <= 35%): ${formatCurrency(localAnalysis.recommendedMinPrice)}`}
               </p>
             )}
         </div>
@@ -267,7 +275,11 @@ const RecipeModal = ({
                   {isEn ? 'AI Culinary & Cost Guidance' : 'Tư vấn định mức & Giá vốn AI'}
                 </span>
                 <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:border-indigo-500/30 dark:bg-slate-900 dark:text-indigo-300">
-                  {activeAiData.aiGenerated ? 'Gemini AI' : isEn ? 'Local Rules' : 'Phân tích nội bộ'}
+                  {activeAiData.aiGenerated
+                    ? 'Gemini AI'
+                    : isEn
+                      ? 'Local Rules'
+                      : 'Phân tích nội bộ'}
                 </span>
               </div>
 
@@ -317,8 +329,11 @@ const RecipeModal = ({
                   <span>{isEn ? 'Suggested BOM Lines' : 'Định mức AI đề xuất'}</span>
                   {activeAiData.suggestedAnalysis && (
                     <span className="font-mono text-indigo-600 dark:text-indigo-400">
-                      {fmtVND(activeAiData.suggestedAnalysis.totalFoodCost)} (
-                      {activeAiData.suggestedAnalysis.foodCostPercent ?? '—'}%)
+                      {formatCurrency(activeAiData.suggestedAnalysis.totalFoodCost)} (
+                      {activeAiData.suggestedAnalysis.foodCostPercent != null
+                        ? formatPercent(activeAiData.suggestedAnalysis.foodCostPercent)
+                        : EMPTY_VALUE}
+                      )
                     </span>
                   )}
                 </div>
@@ -339,7 +354,8 @@ const RecipeModal = ({
                         )}
                       </div>
                       <span className="shrink-0 font-mono font-bold text-slate-700 dark:text-slate-200">
-                        {fmtQty(line.quantityRequired)} {line.unit} · {fmtVND(line.lineCost)}
+                        {formatNumber(line.quantityRequired)} {line.unit} ·{' '}
+                        {formatCurrency(line.lineCost)}
                       </span>
                     </div>
                   ))}

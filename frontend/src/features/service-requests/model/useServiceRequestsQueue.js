@@ -145,7 +145,14 @@ const useServiceRequestsQueue = () => {
         setActingId(null);
       }
     },
-    [actingId, cancelMutation, confirm, copy.cancelConfirmMessage, copy.cancelConfirmTitle, copy.cancelSuccess],
+    [
+      actingId,
+      cancelMutation,
+      confirm,
+      copy.cancelConfirmMessage,
+      copy.cancelConfirmTitle,
+      copy.cancelSuccess,
+    ],
   );
 
   return {

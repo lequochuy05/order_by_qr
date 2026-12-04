@@ -6,8 +6,7 @@ export const aiCustomerService = {
 
 export const aiStaffService = {
   query: (message, history = []) => api.post('/ai/staff/query', { message, history }),
-  analyzeNotes: ({ language = 'vi' } = {}) =>
-    api.post('/ai/staff/analyze-notes', { language }),
+  analyzeNotes: ({ language = 'vi' } = {}) => api.post('/ai/staff/analyze-notes', { language }),
 };
 
 export const aiInventoryService = {

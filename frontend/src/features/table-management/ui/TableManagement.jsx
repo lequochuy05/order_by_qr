@@ -6,10 +6,7 @@ import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 import { useAuth } from '@entities/session';
 
 import { orderService } from '@entities/order';
-import {
-  isServiceRequestOverdue,
-  useServiceRequestsQueueQuery,
-} from '@entities/service-request';
+import { isServiceRequestOverdue, useServiceRequestsQueueQuery } from '@entities/service-request';
 
 import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
@@ -43,7 +40,7 @@ const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => 
   const tableStatusFilterOptions = React.useMemo(() => {
     return Object.entries(TABLE_STATUS).map(([id, meta]) => ({
       id,
-      name: isEn ? (TABLE_STATUS_EN[id]?.label || meta.label) : meta.label,
+      name: isEn ? TABLE_STATUS_EN[id]?.label || meta.label : meta.label,
     }));
   }, [isEn]);
 
@@ -68,7 +65,11 @@ const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => 
 
   const checkPermission = () => {
     if (!canManageTables) {
-      showError(isEn ? 'You do not have permission to perform this action!' : 'Bạn không có quyền thực hiện chức năng này!');
+      showError(
+        isEn
+          ? 'You do not have permission to perform this action!'
+          : 'Bạn không có quyền thực hiện chức năng này!',
+      );
       return false;
     }
     return true;
@@ -173,24 +174,38 @@ const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => 
       }
       case 'PAY':
         if (userRole === 'STAFF') {
-          showError(isEn ? 'Staff is not authorized to process payment' : 'Nhân viên không có quyền thực hiện thanh toán');
+          showError(
+            isEn
+              ? 'Staff is not authorized to process payment'
+              : 'Nhân viên không có quyền thực hiện thanh toán',
+          );
           break;
         }
         try {
           if (!order) {
-            showError(isEn ? 'No active order found for this table' : 'Không tìm thấy đơn đang hoạt động của bàn này');
+            showError(
+              isEn
+                ? 'No active order found for this table'
+                : 'Không tìm thấy đơn đang hoạt động của bàn này',
+            );
             queryClient.invalidateQueries({ queryKey: queryKeys.tables.board });
             break;
           }
           if (order.paymentStatus === 'PAID') {
-            showError(isEn ? 'This order has already been paid' : 'Đơn hàng này đã được thanh toán');
+            showError(
+              isEn ? 'This order has already been paid' : 'Đơn hàng này đã được thanh toán',
+            );
             break;
           }
           if (
             order.status !== ORDER_STATUSES.AWAITING_PAYMENT &&
             !settings.allowSettlementWithUnfinishedItems
           ) {
-            showError(isEn ? 'Please finish preparation before payment' : 'Vui lòng hoàn thành các món trước khi thanh toán');
+            showError(
+              isEn
+                ? 'Please finish preparation before payment'
+                : 'Vui lòng hoàn thành các món trước khi thanh toán',
+            );
             break;
           }
           const fullOrder = await orderService.getOrderById(order.id);
@@ -250,13 +265,23 @@ const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => 
       } else {
         await createMutation.mutateAsync(data);
       }
-      showSuccessToast(data.id ? (isEn ? 'Table updated successfully' : 'Cập nhật bàn thành công') : (isEn ? 'Table created successfully' : 'Thêm bàn thành công'));
+      showSuccessToast(
+        data.id
+          ? isEn
+            ? 'Table updated successfully'
+            : 'Cập nhật bàn thành công'
+          : isEn
+            ? 'Table created successfully'
+            : 'Thêm bàn thành công',
+      );
       setFormErrors({});
       setFormModal({ open: false, data: null });
     } catch (e) {
       const errorMsg = e.message || '';
       if (e?.code === 'TABLE_NUMBER_EXISTS' || errorMsg.includes('Table number already exists')) {
-        setFormErrors({ tableNumber: isEn ? 'This table number already exists' : 'Số bàn này đã tồn tại' });
+        setFormErrors({
+          tableNumber: isEn ? 'This table number already exists' : 'Số bàn này đã tồn tại',
+        });
       } else {
         showErrorToast(e);
       }
@@ -284,13 +309,21 @@ const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => 
     if (isRegeneratingQr) return null;
     const targetTable = board?.tables?.find((t) => t.id === id);
     if (targetTable && targetTable.status !== 'AVAILABLE') {
-      showErrorToast(new Error(isEn ? 'Cannot regenerate QR while table is occupied or active.' : 'Không thể tạo lại mã QR khi bàn đang có khách hoặc đang trong ca phục vụ.'));
+      showErrorToast(
+        new Error(
+          isEn
+            ? 'Cannot regenerate QR while table is occupied or active.'
+            : 'Không thể tạo lại mã QR khi bàn đang có khách hoặc đang trong ca phục vụ.',
+        ),
+      );
       return null;
     }
 
     const confirmed = await confirm(
       copy.regenerateQr,
-      isEn ? 'The old QR code for this table will no longer work. Are you sure you want to generate a new QR code?' : 'Mã QR cũ của bàn này sẽ không còn dùng được. Bạn có chắc chắn muốn xóa QR cũ và tạo mã QR mới?',
+      isEn
+        ? 'The old QR code for this table will no longer work. Are you sure you want to generate a new QR code?'
+        : 'Mã QR cũ của bàn này sẽ không còn dùng được. Bạn có chắc chắn muốn xóa QR cũ và tạo mã QR mới?',
     );
     if (!confirmed) return null;
 

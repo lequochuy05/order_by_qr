@@ -123,9 +123,7 @@ const InvoiceOcrModal = ({
 
   const updateRow = (rowKey, patch) => {
     setSubmitError('');
-    setRows((current) =>
-      current.map((row) => (row._key === rowKey ? { ...row, ...patch } : row)),
-    );
+    setRows((current) => current.map((row) => (row._key === rowKey ? { ...row, ...patch } : row)));
   };
 
   const handleSelectCatalogItem = (rowKey, targetItemId) => {
@@ -197,7 +195,9 @@ const InvoiceOcrModal = ({
       ariaLabel={isEn ? 'Scan invoice with Gemini Vision' : 'Nhập kho từ ảnh hóa đơn AI'}
     >
       <ModalHeader
-        title={isEn ? 'Stock-in from Invoice Photo (AI)' : 'Nhập kho từ ảnh hóa đơn (Gemini Vision)'}
+        title={
+          isEn ? 'Stock-in from Invoice Photo (AI)' : 'Nhập kho từ ảnh hóa đơn (Gemini Vision)'
+        }
         subtitle={
           isEn
             ? 'Upload or take a receipt photo, review matched ingredients & unit conversions, then confirm.'
@@ -276,9 +276,7 @@ const InvoiceOcrModal = ({
         formId="invoiceOcrForm"
         onClose={handleSafeClose}
         submitLabel={
-          isEn
-            ? `Confirm Stock-In (${selectedCount})`
-            : `Xác nhận nhập kho (${selectedCount})`
+          isEn ? `Confirm Stock-In (${selectedCount})` : `Xác nhận nhập kho (${selectedCount})`
         }
         isSubmitting={isBatchSubmitting}
         disabled={scanning || selectedCount === 0}

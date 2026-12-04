@@ -1,6 +1,6 @@
 import React from 'react';
 import { Power, PowerOff, Package, ShoppingBag, ShoppingCart } from 'lucide-react';
-import { fmtVND, fmtStatus } from '@shared/lib/formatters.js';
+import { formatCurrency, formatStatus } from '@shared/lib';
 import { EditDeleteActions } from '@shared/ui';
 
 // K-fix: added onToggleAvailable prop + available toggle button.
@@ -19,19 +19,15 @@ const ComboCard = ({ combo, onEdit, onDelete, onToggle, onToggleAvailable, isEdi
       </div>
       <div className="flex flex-col items-end gap-1">
         <span
-          className={`text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider ${fmtStatus('active', combo.active).color}`}
+          className={`text-[10px] font-black px-3 py-1 rounded-full border uppercase tracking-wider ${formatStatus('active', combo.active).classes}`}
         >
-          {fmtStatus('active', combo.active).label}
+          {formatStatus('active', combo.active).label}
         </span>
         {combo.active && (
           <span
-            className={`text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-              combo.available !== false
-                ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300'
-                : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
-            }`}
+            className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${formatStatus('available', combo.available !== false).classes}`}
           >
-            {combo.available !== false ? 'Còn hàng' : 'Hết hàng'}
+            {formatStatus('available', combo.available !== false).label}
           </span>
         )}
       </div>
@@ -47,7 +43,7 @@ const ComboCard = ({ combo, onEdit, onDelete, onToggle, onToggleAvailable, isEdi
         </p>
       )}
       <div className="mb-5 text-2xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
-        {fmtVND(combo.price)}
+        {formatCurrency(combo.price)}
       </div>
     </div>
 
@@ -77,7 +73,7 @@ const ComboCard = ({ combo, onEdit, onDelete, onToggle, onToggleAvailable, isEdi
           }`}
         >
           {combo.available !== false ? <ShoppingCart size={14} /> : <ShoppingBag size={14} />}
-          {combo.available !== false ? 'Đánh dấu hết hàng' : 'Còn hàng trở lại'}
+          {combo.available !== false ? 'Đánh dấu hết món' : 'Mở bán lại'}
         </button>
       )}
 

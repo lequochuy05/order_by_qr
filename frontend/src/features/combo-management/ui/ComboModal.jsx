@@ -10,7 +10,7 @@ import {
   TextareaField,
   TextField,
 } from '@shared/ui';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency } from '@shared/lib';
 
 const ComboModal = ({
   isOpen,
@@ -76,7 +76,7 @@ const ComboModal = ({
     }
 
     if (!Number.isFinite(price) || price < 1000) {
-      newErrors.price = 'Giá combo phải tối thiểu 1.000đ';
+      newErrors.price = 'Giá combo phải tối thiểu 1.000 VND';
     }
     if (Number(formData.displayOrder) < 0) {
       newErrors.displayOrder = 'Thứ tự hiển thị không được âm';
@@ -225,7 +225,7 @@ const ComboModal = ({
                           {m.name}
                         </p>
                         <p className="font-mono text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                          {fmtVND(m.price)}
+                          {formatCurrency(m.price)}
                         </p>
                       </div>
                     </label>
@@ -257,7 +257,7 @@ const ComboModal = ({
             required
             type="number"
             min="1000"
-            suffix="VNĐ"
+            suffix="VND"
             inputClassName="font-mono font-black text-indigo-600 dark:text-indigo-400"
             value={formData.price}
             onChange={(value) => {

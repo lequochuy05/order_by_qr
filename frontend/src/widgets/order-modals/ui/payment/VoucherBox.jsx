@@ -1,5 +1,5 @@
 import { CheckCircle2, Tag } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency } from '@shared/lib';
 
 const VoucherBox = ({
   voucherCode,
@@ -18,7 +18,10 @@ const VoucherBox = ({
     </label>
     <div className="flex gap-2">
       <div className="relative flex-1">
-        <Tag className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={17} />
+        <Tag
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+          size={17}
+        />
         <input
           type="text"
           disabled={disabled || loading}
@@ -45,7 +48,7 @@ const VoucherBox = ({
     )}
     {voucherValid && voucherCode && !voucherRequiresApply && (
       <p className="ml-1 flex items-center gap-1 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-        <CheckCircle2 size={13} /> Voucher hợp lệ: -{fmtVND(discountAmount)}
+        <CheckCircle2 size={13} /> Voucher hợp lệ: -{formatCurrency(discountAmount)}
       </p>
     )}
   </div>

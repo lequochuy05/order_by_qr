@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShoppingBasket, X, Sparkles, Loader2 } from 'lucide-react';
 import { calculateTaxAndServiceCharge } from '@entities/order';
+import { formatCurrency, formatPercent, formatStatus } from '@shared/lib';
 import SharedModal from '@shared/ui/SharedModal.jsx';
 
 const CartModal = ({
@@ -9,7 +10,6 @@ const CartModal = ({
   cart,
   activePromotion = null,
   restaurantSettings = null,
-  fmtVND,
   handleUpdateCartItemQty,
   handleUpdateCartComboQty,
   handleUpdateNote,
@@ -74,10 +74,13 @@ const CartModal = ({
             <div className="flex justify-between items-start text-sm text-slate-900 dark:text-white transition-colors">
               <div className="flex flex-col flex-1 pr-3">
                 <span className="font-bold">
-                  {item.name} <span className="text-indigo-600 dark:text-indigo-400 font-mono ml-1">x{item.qty}</span>
+                  {item.name}{' '}
+                  <span className="text-indigo-600 dark:text-indigo-400 font-mono ml-1">
+                    x{item.qty}
+                  </span>
                   {item.available === false && (
                     <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-                      Tạm hết món
+                      {formatStatus('available', false).label}
                     </span>
                   )}
                 </span>
@@ -89,7 +92,7 @@ const CartModal = ({
               </div>
               <div className="flex flex-col items-end shrink-0">
                 <span className="font-black font-mono text-slate-900 dark:text-white">
-                  {fmtVND(item.qty * item.price)}
+                  {formatCurrency(item.qty * item.price)}
                 </span>
                 <div className="flex items-center gap-2.5 mt-2 bg-slate-100 dark:bg-slate-800 rounded-full px-2 py-0.5 border border-slate-200/60 dark:border-slate-700/60 transition-colors">
                   <button
@@ -131,16 +134,20 @@ const CartModal = ({
               <div className="flex flex-wrap items-center gap-1.5 pr-3">
                 <span>
                   Combo {combo.name}{' '}
-                  <span className="text-indigo-600 dark:text-indigo-400 font-mono ml-1">x{combo.qty}</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-mono ml-1">
+                    x{combo.qty}
+                  </span>
                 </span>
                 {combo.available === false && (
                   <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-                    Tạm hết
+                    {formatStatus('available', false).label}
                   </span>
                 )}
               </div>
               <div className="flex flex-col items-end shrink-0">
-                <span className="font-black font-mono">{fmtVND(combo.qty * combo.price)}</span>
+                <span className="font-black font-mono">
+                  {formatCurrency(combo.qty * combo.price)}
+                </span>
                 {handleUpdateCartComboQty && (
                   <div className="flex items-center gap-2.5 mt-2 bg-white dark:bg-slate-800 rounded-full px-2 py-0.5 border border-indigo-200/70 dark:border-indigo-700/60 transition-colors">
                     <button
@@ -184,7 +191,11 @@ const CartModal = ({
         <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors">
           <div className="flex justify-between items-center mb-3">
             <h4 className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
-              <Sparkles size={14} className="fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400" /> Thêm vào cho đủ vị?
+              <Sparkles
+                size={14}
+                className="fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400"
+              />{' '}
+              Thêm vào cho đủ vị?
             </h4>
             <button
               onClick={() => setCrossSellItems([])}
@@ -208,7 +219,7 @@ const CartModal = ({
                       {item.name}
                     </p>
                     <p className="mb-2 text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                      {fmtVND(item.price)}
+                      {formatCurrency(item.price)}
                     </p>
                   </div>
                   <button
@@ -218,7 +229,11 @@ const CartModal = ({
                     }
                     className="w-full py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl shadow-sm active:scale-95 transition-all disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500"
                   >
-                    {!available ? 'Hết hàng' : hasOptions ? 'Tùy chọn' : '+ Thêm'}
+                    {!available
+                      ? formatStatus('available', false).label
+                      : hasOptions
+                        ? 'Tùy chọn'
+                        : '+ Thêm'}
                   </button>
                 </div>
               );
@@ -234,30 +249,33 @@ const CartModal = ({
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>Tạm tính</span>
               <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
-                {fmtVND(subtotal)}
+                {formatCurrency(subtotal)}
               </span>
             </div>
             {promotionDiscount > 0 && (
               <div className="flex items-center justify-between gap-2 text-xs text-indigo-600 dark:text-indigo-400">
                 <span className="truncate font-semibold">
-                  Khuyến mãi ({activePromotion.name} -{activePromotion.discountPercent}%)
+                  Khuyến mãi ({activePromotion.name} -
+                  {formatPercent(activePromotion.discountPercent)})
                 </span>
-                <span className="shrink-0 font-mono font-bold">-{fmtVND(promotionDiscount)}</span>
+                <span className="shrink-0 font-mono font-bold">
+                  -{formatCurrency(promotionDiscount)}
+                </span>
               </div>
             )}
             {charges.serviceChargeAmount > 0 && (
               <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Phí dịch vụ ({charges.serviceChargePercent}%)</span>
+                <span>Phí dịch vụ ({formatPercent(charges.serviceChargePercent)})</span>
                 <span className="shrink-0 font-mono font-semibold text-slate-700 dark:text-slate-200">
-                  +{fmtVND(charges.serviceChargeAmount)}
+                  +{formatCurrency(charges.serviceChargeAmount)}
                 </span>
               </div>
             )}
             {charges.taxAmount > 0 && (
               <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Thuế VAT ({charges.taxPercent}%)</span>
+                <span>Thuế VAT ({formatPercent(charges.taxPercent)})</span>
                 <span className="shrink-0 font-mono font-semibold text-slate-700 dark:text-slate-200">
-                  +{fmtVND(charges.taxAmount)}
+                  +{formatCurrency(charges.taxAmount)}
                 </span>
               </div>
             )}
@@ -266,7 +284,7 @@ const CartModal = ({
                 Tổng dự kiến
               </span>
               <span className="font-mono text-2xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
-                {fmtVND(finalTotal)}
+                {formatCurrency(finalTotal)}
               </span>
             </div>
           </div>
@@ -276,7 +294,7 @@ const CartModal = ({
               Tổng cộng
             </span>
             <span className="font-mono text-2xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
-              {fmtVND(subtotal)}
+              {formatCurrency(subtotal)}
             </span>
           </div>
         )}
@@ -294,14 +312,14 @@ const CartModal = ({
           {orderingBlocked
             ? 'BÀN ĐANG THANH TOÁN'
             : hasUnavailableCartEntry
-              ? 'CÓ MÓN ĐÃ HẾT HÀNG'
+              ? 'CÓ MÓN ĐÃ HẾT'
               : isSubmitting
                 ? 'ĐANG XỬ LÝ...'
                 : 'XÁC NHẬN ĐẶT MÓN'}
         </button>
         {hasUnavailableCartEntry && !orderingBlocked && (
           <p className="mt-2 text-center text-xs font-semibold text-rose-600">
-            Vui lòng bỏ món hoặc combo đã hết hàng khỏi giỏ trước khi đặt.
+            Vui lòng bỏ món hoặc combo đã hết khỏi giỏ trước khi đặt.
           </p>
         )}
         {orderingBlocked && orderingBlockMessage && (

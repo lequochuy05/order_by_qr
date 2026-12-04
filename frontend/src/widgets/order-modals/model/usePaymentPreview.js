@@ -11,9 +11,8 @@ import {
   isBillableOrderItem,
   orderService,
 } from '@entities/order';
+import { normalizeCode } from '@shared/lib';
 import { translateErrorMessage } from '@shared/lib/errorMessages.js';
-
-const normalizeVoucherCode = (value) => value.trim().toUpperCase();
 
 const usePaymentPreview = ({ isOpen, order, table, paymentDraft }) => {
   const [voucherCode, setVoucherCode] = useState('');
@@ -139,10 +138,7 @@ const usePaymentPreview = ({ isOpen, order, table, paymentDraft }) => {
       const value = event.target.value;
       setVoucher(value);
       if (value.trim() === '') loadPreview('');
-      if (
-        value.trim() &&
-        normalizeVoucherCode(value) !== normalizeVoucherCode(appliedVoucherCode)
-      ) {
+      if (value.trim() && normalizeCode(value) !== normalizeCode(appliedVoucherCode)) {
         setPreviewData((prev) =>
           prev
             ? {
@@ -207,8 +203,7 @@ const usePaymentPreview = ({ isOpen, order, table, paymentDraft }) => {
   const hasAppliedVoucher = appliedVoucherCode.trim().length > 0 && previewData?.voucherValid;
   const voucherApplied =
     !hasVoucherInput ||
-    (hasAppliedVoucher &&
-      normalizeVoucherCode(voucherCode) === normalizeVoucherCode(appliedVoucherCode));
+    (hasAppliedVoucher && normalizeCode(voucherCode) === normalizeCode(appliedVoucherCode));
   const voucherRequiresApply = hasVoucherInput && !voucherApplied;
   const payableVoucherCode =
     voucherApplied && hasAppliedVoucher

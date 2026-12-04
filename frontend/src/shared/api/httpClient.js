@@ -38,10 +38,7 @@ const decodeJwtExpMs = (token) => {
   try {
     const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
-    const json =
-      typeof globalThis.atob === 'function'
-        ? globalThis.atob(padded)
-        : null;
+    const json = typeof globalThis.atob === 'function' ? globalThis.atob(padded) : null;
     if (!json) return null;
     const payload = JSON.parse(json);
     return typeof payload?.exp === 'number' ? payload.exp * 1000 : null;

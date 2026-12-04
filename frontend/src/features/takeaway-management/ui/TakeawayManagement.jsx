@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShoppingBag, Plus, Loader2, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@entities/session';
 import { orderService } from '@entities/order';
 import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import {
+  formatCurrency,
+  formatElapsedDuration,
+  formatItemCount,
+  formatOrderCode,
+} from '@shared/lib';
 import { getOrderFinalAmount } from '@entities/order';
 import { getOrderStatusMeta, ORDER_TYPES } from '@entities/order';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
@@ -20,6 +25,12 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
   const [detailModal, setDetailModal] = useState({ open: false, order: null });
   const [payModal, setPayModal] = useState({ open: false, order: null });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const { data: orders = [], isLoading, error, refetch } = useTakeawayOrders();
 
@@ -104,7 +115,9 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
                 {copy.emptyTakeaway}
               </p>
               <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
-                {isEn ? 'Click "New order" to begin serving takeaway customers.' : 'Bấm "Tạo đơn mới" để bắt đầu phục vụ khách mang đi.'}
+                {isEn
+                  ? 'Click "New order" to begin serving takeaway customers.'
+                  : 'Bấm "Tạo đơn mới" để bắt đầu phục vụ khách mang về.'}
               </p>
             </div>
           </div>
@@ -115,13 +128,7 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
               const statusMeta = getOrderStatusMeta(order.status, language);
               const itemCount = order.orderItems?.length || 0;
               const timeAgo = order.createdAt
-                ? (() => {
-                    const diff = Date.now() - new Date(order.createdAt).getTime();
-                    const mins = Math.floor(diff / 60000);
-                    return mins < 60
-                      ? (isEn ? `${mins} mins` : `${mins} phút`)
-                      : (isEn ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${Math.floor(mins / 60)}h ${mins % 60}p`);
-                  })()
+                ? formatElapsedDuration(order.createdAt, { language, nowMs, fallback: '' })
                 : '';
 
               return (
@@ -132,7 +139,7 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                        {isEn ? `Order #${order.id}` : `Đơn #${order.id}`}
+                        {formatOrderCode(order, { withNoun: true, language })}
                       </h3>
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">
                         <Clock size={13} />
@@ -148,7 +155,7 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
 
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 mb-3">
                     <ShoppingBag size={14} className="text-indigo-600 dark:text-indigo-400" />
-                    <span>{itemCount} {isEn ? 'items' : 'món'}</span>
+                    <span>{formatItemCount(itemCount, language)}</span>
                   </div>
 
                   <div className="mb-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800/60">
@@ -156,7 +163,7 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
                       {isEn ? 'Total:' : 'Tổng tiền:'}
                     </p>
                     <p className="text-2xl font-black font-mono tracking-tight text-slate-900 dark:text-white mt-0.5">
-                      {fmtVND(finalAmount)}
+                      {formatCurrency(finalAmount)}
                     </p>
                   </div>
 
@@ -205,7 +212,7 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
         key={detailModal.open ? detailModal.order?.id || 'detail-closed' : 'detail-closed'}
         isOpen={detailModal.open}
         onClose={() => setDetailModal({ open: false, order: null })}
-        table={{ displayName: isEn ? 'Takeaway Order' : 'Đơn mang về' }}
+        table={{ orderType: ORDER_TYPES.TAKEAWAY }}
         order={detailModal.order}
         onOrderUpdate={async () => {
           if (detailModal.order?.id) {
@@ -220,7 +227,7 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
         key={payModal.open ? payModal.order?.id || 'pay-closed' : 'pay-closed'}
         isOpen={payModal.open}
         onClose={() => setPayModal({ open: false, order: null })}
-        table={{ displayName: isEn ? 'Takeaway Order' : 'Đơn mang về' }}
+        table={{ orderType: ORDER_TYPES.TAKEAWAY }}
         order={payModal.order}
         currentUser={user}
         onPaymentSuccess={() => {

@@ -162,11 +162,7 @@ export const AuthProvider = ({ children }) => {
     [user, login, logout, loading, updateUser],
   );
 
-  return (
-    <AuthContext.Provider value={contextValue}>
-      {!loading && children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={contextValue}>{!loading && children}</AuthContext.Provider>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components

@@ -1,5 +1,5 @@
 import { ShoppingBag, X } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency } from '@shared/lib';
 
 const AddItemCartPane = ({
   cart,
@@ -47,7 +47,7 @@ const AddItemCartPane = ({
           <div className="flex items-start justify-between gap-2">
             <div className="text-sm font-bold text-slate-900 dark:text-slate-100">{item.name}</div>
             <div className="font-mono text-xs font-black text-indigo-600 dark:text-indigo-400">
-              {fmtVND(item.price)}
+              {formatCurrency(item.price)}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ const AddItemCartPane = ({
       <div className="mb-4 flex items-center justify-between text-base font-bold text-slate-900 dark:text-slate-100">
         <span>Tổng tạm tính:</span>
         <span className="font-mono text-lg font-black text-indigo-600 dark:text-indigo-400">
-          {fmtVND(total)}
+          {formatCurrency(total)}
         </span>
       </div>
       <button

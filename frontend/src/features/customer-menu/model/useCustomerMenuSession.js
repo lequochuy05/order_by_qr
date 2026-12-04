@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { ORDER_STATUSES } from '@entities/order';
 import { publicMenuService } from '@entities/public-menu';
-import { isTerminalSessionError, useTableSessionQuery, useStartTableSessionMutation } from '@entities/table';
+import {
+  isTerminalSessionError,
+  useTableSessionQuery,
+  useStartTableSessionMutation,
+} from '@entities/table';
 import { getSessionStorageKey } from '../lib/restaurantSettings.js';
 
 const getSigStorageKey = (code) => `qros_qr_sig_${code}`;
@@ -47,7 +51,8 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
       throw new Error('Vui lòng quét mã QR trên bàn để đặt món.');
     }
 
-    const currentSig = sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
+    const currentSig =
+      sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
     const startedSession = await startTableSession({ tableCode, sig: currentSig });
     persistSessionToken(startedSession.sessionToken);
     return startedSession.sessionToken;

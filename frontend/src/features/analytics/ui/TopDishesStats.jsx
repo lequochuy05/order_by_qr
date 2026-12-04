@@ -1,18 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import {
-  Activity,
-  BarChart3,
-  Flame,
-  ShoppingBag,
-  TrendingUp,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { Activity, BarChart3, Flame, ShoppingBag, TrendingUp, UtensilsCrossed } from 'lucide-react';
 import { analyticsService } from '@entities/analytics';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import StatsToolbar from '@shared/ui/StatsToolbar.jsx';
-import { fmtDate, fmtVND } from '@shared/lib/formatters.js';
-import { formatBusinessDate } from '@shared/lib/businessTime.js';
+import { formatBusinessDate, formatCurrency, formatDate, formatNumber } from '@shared/lib';
 import useDateRangeFilter from '../model/useDateRangeFilter.js';
 import TopDishesChartsSection from './TopDishesChartsSection.jsx';
 import TopDishesTableSection from './TopDishesTableSection.jsx';
@@ -21,8 +13,12 @@ const ITEMS_PER_PAGE = 10;
 const EMPTY_LIST = [];
 
 const TopDishesStats = () => {
-  const { dateRange, setDateRange, appliedDateRange, handleApplyFilters: applyFilters } =
-    useDateRangeFilter();
+  const {
+    dateRange,
+    setDateRange,
+    appliedDateRange,
+    handleApplyFilters: applyFilters,
+  } = useDateRangeFilter();
   const [page, setCurrentPage] = useState(0);
 
   const handleApplyFilters = () => applyFilters(() => setCurrentPage(0));
@@ -65,7 +61,7 @@ const TopDishesStats = () => {
   const trendData = useMemo(
     () =>
       trend.map((t) => ({
-        date: fmtDate(t.bucket),
+        date: formatDate(t.bucket),
         quantity: t.totalQty,
       })),
     [trend],
@@ -160,7 +156,7 @@ const TopDishesStats = () => {
                     Tổng số món đã bán
                   </p>
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-                    {kpi.totalDishes}
+                    {formatNumber(kpi.totalDishes)}
                   </h3>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-110 transition-transform duration-300">
@@ -182,7 +178,7 @@ const TopDishesStats = () => {
                     Tổng sản lượng bán ra
                   </p>
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-                    {kpi.totalQty.toLocaleString()}
+                    {formatNumber(kpi.totalQty)}
                   </h3>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:scale-110 transition-transform duration-300">
@@ -191,7 +187,7 @@ const TopDishesStats = () => {
               </div>
               <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#1E293B]/15 dark:border-[#1E293B]/60 text-xs text-slate-500 dark:text-slate-400">
                 <span className="font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded-md">
-                  Suất ăn
+                  Món ăn
                 </span>
                 <span>Lượt phục vụ thực tế</span>
               </div>
@@ -204,7 +200,7 @@ const TopDishesStats = () => {
                     Doanh thu món ăn
                   </p>
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-                    {fmtVND(kpi.totalRev)}
+                    {formatCurrency(kpi.totalRev)}
                   </h3>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:scale-110 transition-transform duration-300">
@@ -226,8 +222,8 @@ const TopDishesStats = () => {
                     Trung bình SL / Món
                   </p>
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
-                    {kpi.avg}
-                    <span className="text-base font-bold text-slate-400 ml-1">suất</span>
+                    {formatNumber(kpi.avg)}
+                    <span className="text-base font-bold text-slate-400 ml-1">món</span>
                   </h3>
                 </div>
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-110 transition-transform duration-300">

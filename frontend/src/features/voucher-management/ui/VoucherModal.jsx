@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Wand2 } from 'lucide-react';
+import { normalizeCode, parseBusinessDate } from '@shared/lib';
 import {
   CheckboxCard,
   FormError,
@@ -122,7 +123,7 @@ const VoucherModal = ({
     if (hasAmount) {
       const a = parseFloat(formData.discountAmount);
       if (a < 1000) {
-        newErrors.discountAmount = 'Số tiền giảm tối thiểu là 1.000đ';
+        newErrors.discountAmount = 'Số tiền giảm tối thiểu là 1.000 VND';
         isValid = false;
       }
     }
@@ -138,9 +139,9 @@ const VoucherModal = ({
     }
 
     if (formData.validFrom && formData.validTo) {
-      const start = new Date(formData.validFrom);
-      const end = new Date(formData.validTo);
-      if (start > end) {
+      const start = parseBusinessDate(formData.validFrom);
+      const end = parseBusinessDate(formData.validTo);
+      if (start && end && start > end) {
         newErrors.validTo = 'Ngày kết thúc phải sau ngày bắt đầu';
         isValid = false;
       }
@@ -169,7 +170,7 @@ const VoucherModal = ({
     // Chuẩn bị payload sạch
     const payload = {
       ...formData,
-      code: formData.code.trim().toUpperCase(),
+      code: normalizeCode(formData.code),
       validFrom: formData.validFrom ? `${formData.validFrom}T00:00:00` : null,
       validTo: formData.validTo ? `${formData.validTo}T23:59:59` : null,
       usageLimit:
@@ -257,7 +258,7 @@ const VoucherModal = ({
               label="Giảm số tiền"
               type="number"
               placeholder="0"
-              suffix="VNĐ"
+              suffix="VND"
               value={formData.discountAmount || ''}
               disabled={Boolean(formData.discountPercent)}
               onChange={(value) =>
@@ -273,7 +274,7 @@ const VoucherModal = ({
           label="Giới hạn lượt dùng"
           type="number"
           min="0"
-          placeholder="Nhập 0 = Không giới hạn"
+          placeholder="Nhập 0 = Vô hạn"
           value={formData.usageLimit}
           onChange={(value) => {
             setFormData({ ...formData, usageLimit: value });

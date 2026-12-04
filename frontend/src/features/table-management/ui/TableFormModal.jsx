@@ -111,7 +111,7 @@ const TableFormModal = ({
             onClearServerError?.('tableNumber');
           }}
           error={fieldErrors.tableNumber}
-          placeholder="Ví dụ: 101, Bàn 01..."
+          placeholder="VD: 01, 02, A1..."
           disabled={Boolean(formData.id)}
         />
 
@@ -160,9 +160,15 @@ const TableFormModal = ({
                   <button
                     type="button"
                     onClick={handleRegenerateQr}
-                    disabled={isRegeneratingQr || (formData.status && formData.status !== 'AVAILABLE')}
+                    disabled={
+                      isRegeneratingQr || (formData.status && formData.status !== 'AVAILABLE')
+                    }
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none dark:disabled:from-slate-700 dark:disabled:to-slate-700 dark:disabled:text-slate-400"
-                    title={formData.status && formData.status !== 'AVAILABLE' ? 'Chỉ có thể đổi mã QR khi bàn đang ở trạng thái Trống' : ''}
+                    title={
+                      formData.status && formData.status !== 'AVAILABLE'
+                        ? 'Chỉ có thể đổi mã QR khi bàn đang ở trạng thái Trống'
+                        : ''
+                    }
                   >
                     {isRegeneratingQr ? (
                       <Loader2 size={14} className="animate-spin" />

@@ -1,3 +1,5 @@
+import { formatPercent } from '@shared/lib';
+
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const shiftIsoDate = (isoDate, deltaDays) => {
@@ -11,9 +13,10 @@ const shiftIsoDate = (isoDate, deltaDays) => {
 };
 
 export const computeInsightsDateRange = (businessToday, preset = '7d') => {
-  const safeEnd = typeof businessToday === 'string' && ISO_DATE_PATTERN.test(businessToday)
-    ? businessToday
-    : '2026-01-07';
+  const safeEnd =
+    typeof businessToday === 'string' && ISO_DATE_PATTERN.test(businessToday)
+      ? businessToday
+      : '2026-01-07';
 
   if (preset === 'today') {
     return { from: safeEnd, to: safeEnd };
@@ -25,12 +28,14 @@ export const computeInsightsDateRange = (businessToday, preset = '7d') => {
 };
 
 export const formatDeltaPercent = (value) => {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+  if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) {
     return null;
   }
   const num = Number(value);
-  const rounded = Math.round(num * 10) / 10;
-  return `${rounded >= 0 ? '+' : ''}${rounded}%`;
+  if (!Number.isFinite(num)) {
+    return null;
+  }
+  return formatPercent(num, { showSign: true });
 };
 
 export const getSeverityMeta = (severity, language = 'vi') => {
@@ -62,8 +67,7 @@ export const getSeverityMeta = (severity, language = 'vi') => {
     label: isEn ? 'Note' : 'Thông tin',
     badgeClass:
       'bg-sky-100 text-sky-800 border-sky-300/80 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-500/40',
-    containerClass:
-      'border-sky-200/90 bg-sky-50/70 dark:border-sky-500/30 dark:bg-sky-950/25',
+    containerClass: 'border-sky-200/90 bg-sky-50/70 dark:border-sky-500/30 dark:bg-sky-950/25',
   };
 };
 

@@ -1,8 +1,8 @@
 import { Loader2 } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatStatus } from '@shared/lib';
 
 const AddItemCatalogPane = ({
-  tableNumber,
+  sourceLabel,
   activeTab,
   onTabChange,
   categories,
@@ -15,7 +15,8 @@ const AddItemCatalogPane = ({
   <div className="flex min-h-0 min-w-0 flex-1 flex-col border-b border-slate-200/80 bg-slate-50/50 transition-colors dark:border-slate-800/80 dark:bg-slate-950/60 md:border-b-0 md:border-r">
     <div className="border-b border-slate-200/80 bg-white p-5 transition-colors dark:border-slate-800/80 dark:bg-slate-900">
       <h3 className="mb-4 text-lg font-black text-slate-900 dark:text-slate-100">
-        Thêm món - Bàn <span className="font-mono text-indigo-600 dark:text-indigo-400">{tableNumber}</span>
+        Thêm món -{' '}
+        <span className="font-mono text-indigo-600 dark:text-indigo-400">{sourceLabel}</span>
       </h3>
       <div className="mb-4 flex gap-2">
         {[
@@ -94,11 +95,11 @@ const AddItemCatalogPane = ({
               </div>
               <div className="mt-2.5 flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-black text-indigo-600 dark:text-indigo-400">
-                  {fmtVND(item.price)}
+                  {formatCurrency(item.price)}
                 </span>
                 {!available && (
                   <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-black uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                    Hết kho
+                    {formatStatus('available', false).label}
                   </span>
                 )}
               </div>

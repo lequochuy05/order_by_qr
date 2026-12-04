@@ -12,20 +12,10 @@ import {
   CheckCircle2,
   DoorOpen,
 } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatElapsedDuration, formatOrderSource } from '@shared/lib';
 import { getOrderFinalAmount } from '@entities/order';
 import { getTableStatusMeta, TABLE_STATUSES } from '@entities/table';
 import { useTranslation } from '@shared/lib/i18n';
-
-const formatElapsedTime = (createdAt, nowMs, isEn) => {
-  if (!createdAt || nowMs == null) return null;
-  const startMs = new Date(createdAt).getTime();
-  if (Number.isNaN(startMs)) return null;
-  const diffMins = Math.max(0, Math.floor((nowMs - startMs) / 60000));
-  if (diffMins < 60) return isEn ? `${diffMins} mins` : `${diffMins} phút`;
-  const hours = Math.floor(diffMins / 60);
-  return isEn ? `${hours}h ${diffMins % 60}m` : `${hours}h ${diffMins % 60}p`;
-};
 
 const TableCard = ({
   table,
@@ -53,40 +43,46 @@ const TableCard = ({
     table.status === TABLE_STATUSES.OCCUPIED &&
     Boolean(table.sessionId) &&
     !hasOrder;
-  const tableTitle = table.displayName || (isEn ? `Table ${table.tableNumber}` : `Bàn ${table.tableNumber}`);
+  const tableTitle = formatOrderSource(table, { language });
   const memberNumbers = table.memberTableNumbers || [];
   const totalCapacity = table.totalCapacity || table.capacity;
 
   const status = getTableStatusMeta(table.status, language);
   const isWaitingPayment =
-    table.status === TABLE_STATUSES.WAITING_FOR_PAYMENT ||
-    order?.status === 'AWAITING_PAYMENT';
+    table.status === TABLE_STATUSES.WAITING_FOR_PAYMENT || order?.status === 'AWAITING_PAYMENT';
 
-  const timeElapsed = formatElapsedTime(order?.createdAt, nowMs, isEn);
+  const timeElapsed =
+    order?.createdAt && nowMs != null
+      ? formatElapsedDuration(order.createdAt, { language, nowMs, fallback: null })
+      : null;
 
   const statusTheme = (() => {
     if (isWaitingPayment) {
       return {
         card: 'border-2 border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 shadow-amber-500/10 ring-2 ring-amber-400/40 animate-pulse',
-        badge: 'border border-amber-300/80 bg-amber-100/90 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700',
+        badge:
+          'border border-amber-300/80 bg-amber-100/90 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700',
       };
     }
     switch (table.status) {
       case TABLE_STATUSES.OCCUPIED:
         return {
           card: 'border border-indigo-400/70 bg-indigo-50/40 dark:bg-indigo-950/25 dark:border-indigo-500/50 shadow-sm shadow-indigo-500/10',
-          badge: 'border border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80',
+          badge:
+            'border border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80',
         };
       case TABLE_STATUSES.INACTIVE:
         return {
           card: 'border border-rose-300/60 bg-rose-50/20 opacity-75 dark:bg-rose-950/20 dark:border-rose-900/40',
-          badge: 'border border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+          badge:
+            'border border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
         };
       case TABLE_STATUSES.AVAILABLE:
       default:
         return {
           card: 'border border-[#1E293B] bg-white/95 dark:bg-[#0F172A]/95',
-          badge: 'border border-slate-200/80 bg-slate-100 text-slate-600 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-300',
+          badge:
+            'border border-slate-200/80 bg-slate-100 text-slate-600 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-300',
         };
     }
   })();
@@ -100,15 +96,33 @@ const TableCard = ({
           {tableTitle}
         </h3>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <span className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider sm:text-xs ${statusTheme.badge}`}>
+          <span
+            className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider sm:text-xs ${statusTheme.badge}`}
+          >
             {status.label}
           </span>
           <div className="flex gap-1.5 mt-0.5">
             <button
               type="button"
               onClick={onMerge}
-              aria-label={table.merged ? (isEn ? 'Add merged table' : 'Gộp thêm bàn') : (isEn ? 'Merge table' : 'Gộp bàn')}
-              title={table.merged ? (isEn ? 'Add merged table' : 'Gộp thêm bàn') : (isEn ? 'Merge table' : 'Gộp bàn')}
+              aria-label={
+                table.merged
+                  ? isEn
+                    ? 'Add merged table'
+                    : 'Gộp thêm bàn'
+                  : isEn
+                    ? 'Merge table'
+                    : 'Gộp bàn'
+              }
+              title={
+                table.merged
+                  ? isEn
+                    ? 'Add merged table'
+                    : 'Gộp thêm bàn'
+                  : isEn
+                    ? 'Merge table'
+                    : 'Gộp bàn'
+              }
               className="rounded-xl border border-slate-200/80 bg-white/90 p-1.5 text-indigo-600 shadow-sm transition hover:bg-indigo-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
             >
               <Link2 size={14} />
@@ -180,7 +194,7 @@ const TableCard = ({
           {isEn ? 'Subtotal' : 'Tạm tính'}
         </p>
         <p className="text-2xl font-black font-mono tracking-tight text-slate-900 dark:text-white mt-0.5">
-          {hasOrder ? fmtVND(finalAmount) : fmtVND(0)}
+          {hasOrder ? formatCurrency(finalAmount) : formatCurrency(0)}
         </p>
       </div>
 
@@ -189,13 +203,15 @@ const TableCard = ({
           onClick={onDetail}
           className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
-          <FileText className="shrink-0 text-slate-400" size={15} /> <span className="truncate">{isEn ? 'Details' : 'Chi tiết'}</span>
+          <FileText className="shrink-0 text-slate-400" size={15} />{' '}
+          <span className="truncate">{isEn ? 'Details' : 'Chi tiết'}</span>
         </button>
         <button
           onClick={onAddItems}
           className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2.5 text-xs font-bold text-indigo-600 transition hover:bg-indigo-100 active:scale-95 dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-900/40"
         >
-          <PlusCircle className="shrink-0" size={15} /> <span className="truncate">{isEn ? 'Add items' : 'Thêm món'}</span>
+          <PlusCircle className="shrink-0" size={15} />{' '}
+          <span className="truncate">{isEn ? 'Add items' : 'Thêm món'}</span>
         </button>
         {hasOrder && isOrderPaid && (
           <div className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 min-[360px]:col-span-2 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">

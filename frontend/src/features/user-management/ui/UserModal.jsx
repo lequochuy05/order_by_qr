@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyRound, Mail, Phone, Power, Shield, User } from 'lucide-react';
 import { useAuth } from '@entities/session';
-import { USER_STATUS } from '@shared/lib/formatters.js';
+import {
+  USER_STATUS,
+  formatRole,
+  isValidVnPhone,
+  normalizeVnPhone,
+  validatePasswordPolicy,
+} from '@shared/lib';
 import { showErrorToast } from '@shared/lib/toast.js';
 import {
   ImageUploadField,
@@ -17,18 +23,21 @@ const USER_STATUS_OPTIONS = Object.entries(USER_STATUS).map(([value, meta]) => (
   label: meta.label,
 }));
 
-const USER_ROLE_OPTIONS = [
-  { value: 'STAFF', label: 'Nhân viên' },
-  { value: 'CASHIER', label: 'Thu ngân' },
-  { value: 'CHEF', label: 'Bếp' },
-  { value: 'MANAGER', label: 'Quản lý' },
-  { value: 'ADMIN', label: 'Quản trị viên' },
-];
+const ALL_ROLES = ['STAFF', 'CASHIER', 'CHEF', 'MANAGER', 'ADMIN'];
+const USER_ROLE_OPTIONS = ALL_ROLES.map((value) => ({
+  value,
+  label: formatRole(value),
+}));
 
-const isValidPassword = (value) =>
-  /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/.test(value);
-
-const UserModal = ({ isOpen, onClose, data: incomingData, initialData, onSubmit, errors = {}, setErrors }) => {
+const UserModal = ({
+  isOpen,
+  onClose,
+  data: incomingData,
+  initialData,
+  onSubmit,
+  errors = {},
+  setErrors,
+}) => {
   const data = incomingData || initialData;
   const { user: currentUser } = useAuth();
   const availableRoleOptions = React.useMemo(() => {
@@ -98,7 +107,7 @@ const UserModal = ({ isOpen, onClose, data: incomingData, initialData, onSubmit,
     const file = e.target.files[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        showErrorToast('File ảnh quá lớn (Max 5MB)');
+        showErrorToast('File ảnh quá lớn (Tối đa 5 MB)');
         return;
       }
       if (previewObjectUrlRef.current) {
@@ -133,13 +142,16 @@ const UserModal = ({ isOpen, onClose, data: incomingData, initialData, onSubmit,
     if (!formData.id) {
       if (!formData.password) {
         newErrors.password = 'Mật khẩu không được để trống';
-      } else if (!isValidPassword(formData.password)) {
-        newErrors.password = 'Mật khẩu cần 8 ký tự, chữ hoa, số và ký tự đặc biệt';
+      } else {
+        const passwordCheck = validatePasswordPolicy(formData.password);
+        if (!passwordCheck.valid) {
+          newErrors.password = passwordCheck.error;
+        }
       }
     }
 
     // Validate Phone
-    if (formData.phone && !/^(84|0)[0-9]{9}$\b/.test(formData.phone)) {
+    if (formData.phone && !isValidVnPhone(formData.phone)) {
       newErrors.phone = 'Số điện thoại không hợp lệ';
     }
 
@@ -153,7 +165,13 @@ const UserModal = ({ isOpen, onClose, data: incomingData, initialData, onSubmit,
 
     // 3. Gọi hàm validate trước khi submit
     if (validateForm()) {
-      onSubmit(formData, selectedFile);
+      onSubmit(
+        {
+          ...formData,
+          phone: formData.phone ? normalizeVnPhone(formData.phone) : '',
+        },
+        selectedFile,
+      );
     }
   };
 
@@ -220,7 +238,7 @@ const UserModal = ({ isOpen, onClose, data: incomingData, initialData, onSubmit,
             label="Số điện thoại"
             type="tel"
             icon={Phone}
-            placeholder="070616xxxx"
+            placeholder="0901 234 567"
             value={formData.phone}
             onChange={(value) => {
               setFormData({ ...formData, phone: value });

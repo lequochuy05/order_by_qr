@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Banknote, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCompactCurrency, formatCurrency } from '@shared/lib';
 
 const QUICK_DENOMINATIONS = [50000, 100000, 200000, 500000];
 
@@ -30,11 +30,7 @@ const getSmartSuggestions = (amount) => {
   return Array.from(suggestions).slice(0, 3);
 };
 
-const CashTenderedPanel = ({
-  finalAmount = 0,
-  cashReceived = '',
-  onChangeCashReceived,
-}) => {
+const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashReceived }) => {
   const numericCash = Number(cashReceived) || 0;
   const isInsufficient = numericCash > 0 && numericCash < finalAmount;
   const changeAmount = Math.max(0, numericCash - finalAmount);
@@ -78,7 +74,7 @@ const CashTenderedPanel = ({
           step="1000"
           value={cashReceived}
           onChange={(e) => onChangeCashReceived(e.target.value)}
-          placeholder={`Nhập số tiền (Mặc định: ${fmtVND(finalAmount)})`}
+          placeholder={`Nhập số tiền (Mặc định: ${formatCurrency(finalAmount)})`}
           className={`w-full rounded-2xl border bg-white px-4 py-3 font-mono text-lg font-black tracking-wide text-slate-900 shadow-sm transition-all focus:outline-none focus:ring-2 dark:bg-slate-950 dark:text-white ${
             isInsufficient
               ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-600 dark:focus:ring-rose-950'
@@ -102,7 +98,7 @@ const CashTenderedPanel = ({
                 : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700'
             }`}
           >
-            Đủ tiền ({fmtVND(finalAmount)})
+            Đủ tiền ({formatCurrency(finalAmount)})
           </button>
 
           {smartSuggestions.map((amount) => (
@@ -116,16 +112,14 @@ const CashTenderedPanel = ({
                   : 'bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-emerald-400 dark:border-slate-700 dark:hover:bg-slate-700'
               }`}
             >
-              {fmtVND(amount)}
+              {formatCurrency(amount)}
             </button>
           ))}
         </div>
 
         {/* Standard VN Currency Quick Keys */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-            Thêm:
-          </span>
+          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Thêm:</span>
           {QUICK_DENOMINATIONS.map((denom) => (
             <button
               key={denom}
@@ -133,7 +127,7 @@ const CashTenderedPanel = ({
               onClick={() => handleAddDenomination(denom)}
               className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
-              +{denom >= 1000 ? `${denom / 1000}k` : denom}
+              +{formatCompactCurrency(denom)}
             </button>
           ))}
         </div>
@@ -160,10 +154,14 @@ const CashTenderedPanel = ({
           </div>
           <span
             className={`font-mono text-base font-black ${
-              isInsufficient ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+              isInsufficient
+                ? 'text-rose-600 dark:text-rose-400'
+                : 'text-emerald-600 dark:text-emerald-400'
             }`}
           >
-            {isInsufficient ? fmtVND(finalAmount - numericCash) : fmtVND(changeAmount)}
+            {isInsufficient
+              ? formatCurrency(finalAmount - numericCash)
+              : formatCurrency(changeAmount)}
           </span>
         </div>
       )}

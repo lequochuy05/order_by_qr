@@ -1,8 +1,7 @@
 import { createElement } from 'react';
 import { Boxes, PackagePlus, Pencil, SlidersHorizontal } from 'lucide-react';
 
-import { fmtQty, numberValue } from '@features/inventory-management/lib/inventoryFormat.js';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency, formatNumber, toNumber } from '@shared/lib';
 import StockBadge from './StockBadge.jsx';
 
 const ActionButton = ({ icon, label, onClick, tone }) => {
@@ -26,9 +25,7 @@ const InventoryCard = ({ item, onEdit, onStockIn, onAdjust, isManager = true }) 
     item.lowStockThreshold > 0
       ? Math.min(
           100,
-          Math.round(
-            (numberValue(item.quantityOnHand) / numberValue(item.lowStockThreshold)) * 100,
-          ),
+          Math.round((toNumber(item.quantityOnHand) / toNumber(item.lowStockThreshold)) * 100),
         )
       : 100;
 
@@ -55,35 +52,33 @@ const InventoryCard = ({ item, onEdit, onStockIn, onAdjust, isManager = true }) 
         </p>
         <div className="mt-1 flex items-end gap-2">
           <span className="text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
-            {fmtQty(item.quantityOnHand)}
+            {formatNumber(item.quantityOnHand)}
           </span>
-          <span className="pb-1 text-xs font-semibold text-slate-400 dark:text-slate-500">{item.unit}</span>
+          <span className="pb-1 text-xs font-semibold text-slate-400 dark:text-slate-500">
+            {item.unit}
+          </span>
         </div>
       </div>
 
       <div className="mb-6 flex-grow relative z-10">
-        {numberValue(item.unitCost) > 0 && (
+        {toNumber(item.unitCost) > 0 && (
           <div className="mb-2 flex items-center justify-between text-xs font-semibold">
             <span className="text-slate-400 dark:text-slate-500">Đơn giá nhập</span>
             <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-              {fmtVND(item.unitCost)} / {item.unit}
+              {formatCurrency(item.unitCost)} / {item.unit}
             </span>
           </div>
         )}
         <div className="mb-2 flex items-center justify-between text-xs font-semibold">
           <span className="text-slate-400 dark:text-slate-500">Ngưỡng cảnh báo</span>
           <span className="font-mono text-slate-700 dark:text-slate-300">
-            {fmtQty(item.lowStockThreshold)} {item.unit}
+            {formatNumber(item.lowStockThreshold)} {item.unit}
           </span>
         </div>
         <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800">
           <div
             className={`h-2 rounded-full transition-all duration-500 ${
-              item.outOfStock
-                ? 'bg-rose-500'
-                : item.lowStock
-                  ? 'bg-amber-400'
-                  : 'bg-emerald-500'
+              item.outOfStock ? 'bg-rose-500' : item.lowStock ? 'bg-amber-400' : 'bg-emerald-500'
             }`}
             style={{ width: `${item.outOfStock ? 4 : Math.max(8, ratio)}%` }}
           />

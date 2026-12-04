@@ -2,8 +2,17 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { authService } from '@entities/session';
 import { AuthRainBackground } from '@features/auth';
-import { Lock, Loader2, AlertCircle, CheckCircle, Eye, EyeOff, ShieldCheck, ArrowLeft } from 'lucide-react';
-
+import { formatDurationSeconds, validatePasswordPolicy } from '@shared/lib';
+import {
+  Lock,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  ArrowLeft,
+} from 'lucide-react';
 
 const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams();
@@ -31,23 +40,9 @@ const ResetPasswordPage = () => {
       return;
     }
 
-    if (password.length < 8) {
-      setError('Mật khẩu phải có ít nhất 8 ký tự');
-      return;
-    }
-
-    if (!/[A-Z]/.test(password)) {
-      setError('Mật khẩu phải chứa ít nhất 1 chữ hoa');
-      return;
-    }
-
-    if (!/[0-9]/.test(password)) {
-      setError('Mật khẩu phải chứa ít nhất 1 số');
-      return;
-    }
-
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-      setError('Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt');
+    const passwordCheck = validatePasswordPolicy(password);
+    if (!passwordCheck.valid) {
+      setError(passwordCheck.error);
       return;
     }
 
@@ -63,7 +58,9 @@ const ResetPasswordPage = () => {
       setTimeout(() => navigate('/login'), 3000);
     } catch (err) {
       if (err.data?.details?.retryAfterSeconds) {
-        setError(`Vui lòng thử lại sau ${err.data.details.retryAfterSeconds} giây`);
+        setError(
+          `Vui lòng thử lại sau ${formatDurationSeconds(err.data.details.retryAfterSeconds)}`,
+        );
       } else if (err.status === 429) {
         setError('Yêu cầu quá nhiều lần. Vui lòng thử lại sau.');
       } else if (err.message?.includes('expired') || err.message?.includes('invalid')) {
@@ -146,7 +143,10 @@ const ResetPasswordPage = () => {
                   Mật khẩu mới
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <Lock
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    size={18}
+                  />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
@@ -169,7 +169,10 @@ const ResetPasswordPage = () => {
                   Xác nhận mật khẩu
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <Lock
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                    size={18}
+                  />
                   <input
                     type="password"
                     value={confirmPassword}
