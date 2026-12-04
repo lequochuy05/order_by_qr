@@ -1,0 +1,101 @@
+# Trình Bày Phần BA: PRD & User Stories trong Dự Án QROS
+
+> **Mục tiêu:** Chuyển hóa ý tưởng sản phẩm (PO) và bản mẫu màn hình (Design) thành **đặc tả nghiệp vụ rõ ràng** và **User Stories kiểm thử được** trước khi thiết kế kỹ thuật và lập trình.  
+> **Tài liệu chi tiết:** [PRD_BY_USER_STAGE.md](./knowledge/03-ba/PRD_BY_USER_STAGE.md) · [USER_STORIES.md](./knowledge/03-ba/USER_STORIES.md)
+
+---
+
+## 1. Vị trí của BA trong chuỗi làm việc
+
+Nếu không có bước BA nối giữa **PO** và **Design**, rất dễ xảy ra cảnh *mỗi người hiểu một kiểu*: thiết kế có nút nhưng không rõ quy tắc xử lý, hoặc lập trình viên tự đoán trường hợp ngoại lệ.
+
+```mermaid
+flowchart LR
+    PO["PO<br/>Bài toán & Giá trị"] --> BA["BA<br/>PRD theo User Stage<br/>& User Stories"]
+    DES["Design<br/>Design System & Prototype"] --> BA
+    BA --> SE["System Design & Code<br/>Kiến trúc & Triển khai"]
+```
+
+Nhóm khóa chặt **2 nguyên tắc** khi làm phần BA:
+- **Bắt buộc bám đồng thời 2 nguồn (Input Gate kép):** Mọi phân tích nghiệp vụ đều xuất phát từ cả **PO** (phục vụ ai, giải quyết nỗi đau gì) lẫn **Design** (thao tác trên màn hình nào, trạng thái hiển thị ra sao).
+- **Thuần ngôn ngữ nghiệp vụ:** Tập trung làm rõ *luồng đi, quy tắc, phân quyền và ngoại lệ* — không trộn lẫn tên bảng cơ sở dữ liệu hay chi tiết lập trình vào tài liệu BA.
+
+---
+
+## 2. PRD được tổ chức theo 6 Giai đoạn Người dùng (User Stages)
+
+Thay vì liệt kê tính năng rời rạc theo từng màn hình, tài liệu PRD bám sát **hành trình thực tế trong một nhà hàng** từ lúc khách bước vào bàn đến khi chủ quán tổng kết kinh doanh:
+
+```mermaid
+flowchart LR
+    S1["1. Khám phá<br/>& Mở phiên"] --> S2["2. Duyệt Menu,<br/>AI & Đặt món"]
+    S2 --> S3["3. Bếp KDS<br/>& Tồn kho"]
+    S3 --> S4["4. Phục vụ,<br/>Gộp bàn & Yêu cầu"]
+    S4 --> S5["5. Thanh toán<br/>& Đóng bàn"]
+    S5 --> S6["6. Quản trị,<br/>AI & Gói Pro"]
+```
+
+| Giai đoạn | Ai tham gia? | Trọng tâm nghiệp vụ |
+|---|---|---|
+| **1. Khám phá & Mở phiên** | Tất cả các vai trò | Khách quét QR mở đúng bàn không cần cài app; Nhân sự đăng nhập vào đúng không gian vai trò; Chủ quán xác thực 2 lớp (OTP). |
+| **2. Duyệt Menu & Đặt món** | Khách hàng | Xem món còn/hết, tùy biến topping/ghi chú, hỏi AI tư vấn & đặt món ngay từ khung chat, gửi đơn nhiều đợt và gọi nhân viên hỗ trợ. |
+| **3. Bếp KDS & Tồn kho** | Đầu bếp, Quản lý | Bếp nhận đơn tức thì theo bảng Kanban / Nấu gom mẻ, cảnh báo món quá giờ & dị ứng, tự động giữ/trừ nguyên liệu theo công thức và nhập kho (thủ công hoặc quét ảnh hóa đơn AI). |
+| **4. Phục vụ & Hỗ trợ bàn** | Phục vụ, Thu ngân | Theo dõi sơ đồ bàn trực quan, đặt món hộ, gộp/hủy gộp bàn nhóm đông, xử lý đơn mang về và nhận/hoàn tất hàng đợi yêu cầu từ bàn. |
+| **5. Thanh toán & Đóng bàn** | Khách hàng, Thu ngân | Áp khuyến mãi/voucher, thanh toán tiền mặt (tự tính tiền thối) hoặc VietQR tự xác nhận (tại quầy hoặc tự thanh toán tại bàn), giải phóng bàn và đối soát lịch sử ca. |
+| **6. Quản trị & Mở rộng** | Quản lý, Chủ quán | Quản trị thực đơn/kho/nhân sự, xem báo cáo & tóm tắt điều hành AI, cài đặt nhà hàng (song ngữ, sáng/tối) và quản lý gói dịch vụ Free/Pro. |
+
+---
+
+## 3. 4 Điều giúp bản PRD chặt chẽ (không viết chung chung)
+
+Trong mỗi giai đoạn, BA không chỉ mô tả "luồng đẹp" mà làm rõ đủ 4 lớp:
+
+1. **Phân quyền tách bạch cho 6 vai trò:**
+   - Phục vụ được gộp bàn và đặt hộ, nhưng **không được chốt thu tiền**.
+   - Đầu bếp được nhập/điều chỉnh tồn kho thực tế, nhưng **không được sửa công thức giá vốn hay xóa nguyên liệu**.
+   - Chỉ Chủ quán (có 2FA) mới xem được báo cáo doanh thu chi tiết, đổi cấu hình hệ thống và quản lý gói thuê bao.
+2. **Máy trạng thái rõ ràng:** Chốt chặt các bước chuyển hợp lệ của **Bàn ăn**, **Món tại Bếp** và **Yêu cầu hỗ trợ** — tránh trạng thái nhảy ngược hoặc bị bỏ lửng.
+3. **Quy tắc nghiệp vụ minh bạch:** Mọi điều kiện áp voucher, tính tiền thối, bật/tắt tự thanh toán tại bàn hay giới hạn gói Free/Pro đều được định nghĩa thành quy tắc rõ ràng để cả đội hiểu thống nhất.
+4. **Bao phủ các tình huống biên ngoài đời thực (Edge Cases):**
+   - Khách bấm gửi đơn 2 lần khi Wi-Fi chập chờn → *không tạo đơn trùng*.
+   - Hai nhân viên cùng bấm nhận 1 yêu cầu hỗ trợ bàn → *chỉ một người nhận thành công*.
+   - Khách bấm gọi nhân viên liên tục → *chặn spam bằng thời gian chờ và gom theo lý do*.
+   - Quản lý đổi giá món khi đang có khách ăn → *không làm sai lệch giá những món đã đặt trước đó*.
+   - Gói Pro hết hạn → *hạ gói an toàn, giữ nguyên toàn bộ dữ liệu và thao tác kho thủ công đã có*.
+
+---
+
+## 4. Chuyển hóa PRD thành User Stories kiểm thử được
+
+Sau khi PRD chốt xong bức tranh tổng thể, bước **User Stories** tách nhỏ thành từng đơn vị công việc độc lập theo chuẩn:
+
+> **Là một** `[Vai trò]`, **tôi muốn** `[hành động cụ thể trên màn hình]`, **để** `[đạt giá trị nghiệp vụ]`.
+
+Mỗi User Story luôn gắn **3 lớp tiêu chí chấp thuận (`Given / When / Then`)**:
+- **Luồng chính (Happy Path):** Người dùng thao tác đúng thì kết quả ra sao.
+- **Quy tắc nghiệp vụ (Business Rule):** Ràng buộc điều kiện, giới hạn hoặc tính toán cần thỏa.
+- **Ngoại lệ & Trạng thái giao diện (Edge / UI State):** Lỗi nhập liệu, vượt quyền, mất mạng, danh sách rỗng hay trạng thái đang tải.
+
+### Ví dụ minh họa thực tế — Gọi nhân viên tại bàn & Hàng đợi xử lý
+- **Từ phía Khách hàng:** *Là một Thực khách, tôi muốn chọn nhanh lý do cần hỗ trợ (xin thêm chén đũa, gọi nước, hỗ trợ thanh toán...) ngay trên màn hình thực đơn để không phải đứng dậy vẫy nhân viên.*
+  - **Given** phiên bàn đang mở → **When** chọn lý do và bấm gửi → **Then** yêu cầu xuất hiện ngay ở hàng đợi phục vụ và khách thấy trạng thái *Đang chờ*.
+  - **Given** đã có yêu cầu cùng lý do đang chờ → **When** bấm gửi tiếp → **Then** hệ thống chặn spam và nhắc khách yêu cầu trước đó đang được xử lý.
+- **Từ phía Phục vụ:** *Là một Nhân viên phục vụ, tôi muốn thấy hàng đợi yêu cầu bàn theo thời gian thực và bấm nhận xử lý để không bỏ sót bàn và không hai người cùng chạy ra một bàn.*
+  - **Given** yêu cầu đang ở trạng thái *Đang chờ* → **When** nhân viên bấm *Nhận xử lý* → **Then** trạng thái chuyển *Đang xử lý*, khách thấy nhân viên đang tới, và người khác không nhận trùng được.
+
+---
+
+## 5. Truy vết xuyên suốt & Mở rộng linh hoạt
+
+Mỗi mục trong PRD và User Stories đều nối thẳng về **tính năng của PO**, **màn hình của Design** và **bàn giao xuống System Design**. Nhờ mạch liên kết này:
+
+- Khi mở rộng thêm các tính năng mới ở giai đoạn sau (*Gọi nhân viên tại bàn, bộ Trợ lý AI vận hành, Quét hóa đơn nhập kho bằng AI, Gói nâng cấp Pro*), nhóm chỉ cần bổ sung nối tiếp vào đúng User Stage tương ứng mà không làm rối cấu trúc cũ.
+- Khi có chỉnh sửa thực tế lúc triển khai, nhóm đối chiếu lại đúng mã quy tắc và User Story để cập nhật đồng bộ.
+
+---
+
+## 6. Giá trị thực tế mang lại cho dự án
+
+1. **Cả nhóm nói chung một ngôn ngữ:** PO, Designer, Developer và Tester đều nhìn vào cùng một bộ quy tắc và tiêu chí kiểm thử.
+2. **Chặn lỗi ngay từ khâu phân tích:** Các tình huống khó (trùng đơn, nhầm bàn ghép, lệch kho, vượt quyền) được phát hiện và giải quyết trên giấy trước khi tốn công viết code.
+3. **Sẵn sàng bàn giao trực tiếp:** User Stories viết theo `Given / When / Then` giúp lập trình viên biết rõ cần làm gì và giúp kiểm thử viên chuyển thẳng thành kịch bản test.
