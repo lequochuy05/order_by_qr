@@ -203,7 +203,7 @@ public class PaymentCompletionService {
     }
 
     private Order settleOrderIfNeeded(Order order, PaymentTransaction transaction, BigDecimal totalPaid) {
-        String auditReason = "payment-" + transaction.getPaymentMethod().name().toLowerCase();
+        String auditReason = "payment-" + transaction.getPaymentMethod().name().toLowerCase(java.util.Locale.ROOT);
         return orderSettlementService.settleAfterPayment(
                 order, transaction.getPaymentMethod(), transaction.getCreatedBy(), totalPaid, auditReason);
     }

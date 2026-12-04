@@ -142,6 +142,6 @@ public class SystemSettingsMapper {
         if (currency == null || currency.isBlank()) {
             throw new BusinessException(ErrorCode.INVALID_REQUEST, "Currency is required");
         }
-        return currency.trim().toUpperCase();
+        return currency.trim().toUpperCase(java.util.Locale.ROOT);
     }
 }

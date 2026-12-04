@@ -159,7 +159,7 @@ class AiMerchandisingServiceTest {
         assertThat(proposal.items()).extracting(i -> i.menuItemId()).containsExactly(1L, 2L);
         assertThat(proposal.originalTotalPrice()).isEqualByComparingTo("80000.00");
         assertThat(proposal.suggestedPrice()).isLessThan(proposal.originalTotalPrice());
-        assertThat(proposal.discountPercent()).isBetween(1, 50);
+        assertThat(proposal.discountPercent()).isBetween(java.math.BigDecimal.ONE, java.math.BigDecimal.valueOf(50));
     }
 
     @Test
@@ -232,7 +232,7 @@ class AiMerchandisingServiceTest {
         PromotionProposal promo = response.suggestions().get(0);
         assertThat(promo.startTime()).isEqualTo("08:00");
         assertThat(promo.endTime()).isEqualTo("10:00");
-        assertThat(promo.discountPercent()).isEqualTo(40.0);
+        assertThat(promo.discountPercent()).isEqualByComparingTo("40.0");
         assertThat(promo.daysOfWeek()).containsExactly("MONDAY");
     }
 

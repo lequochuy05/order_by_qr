@@ -2,7 +2,7 @@ package com.qros.modules.ai.service;
 
 import com.qros.modules.settings.dto.response.PublicSettingsResponse;
 import com.qros.modules.settings.service.SystemSettingsService;
-import java.time.LocalTime;
+import com.qros.shared.format.DisplayFormatters;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -24,9 +24,9 @@ public class SystemSettingsContextProvider {
 
         if (settings.openingTime() != null && settings.closingTime() != null) {
             sb.append("  - Giờ mở cửa: ")
-                    .append(formatTime(settings.openingTime()))
+                    .append(DisplayFormatters.formatTime(settings.openingTime()))
                     .append(" - ")
-                    .append(formatTime(settings.closingTime()))
+                    .append(DisplayFormatters.formatTime(settings.closingTime()))
                     .append("\n");
         }
 
@@ -48,9 +48,5 @@ public class SystemSettingsContextProvider {
         if (value != null && !value.isBlank()) {
             sb.append("  - ").append(label).append(": ").append(value).append("\n");
         }
-    }
-
-    private String formatTime(LocalTime time) {
-        return time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
     }
 }

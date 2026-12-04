@@ -94,7 +94,7 @@ public class Order extends BaseEntity {
 
     @Column(nullable = false)
     @Builder.Default
-    private LocalDate businessDate = LocalDate.now();
+    private LocalDate businessDate = com.qros.shared.time.AppTime.today();
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)

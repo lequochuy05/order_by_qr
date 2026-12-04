@@ -1,6 +1,5 @@
 package com.qros.modules.ai.support;
 
-import com.qros.shared.constants.NumericDefaults;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -107,10 +106,6 @@ public final class AiJsonExtractor {
         }
         JsonNode root = objectMapper.readTree(json);
         return root != null && root.isObject() ? root : null;
-    }
-
-    public static String formatVndMoney(BigDecimal value) {
-        return "%,.0fđ".formatted(NumericDefaults.safeMoney(value)).replace(",", ".");
     }
 
     public static BigDecimal safeScale(BigDecimal value, int scale) {

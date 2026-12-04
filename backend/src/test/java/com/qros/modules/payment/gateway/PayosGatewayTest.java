@@ -92,6 +92,13 @@ class PayosGatewayTest {
         assertThat(result.providerPayload()).contains("WEBHOOK_PAID");
     }
 
+    @Test
+    void buildPayosDescriptionStaysWithin25AsciiCharsWithoutHashSymbol() {
+        assertThat(PayosGateway.buildPayosDescription(42L)).isEqualTo("QROS ORDER 42");
+        String longDesc = PayosGateway.buildPayosDescription(1234567890123456789L);
+        assertThat(longDesc).hasSizeLessThanOrEqualTo(25).doesNotContain("#");
+    }
+
     private Webhook webhook(String code, Boolean success, WebhookData data) {
         Webhook webhook = new Webhook();
         webhook.setCode(code);

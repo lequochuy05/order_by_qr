@@ -48,7 +48,7 @@ public class PromotionService {
         String normalizedKeyword = keyword == null || keyword.isBlank() ? null : keyword.trim();
         String normalizedStatus = status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)
                 ? null
-                : status.trim().toUpperCase();
+                : status.trim().toUpperCase(java.util.Locale.ROOT);
         LocalDateTime now = AppTime.now();
 
         return promotionRepository

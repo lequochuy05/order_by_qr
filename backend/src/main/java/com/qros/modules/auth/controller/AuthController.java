@@ -208,7 +208,8 @@ public class AuthController {
             @RequestParam(required = false) String phone,
             @RequestBody(required = false) java.util.Map<String, String> body,
             HttpServletRequest request) {
-        String resolvedPhone = resolveContactField(phone, body, "phone");
+        String resolvedPhone =
+                com.qros.shared.validation.PhoneUtils.normalizeVnPhone(resolveContactField(phone, body, "phone"));
         String clientAddress = clientAddressResolver.resolve(request);
         authRateLimitService.checkForgotPassword(clientAddress, resolvedPhone);
         try {
@@ -234,9 +235,10 @@ public class AuthController {
     @PostMapping("/reset-password-phone")
     public ApiResponse<Void> resetPasswordPhone(
             @Valid @RequestBody @NonNull PhonePasswordResetRequest req, HttpServletRequest request) {
+        String normalizedPhone = com.qros.shared.validation.PhoneUtils.normalizeVnPhone(req.phone());
         String clientAddress = clientAddressResolver.resolve(request);
-        authRateLimitService.checkPasswordReset(clientAddress, req.phone());
-        passwordResetService.resetPasswordWithOtp(req.phone(), req.otp(), req.newPassword());
+        authRateLimitService.checkPasswordReset(clientAddress, normalizedPhone);
+        passwordResetService.resetPasswordWithOtp(normalizedPhone, req.otp(), req.newPassword());
         return ApiResponse.success("Password reset successfully.", null);
     }
 

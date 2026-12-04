@@ -206,6 +206,6 @@ public class VoucherCheckoutService {
             return null;
         }
 
-        return code.trim().toUpperCase();
+        return code.trim().toUpperCase(java.util.Locale.ROOT);
     }
 }

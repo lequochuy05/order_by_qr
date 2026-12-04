@@ -289,7 +289,7 @@ public class OrderQueryService {
         if (status != null && !status.isBlank()) {
             try {
                 predicates.add(cb.equal(
-                        root.get("status"), OrderStatus.valueOf(status.trim().toUpperCase())));
+                        root.get("status"), OrderStatus.valueOf(status.trim().toUpperCase(java.util.Locale.ROOT))));
             } catch (IllegalArgumentException e) {
                 throw new BusinessException(ErrorCode.INVALID_REQUEST, "Invalid order status: " + status.trim());
             }
@@ -305,7 +305,9 @@ public class OrderQueryService {
 
         if (orderId != null && !orderId.isBlank()) {
             try {
-                Long parsedId = Long.parseLong(orderId.trim());
+                String normalizedOrderId =
+                        orderId.trim().replaceFirst("^#+", "").trim();
+                Long parsedId = Long.parseLong(normalizedOrderId);
                 predicates.add(cb.equal(root.get("id"), parsedId));
             } catch (NumberFormatException e) {
                 predicates.add(cb.disjunction());
@@ -313,7 +315,7 @@ public class OrderQueryService {
         }
 
         if (tableNumber != null && !tableNumber.isBlank()) {
-            String escaped = escapeLikePattern(tableNumber.trim().toLowerCase());
+            String escaped = escapeLikePattern(tableNumber.trim().toLowerCase(java.util.Locale.ROOT));
             String pattern = "%" + escaped + "%";
 
             Subquery<Long> subquery = query.subquery(Long.class);

@@ -27,9 +27,7 @@ import com.qros.shared.time.AppTime;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -183,11 +181,12 @@ public class AnalyticsService {
         return orderService.getOrderHistory(status, from, to, orderId, tableNumber, pageable);
     }
 
-    public Map<String, Object> getOrderAnalytics(
+    public com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse getOrderAnalytics(
             String status, LocalDate from, LocalDate to, String orderId, String tableNumber) {
         Long parsedOrderId = parseOrderId(orderId);
         if (orderId != null && !orderId.isBlank() && parsedOrderId == null) {
-            return orderSummaryMap(0L, BigDecimal.ZERO);
+            return new com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse(
+                    0L, com.qros.shared.constants.NumericDefaults.ZERO_MONEY);
         }
 
         OrderFilterSummaryProjection summary = analyticsQueryRepository.orderFilterSummary(
@@ -197,7 +196,7 @@ public class AnalyticsService {
                 parsedOrderId,
                 normalizeText(tableNumber));
 
-        return orderSummaryMap(
+        return new com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse(
                 safeLong(summary != null ? summary.getTotalOrders() : null),
                 safeMoney(summary != null ? summary.getTotalRevenue() : null));
     }
@@ -266,7 +265,7 @@ public class AnalyticsService {
         if (status == null || status.isBlank()) {
             return null;
         }
-        String normalized = status.trim().toUpperCase();
+        String normalized = status.trim().toUpperCase(java.util.Locale.ROOT);
         try {
             com.qros.modules.order.model.enums.OrderStatus.valueOf(normalized);
             return normalized;
@@ -287,17 +286,11 @@ public class AnalyticsService {
             return null;
         }
         try {
-            return Long.parseLong(orderId.trim());
+            String normalized = orderId.trim().replaceFirst("^#+", "").trim();
+            return Long.parseLong(normalized);
         } catch (NumberFormatException exception) {
             return null;
         }
-    }
-
-    private Map<String, Object> orderSummaryMap(Long totalOrders, BigDecimal totalRevenue) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("totalOrders", totalOrders);
-        result.put("totalRevenue", totalRevenue);
-        return result;
     }
 
     private BigDecimal safeMoney(BigDecimal value) {

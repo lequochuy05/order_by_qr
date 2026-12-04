@@ -14,8 +14,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -63,11 +61,12 @@ public class AnalyticsController {
     }
 
     @GetMapping("/orders")
-    public ApiResponse<Page<OrderDetailResponse>> orders(
+    public ApiResponse<com.qros.shared.response.PageResponse<OrderDetailResponse>> orders(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @PageableDefault(size = 10) Pageable pageable) {
-        return ApiResponse.success(analyticsService.getOrderDetails(from, to, pageable));
+        return ApiResponse.success(
+                com.qros.shared.response.PageResponse.from(analyticsService.getOrderDetails(from, to, pageable)));
     }
 
     @GetMapping("/top-items")
@@ -88,19 +87,20 @@ public class AnalyticsController {
 
     @GetMapping("/orders/history")
     @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
-    public ApiResponse<Page<OrderResponse>> getOrderHistory(
+    public ApiResponse<com.qros.shared.response.PageResponse<OrderResponse>> getOrderHistory(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String orderId,
             @RequestParam(required = false) String tableNumber,
             @PageableDefault(size = 15, sort = "createdAt", direction = Direction.DESC) Pageable pageable) {
-        return ApiResponse.success(analyticsService.getOrderHistory(status, from, to, orderId, tableNumber, pageable));
+        return ApiResponse.success(com.qros.shared.response.PageResponse.from(
+                analyticsService.getOrderHistory(status, from, to, orderId, tableNumber, pageable)));
     }
 
     @GetMapping("/orders/summary")
     @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
-    public ApiResponse<Map<String, Object>> getOrderAnalytics(
+    public ApiResponse<com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse> getOrderAnalytics(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,

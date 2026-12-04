@@ -6,9 +6,9 @@ import com.qros.modules.menu.dto.response.MenuItemResponse;
 import com.qros.modules.menu.service.MenuItemService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -38,7 +38,7 @@ public class MenuItemController {
     private final MenuItemService menuItemService;
 
     @GetMapping
-    public ApiResponse<Page<MenuItemResponse>> search(
+    public ApiResponse<PageResponse<MenuItemResponse>> search(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long categoryId,
             @PageableDefault(
@@ -46,7 +46,7 @@ public class MenuItemController {
                             sort = {"displayOrder", "name"},
                             direction = Direction.ASC)
                     Pageable pageable) {
-        return ApiResponse.success(menuItemService.searchSummaries(q, categoryId, pageable));
+        return ApiResponse.success(PageResponse.from(menuItemService.searchSummaries(q, categoryId, pageable)));
     }
 
     @GetMapping("/{id}")

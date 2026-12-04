@@ -25,7 +25,7 @@ public record AiRecipeAssistantResponse(
 
     public record FoodCostAnalysis(
             BigDecimal totalFoodCost,
-            Double foodCostPercent,
+            BigDecimal foodCostPercent,
             BigDecimal grossProfit,
             BigDecimal recommendedMinPrice,
             int missingUnitCostCount,

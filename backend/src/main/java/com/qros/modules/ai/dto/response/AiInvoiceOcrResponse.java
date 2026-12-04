@@ -1,13 +1,14 @@
 package com.qros.modules.ai.dto.response;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public record AiInvoiceOcrResponse(
         String language,
         String supplierName,
-        String invoiceDate,
+        LocalDate invoiceDate,
         String invoiceNumber,
         BigDecimal totalAmount,
         List<ExtractedInvoiceLine> lines,

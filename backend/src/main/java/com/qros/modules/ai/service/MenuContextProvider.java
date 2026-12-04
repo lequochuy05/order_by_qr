@@ -9,6 +9,7 @@ import com.qros.modules.menu.model.MenuItem;
 import com.qros.modules.menu.service.MenuCatalogLookupService;
 import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.shared.cache.CacheNames;
+import com.qros.shared.format.DisplayFormatters;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -244,7 +245,7 @@ public class MenuContextProvider {
             return "Liên hệ";
         }
 
-        return "%,.0fđ".formatted(price).replace(",", ".");
+        return DisplayFormatters.formatCurrency(price);
     }
 
     public MenuDescriptionContext buildMenuDescriptionContext(AiMenuDescriptionRequest request) {

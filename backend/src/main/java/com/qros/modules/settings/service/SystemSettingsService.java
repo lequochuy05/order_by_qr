@@ -379,7 +379,7 @@ public class SystemSettingsService {
     }
 
     private static String normalizeCurrency(String value) {
-        return value == null ? null : value.trim().toUpperCase();
+        return value == null ? null : value.trim().toUpperCase(java.util.Locale.ROOT);
     }
 
     private record SettingFieldDiff(

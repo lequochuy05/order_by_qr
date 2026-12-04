@@ -51,7 +51,7 @@ public class VoucherService {
         String normalizedKeyword = keyword == null || keyword.isBlank() ? null : keyword.trim();
         String normalizedStatus = status == null || status.isBlank() || "ALL".equalsIgnoreCase(status)
                 ? null
-                : status.trim().toUpperCase();
+                : status.trim().toUpperCase(java.util.Locale.ROOT);
 
         return voucherRepository
                 .searchForManagement(normalizedKeyword, normalizedStatus, AppTime.now(), pageable)
@@ -138,7 +138,7 @@ public class VoucherService {
             return false;
         }
         Voucher voucher = voucherRepository
-                .findByCodeIgnoreCaseForUpdate(code.trim().toUpperCase())
+                .findByCodeIgnoreCaseForUpdate(code.trim().toUpperCase(java.util.Locale.ROOT))
                 .orElseThrow(() -> new BusinessException(ErrorCode.VOUCHER_NOT_FOUND));
         return voucherRepository.reserveUsageAtomically(voucher.getId()) == 1;
     }
@@ -149,7 +149,7 @@ public class VoucherService {
         if (code == null || code.isBlank()) {
             return;
         }
-        voucherRepository.releaseReservedUsageAtomically(code.trim().toUpperCase());
+        voucherRepository.releaseReservedUsageAtomically(code.trim().toUpperCase(java.util.Locale.ROOT));
     }
 
     @Transactional
@@ -186,6 +186,6 @@ public class VoucherService {
             throw new BusinessException(ErrorCode.INVALID_REQUEST);
         }
 
-        return code.trim().toUpperCase();
+        return code.trim().toUpperCase(java.util.Locale.ROOT);
     }
 }

@@ -52,7 +52,7 @@ public class SubscriptionInvoice {
     @Column(name = "billing_cycle", nullable = false, length = 20)
     private BillingCycle billingCycle;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;
 
     @Column(nullable = false, length = 10)

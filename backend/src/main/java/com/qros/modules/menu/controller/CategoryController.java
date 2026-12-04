@@ -6,10 +6,10 @@ import com.qros.modules.menu.dto.response.CategoryResponse;
 import com.qros.modules.menu.service.CategoryService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -40,14 +40,14 @@ public class CategoryController {
     }
 
     @GetMapping
-    public ApiResponse<Page<CategoryResponse>> search(
+    public ApiResponse<PageResponse<CategoryResponse>> search(
             @RequestParam(required = false) String q,
             @PageableDefault(
                             size = 24,
                             sort = {"displayOrder", "name"},
                             direction = Direction.ASC)
                     Pageable pageable) {
-        return ApiResponse.success(categoryService.search(q, pageable));
+        return ApiResponse.success(PageResponse.from(categoryService.search(q, pageable)));
     }
 
     @GetMapping("/{id}")

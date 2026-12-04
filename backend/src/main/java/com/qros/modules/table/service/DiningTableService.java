@@ -145,18 +145,18 @@ public class DiningTableService {
         return diningTableMapper.toResponse(getEntityById(id));
     }
 
-    @Cacheable(value = CacheNames.TABLES, key = "'code_' + #tableCode")
+    @Cacheable(value = CacheNames.TABLES, key = "'code_' + #tableCode.trim()")
     public DiningTableResponse getByCode(@NonNull String tableCode) {
         return tableRepo
-                .findByTableCode(tableCode)
+                .findByTableCode(tableCode.trim())
                 .map(diningTableMapper::toResponse)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
     }
 
-    @Cacheable(value = CacheNames.TABLES, key = "'public_code_' + #tableCode")
+    @Cacheable(value = CacheNames.TABLES, key = "'public_code_' + #tableCode.trim()")
     public PublicTableResponse getPublicByCode(@NonNull String tableCode) {
         return tableRepo
-                .findByTableCode(tableCode)
+                .findByTableCode(tableCode.trim())
                 .map(diningTableMapper::toPublicTable)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
     }
@@ -166,9 +166,10 @@ public class DiningTableService {
             value = {CacheNames.TABLES, CacheNames.STATS_DASHBOARD},
             allEntries = true)
     public DiningTableResponse create(@NonNull CreateDiningTableRequest req) {
+        String normalizedTableNumber = req.tableNumber().trim();
         transactionExecutor.readOnly(() -> {
             assertTablePlanLimitReadOnly();
-            if (tableRepo.existsByTableNumberIgnoreCase(req.tableNumber())) {
+            if (tableRepo.existsByTableNumberIgnoreCase(normalizedTableNumber)) {
                 throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
             }
             return null;
@@ -180,14 +181,14 @@ public class DiningTableService {
         try {
             return transactionExecutor.write(() -> {
                 assertTablePlanLimitLocked();
-                if (tableRepo.existsByTableNumberIgnoreCase(req.tableNumber())) {
+                if (tableRepo.existsByTableNumberIgnoreCase(normalizedTableNumber)) {
                     throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
                 }
                 sideEffects.afterRollback(
                         () -> tableQrService.delete(qrMedia.publicId()), "delete rolled back table QR media");
 
                 DiningTable table = DiningTable.builder()
-                        .tableNumber(req.tableNumber())
+                        .tableNumber(normalizedTableNumber)
                         .capacity(req.capacity())
                         .status(TableStatus.AVAILABLE)
                         .tableCode(tableCode)
@@ -211,11 +212,12 @@ public class DiningTableService {
             allEntries = true)
     public DiningTableResponse update(@NonNull Long id, @NonNull UpdateDiningTableRequest req) {
         DiningTable table = getEntityById(id);
-        if (tableRepo.existsByTableNumberIgnoreCaseAndIdNot(req.tableNumber(), id)) {
+        String normalizedTableNumber = req.tableNumber().trim();
+        if (tableRepo.existsByTableNumberIgnoreCaseAndIdNot(normalizedTableNumber, id)) {
             throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
         }
 
-        table.setTableNumber(req.tableNumber());
+        table.setTableNumber(normalizedTableNumber);
         table.setCapacity(req.capacity());
 
         DiningTable saved = tableRepo.save(table);

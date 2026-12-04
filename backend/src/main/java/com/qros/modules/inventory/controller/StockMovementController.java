@@ -5,10 +5,12 @@ import com.qros.modules.inventory.model.enums.StockMovementType;
 import com.qros.modules.inventory.service.StockMovementService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Direction;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,23 +28,25 @@ public class StockMovementController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
-    public ApiResponse<Page<StockMovementResponse>> list(
+    public ApiResponse<PageResponse<StockMovementResponse>> list(
             @RequestParam(required = false) @Min(value = 1, message = "Inventory item id must be positive") Long inventoryItemId,
             @RequestParam(required = false) @Min(value = 1, message = "Order item id must be positive") Long orderItemId,
             @RequestParam(required = false) StockMovementType type,
-            Pageable pageable) {
+            @PageableDefault(size = 20, sort = "createdAt", direction = Direction.DESC) Pageable pageable) {
         if (inventoryItemId != null) {
-            return ApiResponse.success(stockMovementService.findByInventoryItemId(inventoryItemId, pageable));
+            return ApiResponse.success(
+                    PageResponse.from(stockMovementService.findByInventoryItemId(inventoryItemId, pageable)));
         }
 
         if (orderItemId != null) {
-            return ApiResponse.success(stockMovementService.findByOrderItemId(orderItemId, pageable));
+            return ApiResponse.success(
+                    PageResponse.from(stockMovementService.findByOrderItemId(orderItemId, pageable)));
         }
 
         if (type != null) {
-            return ApiResponse.success(stockMovementService.findByType(type, pageable));
+            return ApiResponse.success(PageResponse.from(stockMovementService.findByType(type, pageable)));
         }
 
-        return ApiResponse.success(stockMovementService.findAll(pageable));
+        return ApiResponse.success(PageResponse.from(stockMovementService.findAll(pageable)));
     }
 }

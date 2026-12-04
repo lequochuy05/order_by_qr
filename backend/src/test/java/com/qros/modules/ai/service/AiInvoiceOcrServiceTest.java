@@ -150,6 +150,7 @@ class AiInvoiceOcrServiceTest {
         assertThat(line1.unitMismatch()).isFalse();
         assertThat(line1.convertedQuantity()).isEqualByComparingTo("2500.000");
         assertThat(line1.convertedUnitCost()).isEqualByComparingTo("220.00");
+        assertThat(line1.conversionNote()).contains("2,5 kg -> 2.500 g");
 
         // Line 2: matched via fuzzy Vietnamese fallback when ID was null; l -> ml + derived price
         ExtractedInvoiceLine line2 = response.lines().get(1);

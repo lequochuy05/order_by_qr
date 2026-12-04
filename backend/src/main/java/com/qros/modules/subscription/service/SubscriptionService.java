@@ -282,7 +282,7 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
             LocalDateTime now = AppTime.now();
             int expiresMinutes = Math.max(5, properties.getInvoiceExpiresInMinutes());
             String tempCode =
-                    "SUB-TMP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+                    "SUB-TMP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
 
             SubscriptionInvoice invoice = SubscriptionInvoice.builder()
                     .invoiceCode(tempCode)
@@ -438,6 +438,11 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
         return invoiceRepository.findTop50ByOrderByCreatedAtDesc().stream()
                 .map(this::toInvoiceResponse)
                 .toList();
+    }
+
+    public org.springframework.data.domain.Page<SubscriptionInvoiceResponse> listInvoices(
+            org.springframework.data.domain.Pageable pageable) {
+        return invoiceRepository.findAllByOrderByCreatedAtDesc(pageable).map(this::toInvoiceResponse);
     }
 
     private SubscriptionInvoice settleInvoiceAsPaidLocked(

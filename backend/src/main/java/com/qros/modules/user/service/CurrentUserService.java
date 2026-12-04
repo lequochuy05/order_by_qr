@@ -63,7 +63,9 @@ public class CurrentUserService {
                 .findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
-        String nextPhone = StringUtils.hasText(req.phone()) ? req.phone().trim() : null;
+        String nextPhone = StringUtils.hasText(req.phone())
+                ? com.qros.shared.validation.PhoneUtils.normalizeVnPhone(req.phone())
+                : null;
         if (StringUtils.hasText(nextPhone)
                 && !Objects.equals(u.getPhone(), nextPhone)
                 && userRepository.existsByPhoneAndIdNot(nextPhone, u.getId())) {

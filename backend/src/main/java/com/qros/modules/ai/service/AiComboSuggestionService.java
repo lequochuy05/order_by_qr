@@ -214,6 +214,7 @@ public class AiComboSuggestionService {
         BigDecimal suggestedPrice =
                 normalizeComboPrice(readBigDecimal(comboNode.path("suggestedPrice")), originalTotal);
         int discountPercent = computeDiscountPercent(originalTotal, suggestedPrice);
+        BigDecimal discountPercentDecimal = BigDecimal.valueOf(discountPercent).setScale(1, RoundingMode.HALF_UP);
 
         String defaultName =
                 items.stream().map(ComboItemProposal::name).limit(2).collect(Collectors.joining(" + "));
@@ -227,7 +228,8 @@ public class AiComboSuggestionService {
                 : "Giúp tăng giá trị hóa đơn trung bình với mức tiết kiệm ~%d%%.".formatted(discountPercent);
         String rationale = truncate(readText(comboNode.path("rationale"), defaultRationale), 240);
 
-        return new ComboProposal(name, description, items, originalTotal, suggestedPrice, discountPercent, rationale);
+        return new ComboProposal(
+                name, description, items, originalTotal, suggestedPrice, discountPercentDecimal, rationale);
     }
 
     private AiComboSuggestionsResponse buildComboFallback(
@@ -308,13 +310,20 @@ public class AiComboSuggestionService {
         BigDecimal originalTotal = calculateOriginalTotal(items);
         BigDecimal suggestedPrice = normalizeComboPrice(null, originalTotal);
         int discountPercent = computeDiscountPercent(originalTotal, suggestedPrice);
+        BigDecimal discountPercentDecimal = BigDecimal.valueOf(discountPercent).setScale(1, RoundingMode.HALF_UP);
         String joinedNames = items.stream().map(ComboItemProposal::name).collect(Collectors.joining(" + "));
         String name = truncate("Combo " + joinedNames, 90);
         String description = isEnglish(language)
                 ? "Bundle %s & save %d%%".formatted(joinedNames, discountPercent)
                 : "Combo %s tiết kiệm %d%%".formatted(joinedNames, discountPercent);
         return new ComboProposal(
-                name, truncate(description, 200), items, originalTotal, suggestedPrice, discountPercent, rationale);
+                name,
+                truncate(description, 200),
+                items,
+                originalTotal,
+                suggestedPrice,
+                discountPercentDecimal,
+                rationale);
     }
 
     private static List<MenuItem> buildPrioritizedItemPool(

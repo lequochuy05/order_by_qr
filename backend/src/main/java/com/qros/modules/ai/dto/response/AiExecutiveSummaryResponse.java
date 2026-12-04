@@ -30,7 +30,7 @@ public record AiExecutiveSummaryResponse(
     public record MetricsSnapshot(
             BigDecimal revenue,
             BigDecimal previousRevenue,
-            Double revenueChangePercent,
+            BigDecimal revenueChangePercent,
             long completedOrders,
             long previousCompletedOrders,
             long cancelledOrders,

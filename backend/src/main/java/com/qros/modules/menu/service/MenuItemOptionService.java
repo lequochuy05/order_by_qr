@@ -138,7 +138,7 @@ public class MenuItemOptionService {
 
         for (ItemOptionRequest option : options) {
             String optionName = normalizeRequired(option.name(), "Option name cannot be empty")
-                    .toLowerCase();
+                    .toLowerCase(java.util.Locale.ROOT);
 
             if (!optionNames.add(optionName)) {
                 throw new BusinessException(ErrorCode.BUSINESS_ERROR, "Duplicate option name: " + option.name());
@@ -157,7 +157,7 @@ public class MenuItemOptionService {
 
             for (ItemOptionValueRequest value : option.optionValues()) {
                 String valueName = normalizeRequired(value.name(), "Option value name cannot be empty")
-                        .toLowerCase();
+                        .toLowerCase(java.util.Locale.ROOT);
 
                 if (!valueNames.add(valueName)) {
                     throw new BusinessException(ErrorCode.BUSINESS_ERROR, "Duplicate option value: " + value.name());

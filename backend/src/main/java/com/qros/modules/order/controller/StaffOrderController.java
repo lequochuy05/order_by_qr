@@ -8,9 +8,9 @@ import com.qros.modules.order.dto.response.OrderResponse;
 import com.qros.modules.order.service.OrderService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -55,9 +55,9 @@ public class StaffOrderController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
-    public ApiResponse<Page<OrderResponse>> getAllOrders(
+    public ApiResponse<PageResponse<OrderResponse>> getAllOrders(
             @PageableDefault(size = 15, sort = "createdAt", direction = Direction.DESC) @NonNull Pageable pageable) {
-        return ApiResponse.success(orderService.getAllOrders(pageable));
+        return ApiResponse.success(PageResponse.from(orderService.getAllOrders(pageable)));
     }
 
     @GetMapping("/{id}")

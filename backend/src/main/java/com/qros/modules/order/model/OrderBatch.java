@@ -29,7 +29,7 @@ public class OrderBatch extends BaseEntity {
 
     @Builder.Default
     @Column(nullable = false)
-    private LocalDateTime submittedAt = LocalDateTime.now();
+    private LocalDateTime submittedAt = com.qros.shared.time.AppTime.now();
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)

@@ -37,7 +37,7 @@ public class OrderItemStatusHistory {
 
     @Column(nullable = false)
     @Builder.Default
-    private LocalDateTime changedAt = LocalDateTime.now();
+    private LocalDateTime changedAt = com.qros.shared.time.AppTime.now();
 
     @Column(length = 255)
     private String reason;

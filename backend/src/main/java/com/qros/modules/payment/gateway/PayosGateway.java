@@ -37,6 +37,11 @@ public class PayosGateway implements PaymentGateway {
         return PaymentMethod.PAYOS;
     }
 
+    static String buildPayosDescription(Long orderId) {
+        String raw = "QROS ORDER " + (orderId != null ? orderId : "0");
+        return raw.length() <= 25 ? raw : raw.substring(0, 25);
+    }
+
     @Override
     public PaymentGatewayCreateResult createPaymentLink(PaymentTransaction transaction) {
         return createPaymentLink(transaction, null);
@@ -50,13 +55,14 @@ public class PayosGateway implements PaymentGateway {
             Long orderCode = gatewayOrderCode(transaction);
             long expiredAt = transaction
                     .getExpiresAt()
-                    .atZone(java.time.ZoneId.systemDefault())
+                    .atZone(com.qros.shared.time.AppTime.ZONE)
                     .toEpochSecond();
 
+            String description = buildPayosDescription(transaction.getOrder().getId());
             CreatePaymentLinkRequest request = CreatePaymentLinkRequest.builder()
                     .orderCode(orderCode)
                     .amount(transaction.getAmount().longValue())
-                    .description("Payment for Order #" + transaction.getOrder().getId())
+                    .description(description)
                     .returnUrl(returnUrl)
                     .cancelUrl(returnUrl)
                     .expiredAt(expiredAt)

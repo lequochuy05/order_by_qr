@@ -63,7 +63,7 @@ public class InventoryItemService {
         String normalizedKeyword = keyword == null || keyword.isBlank() ? null : keyword.trim();
         String normalizedStockFilter = stockFilter == null || stockFilter.isBlank()
                 ? "ALL"
-                : stockFilter.trim().toUpperCase();
+                : stockFilter.trim().toUpperCase(java.util.Locale.ROOT);
 
         return inventoryItemRepository
                 .searchForManagement(normalizedKeyword, normalizedStockFilter, pageable)
@@ -352,7 +352,7 @@ public class InventoryItemService {
             throw new BusinessException(ErrorCode.INVALID_REQUEST);
         }
 
-        return unit.trim().toLowerCase();
+        return unit.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     private BigDecimal normalizePositiveQuantity(BigDecimal value) {

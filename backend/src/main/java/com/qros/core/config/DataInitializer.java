@@ -48,9 +48,10 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void seedUserIfNotExists(String email, String rawPassword, String fullName, UserRole role) {
-        if (userRepo.findByEmailIgnoreCase(email).isEmpty()) {
+        String normalizedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
+        if (userRepo.findByEmailIgnoreCase(normalizedEmail).isEmpty()) {
             User u = User.builder()
-                    .email(email)
+                    .email(normalizedEmail)
                     .fullName(fullName)
                     .password(pwEncoder.encode(rawPassword))
                     .role(role)
@@ -58,7 +59,7 @@ public class DataInitializer implements CommandLineRunner {
                     .mustChangePassword(false)
                     .build();
             userRepo.save(Objects.requireNonNull(u));
-            log.info("Seeded explicitly configured development account: {} ({})", email, role);
+            log.info("Seeded explicitly configured development account: {} ({})", normalizedEmail, role);
         }
     }
 }

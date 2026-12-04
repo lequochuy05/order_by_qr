@@ -17,6 +17,7 @@ import com.qros.modules.inventory.model.InventoryItem;
 import com.qros.modules.inventory.service.InventoryLookupService;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.format.DisplayFormatters;
 import com.qros.shared.time.AppTime;
 import com.qros.shared.validation.ImageFileValidator;
 import io.micrometer.core.instrument.Counter;
@@ -151,7 +152,7 @@ public class AiInvoiceOcrService {
             }
 
             String supplierName = normalizeNullableText(root.path("supplierName"), 150);
-            String invoiceDate = normalizeNullableText(root.path("invoiceDate"), 30);
+            java.time.LocalDate invoiceDate = parseNullableIsoDate(root.path("invoiceDate"));
             String invoiceNumber = normalizeNullableText(root.path("invoiceNumber"), 80);
             BigDecimal totalAmount = readNonNegativeDecimal(root.path("totalAmount"), 2);
             List<String> warnings = new ArrayList<>(readStringList(root.path("warnings"), 5));
@@ -298,28 +299,21 @@ public class AiInvoiceOcrService {
 
         if (factor != null) {
             BigDecimal convertedQty = quantity.multiply(factor).setScale(3, RoundingMode.HALF_UP);
+            String formattedSafeQty = DisplayFormatters.formatNumber(safeQty);
             if (convertedQty.compareTo(BigDecimal.ZERO) <= 0) {
                 String tinyNote = isEnglish(language)
-                        ? "Converted quantity (%s %s -> %s) rounds below 0.001 — please verify manually."
-                                .formatted(safeQty.stripTrailingZeros().toPlainString(), fromUnit, toUnit)
-                        : "Số lượng sau quy đổi (%s %s -> %s) nhỏ hơn 0.001 — vui lòng nhập thủ công."
-                                .formatted(safeQty.stripTrailingZeros().toPlainString(), fromUnit, toUnit);
+                        ? "Converted quantity (%s %s -> %s) rounds below 0,001 — please verify manually."
+                                .formatted(formattedSafeQty, fromUnit, toUnit)
+                        : "Số lượng sau quy đổi (%s %s -> %s) nhỏ hơn 0,001 — vui lòng nhập thủ công."
+                                .formatted(formattedSafeQty, fromUnit, toUnit);
                 return new UnitConversionResult(safeQty, safePrice, false, true, tinyNote);
             }
             BigDecimal convertedCost = unitPrice != null ? unitPrice.divide(factor, 2, RoundingMode.HALF_UP) : null;
+            String formattedConvertedQty = DisplayFormatters.formatNumber(convertedQty);
             String note = isEnglish(language)
                     ? "Auto-converted %s %s -> %s %s"
-                            .formatted(
-                                    safeQty.stripTrailingZeros().toPlainString(),
-                                    fromUnit,
-                                    convertedQty.stripTrailingZeros().toPlainString(),
-                                    toUnit)
-                    : "Tự quy đổi %s %s -> %s %s"
-                            .formatted(
-                                    safeQty.stripTrailingZeros().toPlainString(),
-                                    fromUnit,
-                                    convertedQty.stripTrailingZeros().toPlainString(),
-                                    toUnit);
+                            .formatted(formattedSafeQty, fromUnit, formattedConvertedQty, toUnit)
+                    : "Tự quy đổi %s %s -> %s %s".formatted(formattedSafeQty, fromUnit, formattedConvertedQty, toUnit);
             return new UnitConversionResult(convertedQty, convertedCost, true, false, note);
         }
 
@@ -329,6 +323,18 @@ public class AiInvoiceOcrService {
                 : "Đơn vị hóa đơn '%s' khác đơn vị kho '%s' — hãy kiểm tra lại số lượng quy đổi."
                         .formatted(fromUnit == null || fromUnit.isBlank() ? "?" : fromUnit, toUnit);
         return new UnitConversionResult(safeQty, safePrice, false, true, mismatchNote);
+    }
+
+    private static java.time.LocalDate parseNullableIsoDate(JsonNode node) {
+        String raw = normalizeNullableText(node, 30);
+        if (raw == null) {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(raw);
+        } catch (java.time.format.DateTimeParseException ex) {
+            return null;
+        }
     }
 
     static String normalizeUnitCode(String rawUnit) {
