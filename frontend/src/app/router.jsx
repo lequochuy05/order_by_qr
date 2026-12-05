@@ -66,6 +66,8 @@ const AppRouter = () => {
         <Routes>
           <Route path="/:tableCode/menu" element={<CustomerOrderingRoute />} />
           <Route path="/menu" element={<CustomerOrderingRoute />} />
+          <Route path="/:tableCode/menu-v2" element={<CustomerOrderingRoute />} />
+          <Route path="/menu-v2" element={<CustomerOrderingRoute />} />
           <Route path="/login" element={<AuthRoute />} />
           <Route
             path="/forgot-password"

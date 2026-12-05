@@ -1,5 +1,5 @@
-import { CustomerMenu } from '@features/customer-menu';
-import { AiChatAssistant } from '@features/ai-assistant';
+import { CustomerMenuV2 } from '@features/customer-menu';
+import { AiChatAssistantV2 } from '@features/ai-assistant';
 import { useSettingsStore } from '@entities/settings';
 import ErrorBoundary from '@shared/ui/ErrorBoundary.jsx';
 
@@ -9,13 +9,13 @@ export default function OrderingPage() {
   );
 
   return (
-    <CustomerMenu
+    <CustomerMenuV2
       renderAiAssistant={(hidden, orderBridge) =>
         aiCustomerAssistantEnabled ? (
           // ErrorBoundary riêng để crash AI (Web Speech API, streaming, v.v.)
           // không làm sập toàn bộ trang menu đặt món của khách hàng
           <ErrorBoundary fallbackComponent={() => null}>
-            <AiChatAssistant hidden={hidden} orderBridge={orderBridge} />
+            <AiChatAssistantV2 hidden={hidden} orderBridge={orderBridge} />
           </ErrorBoundary>
         ) : null
       }

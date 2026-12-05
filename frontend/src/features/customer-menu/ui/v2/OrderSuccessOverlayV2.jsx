@@ -1,0 +1,99 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, UtensilsCrossed } from 'lucide-react';
+import FoodPatternBackground from './FoodPatternBackground.jsx';
+
+const OrderSuccessOverlayV2 = ({
+  isOpen,
+  onClose,
+  message = 'Đơn hàng của bạn đã được gửi đến quán.',
+  imageUrl = null,
+}) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  const closeBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose?.();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Đặt món thành công"
+      className="fixed inset-0 z-[70] flex justify-center bg-[#0D2416]/95"
+    >
+      <div className="qros-menu-v2 qros-v2-no-scrollbar relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col justify-between overflow-y-auto !bg-[#17482A] text-white shadow-2xl">
+        <FoodPatternBackground strokeColor="rgba(228, 227, 196, 0.16)" className="z-0" />
+
+        <div className="relative z-10 flex flex-1 flex-col items-center px-[24px] text-center">
+          {/* Checkmark circle: 116px, center (195, 112) => top 54px */}
+          <div className="qros-v2-success-check qros-v2-pop-check mt-[54px] flex h-[116px] w-[116px] shrink-0 items-center justify-center rounded-full bg-[#C3D62F]">
+            <Check size={58} strokeWidth={4.2} className="text-[#17482A]" />
+          </div>
+
+          {/* "Tuyệt vời!": Lobster 42px lime, y185 */}
+          <p className="qros-v2-lobster mt-[15px] text-[42px] leading-[1.12] text-[#C3D62F]">
+            Tuyệt vời!
+          </p>
+
+          {/* "ĐẶT MÓN / THÀNH CÔNG": condensed 52px white, 2 lines, y245-380 */}
+          <h2 className="qros-v2-condensed qros-v2-success-title mt-[10px] text-[52px] uppercase leading-[1.14] text-white">
+            ĐẶT MÓN
+            <br />
+            THÀNH CÔNG
+          </h2>
+
+          {/* Subtitle: 16px white, y395 */}
+          <p className="mt-[14px] max-w-[310px] text-[16px] font-normal leading-[1.35] text-white/95">
+            {message}
+          </p>
+
+          {/* Dish photo circle: 280px total diameter, outer lime 11px, inner cream 16px */}
+          <div className="qros-v2-success-photo mt-[24px] flex h-[280px] w-[280px] max-[370px]:h-[248px] max-[370px]:w-[248px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[11px] border-[#C3D62F] bg-[#FBF5E6] p-[16px]">
+            {imageUrl && !imgFailed ? (
+              <img
+                src={imageUrl}
+                alt="Món đã đặt"
+                onError={() => setImgFailed(true)}
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#E4E3C4]/45 text-[#17482A]">
+                <UtensilsCrossed size={64} strokeWidth={1.8} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom CTA "ĐÓNG": x24-366, y768-828, height 60, radius 18, no divider/strip behind */}
+        <div
+          className="relative z-10 shrink-0 px-[24px] pt-[16px]"
+          style={{ paddingBottom: 'calc(16px + var(--safe-area-inset-bottom))' }}
+        >
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            className="qros-v2-condensed flex h-[60px] min-h-[60px] w-full cursor-pointer items-center justify-center rounded-[18px] bg-[#C4471A] text-[20px] uppercase tracking-[0.04em] text-white transition-transform active:scale-[0.98]"
+          >
+            ĐÓNG
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrderSuccessOverlayV2;

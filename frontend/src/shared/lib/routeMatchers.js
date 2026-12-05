@@ -7,7 +7,7 @@ export const isKitchenDisplayRoute = (pathname = '') => {
 
 export const isCustomerMenuPath = (pathname = '') => {
   const normalized = pathname.replace(/\/+$/, '') || '/';
-  if (normalized === '/menu') return true;
-  if (normalized === '/admin/menu') return false;
-  return /^\/[^/]+\/menu$/.test(normalized);
+  if (normalized === '/menu' || normalized === '/menu-v2') return true;
+  if (normalized === '/admin/menu' || normalized === '/admin/menu-v2') return false;
+  return /^\/[^/]+\/menu(?:-v2)?$/.test(normalized);
 };

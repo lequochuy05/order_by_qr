@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@700;800&family=Dancing+Script:wght@700&family=Lobster&family=Montserrat:wght@400;500;600;700&display=swap');
+
+.qros-menu-v2 {
+  --qros-green: #17482a;
+  --qros-cream: #fbf5e6;
+  --qros-white: #ffffff;
+  --qros-orange: #c4471a;
+  --qros-lime: #c3d62f;
+  --qros-ink: #1c2a1b;
+  --qros-muted: #55624f;
+  --qros-soldout-bg: #fdecea;
+  --qros-pattern: #e4e3c4;
+  --qros-chip-border: #e8dfc8;
+
+  font-family: 'Montserrat', sans-serif;
+  color: var(--qros-ink);
+  background-color: var(--qros-cream);
+}
+
+.dark .qros-menu-v2 {
+  --qros-cream: #0d2416;
+  --qros-white: #143521;
+  --qros-ink: #fbf5e6;
+  --qros-muted: #b9c7b0;
+  --qros-soldout-bg: #3b1c1a;
+  --qros-pattern: rgba(228, 227, 196, 0.14);
+  --qros-chip-border: #255136;
+  background-color: #0d2416;
+  color: #fbf5e6;
+}
+
+.dark .qros-menu-v2 .qros-v2-surface-canvas {
+  background-color: #0d2416;
+}
+
+.dark .qros-menu-v2 .qros-v2-rec-band {
+  background-color: #112d1c;
+}
+
+.dark .qros-menu-v2 .qros-v2-card {
+  background-color: #163a24;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.dark .qros-menu-v2 .qros-v2-card-title {
+  color: #fbf5e6;
+}
+
+.dark .qros-menu-v2 .qros-v2-card-price {
+  color: #c3d62f;
+}
+
+.dark .qros-menu-v2 .qros-v2-rec-body {
+  background-color: #163a24;
+}
+
+.dark .qros-menu-v2 .qros-v2-section-title {
+  color: #fbf5e6;
+}
+
+.dark .qros-menu-v2 .qros-v2-chip-inactive {
+  border-color: #28563a;
+  background-color: #163a24;
+  color: #fbf5e6;
+}
+
+.dark .qros-menu-v2 .qros-v2-info-card {
+  background-color: #143521;
+}
+
+.dark .qros-menu-v2 .qros-v2-info-temp {
+  color: #fbf5e6;
+}
+
+.dark .qros-menu-v2 .qros-v2-info-cond {
+  color: #b9c7b0;
+}
+
+.dark .qros-menu-v2 .qros-v2-status-pill {
+  background-color: #0d2416;
+  color: #fbf5e6;
+}
+
+.dark .qros-menu-v2 .qros-v2-stepper {
+  border-color: #28563a;
+  background-color: #0d2416;
+}
+
+.qros-v2-condensed {
+  font-family: 'Anton', 'Barlow Condensed', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.qros-v2-lobster {
+  font-family: 'Lobster', cursive;
+  font-weight: 400;
+}
+
+.qros-v2-script {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+}
+
+.qros-v2-body {
+  font-family: 'Montserrat', sans-serif;
+}
+
+.qros-v2-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.qros-v2-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scope AI assistant launcher colors to the V2 customer menu without touching AiChatAssistant */
+.qros-menu-v2 .ai-chat-launcher {
+  background:
+    radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.14) 19%,
+      transparent 28%
+    ),
+    linear-gradient(145deg, #c4471a 0%, #e55d29 55%, #17482a 100%);
+  box-shadow:
+    0 12px 28px rgba(196, 71, 26, 0.34),
+    0 4px 12px rgba(23, 72, 42, 0.22);
+}
+
+.qros-menu-v2 .ai-chat-launcher-halo {
+  background: conic-gradient(
+    from 180deg,
+    rgba(196, 71, 26, 0),
+    rgba(196, 71, 26, 0.42),
+    rgba(195, 214, 47, 0.4),
+    rgba(196, 71, 26, 0)
+  );
+}
+
+.qros-menu-v2 .ai-chat-launcher-status {
+  border-color: #fbf5e6;
+  background-color: #c3d62f;
+}
+
+@keyframes qros-v2-pop-check {
+  from {
+    opacity: 0.6;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.qros-v2-pop-check {
+  animation: qros-v2-pop-check 250ms ease-out both;
+}
+
+@media (max-height: 760px) {
+  .qros-v2-success-photo {
+    width: 212px;
+    height: 212px;
+    border-width: 9px;
+    padding: 12px;
+  }
+
+  .qros-v2-success-check {
+    width: 92px;
+    height: 92px;
+    margin-top: 24px;
+  }
+
+  .qros-v2-success-title {
+    font-size: 44px;
+  }
+}
