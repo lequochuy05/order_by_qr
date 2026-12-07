@@ -28,8 +28,9 @@ public class PublicTableSessionController {
     }
 
     @GetMapping("/tables/{tableCode}/session-state")
-    public ApiResponse<TableSessionStateResponse> getSessionState(@PathVariable @NonNull String tableCode) {
-        return ApiResponse.success(tableSessionService.getPublicState(tableCode));
+    public ApiResponse<TableSessionStateResponse> getSessionState(
+            @PathVariable @NonNull String tableCode, @RequestParam(value = "sig", required = false) String sig) {
+        return ApiResponse.success(tableSessionService.getPublicState(tableCode, sig));
     }
 
     @PostMapping("/tables/{tableCode}/start-session")

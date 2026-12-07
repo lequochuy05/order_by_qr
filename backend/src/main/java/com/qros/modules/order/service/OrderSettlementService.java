@@ -70,12 +70,14 @@ public class OrderSettlementService {
         if (promotionDiscount.compareTo(BigDecimal.ZERO) == 0) {
             promotionDiscount = safe(orderPricingService.calculatePromotionDiscount(subtotal));
         }
+        BigDecimal voucherBase =
+                subtotal.subtract(promotionDiscount.min(subtotal)).max(BigDecimal.ZERO);
 
         boolean voucherChanged = false;
         BigDecimal targetDiscount;
 
         if (voucherCode != null && !voucherCode.isBlank()) {
-            VoucherPaymentResult voucherResult = voucherCheckoutService.resolveForPayment(voucherCode, subtotal);
+            VoucherPaymentResult voucherResult = voucherCheckoutService.resolveForPayment(voucherCode, voucherBase);
             targetDiscount = promotionDiscount
                     .add(safe(voucherResult.appliedDiscountAmount()))
                     .min(subtotal);
@@ -91,7 +93,7 @@ public class OrderSettlementService {
         } else if (order.getVoucherCode() != null && !order.getVoucherCode().isBlank()) {
             // Null voucherCode preserves and re-validates the voucher already attached to the order.
             VoucherPaymentResult voucherResult =
-                    voucherCheckoutService.resolveForPayment(order.getVoucherCode(), subtotal);
+                    voucherCheckoutService.resolveForPayment(order.getVoucherCode(), voucherBase);
             targetDiscount = promotionDiscount
                     .add(safe(voucherResult.appliedDiscountAmount()))
                     .min(subtotal);

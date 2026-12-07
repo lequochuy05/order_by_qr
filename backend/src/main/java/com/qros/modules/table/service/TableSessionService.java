@@ -135,11 +135,18 @@ public class TableSessionService {
 
     @Transactional(readOnly = true)
     public TableSessionStateResponse getPublicState(@NonNull String tableCode) {
+        return getPublicState(tableCode, null);
+    }
+
+    public TableSessionStateResponse getPublicState(@NonNull String tableCode, String signature) {
         DiningTable table = tableRepository
                 .findByTableCode(tableCode)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
 
         boolean tableActive = table.getStatus() != TableStatus.INACTIVE;
+        boolean qrValid =
+                tableQrSecurityService == null || tableQrSecurityService.isSignatureValid(tableCode, signature);
+        boolean canStartSession = tableActive && qrValid;
         TableSession session = membershipRepository
                 .findActiveOpenMembershipByTableId(table.getId(), TableSessionStatus.OPEN)
                 .map(TableSessionTable::getSession)
@@ -151,8 +158,8 @@ public class TableSessionService {
                 table.getTableNumber(),
                 table.getStatus().name(),
                 session != null,
-                tableActive,
-                tableActive && session != null,
+                canStartSession,
+                canStartSession && session != null,
                 session != null ? session.getId() : null,
                 session != null && session.getTable() != null
                         ? session.getTable().getId()
@@ -162,7 +169,8 @@ public class TableSessionService {
                 displayName(memberTables),
                 session != null ? session.getGuestCount() : null,
                 totalCapacity(memberTables),
-                memberTables.size() > 1);
+                memberTables.size() > 1,
+                qrValid);
     }
 
     @Transactional

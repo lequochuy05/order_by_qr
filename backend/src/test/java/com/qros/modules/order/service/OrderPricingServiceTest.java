@@ -115,16 +115,18 @@ class OrderPricingServiceTest {
         when(menuCatalogLookupService.findMenuItemsByIds(Set.of(1L))).thenReturn(List.of(coffee));
         when(promotionService.calculatePromotionDiscount(new BigDecimal("100000")))
                 .thenReturn(new BigDecimal("15000.00"));
-        when(voucherCheckoutService.previewVoucher("SAVE10", new BigDecimal("100000")))
+        when(voucherCheckoutService.previewVoucher(
+                        org.mockito.ArgumentMatchers.eq("SAVE10"),
+                        argThat(base -> base != null && base.compareTo(new BigDecimal("85000.00")) == 0)))
                 .thenReturn(new DiscountResult(
                         9L,
                         "SAVE10",
                         VoucherType.FIXED_AMOUNT,
-                        new BigDecimal("100000"),
+                        new BigDecimal("85000.00"),
                         new BigDecimal("10000.00"),
                         null,
                         new BigDecimal("10000.00"),
-                        new BigDecimal("90000.00")));
+                        new BigDecimal("75000.00")));
 
         StaffCreateOrderRequest request = new StaffCreateOrderRequest(
                 1L, null, List.of(new OrderItemRequest(1L, 2, null, List.of())), "SAVE10", OrderType.DINE_IN, null);
@@ -136,6 +138,71 @@ class OrderPricingServiceTest {
         assertThat(response.discountAmount()).isEqualByComparingTo("25000.00");
         assertThat(response.finalAmount()).isEqualByComparingTo("75000.00");
         assertThat(response.voucherValid()).isTrue();
+    }
+
+    @Test
+    void previewStaffOrderAppliesPercentageVoucherOnPostPromotionBase() {
+        MenuItem dish = menuItem(1L, "Combo", "557000", optionValue(11L, "Standard", "0"));
+        when(menuCatalogLookupService.findMenuItemsByIds(Set.of(1L))).thenReturn(List.of(dish));
+        when(promotionService.calculatePromotionDiscount(new BigDecimal("557000")))
+                .thenReturn(new BigDecimal("55700.00"));
+        when(voucherCheckoutService.previewVoucher(
+                        org.mockito.ArgumentMatchers.eq("CUCKIT"),
+                        argThat(base -> base != null && base.compareTo(new BigDecimal("501300.00")) == 0)))
+                .thenReturn(new DiscountResult(
+                        10L,
+                        "CUCKIT",
+                        VoucherType.PERCENTAGE,
+                        new BigDecimal("501300.00"),
+                        null,
+                        new BigDecimal("90"),
+                        new BigDecimal("451170.00"),
+                        new BigDecimal("50130.00")));
+
+        StaffCreateOrderRequest request = new StaffCreateOrderRequest(
+                1L, null, List.of(new OrderItemRequest(1L, 1, null, List.of())), "CUCKIT", OrderType.DINE_IN, null);
+
+        OrderPreviewResponse response = orderPricingService.previewStaffOrder(request);
+
+        assertThat(response.subtotalAmount()).isEqualByComparingTo("557000.00");
+        assertThat(response.discountPromotion()).isEqualByComparingTo("55700.00");
+        assertThat(response.discountAmount()).isEqualByComparingTo("506870.00");
+        assertThat(response.finalAmount()).isEqualByComparingTo("50130.00");
+        assertThat(response.voucherValid()).isTrue();
+    }
+
+    @Test
+    void recalculateOrderTotalsUsesSubtotalWhenNoPromotion() {
+        Order order = Order.builder().id(2L).voucherCode("SAVE10").build();
+        OrderItem item = OrderItem.builder()
+                .id(11L)
+                .order(order)
+                .unitPrice(new BigDecimal("50000"))
+                .quantity(2)
+                .status(OrderItemStatus.PENDING)
+                .build();
+        order.getOrderItems().add(item);
+
+        when(promotionService.calculatePromotionDiscount(new BigDecimal("100000")))
+                .thenReturn(BigDecimal.ZERO);
+        when(voucherCheckoutService.previewVoucher(
+                        org.mockito.ArgumentMatchers.eq("SAVE10"),
+                        argThat(base -> base != null && base.compareTo(new BigDecimal("100000.00")) == 0)))
+                .thenReturn(new DiscountResult(
+                        9L,
+                        "SAVE10",
+                        VoucherType.PERCENTAGE,
+                        new BigDecimal("100000.00"),
+                        null,
+                        new BigDecimal("10"),
+                        new BigDecimal("10000.00"),
+                        new BigDecimal("90000.00")));
+
+        orderPricingService.recalculateOrderTotals(order);
+
+        assertThat(order.getSubtotalAmount()).isEqualByComparingTo("100000.00");
+        assertThat(order.getDiscountAmount()).isEqualByComparingTo("10000.00");
+        assertThat(order.getFinalAmount()).isEqualByComparingTo("90000.00");
     }
 
     @Test

@@ -250,7 +250,10 @@ class OrderSettlementServiceTest {
         when(orderRepository.findPaymentByIdForUpdate(30L)).thenReturn(Optional.of(order));
         when(orderPricingService.calculatePromotionDiscount(new BigDecimal("100000")))
                 .thenReturn(new BigDecimal("15000.00"));
-        when(voucherCheckoutService.resolveForPayment("SAVE10", new BigDecimal("100000")))
+        when(voucherCheckoutService.resolveForPayment(
+                        org.mockito.ArgumentMatchers.eq("SAVE10"),
+                        org.mockito.ArgumentMatchers.argThat(
+                                base -> base != null && base.compareTo(new BigDecimal("85000.00")) == 0)))
                 .thenReturn(new VoucherPaymentResult(voucher, voucherDiscount));
         org.mockito.Mockito.doAnswer(invocation -> {
                     Order target = invocation.getArgument(0);
@@ -270,6 +273,62 @@ class OrderSettlementServiceTest {
         assertThat(result.getVoucherCode()).isEqualTo("SAVE10");
         assertThat(result.getDiscountAmount()).isEqualByComparingTo("25000.00");
         assertThat(result.getFinalAmount()).isEqualByComparingTo("75000.00");
+    }
+
+    @Test
+    void prepareForPaymentAppliesPercentageVoucherOnPostPromotionBase() {
+        Order order = Order.builder()
+                .id(31L)
+                .status(OrderStatus.AWAITING_PAYMENT)
+                .paymentStatus(PaymentStatus.PENDING)
+                .subtotalAmount(new BigDecimal("557000"))
+                .discountAmount(BigDecimal.ZERO)
+                .finalAmount(new BigDecimal("557000"))
+                .orderItems(new LinkedHashSet<>())
+                .build();
+
+        Voucher voucher = Voucher.builder()
+                .id(6L)
+                .code("CUCKIT")
+                .type(VoucherType.PERCENTAGE)
+                .discountPercent(new BigDecimal("90"))
+                .build();
+        DiscountResult voucherDiscount = new DiscountResult(
+                6L,
+                "CUCKIT",
+                VoucherType.PERCENTAGE,
+                new BigDecimal("501300.00"),
+                null,
+                new BigDecimal("90"),
+                new BigDecimal("451170.00"),
+                new BigDecimal("50130.00"));
+
+        when(orderRepository.findPaymentByIdForUpdate(31L)).thenReturn(Optional.of(order));
+        when(orderPricingService.calculatePromotionDiscount(new BigDecimal("557000")))
+                .thenReturn(new BigDecimal("55700.00"));
+        when(voucherCheckoutService.resolveForPayment(
+                        org.mockito.ArgumentMatchers.eq("CUCKIT"),
+                        org.mockito.ArgumentMatchers.argThat(
+                                base -> base != null && base.compareTo(new BigDecimal("501300.00")) == 0)))
+                .thenReturn(new VoucherPaymentResult(voucher, voucherDiscount));
+        org.mockito.Mockito.doAnswer(invocation -> {
+                    Order target = invocation.getArgument(0);
+                    BigDecimal subtotal = invocation.getArgument(1);
+                    BigDecimal discount = invocation.getArgument(2);
+                    target.setSubtotalAmount(subtotal);
+                    target.setDiscountAmount(discount);
+                    target.setFinalAmount(subtotal.subtract(discount));
+                    return null;
+                })
+                .when(orderPricingService)
+                .setOrderMoney(any(Order.class), any(BigDecimal.class), any(BigDecimal.class));
+        when(orderRepository.save(order)).thenReturn(order);
+
+        Order result = settlementService.prepareForPayment(31L, "CUCKIT", false);
+
+        assertThat(result.getVoucherCode()).isEqualTo("CUCKIT");
+        assertThat(result.getDiscountAmount()).isEqualByComparingTo("506870.00");
+        assertThat(result.getFinalAmount()).isEqualByComparingTo("50130.00");
     }
 
     @Test

@@ -167,6 +167,12 @@ public class OrderPricingService {
         return liveDiscount.max(snapshotDiscount).min(safeSubtotal);
     }
 
+    public BigDecimal calculateVoucherBaseAmount(BigDecimal subtotal, BigDecimal promotionDiscount) {
+        BigDecimal safeSubtotal = safe(subtotal);
+        BigDecimal safePromotionDiscount = safe(promotionDiscount).min(safeSubtotal);
+        return safeSubtotal.subtract(safePromotionDiscount).max(BigDecimal.ZERO);
+    }
+
     public void recalculateOrderTotals(Order order) {
         order.getOrderItems().forEach(this::recalculateLineTotal);
 
@@ -175,7 +181,8 @@ public class OrderPricingService {
         BigDecimal voucherDiscount = BigDecimal.ZERO;
 
         if (order.getVoucherCode() != null && !order.getVoucherCode().isBlank()) {
-            DiscountResult preview = voucherCheckoutService.previewVoucher(order.getVoucherCode(), subtotal);
+            BigDecimal voucherBase = calculateVoucherBaseAmount(subtotal, promotionDiscount);
+            DiscountResult preview = voucherCheckoutService.previewVoucher(order.getVoucherCode(), voucherBase);
             voucherDiscount = safe(preview.appliedDiscountAmount());
         }
 
@@ -190,7 +197,8 @@ public class OrderPricingService {
 
         BigDecimal subtotal = calculateSubtotal(order);
         BigDecimal promotionDiscount = resolveOrderPromotionDiscount(order, subtotal);
-        VoucherPaymentResult voucherResult = voucherCheckoutService.resolveForPayment(voucherCode.trim(), subtotal);
+        BigDecimal voucherBase = calculateVoucherBaseAmount(subtotal, promotionDiscount);
+        VoucherPaymentResult voucherResult = voucherCheckoutService.resolveForPayment(voucherCode.trim(), voucherBase);
         BigDecimal totalDiscount = promotionDiscount
                 .add(safe(voucherResult.appliedDiscountAmount()))
                 .min(subtotal);
@@ -261,7 +269,8 @@ public class OrderPricingService {
         BigDecimal subtotal = subtotalItems.add(subtotalCombos);
 
         BigDecimal discountPromotion = calculatePromotionDiscount(subtotal);
-        DiscountResult discountResult = voucherCheckoutService.previewVoucher(voucherCode, subtotal);
+        BigDecimal voucherBase = calculateVoucherBaseAmount(subtotal, discountPromotion);
+        DiscountResult discountResult = voucherCheckoutService.previewVoucher(voucherCode, voucherBase);
         BigDecimal voucherDiscount = safe(discountResult.appliedDiscountAmount());
         BigDecimal totalDiscount = discountPromotion.add(voucherDiscount).min(subtotal);
         PriceBreakdown breakdown = calculatePriceBreakdown(subtotal, totalDiscount);

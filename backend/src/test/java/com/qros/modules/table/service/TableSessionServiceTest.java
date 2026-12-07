@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.qros.modules.table.config.TableSessionProperties;
 import com.qros.modules.table.dto.request.TableSessionHeartbeatRequest;
 import com.qros.modules.table.dto.response.TableSessionStartResponse;
+import com.qros.modules.table.dto.response.TableSessionStateResponse;
 import com.qros.modules.table.model.DiningTable;
 import com.qros.modules.table.model.TableSession;
 import com.qros.modules.table.model.TableSessionTable;
@@ -25,6 +26,7 @@ import com.qros.modules.table.repository.TableServiceRequestRepository;
 import com.qros.modules.table.repository.TableSessionRepository;
 import com.qros.modules.table.repository.TableSessionTableRepository;
 import com.qros.modules.table.repository.TableSessionTokenRepository;
+import com.qros.shared.config.AppProperties;
 import com.qros.shared.event.DomainEvents.ServiceRequestChangeEvent;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
@@ -501,5 +503,117 @@ class TableSessionServiceTest {
                         eq("Table session closed"),
                         any());
         verify(eventPublisher).publishEvent(new ServiceRequestChangeEvent("AUTO_CLOSED", null, 5L));
+    }
+
+    @Test
+    void getPublicStateMarksQrValidWhenSignatureMatches() {
+        AppProperties properties = new AppProperties();
+        properties.getSecurity().setQrSecret("test-qr-signing-secret-0123456789");
+        TableQrSecurityService qrSecurityService = new TableQrSecurityService(properties);
+        TableSessionService service = new TableSessionService(
+                tableRepository,
+                sessionRepository,
+                membershipRepository,
+                tokenRepository,
+                cacheManager,
+                eventPublisher,
+                activeOrderChecker,
+                new TableSessionProperties(),
+                sideEffects,
+                qrSecurityService,
+                null);
+
+        DiningTable table = DiningTable.builder()
+                .id(10L)
+                .tableCode("TB-B02")
+                .tableNumber("B02")
+                .status(TableStatus.AVAILABLE)
+                .build();
+        when(tableRepository.findByTableCode("TB-B02")).thenReturn(Optional.of(table));
+        when(membershipRepository.findActiveOpenMembershipByTableId(10L, TableSessionStatus.OPEN))
+                .thenReturn(Optional.empty());
+
+        String validSig = qrSecurityService.generateSignature("TB-B02");
+        TableSessionStateResponse state = service.getPublicState("TB-B02", validSig);
+
+        assertThat(state.qrValid()).isTrue();
+        assertThat(state.canStartSession()).isTrue();
+        assertThat(state.canOrder()).isFalse();
+    }
+
+    @Test
+    void getPublicStateMarksQrInvalidAndBlocksStartWhenSignatureTampered() {
+        AppProperties properties = new AppProperties();
+        properties.getSecurity().setQrSecret("test-qr-signing-secret-0123456789");
+        TableQrSecurityService qrSecurityService = new TableQrSecurityService(properties);
+        TableSessionService service = new TableSessionService(
+                tableRepository,
+                sessionRepository,
+                membershipRepository,
+                tokenRepository,
+                cacheManager,
+                eventPublisher,
+                activeOrderChecker,
+                new TableSessionProperties(),
+                sideEffects,
+                qrSecurityService,
+                null);
+
+        DiningTable table = DiningTable.builder()
+                .id(11L)
+                .tableCode("TB-B02")
+                .tableNumber("B02")
+                .status(TableStatus.OCCUPIED)
+                .build();
+        TableSession session = TableSession.builder()
+                .id(200L)
+                .table(table)
+                .status(TableSessionStatus.OPEN)
+                .build();
+        when(tableRepository.findByTableCode("TB-B02")).thenReturn(Optional.of(table));
+        when(membershipRepository.findActiveOpenMembershipByTableId(11L, TableSessionStatus.OPEN))
+                .thenReturn(Optional.of(membership(session, table)));
+
+        TableSessionStateResponse state = service.getPublicState("TB-B02", "0".repeat(64));
+
+        assertThat(state.qrValid()).isFalse();
+        assertThat(state.canStartSession()).isFalse();
+        assertThat(state.canOrder()).isFalse();
+    }
+
+    @Test
+    void getPublicStateBlocksOrderingWhenTableInactive() {
+        AppProperties properties = new AppProperties();
+        properties.getSecurity().setQrSecret("test-qr-signing-secret-0123456789");
+        TableQrSecurityService qrSecurityService = new TableQrSecurityService(properties);
+        TableSessionService service = new TableSessionService(
+                tableRepository,
+                sessionRepository,
+                membershipRepository,
+                tokenRepository,
+                cacheManager,
+                eventPublisher,
+                activeOrderChecker,
+                new TableSessionProperties(),
+                sideEffects,
+                qrSecurityService,
+                null);
+
+        DiningTable table = DiningTable.builder()
+                .id(12L)
+                .tableCode("TB-B03")
+                .tableNumber("B03")
+                .status(TableStatus.INACTIVE)
+                .build();
+        when(tableRepository.findByTableCode("TB-B03")).thenReturn(Optional.of(table));
+        when(membershipRepository.findActiveOpenMembershipByTableId(12L, TableSessionStatus.OPEN))
+                .thenReturn(Optional.empty());
+
+        String validSig = qrSecurityService.generateSignature("TB-B03");
+        TableSessionStateResponse state = service.getPublicState("TB-B03", validSig);
+
+        assertThat(state.qrValid()).isTrue();
+        assertThat(state.canStartSession()).isFalse();
+        assertThat(state.canOrder()).isFalse();
     }
 }
