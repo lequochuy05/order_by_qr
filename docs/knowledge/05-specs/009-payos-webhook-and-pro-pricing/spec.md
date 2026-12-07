@@ -2,7 +2,7 @@
 
 - **Type:** `Security & Revenue Hardening`
 - **Branch / Track:** `Nhánh A (Full SDD)` *(Đụng trực tiếp cổng thanh toán PayOS, webhook đối soát & cấu hình giá gói thương mại Pro)*
-- **Status:** `Implemented (Pending Sync-Back Review)` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F3.2`, `F6.8`)
   - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-05`, `SCR-11`, `SCR-13`, `SCR-28`)

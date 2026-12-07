@@ -2,7 +2,7 @@
 
 - **Type:** `Security & Auth Hardening`
 - **Branch / Track:** `Nhánh A (Full SDD)` *(Đụng trực tiếp Rate-Limit IP resolver, secret/cookie startup guards, xác thực phiên self-checkout, Refresh Token reuse detection, Lockout fallback, 2FA cooldown & RBAC đơn hàng)*
-- **Status:** `Implemented (Pending Sync-Back Review)` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F1.1`, `F3.2`, `F3.5`, `F6.4`, `F6.5`)
   - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-02`, `SCR-05`, `SCR-14`)

@@ -61,7 +61,7 @@
 - **Acceptance Criteria:**
   1. **Given** tôi đang xem `SCR-05`, **When** tôi chọn một món có nhóm tùy chọn, **Then** hộp thoại tùy chọn mở lên, cập nhật lại giá tạm tính theo topping đã chọn và lưu được ghi chú khẩu vị.
   2. **Given** một món đã hết hàng hoặc tạm ngưng bán, **When** thực đơn hiển thị, **Then** thẻ món gắn nhãn *Hết hàng* và vô hiệu hóa nút thêm vào giỏ.
-  3. **Given** danh mục hoặc từ khóa tìm kiếm không có món phù hợp, **When** kết quả trả về rỗng, **Then** hiển thị trạng thái rỗng (`Empty State`) thân thiện với nút xóa bộ lọc.
+  3. **Given** danh mục đã chọn không có món phù hợp, **When** kết quả trả về rỗng, **Then** hiển thị trạng thái rỗng (`Empty State`) thân thiện với nút xóa bộ lọc.
   4. **Given** giỏ hàng trên `SCR-05` có Combo hoặc món lẻ, **When** tôi bấm nút `+/-` trên dòng Combo hoặc một món trong giỏ vừa chuyển sang hết hàng trên thực đơn trực tiếp (hoặc khung giờ khuyến mãi Giờ vàng vừa kết thúc), **Then** số lượng Combo tăng/giảm trực tiếp trong giỏ, món vừa hết hàng lập tức hiện nhãn *"Tạm hết món"* và vô hiệu hóa nút gửi đơn cho tới khi loại bỏ, đồng thời hiển thị khuyến mãi Giờ vàng tự động ẩn khi hết khung giờ (`BR-05`).
 
 ### `US-006`: Hỏi Trợ lý AI gợi ý món ăn tại bàn
@@ -205,7 +205,7 @@
 - **Traceability:** PO `F3.4` · Design `SCR-11`, `SCR-13`, `SCR-05` · Rules `BR-16`, `BR-17`
 - **Story:** Là một **Thu ngân / Thực khách**, tôi muốn áp dụng mã giảm giá hợp lệ cùng khuyến mãi tự động ngay trên màn hình thanh toán, để biết chính xác số tiền cần trả sau ưu đãi.
 - **Acceptance Criteria:**
-  1. **Given** đơn đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng, **When** tôi nhập mã và áp dụng (trên cả tab Tiền mặt lẫn VietQR), **Then** hệ thống hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) và tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`tabular/mono`).
+  1. **Given** phần giá trị còn lại sau khuyến mãi tự động (`Tạm tính − Khuyến mãi tự động`, hoặc `Tạm tính` nếu không có khuyến mãi) đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng, **When** tôi nhập mã và áp dụng (trên cả tab Tiền mặt lẫn VietQR), **Then** hệ thống tính mức giảm voucher trên số tiền sau khuyến mãi đó và hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) cùng tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`tabular/mono`) (`BR-16`, `BR-17`).
   2. **Given** mã voucher sai, hết hạn, chưa đến thời gian áp dụng hoặc đã hết lượt dùng (kể cả khi lượt cuối đang được giữ chỗ bởi một giao dịch trực tuyến khác), **When** tôi bấm áp dụng hoặc khởi tạo thanh toán, **Then** hệ thống từ chối kèm thông báo lý do cụ thể và giữ nguyên tổng tiền cũ (`BR-17`).
   3. **Given** tổng phải thu sau giảm giá bằng **0đ** (nhưng đơn có ít nhất 1 món tính tiền), **When** tôi xác nhận thanh toán, **Then** hệ thống chốt thanh toán trực tiếp mà không yêu cầu sinh mã QR chuyển khoản ngoài (`BR-16`).
   4. **Given** đơn hàng được đặt trong khung Giờ vàng (áp dụng khuyến mãi tự động) nhưng khách thanh toán sau khi khung giờ khuyến mãi đã kết thúc, **When** tôi mở thanh toán hoặc chốt hóa đơn, **Then** tỷ lệ khuyến mãi Giờ vàng đã chốt (snapshot) trên đơn vẫn được giữ nguyên không bị mất ưu đãi (`BR-17`).
