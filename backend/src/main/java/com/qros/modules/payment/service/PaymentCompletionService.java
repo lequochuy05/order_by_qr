@@ -231,13 +231,23 @@ public class PaymentCompletionService {
             return VoucherClaimResult.allowed(voucherPaymentResult);
         }
 
-        VoucherPaymentResult resolvedVoucherResult = voucherPaymentResult != null
-                ? voucherPaymentResult
-                : voucherCheckoutService.snapshotForSettledOrder(
-                        order.getVoucherCode(),
-                        order.getSubtotalAmount(),
-                        order.getDiscountAmount(),
-                        currentFinalAmount(order));
+        VoucherPaymentResult resolvedVoucherResult = voucherPaymentResult;
+        if (resolvedVoucherResult == null) {
+            BigDecimal subtotal = order.getSubtotalAmount() != null ? order.getSubtotalAmount() : BigDecimal.ZERO;
+            BigDecimal promoPercent =
+                    order.getAppliedPromotionPercent() != null ? order.getAppliedPromotionPercent() : BigDecimal.ZERO;
+            BigDecimal promoDiscount = promoPercent.compareTo(BigDecimal.ZERO) > 0
+                    ? subtotal.multiply(promoPercent)
+                            .divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP)
+                            .min(subtotal)
+                    : BigDecimal.ZERO;
+            BigDecimal voucherBase = subtotal.subtract(promoDiscount).max(BigDecimal.ZERO);
+            BigDecimal remainingOrderDiscount = order.getDiscountAmount() != null
+                    ? order.getDiscountAmount().subtract(promoDiscount).max(BigDecimal.ZERO)
+                    : null;
+            resolvedVoucherResult = voucherCheckoutService.snapshotForSettledOrder(
+                    order.getVoucherCode(), voucherBase, remainingOrderDiscount, currentFinalAmount(order));
+        }
         if (resolvedVoucherResult == null
                 || resolvedVoucherResult.appliedDiscountAmount().compareTo(BigDecimal.ZERO) <= 0) {
             return VoucherClaimResult.allowed(resolvedVoucherResult);

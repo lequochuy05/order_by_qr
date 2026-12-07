@@ -50,6 +50,17 @@ export const queryKeys = {
     board: ['tables', 'board'],
   },
 
+  tableSession: {
+    all: ['tableSession'],
+    byTable: (tableCode) => ['tableSession', tableCode],
+    detail: (tableCode, sessionToken, sig) => [
+      'tableSession',
+      tableCode,
+      sessionToken || 'anonymous',
+      sig || '',
+    ],
+  },
+
   serviceRequests: {
     all: ['service-requests'],
     queue: (filters = {}) => ['service-requests', 'queue', filters],

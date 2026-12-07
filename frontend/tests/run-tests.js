@@ -1,6 +1,7 @@
 import './unit/aiAssistant.test.js';
 import './unit/aiOperations.test.js';
 import './unit/cacheUtils.test.js';
+import './unit/customerMenuHelpers.test.js';
 import './unit/designSystem.test.js';
 import './unit/errorMessages.test.js';
 import './unit/executiveInsights.test.js';

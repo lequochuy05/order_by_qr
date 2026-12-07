@@ -1,12 +1,23 @@
 import { useRef } from 'react';
-import { Plus, Minus, Flame } from 'lucide-react';
-import { formatCurrency, formatStatus } from '@shared/lib';
+import { Minus, Plus } from 'lucide-react';
+import { formatCurrency } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
 
-const ComboCard = ({ combo, onAddToCart, quantity = 0, onFly }) => {
+const ComboCard = ({
+  combo,
+  onAddToCart,
+  quantity = 0,
+  onFly,
+  isSingle = false,
+  orderingDisabled = false,
+}) => {
+  const { t } = useTranslation('customerMenu');
   const cardRef = useRef(null);
   const available = combo.available !== false;
+  const blocked = !available || orderingDisabled;
 
   const handlePlus = () => {
+    if (blocked) return;
     if (onFly) {
       const rect = cardRef.current?.getBoundingClientRect();
       if (rect) onFly(rect, combo.img);
@@ -15,61 +26,79 @@ const ComboCard = ({ combo, onAddToCart, quantity = 0, onFly }) => {
   };
 
   return (
-    <div
+    <article
       ref={cardRef}
-      className={`p-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white rounded-3xl shadow-xl shadow-indigo-600/25 relative overflow-hidden transition-all duration-300 active:scale-[0.98] h-full flex flex-col justify-between ${available ? '' : 'opacity-70'}`}
+      className={`flex h-full min-h-[250px] flex-col justify-between rounded-[22px] bg-[#17482A] p-[20px] text-white ${
+        isSingle ? 'w-full' : 'w-[min(354px,calc(100vw-36px))] shrink-0'
+      }`}
     >
-      {/* Decorative flame */}
-      <div className="absolute -right-4 -top-8 opacity-10 rotate-12 scale-150 pointer-events-none">
-        <Flame size={120} />
-      </div>
-      <div className="absolute -left-12 -bottom-10 opacity-10 -rotate-12 scale-125 pointer-events-none">
-        <Flame size={100} />
-      </div>
-
-      <div className="relative z-10">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="bg-white/20 backdrop-blur-md text-white text-[10px] px-2.5 py-0.5 rounded-full uppercase font-bold tracking-widest border border-white/20">
-            COMBO
-          </span>
-          {!available && (
-            <span className="bg-white text-rose-600 text-xs px-2.5 py-0.5 rounded-full uppercase font-bold shadow-sm">
-              {formatStatus('available', false).label}
+      <div>
+        <div className="mb-[12px] flex items-center gap-2">
+          {!available ? (
+            <span className="inline-flex items-center rounded-full bg-[#FDECEA] px-[12px] py-[4px] text-[12px] font-bold uppercase tracking-[0.02em] text-[#C4471A]">
+              {t('soldOut')}
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-full bg-[#C3D62F] px-[12px] py-[4px] text-[12px] font-bold uppercase tracking-[0.02em] text-[#17482A]">
+              COMBO
             </span>
           )}
         </div>
-        <h3 className="font-black text-lg leading-tight drop-shadow-sm mb-1">{combo.name}</h3>
-        <p className="text-xs text-white/80 font-medium line-clamp-2 leading-relaxed">
-          {combo.description?.trim() || 'Combo ưu đãi'}
+
+        <h3 className="qros-menu-condensed text-[22px] leading-[1.18] text-white">
+          {combo.name}
+        </h3>
+        <p className="mt-[8px] line-clamp-3 text-[14px] font-normal leading-[17px] text-white/90">
+          {combo.description?.trim() || t('comboDefaultDesc')}
         </p>
       </div>
 
-      <div className="relative z-10 mt-6 flex items-end justify-between">
-        <div>
-          <span className="font-black font-mono text-xl sm:text-2xl drop-shadow-md">
-            {formatCurrency(combo.price)}
-          </span>
-        </div>
+      <div className="mt-[18px] flex items-end justify-between gap-3">
+        <span className="whitespace-nowrap text-[26px] font-bold leading-none text-white">
+          {formatCurrency(combo.price)}
+        </span>
 
-        <div className="flex items-center gap-2.5 bg-white/20 backdrop-blur-md rounded-full px-2 py-1 shadow-lg border border-white/30">
+        {blocked ? (
           <button
-            onClick={() => onAddToCart(combo, quantity - 1)}
-            disabled={quantity === 0}
-            className="w-7 h-7 rounded-full flex items-center justify-center text-white disabled:opacity-30 hover:bg-white/20 transition-all font-bold active:scale-95"
+            type="button"
+            disabled
+            aria-label={!available ? t('soldOut') : t('orderingDisabled')}
+            className="inline-flex h-[48px] min-w-[84px] shrink-0 cursor-not-allowed items-center justify-center rounded-full bg-[#FBF5E6] px-4 text-[14px] font-semibold text-[#55624F] opacity-75"
           >
-            <Minus size={13} />
+            {!available ? t('soldOut') : t('orderingDisabled')}
           </button>
-          <span className="text-xs font-mono font-bold w-4 text-center">{quantity}</span>
+        ) : quantity > 0 ? (
+          <div className="inline-flex h-[48px] shrink-0 items-center gap-1 rounded-full bg-[#FBF5E6] px-1.5 text-[#17482A]">
+            <button
+              type="button"
+              onClick={() => onAddToCart(combo, quantity - 1)}
+              aria-label={`Giảm ${combo.name}`}
+              className="flex h-[44px] w-[36px] cursor-pointer items-center justify-center rounded-full text-[#17482A] transition-colors active:scale-95"
+            >
+              <Minus size={16} strokeWidth={2.5} />
+            </button>
+            <span className="min-w-[20px] text-center text-[14px] font-bold">{quantity}</span>
+            <button
+              type="button"
+              onClick={handlePlus}
+              aria-label={`Tăng ${combo.name}`}
+              className="flex h-[44px] w-[36px] cursor-pointer items-center justify-center rounded-full bg-[#C4471A] text-white transition-transform active:scale-95"
+            >
+              <Plus size={16} strokeWidth={2.5} />
+            </button>
+          </div>
+        ) : (
           <button
+            type="button"
             onClick={handlePlus}
-            disabled={!available}
-            className="w-7 h-7 rounded-full flex items-center justify-center bg-white text-indigo-600 hover:scale-105 transition-all shadow-sm font-bold active:scale-95 disabled:bg-slate-200 disabled:text-slate-400"
+            aria-label={`Thêm ${combo.name}`}
+            className="inline-flex h-[48px] min-w-[84px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#C4471A] px-5 text-[14px] font-bold text-white transition-transform active:scale-95"
           >
-            <Plus size={13} />
+            {t('add')}
           </button>
-        </div>
+        )}
       </div>
-    </div>
+    </article>
   );
 };
 

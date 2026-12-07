@@ -1,33 +1,47 @@
-const CategoryFilter = ({ categories, selectedCategory, onSelectCategory }) => {
+import { useTranslation } from '@shared/lib/i18n';
+
+const CategoryFilter = ({ categories, selectedCategory, onSelectCategory, hasTopBanner = true }) => {
+  const { t } = useTranslation('customerMenu');
+  const chipBase =
+    'qros-menu-lobster inline-flex h-[44px] min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full px-[20px] pb-[2px] text-[18px] leading-none whitespace-nowrap transition-all active:scale-95';
+
   return (
-    <div className="mb-4 border-b border-slate-200/80 bg-slate-50/90 py-3 backdrop-blur-md transition-colors duration-500 dark:border-slate-800/80 dark:bg-slate-950/90">
-      <div className="flex gap-2 overflow-x-auto pb-1 px-1 scrollbar-hide">
+    <nav
+      aria-label={t('categoriesNavLabel')}
+      className={`relative z-[2] ${hasTopBanner ? 'mt-[17px]' : 'mt-[14px]'}`}
+    >
+      <div className="qros-menu-no-scrollbar flex items-center gap-[8px] overflow-x-auto pl-[18px] pr-[18px]">
         <button
+          type="button"
           onClick={() => onSelectCategory('all')}
-          className={`px-4 py-2 rounded-full whitespace-nowrap text-xs font-bold transition-all duration-300 active:scale-95 ${
+          className={`${chipBase} ${
             selectedCategory === 'all'
-              ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25'
-              : 'border border-slate-200/80 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-indigo-800'
+              ? 'border border-[#C4471A] bg-[#C4471A] text-white'
+              : 'qros-menu-chip-inactive border border-[#E8DFC8] bg-white text-[#17482A]'
           }`}
         >
-          Tất cả
+          {t('allCategories')}
         </button>
 
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            onClick={() => onSelectCategory(category.id)}
-            className={`px-4 py-2 rounded-full whitespace-nowrap text-xs font-bold transition-all duration-300 active:scale-95 ${
-              selectedCategory === category.id
-                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25'
-                : 'border border-slate-200/80 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-indigo-800'
-            }`}
-          >
-            {category.name}
-          </button>
-        ))}
+        {categories.map((category) => {
+          const isActive = selectedCategory === category.id;
+          return (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => onSelectCategory(category.id)}
+              className={`${chipBase} ${
+                isActive
+                  ? 'border border-[#C4471A] bg-[#C4471A] text-white'
+                  : 'qros-menu-chip-inactive border border-[#E8DFC8] bg-white text-[#17482A]'
+              }`}
+            >
+              {category.name}
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </nav>
   );
 };
 

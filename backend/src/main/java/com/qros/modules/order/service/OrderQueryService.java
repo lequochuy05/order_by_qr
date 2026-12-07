@@ -247,7 +247,10 @@ public class OrderQueryService {
         BigDecimal voucherDiscount = BigDecimal.ZERO;
 
         if (voucherCode != null && !voucherCode.isBlank()) {
-            DiscountResult preview = voucherCheckoutService.previewVoucher(voucherCode, subtotalAmount);
+            BigDecimal voucherBase = subtotalAmount
+                    .subtract(discountPromotion.min(subtotalAmount))
+                    .max(BigDecimal.ZERO);
+            DiscountResult preview = voucherCheckoutService.previewVoucher(voucherCode, voucherBase);
             voucherValid = preview.voucherId() != null;
             voucherMessage = voucherValid ? "Voucher applied successfully" : "Voucher is invalid or expired";
             voucherDiscount = safe(preview.appliedDiscountAmount());

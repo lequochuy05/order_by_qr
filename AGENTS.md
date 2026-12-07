@@ -42,9 +42,9 @@ Tất cả các luật dưới đây được kiểm tra tự động bởi **Ar
 
 ---
 
-## 3. Workflow 6 Skill (`.agents/skills/`) & Knowledge Governance
+## 3. Workflow 7 Skill (`.agents/skills/`) & Knowledge Governance
 
-Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục tại `docs/knowledge/KNOWLEDGE_HUB.md`) theo chuỗi chiều thuận của **6 skill** trong `.agents/skills/`:
+Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục tại `docs/knowledge/KNOWLEDGE_HUB.md`) theo chuỗi chiều thuận của **7 skill** trong `.agents/skills/`:
 
 1. `po-product-discovery` → `docs/knowledge/01-po/`
 2. `design-system-prototype` → `docs/knowledge/02-design/`
@@ -52,11 +52,20 @@ Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục 
 4. `ba-user-story` → `docs/knowledge/03-ba/USER_STORIES.md`
 5. `se-system-design` → `docs/knowledge/04-tech/SYSTEM_DESIGN.md`
 6. `sdd-coding-sync` → `docs/knowledge/05-specs/` (tuân thủ `docs/knowledge/05-specs/CONSTITUTION.md`)
+7. `qa-test-design` → `docs/knowledge/06-qa/<NNN-feature>/` (`test-plan.md`, `qa-tasks.md`, `test-data.md`, `test-cases.md`, `test-report.md`; cùng mã `NNN` với `05-specs/`; `000-baseline/` là gói kiểm thử nền cho toàn bộ 36 US)
+
+> QA đọc **chiều thuận**: test case sinh từ `US-*`/`BR-*`/`SCR-*` ở `03-ba/` + `02-design/`, **không** sinh từ code. `qa-test-design` Pha 1–4 (plan, task, data, test case) có thể chạy khi `03-ba/` đã chốt; Pha 5–6 (chạy test, báo cáo) chỉ chạy **sau khi bên coding báo xong**.
 
 ### Quy định thực thi bắt buộc
+- **Khi làm việc với QA (`qa-test-design`)** — chỉ kích hoạt khi người dùng yêu cầu rõ (lập kế hoạch test, viết test case, chuẩn bị dữ liệu, chạy QA, báo cáo kết quả):
+  - **Input Gate:** đọc `KNOWLEDGE_HUB.md`, `.agents/rules/knowledge-governance.md`, `01-po/` (`personas.md`, `journey-features.md`), `02-design/PROTOTYPE_SCREEN_MAP.md`, `03-ba/` (`PRD_BY_USER_STAGE.md`, `USER_STORIES.md`), `04-tech/SYSTEM_DESIGN.md` (+ `05-specs/<NNN>/` nếu theo tính năng). Thiếu `US-*`/`BR-*` → **DỪNG**, liệt kê và yêu cầu chạy `ba-prd`/`ba-user-story`; **không tự bịa Acceptance Criteria**.
+  - **6 pha, 4 cổng người duyệt:** Plan (🛑 Gate 1) → Task → Data (🛑 Gate 2) → Test Case (🛑 Gate 3) → Execute → Report (🛑 Gate 4). **Dừng tại mỗi cổng, chờ người duyệt**; chỉ TC `Approved` mới được chạy.
+  - **Chống bịa:** Expected Result phải trích từ `US-*`/`BR-*` kèm nguồn; không có nguồn → đưa vào `Open Questions`, không viết thành test case; giá trị chỉ nói "ngưỡng" → `[Chưa xác định – cần BA/PO xác nhận]`; **không** ghi `PASS` khi chưa chạy hoặc thiếu bằng chứng (mặc định `NOT RUN`).
+  - **Không sửa nguồn & không sửa code:** lệch tài liệu ↔ code → ghi `Discrepancy` + **Sync-Back Proposal**; lỗi sản phẩm → `BUG-xxx` giao lại `sdd-coding-sync`; **không** sửa test cho "pass" (đổi test case phải quay lại Gate 3).
+  - **Test data an toàn:** không ghi mật khẩu/khóa API/số điện thoại/email thật; dùng biến môi trường, tên miền `example.test`; AI/PayOS dùng mock.
 - **Khi làm tính năng mới, refactor lớn, hoặc đụng vùng nhạy cảm** (auth, thanh toán/webhook, RBAC, kho/locking, idempotency, DB migration, API contract): **bắt buộc đi theo skill `sdd-coding-sync`** — khai báo nhánh (A/B/C) ngay đầu phiên và thực hiện đủ chuỗi **`spec` → `plan` → `tasks` → `implement` → `sync-back`**.
 - **Trước khi kết thúc mọi tác vụ code/spec:** Bắt buộc rà soát `.agents/rules/knowledge-governance.md`:
-  - Giữ đúng mã truy vết (`F*.*`, `STG-*`, `PER-*`, `SCR-*`, `BR-*`, `US-*`) và ranh giới ngôn ngữ từng tầng.
+  - Giữ đúng mã truy vết (`F*.*`, `STG-*`, `PER-*`, `SCR-*`, `BR-*`, `US-*`, `TC-*`, `BUG-*`) và ranh giới ngôn ngữ từng tầng.
   - **Không tự ý ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/` hay `KNOWLEDGE_HUB.md` — phải xuất **Sync-Back Proposal** để người dùng duyệt trước khi cập nhật và ghi `Sync Changelog`.
 
 ---
@@ -76,3 +85,4 @@ Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục 
 - **Backend (tests + Spotless + ArchUnit):** `mvn -f backend/pom.xml --batch-mode verify`
 - **Backend format:** `mvn -f backend/pom.xml spotless:apply`
 - **Frontend:** `npm --prefix frontend run lint`, `npm --prefix frontend test`, `npm --prefix frontend run build`
+- **QA E2E (Playwright):** mẫu `scripts/phase4_full_ui_audit.js` (cần `AUDIT_ADMIN_EMAIL`/`AUDIT_ADMIN_PASSWORD`); kết quả ghi vào `docs/knowledge/06-qa/<NNN-feature>/test-report.md` kèm bằng chứng.

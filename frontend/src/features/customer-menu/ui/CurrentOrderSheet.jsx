@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -16,7 +16,7 @@ import SharedModal from '@shared/ui/SharedModal.jsx';
 import {
   canCustomerRequestPayment,
   isCustomerSelfCheckoutAvailable,
-} from '../lib/selfCheckoutHelpers.js';
+} from '@features/customer-menu/lib/selfCheckoutHelpers.js';
 import SelfCheckoutPanel from './SelfCheckoutPanel.jsx';
 
 const getItemName = (item) =>
@@ -51,6 +51,11 @@ const CurrentOrderSheetContent = ({
     order.status === 'AWAITING_PAYMENT' ||
     (canRequestPayment && (tableStatus === 'WAITING_FOR_PAYMENT' || justRequested));
 
+  const hasBreakdown =
+    checkout.summary.discountAmount > 0 ||
+    checkout.summary.serviceChargeAmount > 0 ||
+    checkout.summary.taxAmount > 0;
+
   const handleRequestClick = async () => {
     if (requesting || isAwaitingPayment || paymentBlockedByKitchen || !onRequestPayment) return;
     setRequesting(true);
@@ -71,43 +76,51 @@ const CurrentOrderSheetContent = ({
       placement="bottom"
       closeOnBackdrop={checkout.payosStatus !== 'waiting'}
       ariaLabel={`Chi tiết ${formatOrderCode(order, { withNoun: true })}`}
-      className="!max-h-[85vh] !max-w-md !p-6"
+      backdropClassName="bg-[#17482A]/55 backdrop-blur-[8px] !p-0 transition-opacity"
+      className="qros-menu !max-h-[calc(100dvh-72px)] sm:!max-h-[calc(100dvh-100px)] !w-full !max-w-[430px] md:!max-w-[390px] !rounded-t-[26px] !rounded-b-none !border-0 !bg-[#FBF5E6] !p-0 !ring-0 !shadow-[0_-12px_40px_rgba(23,72,42,0.28)] dark:!bg-[#0D2416]"
     >
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-md shadow-indigo-500/25">
-              <ReceiptText size={18} />
+      {/* Header */}
+      <div className="shrink-0 border-b border-[#E8DFC8] px-[18px] pt-[20px] pb-[14px] dark:border-[#28563A]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-[10px]">
+              <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#17482A] text-[#C3D62F]">
+                <ReceiptText size={19} strokeWidth={2.2} />
+              </div>
+              <h3 className="qros-menu-condensed truncate text-[30px] uppercase leading-none text-[#17482A] dark:text-[#FBF5E6]">
+                {formatOrderCode(order, { withNoun: true })}
+              </h3>
             </div>
-            <h3 className="truncate font-mono text-base font-black text-slate-900 dark:text-white">
-              {formatOrderCode(order, { withNoun: true })}
-            </h3>
-          </div>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${status.classes}`}>
-              {status.label}
-            </span>
-            {order.createdAt && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                <Clock3 size={12} />
-                {formatDateTime(order.createdAt)}
-              </span>
-            )}
-          </div>
-        </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
-          aria-label="Đóng chi tiết đơn"
-          title="Đóng chi tiết đơn"
-        >
-          <X size={16} />
-        </button>
+            <div className="mt-[10px] flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full border px-3 py-0.5 text-[11px] font-bold ${status.classes}`}
+              >
+                {status.label}
+              </span>
+              {order.createdAt && (
+                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#55624F] dark:text-[#B9C7B0]">
+                  <Clock3 size={12} />
+                  {formatDateTime(order.createdAt)}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E8DFC8] bg-white text-[#17482A] shadow-xs transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#17482A]/40 dark:border-[#28563A] dark:bg-[#143521] dark:text-[#FBF5E6] dark:focus-visible:ring-[#C3D62F]/50"
+            aria-label="Đóng chi tiết đơn"
+            title="Đóng chi tiết đơn"
+          >
+            <X size={20} strokeWidth={2.2} />
+          </button>
+        </div>
       </div>
 
-      <div className="custom-scrollbar flex-1 overflow-y-auto pr-1">
+      {/* Scrollable body */}
+      <div className="qros-menu-no-scrollbar flex-1 overflow-y-auto px-[18px] py-[14px]">
         {selfCheckoutAvailable && checkout.isCheckoutOpen ? (
           <SelfCheckoutPanel
             order={order}
@@ -118,31 +131,29 @@ const CurrentOrderSheetContent = ({
             requestingStaff={requesting}
           />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-[10px]">
             {items.map((item) => {
               const itemStatus = getItemStatusMeta(item.status);
               return (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 transition-colors dark:border-slate-800/80 dark:bg-slate-900/60"
+                  className="rounded-[18px] border border-[#E8DFC8]/80 bg-white p-[14px] dark:border-[#28563A] dark:bg-[#143521]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-xs font-bold text-slate-900 dark:text-white">
-                        {getItemName(item)}
-                        <span className="ml-1 font-mono text-indigo-600 dark:text-indigo-400">
-                          x{item.quantity}
-                        </span>
+                      <p className="line-clamp-2 text-[14px] font-semibold leading-[1.3] text-[#1C2A1B] dark:text-[#FBF5E6]">
+                        {getItemName(item)}{' '}
+                        <span className="font-bold text-[#C4471A]">x{item.quantity}</span>
                       </p>
                       {item.options?.length > 0 && (
-                        <p className="mt-1 text-[11px] font-medium leading-relaxed text-slate-400 dark:text-slate-500">
+                        <p className="mt-1 text-[12px] font-medium leading-snug text-[#55624F] dark:text-[#B9C7B0]">
                           {item.options
                             .map((opt) => `${opt.optionName}: ${opt.optionValueName}`)
                             .join(', ')}
                         </p>
                       )}
                       {item.notes && (
-                        <p className="mt-2 rounded-xl border border-slate-200/60 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                        <p className="mt-2 rounded-[10px] border border-[#E8DFC8] bg-[#FBF5E6]/70 px-2.5 py-1.5 text-[12px] font-medium text-[#55624F] dark:border-[#28563A] dark:bg-[#0D2416] dark:text-[#B9C7B0]">
                           {item.notes}
                         </p>
                       )}
@@ -150,11 +161,11 @@ const CurrentOrderSheetContent = ({
 
                     <div className="shrink-0 text-right">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${itemStatus.classes}`}
+                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${itemStatus.classes}`}
                       >
                         {itemStatus.label}
                       </span>
-                      <p className="mt-2 font-mono text-xs font-black text-slate-900 dark:text-white">
+                      <p className="mt-2 text-[15px] font-bold text-[#17482A] dark:text-[#C3D62F]">
                         {formatCurrency(getLineTotal(item))}
                       </p>
                     </div>
@@ -164,7 +175,7 @@ const CurrentOrderSheetContent = ({
             })}
 
             {items.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-200/80 py-8 text-center text-xs font-semibold italic text-slate-400 dark:border-slate-800/80 dark:text-slate-500">
+              <div className="rounded-[18px] border border-dashed border-[#E8DFC8] bg-white/70 py-8 text-center text-[13px] font-semibold text-[#55624F] dark:border-[#28563A] dark:bg-[#143521] dark:text-[#B9C7B0]">
                 Đơn hiện tại chưa có món.
               </div>
             )}
@@ -172,84 +183,87 @@ const CurrentOrderSheetContent = ({
         )}
       </div>
 
+      {/* Bottom summary & payment actions */}
       {(!selfCheckoutAvailable || !checkout.isCheckoutOpen) && (
-        <div className="safe-bottom mt-5 space-y-4 border-t border-slate-200/80 pt-4 transition-colors dark:border-slate-800/80">
-          {(checkout.summary.discountAmount > 0 ||
-            checkout.summary.serviceChargeAmount > 0 ||
-            checkout.summary.taxAmount > 0) && (
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+        <div
+          className="shrink-0 space-y-3 border-t border-[#E8DFC8] bg-[#FBF5E6] px-[18px] pt-[12px] dark:border-[#28563A] dark:bg-[#0D2416]"
+          style={{ paddingBottom: 'calc(16px + var(--safe-area-inset-bottom))' }}
+        >
+          {hasBreakdown && (
+            <div className="space-y-1.5 text-[14px]">
+              <div className="flex items-center justify-between text-[#55624F] dark:text-[#B9C7B0]">
                 <span>Tạm tính món</span>
-                <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
+                <span className="font-semibold text-[#1C2A1B] dark:text-[#FBF5E6]">
                   {formatCurrency(checkout.summary.subtotalAmount)}
                 </span>
               </div>
               {checkout.summary.promotionDiscountAmount > 0 && (
-                <div className="flex items-center justify-between gap-2 text-indigo-600 dark:text-indigo-400">
+                <div className="flex items-center justify-between gap-2 text-[#C4471A]">
                   <span className="truncate font-semibold">
                     Khuyến mãi{' '}
                     {checkout.summary.promotionName
                       ? `(${checkout.summary.promotionName}${checkout.summary.promotionPercent ? ` -${formatPercent(checkout.summary.promotionPercent)}` : ''})`
                       : 'tự động'}
                   </span>
-                  <span className="shrink-0 font-mono font-bold">
+                  <span className="shrink-0 font-bold">
                     -{formatCurrency(checkout.summary.promotionDiscountAmount)}
                   </span>
                 </div>
               )}
               {checkout.summary.voucherDiscountAmount > 0 && (
-                <div className="flex items-center justify-between gap-2 text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-center justify-between gap-2 text-[#17482A] dark:text-[#C3D62F]">
                   <span className="truncate font-semibold">
                     Voucher {order.voucherCode ? `(${order.voucherCode})` : ''}
                   </span>
-                  <span className="shrink-0 font-mono font-bold">
+                  <span className="shrink-0 font-bold">
                     -{formatCurrency(checkout.summary.voucherDiscountAmount)}
                   </span>
                 </div>
               )}
               {checkout.summary.serviceChargeAmount > 0 && (
-                <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between gap-2 text-[#55624F] dark:text-[#B9C7B0]">
                   <span>
                     Phí dịch vụ
                     {checkout.summary.serviceChargePercent > 0
                       ? ` (${formatPercent(checkout.summary.serviceChargePercent)})`
                       : ''}
                   </span>
-                  <span className="shrink-0 font-mono font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="shrink-0 font-semibold text-[#1C2A1B] dark:text-[#FBF5E6]">
                     +{formatCurrency(checkout.summary.serviceChargeAmount)}
                   </span>
                 </div>
               )}
               {checkout.summary.taxAmount > 0 && (
-                <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between gap-2 text-[#55624F] dark:text-[#B9C7B0]">
                   <span>
                     Thuế VAT
                     {checkout.summary.taxPercent > 0
                       ? ` (${formatPercent(checkout.summary.taxPercent)})`
                       : ''}
                   </span>
-                  <span className="shrink-0 font-mono font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="shrink-0 font-semibold text-[#1C2A1B] dark:text-[#FBF5E6]">
                     +{formatCurrency(checkout.summary.taxAmount)}
                   </span>
                 </div>
               )}
             </div>
           )}
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              {checkout.summary.discountAmount > 0 ||
-              checkout.summary.serviceChargeAmount > 0 ||
-              checkout.summary.taxAmount > 0
-                ? 'Tổng thanh toán'
-                : 'Tạm tính'}
+
+          <div
+            className={`flex items-baseline justify-between ${
+              hasBreakdown ? 'border-t border-[#8EAB41] pt-2.5' : ''
+            }`}
+          >
+            <span className="text-[16px] font-bold uppercase text-[#1C2A1B] dark:text-[#FBF5E6]">
+              {hasBreakdown ? 'Tổng thanh toán' : 'Tạm tính'}
             </span>
-            <span className="font-mono text-2xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
+            <span className="text-[24px] font-bold leading-none text-[#17482A] dark:text-[#C3D62F]">
               {formatCurrency(checkout.summary.finalAmount)}
             </span>
           </div>
 
           {items.length > 0 && isOrderPaid && (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-200/70 bg-emerald-50/80 px-4 py-3 text-center text-xs font-bold text-emerald-700 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <div className="flex items-center justify-center gap-2 rounded-[16px] border border-[#8EAB41] bg-white px-4 py-3 text-center text-[13px] font-bold text-[#17482A] dark:bg-[#143521] dark:text-[#C3D62F]">
               <CheckCircle2 size={16} className="shrink-0" />
               <span>Đơn hàng đã được thanh toán. Bếp đang hoàn tất các món của bạn!</span>
             </div>
@@ -261,7 +275,7 @@ const CurrentOrderSheetContent = ({
             order.status !== 'CANCELLED' && (
               <div className="space-y-2.5">
                 {paymentBlockedByKitchen && !isAwaitingPayment && (
-                  <div className="flex items-start gap-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3 text-xs font-semibold text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
+                  <div className="flex items-start gap-2 rounded-[16px] border border-[#C4471A]/30 bg-[#FDECEA] p-3 text-[12px] font-semibold text-[#C4471A]">
                     <AlertCircle size={16} className="mt-0.5 shrink-0" />
                     <span>
                       Bếp vẫn đang chế biến món. Bạn có thể yêu cầu thanh toán ngay khi các món hoàn
@@ -276,17 +290,14 @@ const CurrentOrderSheetContent = ({
                       type="button"
                       onClick={() => checkout.setIsCheckoutOpen(true)}
                       disabled={paymentBlockedByKitchen}
-                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none dark:disabled:from-slate-800 dark:disabled:to-slate-800 dark:disabled:text-slate-400"
+                      className="qros-menu-condensed flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[18px] bg-[#17482A] text-[19px] uppercase tracking-[0.03em] text-white transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#E8DFC8] disabled:text-[#55624F]"
                     >
                       <QrCode size={18} />
                       Tự thanh toán VietQR
                     </button>
                     {isAwaitingPayment ? (
-                      <div className="flex items-center justify-center gap-2 rounded-2xl border border-amber-200/60 bg-amber-50/80 px-4 py-2.5 text-center text-xs font-bold text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
-                        <CheckCircle2
-                          size={15}
-                          className="shrink-0 text-amber-600 dark:text-amber-400"
-                        />
+                      <div className="flex items-center justify-center gap-2 rounded-[16px] border border-[#C3D62F] bg-white px-4 py-2.5 text-center text-[12px] font-bold text-[#17482A] dark:bg-[#143521] dark:text-[#C3D62F]">
+                        <CheckCircle2 size={15} className="shrink-0 text-[#C4471A]" />
                         <span>Đã gọi nhân viên. Bạn vẫn có thể tự quét VietQR ở trên!</span>
                       </div>
                     ) : (
@@ -294,7 +305,7 @@ const CurrentOrderSheetContent = ({
                         type="button"
                         onClick={handleRequestClick}
                         disabled={requesting || paymentBlockedByKitchen}
-                        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-[#E8DFC8] bg-white text-[13px] font-bold text-[#17482A] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#28563A] dark:bg-[#143521] dark:text-[#FBF5E6]"
                       >
                         {requesting ? (
                           <Loader2 size={16} className="animate-spin" />
@@ -306,11 +317,8 @@ const CurrentOrderSheetContent = ({
                     )}
                   </>
                 ) : isAwaitingPayment ? (
-                  <div className="flex items-center justify-center gap-2 rounded-2xl border border-amber-200/60 bg-amber-50/80 px-4 py-3 text-center text-xs font-bold text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
-                    <CheckCircle2
-                      size={16}
-                      className="shrink-0 text-amber-600 dark:text-amber-400"
-                    />
+                  <div className="flex items-center justify-center gap-2 rounded-[16px] border border-[#C3D62F] bg-white px-4 py-3 text-center text-[13px] font-bold text-[#17482A] dark:bg-[#143521] dark:text-[#C3D62F]">
+                    <CheckCircle2 size={16} className="shrink-0 text-[#C4471A]" />
                     <span>Đã gọi thanh toán. Nhân viên sẽ tới bàn của bạn ngay!</span>
                   </div>
                 ) : (
@@ -318,7 +326,7 @@ const CurrentOrderSheetContent = ({
                     type="button"
                     onClick={handleRequestClick}
                     disabled={requesting || paymentBlockedByKitchen}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-emerald-600/25 transition-all hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none dark:disabled:from-slate-800 dark:disabled:to-slate-800 dark:disabled:text-slate-400"
+                    className="qros-menu-condensed flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-[18px] bg-[#C4471A] text-[19px] uppercase tracking-[0.03em] text-white transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#E8DFC8] disabled:text-[#55624F]"
                   >
                     {requesting ? (
                       <Loader2 size={18} className="animate-spin" />

@@ -16,4 +16,5 @@ public record TableSessionStateResponse(
         String displayName,
         Integer guestCount,
         Integer totalCapacity,
-        boolean merged) {}
+        boolean merged,
+        boolean qrValid) {}

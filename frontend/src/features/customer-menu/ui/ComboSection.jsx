@@ -1,34 +1,46 @@
+import { useTranslation } from '@shared/lib/i18n';
 import ComboCard from './ComboCard.jsx';
 
-const ComboSection = ({ combos, cart, onAddToCart, onFly }) => {
-  if (combos.length === 0) return null;
+const ComboSection = ({ combos, cart, onAddToCart, onFly, orderingDisabled = false }) => {
+  const { t } = useTranslation('customerMenu');
+  if (!combos || combos.length === 0) return null;
+
+  const isSingle = combos.length === 1;
 
   return (
-    <div className="mb-2 mt-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base font-black text-slate-900 transition-colors dark:text-white tracking-tight">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 text-white text-[11px] font-bold shadow-sm shadow-indigo-500/25">
-            %
-          </span>
-          Combo Tiết Kiệm
+    <section aria-labelledby="qros-menu-combo-heading" className="relative z-[2] mt-[24px]">
+      <div className="mb-[14px] px-[18px]">
+        <h2
+          id="qros-menu-combo-heading"
+          className="qros-menu-condensed qros-menu-section-title text-[36px] uppercase leading-[1.02] text-[#17482A]"
+        >
+          {t('comboHeading')}
         </h2>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-          Ưu đãi
-        </span>
+        <p className="qros-menu-lobster -mt-[2px] text-[26px] leading-[1.1] text-[#C4471A]">
+          {t('comboSubtitle')}
+        </p>
       </div>
-      <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar animate-in fade-in duration-500">
+
+      <div
+        className={
+          isSingle
+            ? 'px-[18px]'
+            : 'qros-menu-no-scrollbar flex items-stretch gap-[12px] overflow-x-auto px-[18px] pb-1'
+        }
+      >
         {combos.map((combo) => (
-          <div key={combo.id} className="min-w-[85vw] sm:min-w-[280px]">
-            <ComboCard
-              combo={combo}
-              quantity={cart.combos[combo.id]?.qty || 0}
-              onAddToCart={(item, quantity) => onAddToCart(item, quantity, true)}
-              onFly={onFly}
-            />
-          </div>
+          <ComboCard
+            key={combo.id}
+            combo={combo}
+            isSingle={isSingle}
+            quantity={cart.combos[combo.id]?.qty || 0}
+            onAddToCart={(item, quantity) => onAddToCart(item, quantity, true)}
+            onFly={onFly}
+            orderingDisabled={orderingDisabled}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

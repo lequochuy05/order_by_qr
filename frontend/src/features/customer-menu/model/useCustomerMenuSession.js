@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ORDER_STATUSES } from '@entities/order';
 import { publicMenuService } from '@entities/public-menu';
@@ -16,8 +16,10 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
     tableCode ? sessionStorage.getItem(getSessionStorageKey(tableCode)) || '' : '',
   );
   const [paymentInProgress, setPaymentInProgress] = useState(false);
+  const effectiveSig =
+    sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
   const { mutateAsync: startTableSession } = useStartTableSessionMutation();
-  const query = useTableSessionQuery(tableCode, sessionToken);
+  const query = useTableSessionQuery(tableCode, sessionToken, { sig: effectiveSig });
 
   useEffect(() => {
     if (tableCode && sig) {
@@ -28,6 +30,10 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   const sessionEnded = query.data?.sessionEnded;
   const sessionError = query.data?.sessionError;
   const hasTerminalSessionError = isTerminalSessionError(sessionError);
+  const hasOpenSession = Boolean(query.data?.tableInfo?.hasOpenSession);
+  const canStartSession = Boolean(query.data?.tableInfo?.canStartSession);
+  const openSessionId = query.data?.sessionState?.sessionId ?? null;
+  const autoJoinAttemptedRef = useRef(null);
 
   const persistSessionToken = useCallback(
     (token) => {
@@ -57,6 +63,40 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
     persistSessionToken(startedSession.sessionToken);
     return startedSession.sessionToken;
   }, [persistSessionToken, sessionToken, startTableSession, tableCode, sig]);
+
+  useEffect(() => {
+    if (sessionToken || !hasOpenSession) {
+      autoJoinAttemptedRef.current = null;
+      return;
+    }
+    if (!tableCode || !canStartSession || sessionEnded || hasTerminalSessionError) {
+      return;
+    }
+
+    const attemptKey = openSessionId ?? 'open';
+    if (autoJoinAttemptedRef.current === attemptKey) {
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      if (autoJoinAttemptedRef.current === attemptKey) return;
+      autoJoinAttemptedRef.current = attemptKey;
+      ensureSessionToken().catch(() => {
+        // Non-fatal: customer can still join manually when submitting an order or calling staff.
+      });
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    canStartSession,
+    ensureSessionToken,
+    hasOpenSession,
+    hasTerminalSessionError,
+    openSessionId,
+    sessionEnded,
+    sessionToken,
+    tableCode,
+  ]);
 
   useEffect(() => {
     if (!sessionToken || (!sessionEnded && !hasTerminalSessionError)) return;
@@ -91,6 +131,7 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   return {
     ...query,
     sessionToken,
+    effectiveSig,
     paymentInProgress,
     setPaymentInProgress,
     ensureSessionToken,

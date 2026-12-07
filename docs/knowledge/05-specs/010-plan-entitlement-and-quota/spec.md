@@ -2,7 +2,7 @@
 
 - **Type:** `Security & Entitlement Hardening`
 - **Branch / Track:** `Nhánh A (Full SDD)` *(Đụng phân quyền tính năng gói Pro `@RequiresPlanFeature`, kiểm soát hạn mức bàn/nhân sự và khóa chống race condition)*
-- **Status:** `Implemented (Pending Sync-Back Review)` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F6.1`, `F6.4`, `F6.8`)
   - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-15`, `SCR-17`, `SCR-21`, `SCR-28`)

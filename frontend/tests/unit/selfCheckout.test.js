@@ -7,6 +7,7 @@ import {
   canCustomerRequestPayment,
   createSelfCheckoutWithRetry,
   getSelfCheckoutStorageKey,
+  getVoucherBaseAmount,
   getVoucherValidationError,
   hasUnfinishedOrderItems,
   isCustomerSelfCheckoutAvailable,
@@ -239,4 +240,31 @@ test('createSelfCheckoutWithRetry retries CREATING responses using the same idem
     new Set(sentPayloads.map((p) => p.idempotencyKey)),
     new Set(['self-idem-1']),
   );
+});
+
+test('getVoucherBaseAmount deducts promotion discount and falls back to subtotal when no promotion', () => {
+  assert.equal(getVoucherBaseAmount(557000, 0), 557000);
+  assert.equal(getVoucherBaseAmount(557000, 55700), 501300);
+  assert.equal(getVoucherBaseAmount(100000, 150000), 0);
+
+  const promotion = { id: 1, name: 'Ưu đãi đầu tuần', discountPercent: 10, active: true };
+  const order = {
+    id: 653,
+    subtotalAmount: 557000,
+    discountAmount: 55700,
+    finalAmount: 501300,
+  };
+  const postPromoVoucherBase = getVoucherBaseAmount(order.subtotalAmount, 55700);
+  const voucher90 = {
+    code: 'CUCKIT',
+    applicable: true,
+    appliedDiscountAmount: Math.round(postPromoVoucherBase * 0.9),
+    finalAmount: Math.round(postPromoVoucherBase * 0.1),
+  };
+
+  const breakdown = calculateSelfCheckoutBreakdown(order, voucher90, promotion, null);
+  assert.equal(breakdown.promotionDiscountAmount, 55700);
+  assert.equal(breakdown.voucherDiscountAmount, 451170);
+  assert.equal(breakdown.discountAmount, 506870);
+  assert.equal(breakdown.finalAmount, 50130);
 });
