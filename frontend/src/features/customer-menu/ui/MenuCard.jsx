@@ -1,109 +1,218 @@
-import { useRef } from 'react';
-import { Plus, Minus } from 'lucide-react';
-import { formatCurrency, formatStatus } from '@shared/lib';
+import { useRef, useState } from 'react';
+import { Minus, Plus, UtensilsCrossed } from 'lucide-react';
+import { formatCurrency, formatNumber } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
 
-const MenuCard = ({ item, onAddToCart, quantity = 0, onFly }) => {
-  const imageUrl = item.img;
-  const available = item.available !== false;
+const MenuCard = ({
+  item,
+  onAddToCart,
+  quantity = 0,
+  onFly,
+  variant = 'grid',
+  orderingDisabled = false,
+}) => {
+  const { t } = useTranslation('customerMenu');
   const cardRef = useRef(null);
+  const [imgFailed, setImgFailed] = useState(false);
 
-  const handlePlus = () => {
-    const img = cardRef.current?.querySelector('img');
-    if (onFly && img) {
-      const rect = img.getBoundingClientRect();
-      onFly(rect);
+  const available = item.available !== false;
+  const blocked = !available || orderingDisabled;
+  const hasOptions = Boolean(item.itemOptions && item.itemOptions.length > 0);
+  const isRecommendation = variant === 'recommendation';
+
+  const triggerAdd = () => {
+    if (blocked) return;
+    if (hasOptions) {
+      onAddToCart(item, quantity + 1, true);
+      return;
     }
-    onAddToCart(item, quantity + 1);
+    const imgEl = cardRef.current?.querySelector('img');
+    if (onFly && imgEl) {
+      onFly(imgEl.getBoundingClientRect(), item.img);
+    }
+    onAddToCart(item, quantity + 1, false);
   };
 
-  return (
+  const triggerDecrement = () => {
+    if (orderingDisabled || quantity <= 0) return;
+    onAddToCart(item, quantity - 1, false);
+  };
+
+  const renderThumbnail = (heightClass, radiusClass) => (
     <div
-      ref={cardRef}
-      className={`bg-white dark:bg-slate-900/90 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm overflow-hidden flex flex-col h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 active:scale-[0.98] group ${available ? '' : 'opacity-70'}`}
+      className={`relative w-full shrink-0 overflow-hidden bg-[#E4E3C4]/35 ${heightClass} ${radiusClass}`}
     >
-      <div className="relative w-full pt-[100%] bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+      {item.img && !imgFailed ? (
         <img
-          src={imageUrl}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          src={item.img}
           alt={item.name}
-          onError={(e) => {
-            e.target.onerror = null;
-          }}
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-cover"
         />
-        {/* Price overlay trên ảnh */}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent px-3 pb-2 pt-8">
-          <span className="text-white font-mono font-black text-sm sm:text-base drop-shadow-md">
-            {formatCurrency(item.price)}
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-[#55624F]/50">
+          <UtensilsCrossed size={24} />
+        </div>
+      )}
+      {!available && (
+        <div className="absolute inset-0 flex items-center justify-center bg-[#1C2A1B]/50">
+          <span className="rounded-full bg-[#FDECEA] px-3 py-1 text-[11px] font-bold uppercase text-[#C4471A]">
+            {t('soldOut')}
           </span>
         </div>
-        {!available && (
-          <div className="absolute inset-0 bg-slate-950/60 flex items-center justify-center">
-            <span className="px-3 py-1 rounded-full bg-white text-rose-600 text-xs font-bold uppercase shadow-md">
-              {formatStatus('available', false).label}
-            </span>
-          </div>
-        )}
-      </div>
+      )}
+    </div>
+  );
 
-      <div className="p-3.5 flex flex-col flex-1 justify-between transition-colors">
-        <div>
-          <h3 className="font-bold text-slate-900 dark:text-white text-sm line-clamp-1 leading-tight transition-colors">
+  if (isRecommendation) {
+    return (
+      <article
+        ref={cardRef}
+        className={`flex h-full w-[166px] shrink-0 flex-col ${available ? '' : 'opacity-75'}`}
+      >
+        {renderThumbnail('h-[125px]', 'rounded-t-[16px]')}
+
+        <div className="qros-menu-rec-body flex flex-1 flex-col justify-between rounded-b-[20px] bg-[#FBF5E6] px-[12px] pt-[10px] pb-[12px]">
+          <h3 className="qros-menu-card-title line-clamp-2 text-[15px] font-semibold leading-[18px] text-[#1C2A1B]">
             {item.name}
           </h3>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 line-clamp-2 transition-colors min-h-[2rem] leading-relaxed">
-            {item.description?.trim() || 'Chưa có mô tả món.'}
-          </p>
-        </div>
 
-        <div className="mt-3 flex flex-col gap-2">
-          <div
-            className={`flex items-center rounded-full p-1 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 transition-colors ${
-              item.itemOptions?.length > 0 ? 'justify-center w-[7.5rem] ml-auto' : 'justify-between'
-            }`}
-          >
-            {item.itemOptions && item.itemOptions.length > 0 ? (
+          <div className="mt-[12px] flex items-center justify-between gap-2">
+            <span className="qros-menu-card-price text-[15px] font-bold leading-none text-[#17482A]">
+              {formatNumber(item.price)}
+            </span>
+
+            {!available ? (
+              <span className="rounded-full bg-[#FDECEA] px-2 py-1 text-[11px] font-bold text-[#C4471A]">
+                {t('soldOutShort')}
+              </span>
+            ) : orderingDisabled ? (
               <button
-                onClick={() => onAddToCart(item, quantity + 1, true)}
-                disabled={!available}
-                className="w-full h-8 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-full shadow-sm shadow-indigo-600/25 flex items-center justify-center text-white font-bold text-xs uppercase tracking-wider px-3 transition-all active:scale-95 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500"
+                type="button"
+                disabled
+                aria-label={hasOptions ? `Chọn tùy chọn ${item.name}` : `Thêm ${item.name}`}
+                className="relative flex h-[30px] w-[30px] shrink-0 cursor-not-allowed items-center justify-center rounded-full bg-[#E8DFC8] text-[#55624F] opacity-60"
               >
-                {available ? 'Tùy chọn' : formatStatus('available', false).label}
+                <Plus size={16} strokeWidth={2.5} />
               </button>
-            ) : (
-              <>
+            ) : quantity > 0 && !hasOptions ? (
+              <div className="flex h-[30px] items-center gap-1 rounded-full border border-[#E8DFC8] bg-white px-1">
                 <button
-                  onClick={() => onAddToCart(item, quantity - 1)}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center font-bold transition-all active:scale-95 ${
-                    quantity > 0
-                      ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-sm'
-                      : 'text-transparent pointer-events-none'
-                  }`}
-                  disabled={quantity === 0}
+                  type="button"
+                  onClick={triggerDecrement}
+                  aria-label={`Giảm ${item.name}`}
+                  className="relative flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-full text-[#17482A] before:absolute before:-inset-[10px] before:content-['']"
                 >
-                  <Minus size={13} />
+                  <Minus size={12} strokeWidth={2.5} />
                 </button>
-
-                <span
-                  className={`text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 min-w-[1.25rem] text-center transition-colors ${
-                    quantity === 0 ? 'opacity-0' : ''
-                  }`}
-                >
+                <span className="min-w-[14px] text-center text-[12px] font-bold text-[#1C2A1B]">
                   {quantity}
                 </span>
-
                 <button
-                  onClick={handlePlus}
-                  disabled={!available}
-                  className="w-7 h-7 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-full shadow-sm shadow-indigo-600/25 flex items-center justify-center text-white font-bold active:scale-110 transition-all disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500"
+                  type="button"
+                  onClick={triggerAdd}
+                  aria-label={`Tăng ${item.name}`}
+                  className="relative flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-full bg-[#C4471A] text-white before:absolute before:-inset-[10px] before:content-['']"
                 >
-                  <Plus size={13} />
+                  <Plus size={12} strokeWidth={2.5} />
                 </button>
-              </>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={triggerAdd}
+                aria-label={hasOptions ? `Chọn tùy chọn ${item.name}` : `Thêm ${item.name}`}
+                className="relative flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#C4471A] text-white transition-transform active:scale-95 before:absolute before:-inset-[7px] before:content-['']"
+              >
+                <Plus size={16} strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article
+      ref={cardRef}
+      className={`qros-menu-card flex h-full min-h-[260px] flex-col justify-between rounded-[18px] bg-white p-[8px] shadow-[0_2px_10px_rgba(23,72,42,0.05)] ${
+        available ? '' : 'opacity-80'
+      }`}
+    >
+      {renderThumbnail('h-[132px]', 'rounded-[12px]')}
+
+      <div className="flex flex-1 flex-col justify-between px-[4px] pt-[8px] pb-[2px]">
+        <h3 className="qros-menu-card-title line-clamp-2 min-h-[34px] text-[14px] font-semibold leading-[17px] text-[#1C2A1B]">
+          {item.name}
+        </h3>
+
+        <div className="mt-[6px]">
+          <p className="qros-menu-card-price text-[15px] font-bold leading-tight text-[#17482A]">
+            {formatCurrency(item.price)}
+          </p>
+
+          <div className="mt-[8px]">
+            {!available ? (
+              <button
+                type="button"
+                disabled
+                className="relative flex h-[32px] w-full cursor-not-allowed items-center justify-center rounded-full bg-[#FDECEA] text-[13px] font-bold text-[#C4471A] before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-['']"
+              >
+                {t('soldOut')}
+              </button>
+            ) : orderingDisabled ? (
+              <button
+                type="button"
+                disabled
+                aria-label={hasOptions ? `Chọn tùy chọn ${item.name}` : `Thêm ${item.name}`}
+                className="relative flex h-[32px] w-full cursor-not-allowed items-center justify-center rounded-full bg-[#E8DFC8] text-[13px] font-bold text-[#55624F] opacity-75 before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-['']"
+              >
+                {t('orderingDisabled')}
+              </button>
+            ) : hasOptions ? (
+              <button
+                type="button"
+                onClick={triggerAdd}
+                aria-label={`Chọn tùy chọn ${item.name}`}
+                className="relative flex h-[32px] w-full cursor-pointer items-center justify-center rounded-full bg-[#17482A] text-[13px] font-bold text-white transition-transform active:scale-95 before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-['']"
+              >
+                {t('options')}
+              </button>
+            ) : quantity > 0 ? (
+              <div className="qros-menu-stepper flex h-[32px] w-full items-center justify-between rounded-full border border-[#E8DFC8] bg-[#FBF5E6] px-1">
+                <button
+                  type="button"
+                  onClick={triggerDecrement}
+                  aria-label={`Giảm ${item.name}`}
+                  className="relative flex h-[26px] w-[32px] cursor-pointer items-center justify-center rounded-full bg-white text-[#17482A] shadow-xs before:absolute before:-inset-[9px] before:content-['']"
+                >
+                  <Minus size={13} strokeWidth={2.5} />
+                </button>
+                <span className="text-[13px] font-bold text-[#17482A]">{quantity}</span>
+                <button
+                  type="button"
+                  onClick={triggerAdd}
+                  aria-label={`Tăng ${item.name}`}
+                  className="relative flex h-[26px] w-[32px] cursor-pointer items-center justify-center rounded-full bg-[#C4471A] text-white before:absolute before:-inset-[9px] before:content-['']"
+                >
+                  <Plus size={13} strokeWidth={2.5} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={triggerAdd}
+                aria-label={`Thêm ${item.name}`}
+                className="relative flex h-[32px] w-full cursor-pointer items-center justify-center rounded-full bg-[#C4471A] text-[13px] font-bold text-white transition-transform active:scale-95 before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-['']"
+              >
+                {t('add')}
+              </button>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

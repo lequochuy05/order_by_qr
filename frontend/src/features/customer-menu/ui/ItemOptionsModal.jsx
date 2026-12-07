@@ -14,7 +14,7 @@ const DEFAULT_LABELS = {
   requiredMessage: (name) => `Vui lòng chọn ${name} trước khi thêm vào giỏ.`,
 };
 
-const ItemOptionsModalV2 = ({
+const ItemOptionsModal = ({
   item,
   isOpen,
   onClose,
@@ -150,7 +150,7 @@ const ItemOptionsModalV2 = ({
       closeOnBackdrop
       ariaLabel={`Tùy chọn món ${item.name}`}
       backdropClassName="bg-[#17482A]/55 backdrop-blur-[8px] !p-0 transition-opacity"
-      className="qros-menu-v2 !max-h-[calc(100dvh-100px)] sm:!max-h-[calc(100dvh-144px)] !w-full !max-w-[430px] md:!max-w-[390px] !rounded-t-[22px] !rounded-b-none !border-0 !bg-[#FBF5E6] !p-0 !ring-0 !shadow-[0_-12px_40px_rgba(23,72,42,0.28)] dark:!bg-[#0D2416]"
+      className="qros-menu !max-h-[calc(100dvh-100px)] sm:!max-h-[calc(100dvh-144px)] !w-full !max-w-[430px] md:!max-w-[390px] !rounded-t-[22px] !rounded-b-none !border-0 !bg-[#FBF5E6] !p-0 !ring-0 !shadow-[0_-12px_40px_rgba(23,72,42,0.28)] dark:!bg-[#0D2416]"
     >
       {/* Header sheet: y144 -> title y178, lề 16 */}
       <div className="shrink-0 px-[16px] pt-[24px] pb-[14px]">
@@ -158,7 +158,7 @@ const ItemOptionsModalV2 = ({
           <div className="min-w-0 flex-1 pt-[6px]">
             <h3
               data-modal-img={item.id}
-              className={`qros-v2-condensed uppercase text-[#17482A] dark:text-[#FBF5E6] ${titleSizeClass}`}
+              className={`qros-menu-condensed uppercase text-[#17482A] dark:text-[#FBF5E6] ${titleSizeClass}`}
             >
               {item.name}
             </h3>
@@ -179,7 +179,7 @@ const ItemOptionsModalV2 = ({
       </div>
 
       {/* Options body */}
-      <div className="qros-v2-no-scrollbar flex-1 space-y-[22px] overflow-y-auto px-[16px] pt-[6px] pb-[18px]">
+      <div className="qros-menu-no-scrollbar flex-1 space-y-[22px] overflow-y-auto px-[16px] pt-[6px] pb-[18px]">
         {item.itemOptions?.map((opt) => {
           const invalid = submitted && opt.required && !hasRequiredSelection(opt);
           const isMulti = opt.maxSelection > 1;
@@ -314,7 +314,7 @@ const ItemOptionsModalV2 = ({
         <button
           type="button"
           onClick={handleConfirm}
-          className="qros-v2-condensed flex h-[48px] min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[18px] bg-[#C4471A] text-[18px] uppercase tracking-[0.03em] text-white transition-transform active:scale-[0.98]"
+          className="qros-menu-condensed flex h-[48px] min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[18px] bg-[#C4471A] text-[18px] uppercase tracking-[0.03em] text-white transition-transform active:scale-[0.98]"
         >
           {labels.addToCart}
         </button>
@@ -323,4 +323,4 @@ const ItemOptionsModalV2 = ({
   );
 };
 
-export default ItemOptionsModalV2;
+export default ItemOptionsModal;

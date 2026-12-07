@@ -1,6 +1,19 @@
-import { Sparkles } from 'lucide-react';
-
+import { useTranslation } from '@shared/lib/i18n';
 import MenuCard from './MenuCard.jsx';
+
+const TIME_SUBTITLE_MAP_VI = {
+  Sáng: 'Buổi sáng',
+  Trưa: 'Buổi trưa',
+  Chiều: 'Buổi chiều',
+  Tối: 'Buổi tối',
+};
+
+const TIME_SUBTITLE_MAP_EN = {
+  Sáng: 'Morning picks',
+  Trưa: 'Lunch picks',
+  Chiều: 'Afternoon picks',
+  Tối: 'Evening picks',
+};
 
 const RecommendationSection = ({
   recommendations,
@@ -9,33 +22,55 @@ const RecommendationSection = ({
   getCartItemQty,
   onAddToCart,
   onFly,
+  orderingDisabled = false,
 }) => {
-  if (recommendations.length === 0 || selectedCategory !== 'all') return null;
+  const { t, isEn } = useTranslation('customerMenu');
+  if (!recommendations || recommendations.length === 0 || selectedCategory !== 'all') {
+    return null;
+  }
+
+  const subtitleMap = isEn ? TIME_SUBTITLE_MAP_EN : TIME_SUBTITLE_MAP_VI;
+  const subtitle = subtitleMap[timeContext] || t('recommendedToday');
 
   return (
-    <div className="-mx-4 mb-4 mt-8 border-b border-t border-indigo-100/60 bg-gradient-to-r from-indigo-50/70 via-indigo-50/30 to-transparent p-4 backdrop-blur-sm transition-colors dark:border-indigo-900/40 dark:from-indigo-950/40 dark:to-transparent">
-      <h2 className="mb-3 flex items-center gap-2 px-4 text-xs font-bold uppercase tracking-wider text-indigo-900 transition-colors dark:text-indigo-300">
-        <Sparkles
-          size={15}
-          className="fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400"
-        />{' '}
-        Gợi ý cho bạn ({timeContext})
-      </h2>
-      <div className="flex gap-3 overflow-x-auto px-4 pb-2 no-scrollbar">
+    <section
+      aria-labelledby="qros-menu-rec-heading"
+      className="relative mt-[26px] py-[22px]"
+    >
+      {/* Background band sits at z-0 below the single page-wide FoodPatternBackground (z-[1]) so pattern icons never misalign or double at the edges */}
+      <div
+        className="qros-menu-rec-band pointer-events-none absolute inset-0 z-0 bg-white"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-[2] mb-[14px] px-[18px]">
+        <h2
+          id="qros-menu-rec-heading"
+          className="qros-menu-condensed qros-menu-section-title text-[30px] uppercase leading-[1.04] text-[#17482A]"
+        >
+          {t('recommendedHeading')}
+        </h2>
+        <p className="qros-menu-lobster -mt-[1px] text-[24px] leading-[1.1] text-[#C4471A]">
+          {subtitle}
+        </p>
+      </div>
+
+      <div className="qros-menu-no-scrollbar relative z-[2] flex items-stretch gap-[15px] overflow-x-auto px-[18px] pb-1">
         {recommendations.map((item) => (
-          <div key={item.id} className="min-w-[140px]">
-            <MenuCard
-              item={item}
-              quantity={getCartItemQty(item)}
-              onAddToCart={(product, quantity, needsOptions) =>
-                onAddToCart(product, quantity, false, needsOptions)
-              }
-              onFly={onFly}
-            />
-          </div>
+          <MenuCard
+            key={item.id}
+            variant="recommendation"
+            item={item}
+            quantity={getCartItemQty(item)}
+            onAddToCart={(product, quantity, needsOptions) =>
+              onAddToCart(product, quantity, false, needsOptions)
+            }
+            onFly={onFly}
+            orderingDisabled={orderingDisabled}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

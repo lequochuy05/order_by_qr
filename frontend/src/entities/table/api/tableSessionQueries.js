@@ -1,14 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { queryKeys } from '@shared/api/queryKeys.js';
 import { tableService } from './tableService.js';
 import { isTerminalSessionError } from '../lib/sessionErrors.js';
 
-export const useTableSessionQuery = (tableCode, sessionToken, options = {}) =>
-  useQuery({
-    queryKey: ['tableSession', tableCode, sessionToken || 'anonymous'],
+export const useTableSessionQuery = (tableCode, sessionToken, options = {}) => {
+  const { sig, ...queryOptions } = options;
+
+  return useQuery({
+    queryKey: queryKeys.tableSession.detail(tableCode, sessionToken, sig),
     queryFn: async () => {
       if (!tableCode) return null;
 
-      const state = await tableService.getSessionState(tableCode);
+      const state = await tableService.getSessionState(tableCode, sig);
       let currentOrder = null;
       let sessionError = null;
 
@@ -36,6 +39,7 @@ export const useTableSessionQuery = (tableCode, sessionToken, options = {}) =>
               hasOpenSession: state.hasOpenSession,
               canStartSession: state.canStartSession,
               canOrder: state.canOrder,
+              qrValid: state.qrValid !== false,
             }
           : null,
         sessionState: state,
@@ -48,5 +52,6 @@ export const useTableSessionQuery = (tableCode, sessionToken, options = {}) =>
     retry: false,
     staleTime: 15 * 1000,
     placeholderData: keepPreviousData,
-    ...options,
+    ...queryOptions,
   });
+};

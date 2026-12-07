@@ -18,6 +18,7 @@ import {
   PAYMENT_METHODS,
   PAYMENT_TRANSACTION_STATUSES,
 } from '../../src/entities/payment/lib/paymentStatus.js';
+import { queryKeys } from '../../src/shared/api/queryKeys.js';
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 
@@ -253,4 +254,59 @@ test('audit hardening regressions stay enforced across auth, inventory, POS, and
   );
   assert.doesNotMatch(invoiceSource, /window\.open\(/);
   assert.match(invoiceSource, /createElement\('iframe'\)/);
+});
+
+test('customer tableSession queryKey stays aligned across query, realtime, and order submission', () => {
+  assert.deepEqual(queryKeys.tableSession.detail('B01', 'tok-1', 'sig-1'), [
+    'tableSession',
+    'B01',
+    'tok-1',
+    'sig-1',
+  ]);
+  assert.deepEqual(queryKeys.tableSession.detail('B01', '', null), [
+    'tableSession',
+    'B01',
+    'anonymous',
+    '',
+  ]);
+
+  const filesToCheck = [
+    '../../src/entities/table/api/tableSessionQueries.js',
+    '../../src/features/customer-menu/model/useCustomerMenuRealtime.js',
+    '../../src/features/customer-menu/model/useSubmitCustomerOrder.js',
+  ];
+
+  for (const relativePath of filesToCheck) {
+    const source = readFileSync(resolve(testDir, relativePath), 'utf8');
+    assert.match(source, /queryKeys\.tableSession\.detail\(/, `${relativePath} must use queryKeys.tableSession.detail`);
+    assert.doesNotMatch(
+      source,
+      /\['tableSession',/,
+      `${relativePath} must not hardcode partial tableSession queryKey`,
+    );
+  }
+});
+
+test('customer menu auto-joins open table sessions and listens to /topic/tables by tableCode', () => {
+  const sessionHookSource = readFileSync(
+    resolve(testDir, '../../src/features/customer-menu/model/useCustomerMenuSession.js'),
+    'utf8',
+  );
+  assert.match(sessionHookSource, /hasOpenSession/);
+  assert.match(sessionHookSource, /canStartSession/);
+  assert.match(sessionHookSource, /autoJoinAttemptedRef/);
+  assert.match(sessionHookSource, /ensureSessionToken\(\)/);
+
+  const realtimeHookSource = readFileSync(
+    resolve(testDir, '../../src/features/customer-menu/model/useCustomerMenuRealtime.js'),
+    'utf8',
+  );
+  assert.match(realtimeHookSource, /tableCode \? '\/topic\/tables' : null/);
+
+  const selfCheckoutHookSource = readFileSync(
+    resolve(testDir, '../../src/features/customer-menu/model/useCustomerSelfCheckout.js'),
+    'utf8',
+  );
+  assert.match(selfCheckoutHookSource, /getVoucherBaseAmount\(/);
+  assert.match(selfCheckoutHookSource, /validateVoucher\([^,]+,\s*voucherBaseAmount\)/);
 });

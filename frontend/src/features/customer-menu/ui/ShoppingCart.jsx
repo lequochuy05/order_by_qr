@@ -1,8 +1,8 @@
-import { forwardRef, useRef, useEffect, useState } from 'react';
-import { ShoppingCart } from 'lucide-react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
+import { ShoppingCart as ShoppingCartIcon } from 'lucide-react';
 import { formatCurrency } from '@shared/lib';
 
-const ShoppingCartButton = forwardRef(({ cart, onOpenCart }, ref) => {
+const ShoppingCart = forwardRef(({ cart, onOpenCart }, ref) => {
   const [bumping, setBumping] = useState(false);
   const prevTotal = useRef(0);
 
@@ -32,29 +32,33 @@ const ShoppingCartButton = forwardRef(({ cart, onOpenCart }, ref) => {
   return (
     <div
       ref={ref}
-      className="fixed left-0 right-0 z-50 px-4"
-      style={{ bottom: 'calc(1.5rem + var(--safe-area-inset-bottom))' }}
+      className="pointer-events-none fixed inset-x-0 z-50 px-[18px]"
+      style={{ bottom: 'calc(16px + var(--safe-area-inset-bottom))' }}
     >
       <button
+        type="button"
         onClick={onOpenCart}
-        className={`max-w-md mx-auto w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white p-4 rounded-2xl shadow-xl shadow-indigo-600/30 flex items-center justify-between transition-all active:scale-95 ${bumping ? 'animate-cart-bump' : ''}`}
+        className={`pointer-events-auto mx-auto flex min-h-[52px] w-full max-w-[394px] cursor-pointer items-center justify-between rounded-[18px] bg-[#17482A] px-4 py-3 text-white shadow-[0_12px_28px_rgba(23,72,42,0.32)] transition-transform active:scale-95 ${
+          bumping ? 'animate-cart-bump' : ''
+        }`}
       >
         <div className="flex items-center gap-3">
-          <div className="relative">
-            <ShoppingCart size={22} />
-            <span className="absolute -top-2 -right-2.5 bg-white text-indigo-600 text-[11px] font-black font-mono w-5 h-5 rounded-full flex items-center justify-center border-2 border-indigo-600 shadow-sm">
+          <div className="relative flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[#C4471A]">
+            <ShoppingCartIcon size={17} />
+            <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C3D62F] px-1 text-[10px] font-bold text-[#17482A]">
               {totalItems}
             </span>
           </div>
-          <span className="font-bold text-xs uppercase tracking-wider">Xem giỏ hàng</span>
+          <span className="text-[13px] font-bold uppercase tracking-wide">
+            Xem giỏ · {totalItems} món
+          </span>
         </div>
-        <span className="font-black font-mono text-base sm:text-lg">
-          {formatCurrency(cartAmount)}
-        </span>
+
+        <span className="text-[16px] font-bold text-[#C3D62F]">{formatCurrency(cartAmount)}</span>
       </button>
     </div>
   );
 });
 
-export default ShoppingCartButton;
-ShoppingCartButton.displayName = 'ShoppingCartButton';
+export default ShoppingCart;
+ShoppingCart.displayName = 'ShoppingCart';

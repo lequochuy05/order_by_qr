@@ -2,10 +2,10 @@ import { Loader2, Send } from 'lucide-react';
 
 const ChatInput = ({ copy, input, isLoading, inputRef, onInputChange, onKeyDown, onSend }) => (
   <div
-    className="flex-shrink-0 border-t border-slate-100 bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-950/90"
-    style={{ paddingBottom: 'calc(0.75rem + var(--safe-area-inset-bottom))' }}
+    className="shrink-0 border-t border-[#E8DFC8] bg-[#FBF5E6] px-[16px] pt-[12px] dark:border-[#28563A] dark:bg-[#0D2416]"
+    style={{ paddingBottom: 'calc(14px + var(--safe-area-inset-bottom))' }}
   >
-    <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-1 transition-all duration-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-[48px] items-center gap-[8px] rounded-full border-[3px] border-[#17482A] bg-[#EEF3DC] pl-[16px] pr-[4px] dark:border-[#C3D62F] dark:bg-[#143521]">
       <input
         ref={inputRef}
         id="ai-chat-input"
@@ -13,22 +13,24 @@ const ChatInput = ({ copy, input, isLoading, inputRef, onInputChange, onKeyDown,
         value={input}
         onChange={(event) => onInputChange(event.target.value)}
         onKeyDown={onKeyDown}
+        onFocus={() => {
+          window.setTimeout(() => {
+            inputRef.current?.scrollIntoView({ block: 'nearest' });
+          }, 180);
+        }}
         placeholder={copy.placeholder}
         disabled={isLoading}
-        className="flex-1 bg-transparent py-2.5 text-xs font-medium text-slate-800 outline-none placeholder-slate-400 dark:text-slate-100 dark:placeholder-slate-500"
+        className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#1C2A1B] outline-none placeholder:text-[#55624F] dark:text-[#FBF5E6] dark:placeholder:text-[#B9C7B0]"
         maxLength={300}
       />
+
       <button
         id="ai-chat-send"
         type="button"
         onClick={onSend}
         disabled={!input.trim() || isLoading}
-        className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl transition-all duration-200 active:scale-95 ${
-          input.trim() && !isLoading
-            ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500'
-            : 'cursor-not-allowed bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
-        }`}
         aria-label={copy.sendLabel}
+        className="relative flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#C4471A] text-white transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-80 before:absolute before:-inset-[5px] before:content-['']"
       >
         {isLoading ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
       </button>

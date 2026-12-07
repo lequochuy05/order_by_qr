@@ -26,7 +26,7 @@ const splitPromotionHeadline = (name) => {
   return { kicker: 'Ưu đãi đang diễn ra', headline: raw };
 };
 
-const PromoBannerV2 = ({ promotion }) => {
+const PromoBanner = ({ promotion }) => {
   if (!promotion) return null;
 
   const { kicker, headline } = splitPromotionHeadline(promotion.name);
@@ -38,8 +38,8 @@ const PromoBannerV2 = ({ promotion }) => {
       className="relative z-[2] ml-[10px] mr-[12px] mt-[31px] flex min-h-[188px] items-center justify-between gap-3 rounded-[24px] bg-[#17482A] px-[20px] py-[20px] text-white"
     >
       <div className="min-w-0 flex-1">
-        <p className="qros-v2-lobster text-[28px] leading-[1.15] text-[#C3D62F]">{kicker}</p>
-        <h2 className="qros-v2-condensed mt-[2px] break-words text-[44px] uppercase leading-[1.0] text-white">
+        <p className="qros-menu-lobster text-[28px] leading-[1.15] text-[#C3D62F]">{kicker}</p>
+        <h2 className="qros-menu-condensed mt-[2px] break-words text-[44px] uppercase leading-[1.0] text-white">
           {headline}
         </h2>
         {hasTimeWindow && (
@@ -53,7 +53,7 @@ const PromoBannerV2 = ({ promotion }) => {
       </div>
 
       <div className="flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-[#C4471A] bg-[#FBF5E6]">
-        <span className="qros-v2-condensed text-[36px] leading-none text-[#C4471A]">
+        <span className="qros-menu-condensed text-[36px] leading-none text-[#C4471A]">
           -{formatPercent(promotion.discountPercent)}
         </span>
       </div>
@@ -61,4 +61,4 @@ const PromoBannerV2 = ({ promotion }) => {
   );
 };
 
-export default PromoBannerV2;
+export default PromoBanner;

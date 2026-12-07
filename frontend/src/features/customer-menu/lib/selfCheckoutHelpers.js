@@ -125,6 +125,12 @@ export const selectBestActivePromotion = (promotions, now = new Date()) => {
   }, null);
 };
 
+export const getVoucherBaseAmount = (subtotalAmount, promotionDiscountAmount = 0) => {
+  const safeSubtotal = Math.max(0, Number(subtotalAmount || 0));
+  const safePromo = Math.min(safeSubtotal, Math.max(0, Number(promotionDiscountAmount || 0)));
+  return Math.max(0, safeSubtotal - safePromo);
+};
+
 export const calculateSelfCheckoutBreakdown = (
   order,
   appliedVoucher = null,

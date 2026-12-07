@@ -12,6 +12,7 @@ import {
   calculateSelfCheckoutBreakdown,
   createSelfCheckoutWithRetry,
   getSelfCheckoutStorageKey,
+  getVoucherBaseAmount,
   getVoucherValidationError,
   hasUnfinishedOrderItems,
 } from '../lib/selfCheckoutHelpers.js';
@@ -111,6 +112,10 @@ const useCustomerSelfCheckout = ({
       ),
     [activePromotion, appliedVoucher, order, payosData, restaurantSettings],
   );
+  const voucherBaseAmount = useMemo(
+    () => getVoucherBaseAmount(summary.subtotalAmount, summary.promotionDiscountAmount),
+    [summary.promotionDiscountAmount, summary.subtotalAmount],
+  );
 
   const normalizedInputCode = voucherCode.trim().toUpperCase();
   const normalizedAppliedCode = (
@@ -174,9 +179,9 @@ const useCustomerSelfCheckout = ({
     setVoucherLoading(true);
     setVoucherError('');
     try {
-      const result = await publicMenuService.validateVoucher(code, summary.subtotalAmount);
+      const result = await publicMenuService.validateVoucher(code, voucherBaseAmount);
       if (result?.applicable) {
-        setAppliedVoucher(result);
+        setAppliedVoucher({ ...result, validatedBaseAmount: voucherBaseAmount });
         setVoucherCode(result.code || code);
       } else {
         setAppliedVoucher(null);
@@ -188,7 +193,37 @@ const useCustomerSelfCheckout = ({
     } finally {
       setVoucherLoading(false);
     }
-  }, [summary.subtotalAmount, voucherCode, voucherLoading]);
+  }, [voucherBaseAmount, voucherCode, voucherLoading]);
+
+  useEffect(() => {
+    if (payosStatus !== 'idle' || !appliedVoucher?.applicable || !appliedVoucher?.code) {
+      return undefined;
+    }
+    if (Number(appliedVoucher.validatedBaseAmount ?? -1) === voucherBaseAmount) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    publicMenuService
+      .validateVoucher(appliedVoucher.code, voucherBaseAmount)
+      .then((result) => {
+        if (cancelled) return;
+        if (result?.applicable) {
+          setAppliedVoucher({ ...result, validatedBaseAmount: voucherBaseAmount });
+          setVoucherError('');
+        } else {
+          setAppliedVoucher(null);
+          setVoucherError(getVoucherValidationError(result));
+        }
+      })
+      .catch(() => {
+        // Keep current voucher preview if background re-validation fails transiently; server re-validates on QR creation.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [appliedVoucher, payosStatus, voucherBaseAmount]);
 
   const handleClearVoucher = useCallback(() => {
     setVoucherCode('');

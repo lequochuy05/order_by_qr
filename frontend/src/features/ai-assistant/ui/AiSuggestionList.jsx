@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Plus, ShoppingBag, SlidersHorizontal, Utensils } from 'lucide-react';
 
 import { formatCurrency } from '@shared/lib';
-import { getQuickAddableSuggestions } from '../lib/chatSuggestions.js';
+import { getQuickAddableSuggestions } from '@features/ai-assistant/lib/chatSuggestions.js';
 
 const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
   const [recentAddedKey, setRecentAddedKey] = useState(null);
@@ -56,14 +56,14 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
   };
 
   return (
-    <div className="mt-2 space-y-2">
+    <div className="mt-2.5 space-y-2">
       {orderingBlocked && orderBridge?.orderingBlockReason && (
-        <div className="rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="rounded-[14px] border border-[#C4471A]/35 bg-[#FDECEA] px-3 py-1.5 text-[11px] font-semibold text-[#C4471A]">
           {orderBridge.orderingBlockReason}
         </div>
       )}
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {suggestions.map((item) => {
           const itemKey = `${item.type}:${item.id}`;
           const inCartQty = orderBridge?.getSuggestionCartQty?.(item) || 0;
@@ -74,13 +74,13 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
           return (
             <div
               key={itemKey}
-              className="flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900/95"
+              className="flex items-center gap-2.5 rounded-[18px] border border-[#E8DFC8] bg-white p-2 shadow-xs dark:border-[#28563A] dark:bg-[#143521]"
             >
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[#FBF5E6] dark:bg-[#0D2416]">
                 {item.imageUrl ? (
                   <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-indigo-500 dark:text-indigo-400">
+                  <div className="flex h-full w-full items-center justify-center text-[#17482A] dark:text-[#C3D62F]">
                     <Utensils size={16} />
                   </div>
                 )}
@@ -88,33 +88,33 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="truncate text-[12px] font-bold text-[#1C2A1B] dark:text-[#FBF5E6]">
                     {item.name}
                   </span>
                   {item.type === 'COMBO' && (
-                    <span className="shrink-0 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    <span className="shrink-0 rounded-full bg-[#C3D62F] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#17482A]">
                       {copy.comboLabel}
                     </span>
                   )}
                 </div>
 
                 {item.reason && (
-                  <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-[#55624F] dark:text-[#B9C7B0]">
                     {item.reason}
                   </p>
                 )}
 
                 <div className="mt-1 flex items-center gap-2">
-                  <span className="font-mono text-xs font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400">
+                  <span className="text-[12px] font-bold tabular-nums text-[#17482A] dark:text-[#C3D62F]">
                     {formatCurrency(item.price)}
                   </span>
                   {item.quantity > 1 && (
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="rounded bg-[#FBF5E6] px-1.5 py-0.5 text-[10px] font-bold text-[#55624F] dark:bg-[#0D2416] dark:text-[#B9C7B0]">
                       x{item.quantity}
                     </span>
                   )}
                   {inCartQty > 0 && (
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[10px] font-bold text-[#C4471A]">
                       • {copy.inCart}: {inCartQty}
                     </span>
                   )}
@@ -126,12 +126,14 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
                   type="button"
                   disabled={isDisabled}
                   onClick={() => handleAddSingle(item)}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition-all active:scale-95 ${
+                  className={`relative inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition-transform active:scale-95 before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-[''] ${
                     isDisabled
-                      ? 'cursor-not-allowed bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
+                      ? 'cursor-not-allowed bg-[#FDECEA] text-[#C4471A]'
                       : isJustAdded
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/20 hover:from-indigo-500 hover:to-violet-500'
+                        ? 'bg-[#C3D62F] text-[#17482A]'
+                        : item.hasOptions
+                          ? 'bg-[#17482A] text-white'
+                          : 'bg-[#C4471A] text-white'
                   }`}
                 >
                   {!item.available ? (
@@ -166,7 +168,7 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
               type="button"
               disabled={orderingBlocked}
               onClick={handleQuickAddAll}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#17482A] bg-white px-3 py-1.5 text-[11px] font-bold text-[#17482A] transition-colors active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#C3D62F] dark:bg-[#143521] dark:text-[#C3D62F]"
             >
               {recentAddedKey === 'ALL' ? <Check size={12} /> : <Plus size={12} />}
               <span>
@@ -179,7 +181,7 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
             <button
               type="button"
               onClick={handleOpenCart}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[#17482A] px-3 py-1.5 text-[11px] font-bold text-[#C3D62F] transition-transform active:scale-95"
             >
               <ShoppingBag size={12} />
               <span>
