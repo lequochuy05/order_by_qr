@@ -1,17 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authService } from '@entities/session';
-import { AuthRainBackground } from '@features/auth';
+import { QrosBrandLogo } from '@features/auth';
 import { formatDurationSeconds } from '@shared/lib';
-import {
-  Mail,
-  ArrowLeft,
-  Loader2,
-  AlertCircle,
-  CheckCircle,
-  KeyRound,
-  ShieldAlert,
-} from 'lucide-react';
+import { Mail, ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -47,120 +39,105 @@ const ForgotPasswordPage = () => {
     }
   };
 
-  return (
-    <AuthRainBackground>
-      <div className="relative w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-2xl transition-all animate-in fade-in zoom-in duration-300 dark:border-slate-800/80 dark:bg-slate-900/90 md:p-10">
-        {sent ? (
-          <div className="text-center">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25">
-              <CheckCircle size={32} />
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              Yêu Cầu Đã Được Tiếp Nhận
-            </h1>
-            <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Nếu địa chỉ email{' '}
-              <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                {email}
-              </span>{' '}
-              tồn tại trong hệ thống QROS, liên kết đặt lại mật khẩu đã được gửi về hộp thư của bạn.
-            </p>
-            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-              Vui lòng kiểm tra hộp thư đến (bao gồm cả thư mục Thư rác/Spam) trong vài phút.
-            </p>
-            <div className="mt-6 flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setSent(false);
-                  setError('');
-                }}
-                className="text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                Gửi lại email khác
-              </button>
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-              >
-                <ArrowLeft size={14} /> Quay lại đăng nhập
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <div className="mb-8 text-center">
-              <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/25">
-                <KeyRound size={24} />
-              </div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                Quên Mật Khẩu
-              </h1>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Nhập email đăng ký để nhận liên kết đặt lại mật khẩu
-              </p>
-            </div>
-
-            {error && (
-              <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 text-xs font-semibold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
-                <AlertCircle size={18} className="shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-1.5">
-                <label className="ml-1 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={18}
-                  />
-                  <input
-                    type="email"
-                    value={email}
-                    className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-11 pr-4 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-                    placeholder="wuchuy.dev@gmail.com"
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">Lưu ý:</span>{' '}
-                  Để bảo mật thông tin, nếu email tồn tại trong hệ thống thì liên kết đặt lại mật
-                  khẩu sẽ được gửi về hộp thư của bạn.
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="animate-spin text-white" size={18} />
-                    <span className="text-white font-bold">Đang gửi...</span>
-                  </>
-                ) : (
-                  <span className="text-white font-bold tracking-wide">GỬI YÊU CẦU</span>
-                )}
-              </button>
-            </form>
-
-            <div className="mt-8 border-t border-slate-200/80 pt-4 text-center dark:border-slate-800">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-              >
-                <ArrowLeft size={14} /> Quay lại đăng nhập
-              </Link>
-            </div>
-          </div>
-        )}
+  return sent ? (
+    <div className="text-center">
+      <div className="mx-auto mb-3 flex h-[70px] w-[70px] items-center justify-center rounded-[18px] bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-md">
+        <CheckCircle size={34} />
       </div>
-    </AuthRainBackground>
+      <h1 className="qros-auth-title">Yêu cầu đã gửi</h1>
+      <p className="qros-auth-script">Kiểm tra hộp thư của bạn</p>
+      <p className="mt-3 text-[13px] leading-relaxed text-[var(--qros-muted)]">
+        Nếu địa chỉ email{' '}
+        <span className="font-mono font-semibold text-[var(--qros-ink)]">{email}</span> tồn tại
+        trong hệ thống QROS, liên kết đặt lại mật khẩu đã được gửi về hộp thư của bạn.
+      </p>
+      <p className="mt-2 text-[12px] text-[var(--qros-muted)]">
+        Vui lòng kiểm tra hộp thư đến (bao gồm cả thư mục Thư rác/Spam) trong vài phút.
+      </p>
+
+      <div className="mt-6">
+        <button
+          type="button"
+          onClick={() => {
+            setSent(false);
+            setError('');
+          }}
+          className="cursor-pointer text-[13px] font-extrabold text-[var(--qros-orange)] hover:underline"
+        >
+          Gửi lại email khác
+        </button>
+
+        <div className="qros-auth-or qros-auth-web">
+          <span>Hoặc</span>
+        </div>
+        <div className="qros-auth-divider" />
+        <Link to="/login" className="qros-auth-alt">
+          <ArrowLeft className="qros-auth-alt-ic" size={18} />
+          <QrosBrandLogo className="qros-auth-alt-lg" />
+          <span>Quay lại đăng nhập</span>
+        </Link>
+      </div>
+    </div>
+  ) : (
+    <div>
+      {/* Logo & Header */}
+      <QrosBrandLogo className="qros-auth-logo qros-auth-web" />
+      <h1 className="qros-auth-title">Quên mật khẩu</h1>
+      <p className="qros-auth-script">Khôi phục quyền truy cập</p>
+      <p className="qros-auth-sub">Nhập email đăng ký để nhận liên kết đặt lại mật khẩu</p>
+
+      {error && (
+        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
+          <AlertCircle size={18} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <div className="qros-auth-field">
+          <Mail className="qros-auth-field-icon" size={18} />
+          <input
+            id="forgot-email"
+            type="email"
+            autoComplete="email"
+            aria-label="Email"
+            value={email}
+            className="qros-auth-input"
+            placeholder="Email"
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <p className="mb-5 text-[12px] leading-relaxed text-[var(--qros-muted)]">
+          <span className="font-bold text-[var(--qros-orange)]">Lưu ý:</span> Để bảo mật thông
+          tin, nếu email tồn tại trong hệ thống thì liên kết đặt lại mật khẩu sẽ được gửi về hộp
+          thư của bạn.
+        </p>
+
+        <button type="submit" disabled={isSubmitting} className="qros-auth-btn">
+          {isSubmitting ? (
+            <>
+              <Loader2 className="animate-spin text-white" size={18} />
+              <span>Đang gửi...</span>
+            </>
+          ) : (
+            <>
+              <span>Gửi yêu cầu</span>
+              <ArrowRight className="qros-auth-web" size={20} strokeWidth={2.4} />
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="qros-auth-or qros-auth-web">
+        <span>Hoặc</span>
+      </div>
+      <div className="qros-auth-divider" />
+      <Link to="/login" className="qros-auth-alt">
+        <ArrowLeft className="qros-auth-alt-ic" size={18} />
+        <QrosBrandLogo className="qros-auth-alt-lg" />
+        <span>Quay lại đăng nhập</span>
+      </Link>
+    </div>
   );
 };
 

@@ -97,6 +97,503 @@
   --brand-surface: #0b0f17;
 }
 
+/* QROS Auth Login Theme (from html/Đăng nhập · QROS.html) */
+.qros-login-shell {
+  --qros-forest: #17482a;
+  --qros-orange: #c4471a;
+  --qros-lime: #c3d62f;
+  --qros-cream: #fbf5e6;
+  --qros-white: #ffffff;
+  --qros-ink: #1c2a1b;
+  --qros-line: #e8dfc8;
+  --qros-muted: #55624f;
+  --qros-font-head: 'Anton', 'Impact', sans-serif;
+  --qros-font-script: 'Lobster', 'Brush Script MT', cursive;
+  --qros-font-body: 'Montserrat', system-ui, sans-serif;
+  background-color: var(--qros-forest);
+  color: var(--qros-ink);
+  font-family: var(--qros-font-body);
+}
+
+.qros-login-ring {
+  position: fixed;
+  border: 1.5px solid rgba(195, 214, 47, 0.22);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.qros-login-card {
+  background: var(--qros-white);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.qros-login-heading {
+  font-family: var(--qros-font-head);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--qros-forest);
+}
+
+.qros-login-script {
+  font-family: var(--qros-font-script);
+  color: var(--qros-orange);
+}
+
+.qros-login-input {
+  height: 52px;
+  font-family: var(--qros-font-body);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--qros-ink);
+  background: var(--qros-cream);
+  border: 1.5px solid var(--qros-line);
+  border-radius: 12px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+
+.qros-login-input::placeholder {
+  color: var(--qros-muted);
+  opacity: 0.7;
+}
+
+.qros-login-input:focus {
+  border-color: var(--qros-forest);
+  box-shadow: 0 0 0 3px rgba(195, 214, 47, 0.55);
+  background: var(--qros-white);
+}
+
+.qros-login-btn {
+  height: 52px;
+  border-radius: 999px;
+  background: var(--qros-orange);
+  color: var(--qros-white);
+  font-family: var(--qros-font-head);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    filter 0.15s,
+    transform 0.05s,
+    opacity 0.15s;
+}
+
+.qros-login-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.qros-login-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.qros-login-btn:focus-visible {
+  outline: 3px solid var(--qros-lime);
+  outline-offset: 2px;
+}
+
+/* QROS Responsive Auth Login Theme (Web + Mobile from QROS · Đăng nhập (Web + Mobile).html) */
+.qros-auth-page {
+  --qros-forest: #17482a;
+  --qros-orange: #c4471a;
+  --qros-lime: #c3d62f;
+  --qros-cream: #fbf5e6;
+  --qros-white: #ffffff;
+  --qros-ink: #1c2a1b;
+  --qros-line: #e8dfc8;
+  --qros-muted: #55624f;
+  --qros-font-head: 'Anton', 'Impact', sans-serif;
+  --qros-font-script: 'Lobster', 'Brush Script MT', cursive;
+  --qros-font-body: 'Montserrat', system-ui, sans-serif;
+  --qros-pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%2317482A' stroke-opacity='.12' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 30h34a17 17 0 0 1-34 0zM12 38h46'/%3E%3Cpath d='M98 16v30M90 16v12a8 8 0 0 0 16 0V16'/%3E%3Cpath d='M20 98h26l-3 28H23zM18 98h30'/%3E%3Ccircle cx='100' cy='108' r='15'/%3E%3Ccircle cx='100' cy='108' r='6'/%3E%3Cpath d='M130 70q12-4 14 10-12 8-22 0z'/%3E%3C/svg%3E");
+  --qros-pat2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23C3D62F' stroke-opacity='.16' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 30h34a17 17 0 0 1-34 0zM12 38h46'/%3E%3Cpath d='M98 16v30M90 16v12a8 8 0 0 0 16 0V16'/%3E%3Cpath d='M20 98h26l-3 28H23zM18 98h30'/%3E%3Ccircle cx='100' cy='108' r='15'/%3E%3Ccircle cx='100' cy='108' r='6'/%3E%3Cpath d='M130 70q12-4 14 10-12 8-22 0z'/%3E%3C/svg%3E");
+
+  min-height: 100vh;
+  font-family: var(--qros-font-body);
+  color: var(--qros-ink);
+  background: var(--qros-cream) var(--qros-pat);
+  position: relative;
+  overflow-x: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(0, 440px);
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  padding: calc(32px + var(--safe-area-inset-top)) 48px calc(32px + var(--safe-area-inset-bottom));
+}
+
+.qros-auth-leaf {
+  position: fixed;
+  pointer-events: none;
+  width: 29vw;
+  max-width: 460px;
+  height: auto;
+  z-index: 1;
+}
+
+.qros-auth-leaf-1 {
+  top: 0;
+  left: 0;
+}
+
+.qros-auth-leaf-2 {
+  bottom: 0;
+  right: 0;
+}
+
+.qros-auth-art {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.qros-auth-art img {
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+}
+
+.qros-auth-plate {
+  display: none;
+}
+
+.qros-auth-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  justify-self: start;
+  background: var(--qros-white);
+  border-radius: 28px;
+  padding: 36px 32px 32px;
+  box-shadow: 0 24px 60px rgba(23, 72, 42, 0.18);
+}
+
+.qros-auth-logo {
+  display: block;
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 12px;
+}
+
+.qros-auth-title {
+  margin: 0;
+  text-align: center;
+  font: 400 40px/1.1 var(--qros-font-head);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--qros-forest);
+}
+
+.qros-auth-script {
+  margin: 6px 0 0;
+  text-align: center;
+  font: 400 24px var(--qros-font-script);
+  color: var(--qros-orange);
+}
+
+.qros-auth-sub {
+  margin: 6px 0 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--qros-muted);
+}
+
+.qros-auth-field {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.qros-auth-field-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--qros-forest);
+  pointer-events: none;
+}
+
+.qros-auth-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 48px;
+  font: 500 15px var(--qros-font-body);
+  color: var(--qros-ink);
+  background: var(--qros-cream);
+  border: 1.5px solid var(--qros-line);
+  border-radius: 14px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+
+.qros-auth-input::placeholder {
+  color: var(--qros-muted);
+}
+
+.qros-auth-input:focus {
+  border-color: var(--qros-forest);
+  box-shadow: 0 0 0 3px rgba(195, 214, 47, 0.6);
+  background: var(--qros-white);
+}
+
+.qros-auth-eye {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--qros-forest);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.qros-auth-eye svg {
+  width: 20px;
+  height: 20px;
+}
+
+.qros-auth-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0 18px;
+  font-size: 13px;
+}
+
+.qros-auth-chk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--qros-ink);
+}
+
+.qros-auth-chk input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--qros-forest);
+  margin: 0;
+}
+
+.qros-auth-forgot {
+  font-weight: 800;
+  color: var(--qros-orange);
+  text-decoration: none;
+}
+
+.qros-auth-forgot:hover {
+  text-decoration: underline;
+}
+
+.qros-auth-btn {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--qros-orange);
+  color: #fff;
+  font: 400 18px var(--qros-font-head);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 24px rgba(196, 71, 26, 0.3);
+  transition:
+    filter 0.15s,
+    transform 0.05s,
+    opacity 0.15s;
+}
+
+.qros-auth-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.qros-auth-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.qros-auth-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.qros-auth-btn:focus-visible,
+.qros-auth-alt:focus-visible {
+  outline: 3px solid var(--qros-lime);
+  outline-offset: 2px;
+}
+
+.qros-auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  font-size: 12px;
+  color: var(--qros-muted);
+}
+
+.qros-auth-or::before,
+.qros-auth-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--qros-line);
+}
+
+.qros-auth-divider {
+  display: none;
+}
+
+.qros-auth-alt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  border: 1.5px solid var(--qros-line);
+  border-radius: 14px;
+  background: var(--qros-white);
+  color: var(--qros-forest);
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.qros-auth-alt:hover {
+  background: var(--qros-cream);
+}
+
+.qros-auth-alt svg {
+  width: 18px;
+  height: 18px;
+}
+
+.qros-auth-mob {
+  display: none;
+}
+
+.qros-auth-alt-lg {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .qros-auth-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: calc(24px + var(--safe-area-inset-top)) 16px calc(24px + var(--safe-area-inset-bottom));
+    gap: 0;
+    background: var(--qros-forest) var(--qros-pat2);
+  }
+
+  .qros-auth-leaf,
+  .qros-auth-art,
+  .qros-auth-web {
+    display: none;
+  }
+
+  .qros-auth-plate {
+    display: block;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto -100px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .qros-auth-card {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 116px 24px 28px;
+    min-height: calc(100vh - 160px);
+  }
+
+  .qros-auth-title {
+    font-size: 52px;
+    color: var(--qros-orange);
+    margin-top: 8px;
+  }
+
+  .qros-auth-script {
+    color: var(--qros-forest);
+    text-transform: lowercase;
+  }
+
+  .qros-auth-mob {
+    display: block;
+  }
+
+  .qros-auth-btn {
+    height: 56px;
+    box-shadow: none;
+  }
+
+  .qros-auth-divider {
+    display: block;
+    height: 1px;
+    background: var(--qros-line);
+    margin: 24px 0 12px;
+  }
+
+  .qros-auth-alt {
+    border: 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .qros-auth-alt-ic {
+    display: none;
+  }
+
+  .qros-auth-alt-lg {
+    display: block;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@keyframes qros-auth-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qros-auth-panel-enter {
+  animation: qros-auth-panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qros-auth-panel-enter {
+    animation: none;
+  }
+}
+
 @utility safe-top {
   padding-top: var(--safe-area-inset-top);
 }
@@ -358,4 +855,13 @@ body,
   -webkit-box-shadow: 0 0 0px 1000px #0f172a inset !important;
   transition: background-color 5000s ease-in-out 0s;
   caret-color: #f8fafc;
+}
+
+.dark .qros-auth-page input:-webkit-autofill,
+.dark .qros-auth-page input:-webkit-autofill:hover,
+.dark .qros-auth-page input:-webkit-autofill:focus,
+.dark .qros-auth-page input:-webkit-autofill:active {
+  -webkit-text-fill-color: #1c2a1b !important;
+  -webkit-box-shadow: 0 0 0px 1000px #fbf5e6 inset !important;
+  caret-color: #1c2a1b;
 }

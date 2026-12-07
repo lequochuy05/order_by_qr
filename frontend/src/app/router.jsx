@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 
-import { ProtectedRoute } from '@features/auth';
+import { ProtectedRoute, QrosAuthShell } from '@features/auth';
 import { AdminLayout } from '@widgets/admin-layout';
 import { ErrorBoundary } from '@shared/ui';
 import { useTranslation } from '@shared/lib/i18n';
@@ -66,15 +66,16 @@ const AppRouter = () => {
         <Routes>
           <Route path="/:tableCode/menu" element={<CustomerOrderingRoute />} />
           <Route path="/menu" element={<CustomerOrderingRoute />} />
-          <Route path="/login" element={<AuthRoute />} />
           <Route
-            path="/forgot-password"
             element={
               <ErrorBoundary fullScreen>
-                <ForgotPasswordPage />
+                <QrosAuthShell />
               </ErrorBoundary>
             }
-          />
+          >
+            <Route path="/login" element={<AuthRoute />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          </Route>
           <Route
             path="/reset-password"
             element={
