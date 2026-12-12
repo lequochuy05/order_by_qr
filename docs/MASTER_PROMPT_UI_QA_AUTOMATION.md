@@ -94,11 +94,11 @@ Thực thi tuần tự 5 pha, hoàn thành mục tiêu và nghiệm thu từng p
 1. Quét toàn bộ cây thư mục `frontend/src/` và `backend/src/`.
 2. Lập danh mục toàn bộ các route công khai và bảo vệ từ `frontend/src/app/router.jsx`.
 3. Bóc tách danh sách toàn bộ Modals, Slide-overs, Dropdowns, Cards, Tables, Forms.
-4. **Xuất báo cáo 1:** `reports/PROJECT_DISCOVERY.md`
-   - Tổng quan kiến trúc frontend, backend, state management (Zustand/React Query), STOMP realtime.
-   - Danh sách toàn bộ route và linh kiện UI tương ứng.
-5. **Xuất báo cáo 2:** `reports/ROLE_FEATURE_MATRIX.md`
-   - Bảng phân quyền chi tiết cho 6 vai trò: `Customer`, `Staff`, `Chef`, `Cashier`, `Manager`, `Admin`.
+4. Cập nhật bộ báo cáo hiện hành trong `reports/frontend-refactor-audit/`:
+   - `02_FRONTEND_INVENTORY.md`: routes, FSD, feature/entity/widget và state/API surfaces.
+   - `03_FUNCTIONAL_AUDIT.md`: kết quả chức năng theo role.
+   - `06_ARCHITECTURE_AUDIT.md`: phân tầng, dependencies và maintainability.
+   - `07_BUG_REGISTER.md`: finding đã xác nhận, nghi vấn và chưa kiểm chứng.
 
 ---
 
@@ -177,11 +177,12 @@ Thực hiện độc lập theo từng vai trò trên 3 viewports (`desktop`, `t
    - Kiểm tra kích thước nút bấm cảm ứng (Touch targets < 44px).
    - Kiểm tra độ tương phản màu sắc và tính nhất quán của font chữ, icon.
    - Thu thập console errors và network request failures từ log browser.
-2. **Tổng hợp 4 báo cáo kiểm thử:**
-   - `reports/SCREENSHOT_INVENTORY.md`: Mục lục toàn bộ ảnh chụp màn hình (Role, Viewport, Route, Component, Đường dẫn file).
-   - `reports/QA_TEST_RESULTS.md`: Thống kê tổng quan số test pass/fail, số route, modal, widget đã kiểm thử.
-   - `reports/RESPONSIVE_AUDIT.md`: Đánh giá chi tiết độ tương thích responsive trên 3 nhóm thiết bị.
-   - `reports/BUG_REPORT.md`: Danh sách lỗi UI/UX, mã lỗi, console error, mức độ nghiêm trọng (Severity: Critical/Major/Minor) kèm ảnh minh chứng.
+2. Cập nhật các báo cáo liên quan trong `reports/frontend-refactor-audit/`:
+   - `01_EXECUTIVE_SUMMARY.md`: tóm tắt phạm vi, kết quả và việc còn mở.
+   - `04_UI_UX_AUDIT.md` và `10_SCREENSHOT_EVIDENCE.md`: responsive/UI và bằng chứng.
+   - `05_STATE_API_WEBSOCKET_AUDIT.md`: state, API, payment safeguards và realtime.
+   - `07_BUG_REGISTER.md`: severity, trạng thái xác nhận và liên kết bằng chứng.
+   - `08_REMEDIATION_PLAN.md` và `09_REGRESSION_TEST_PLAN.md`: việc khắc phục và kiểm thử còn lại.
 
 ---
 
@@ -230,11 +231,5 @@ Nhiệm vụ chỉ được coi là hoàn tất khi thỏa mãn đầy đủ cá
 - [x] **Bao phủ Viewport:** 100% các trang và modal chính được chụp trên đủ 3 kích thước chuẩn: Desktop (`1440x900`), Tablet (`768x1024`), Mobile (`390x844`).
 - [x] **Tương tác động:** Bắt được trạng thái mở của tất cả các Modals chính (Options, Cart, Table Detail, Payment, Category/Menu CRUD).
 - [x] **Kho ảnh:** Toàn bộ ảnh chụp được sắp xếp đúng thư mục trong `screenshots/`, định dạng PNG sắc nét, không bị chụp đè khi trang đang tải dở (loading spinner).
-- [x] **Bàn giao đầy đủ 6 Báo cáo:**
-  1. `reports/PROJECT_DISCOVERY.md`
-  2. `reports/ROLE_FEATURE_MATRIX.md`
-  3. `reports/SCREENSHOT_INVENTORY.md`
-  4. `reports/QA_TEST_RESULTS.md`
-  5. `reports/RESPONSIVE_AUDIT.md`
-  6. `reports/BUG_REPORT.md`
+- [x] **Bàn giao bộ 10 báo cáo audit** tại `reports/frontend-refactor-audit/` (executive summary, inventory, functional, UI/UX, state/API/WebSocket, architecture, bug register, remediation, regression plan và evidence).
 - [x] **Kịch bản tự động:** Bàn giao bộ mã nguồn script Playwright hoàn chỉnh (`scripts/phase4_full_ui_audit.js` và `scripts/android_audit.js`) để có thể tái chạy (re-run) bất kỳ lúc nào trong CI/CD.

@@ -50,14 +50,22 @@ ENV/
 # === Test & Automation Artifacts ===
 screenshots/
 */screenshots/
-artifacts/
+artifacts/*
+!artifacts/qa-e2e/
+!artifacts/qa-e2e/**
 */artifacts/
 test-results/
 playwright-report/
 blob-report/
+reports/antigravity-implementation/
+reports/antigravity-review/
+reports/group-b-planning/
+reports/group-c-verification/
+reports/frontend-refactor-audit/
 
 # === Logs ===
 *.log
+!artifacts/qa-e2e/**/*.log
 logs/
 */logs/
 npm-debug.log*

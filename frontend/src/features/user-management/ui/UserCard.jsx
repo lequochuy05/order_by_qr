@@ -1,18 +1,71 @@
-import {
-  CreditCard,
-  Mail,
-  Phone,
-  Shield,
-  ShieldCheck,
-  User as UserIcon,
-  UtensilsCrossed,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Lock, Mail, MoreVertical, Pencil, Phone, Trash2 } from 'lucide-react';
 import { useAuth } from '@entities/session';
-import { EMPTY_VALUE, formatPhone, formatRole, formatStatus } from '@shared/lib';
-import { EditDeleteActions } from '@shared/ui';
+import { formatPhone, formatRole } from '@shared/lib';
+
+const getInitials = (fullName = '') => {
+  const parts = String(fullName).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+const getAvatarBadgeStyle = (role, status) => {
+  if (status === 'INACTIVE') {
+    return 'bg-[var(--qros-cream)] text-[var(--qros-muted)] ring-2 ring-[var(--qros-line)]';
+  }
+  if (status === 'BANNED') {
+    return 'bg-[var(--qros-cream)] text-[var(--qros-forest)] ring-2 ring-[var(--qros-orange)]';
+  }
+  switch (role) {
+    case 'ADMIN':
+      return 'bg-[var(--qros-orange)] text-white ring-2 ring-[var(--qros-lime)]';
+    case 'MANAGER':
+      return 'bg-[var(--qros-forest)] text-white ring-2 ring-[var(--qros-lime)]';
+    case 'CASHIER':
+      return 'bg-[var(--qros-lime)] text-[var(--qros-forest)] ring-2 ring-[var(--qros-lime)]/60';
+    case 'CHEF':
+      return 'bg-[var(--qros-cream)] text-[var(--qros-orange)] ring-2 ring-[var(--qros-orange)]/40';
+    default:
+      return 'bg-[var(--qros-cream)] text-[var(--qros-forest)] ring-2 ring-[var(--qros-lime)]';
+  }
+};
+
+const getStatusBadgeMeta = (status) => {
+  switch (status) {
+    case 'ACTIVE':
+      return {
+        label: 'HOẠT ĐỘNG',
+        cls: 'bg-[var(--qros-lime)] text-[var(--qros-forest)]',
+      };
+    case 'BANNED':
+      return {
+        label: 'ĐÃ KHÓA',
+        cls: 'bg-[var(--qros-orange)] text-white',
+      };
+    default:
+      return {
+        label: 'NGỪNG HOẠT ĐỘNG',
+        cls: 'border border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-muted)]',
+      };
+  }
+};
 
 const UserCard = ({ staff, onEdit, onDelete }) => {
   const { user: currentUser } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [menuOpen]);
 
   if (!staff) return null;
 
@@ -20,102 +73,129 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
   const isPrivilegedTarget = staff.role === 'ADMIN' || staff.role === 'MANAGER';
   const canManage = !(isManager && isPrivilegedTarget);
 
-  const status = formatStatus('staff', staff.status);
-
-  const getRoleIcon = () => {
-    switch (staff.role) {
-      case 'ADMIN':
-        return <ShieldCheck size={20} />;
-      case 'MANAGER':
-        return <Shield size={20} />;
-      case 'CASHIER':
-        return <CreditCard size={20} />;
-      case 'CHEF':
-        return <UtensilsCrossed size={20} />;
-      default:
-        return <UserIcon size={20} />;
-    }
-  };
-
-  const getRoleColor = () => {
-    switch (staff.role) {
-      case 'ADMIN':
-        return 'bg-gradient-to-tr from-purple-600 to-indigo-600 text-white shadow-purple-500/25';
-      case 'MANAGER':
-        return 'bg-gradient-to-tr from-indigo-600 to-blue-600 text-white shadow-indigo-500/25';
-      case 'CASHIER':
-        return 'bg-gradient-to-tr from-teal-600 to-emerald-600 text-white shadow-teal-500/25';
-      case 'CHEF':
-        return 'bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-amber-500/25';
-      default:
-        return 'bg-gradient-to-tr from-blue-600 to-cyan-600 text-white shadow-blue-500/25';
-    }
-  };
+  const statusMeta = getStatusBadgeMeta(staff.status);
+  const phoneDisplay = staff.phone ? formatPhone(staff.phone, '') : '';
 
   return (
-    <div className="group flex h-full flex-col rounded-3xl border border-[#1E293B] bg-white/90 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500 hover:shadow-xl dark:border-[#1E293B] dark:bg-[#0F172A]/90">
-      {/* Header: Role & Status */}
-      <div className="flex justify-between items-start mb-4">
-        <div className={`p-2.5 rounded-2xl shadow-md ${getRoleColor()}`}>{getRoleIcon()}</div>
-        <div className="flex items-center gap-1.5 flex-wrap justify-end">
-          {staff.mustChangePassword && (
-            <span
-              className="px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide bg-amber-50 text-amber-700 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/40"
-              title="Nhân viên chưa đổi mật khẩu khởi tạo"
-            >
-              Mật khẩu tạm
-            </span>
-          )}
-          <span
-            className={`px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${status.classes}`}
-          >
-            {status.label}
-          </span>
-        </div>
-      </div>
-
-      {/* Avatar & Name */}
-      <div className="flex flex-col items-center mb-5">
-        <div className="mb-3 h-20 w-20 rounded-full border-2 border-slate-200/80 p-1 transition-all group-hover:border-indigo-400 group-hover:scale-105 duration-300 dark:border-slate-700">
+    <article className="relative flex h-full flex-col justify-between rounded-[22px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-4 shadow-xs transition hover:shadow-md sm:p-5">
+      {/* Top: Avatar + Name + Role + Kebab */}
+      <div className="flex items-start gap-3.5">
+        {staff.avatarUrl ? (
           <img
-            src={
-              staff.avatarUrl ||
-              `https://ui-avatars.com/api/?name=${encodeURIComponent(staff.fullName)}&background=6366f1&color=fff`
-            }
+            src={staff.avatarUrl}
             alt={staff.fullName}
-            className="w-full h-full rounded-full object-cover shadow-sm"
+            className={`h-14 w-14 shrink-0 rounded-full object-cover ring-offset-2 ring-offset-[var(--qros-white)] ${
+              staff.status === 'BANNED'
+                ? 'ring-2 ring-[var(--qros-orange)]'
+                : staff.status === 'INACTIVE'
+                  ? 'ring-2 ring-[var(--qros-line)]'
+                  : 'ring-2 ring-[var(--qros-lime)]'
+            }`}
           />
+        ) : (
+          <div
+            className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full font-['Anton'] text-lg tracking-wider ring-offset-2 ring-offset-[var(--qros-white)] ${getAvatarBadgeStyle(
+              staff.role,
+              staff.status,
+            )}`}
+          >
+            {getInitials(staff.fullName)}
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h3 className="text-base font-extrabold leading-snug text-[var(--qros-ink)]">
+            {staff.fullName}
+          </h3>
+          <p className="mt-0.5 text-xs font-bold italic text-[var(--qros-orange)]">
+            {formatRole(staff.role)}
+          </p>
         </div>
-        <h3 className="line-clamp-1 text-center text-lg font-black text-slate-900 dark:text-white">
-          {staff.fullName}
-        </h3>
-        <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
-          {formatRole(staff.role)}
-        </span>
+
+        {canManage && (
+          <div className="relative shrink-0" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Thao tác nhân viên"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--qros-ink)] transition hover:bg-[var(--qros-cream)]"
+            >
+              <MoreVertical size={16} />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 top-9 z-30 w-40 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onEdit?.();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-xs font-bold text-[var(--qros-ink)] transition hover:bg-[var(--qros-cream)]"
+                >
+                  <Pencil size={14} />
+                  <span>Chỉnh sửa</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onDelete?.();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-xs font-bold text-[var(--qros-orange)] transition hover:bg-[var(--qros-orange)]/10"
+                >
+                  <Trash2 size={14} />
+                  <span>Xóa nhân viên</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Info Details */}
-      <div className="mb-5 flex-1 space-y-2.5 text-xs">
-        <div className="flex items-center gap-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800/60 text-slate-600 dark:text-slate-300">
-          <Mail size={15} className="shrink-0 text-slate-400 dark:text-slate-500" />
+      {/* Contact Info Pills */}
+      <div className="mt-4 space-y-2 text-xs">
+        <div className="flex items-center gap-2.5 rounded-[12px] bg-[var(--qros-cream)]/75 px-3 py-2 text-[var(--qros-ink)]">
+          <Mail size={14} className="shrink-0 text-[var(--qros-forest)]" />
           <span className="truncate font-medium" title={staff.email}>
             {staff.email}
           </span>
         </div>
-        <div className="flex items-center gap-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800/60 text-slate-600 dark:text-slate-300">
-          <Phone size={15} className="shrink-0 text-slate-400 dark:text-slate-500" />
-          <span className="font-medium font-mono">{formatPhone(staff.phone, EMPTY_VALUE)}</span>
+
+        <div className="flex items-center gap-2.5 rounded-[12px] bg-[var(--qros-cream)]/75 px-3 py-2">
+          <Phone size={14} className="shrink-0 text-[var(--qros-forest)]" />
+          {phoneDisplay ? (
+            <span className="font-mono font-semibold text-[var(--qros-ink)]">{phoneDisplay}</span>
+          ) : (
+            <span className="font-medium text-[var(--qros-muted)]">Chưa có số điện thoại</span>
+          )}
         </div>
       </div>
 
-      {canManage ? (
-        <EditDeleteActions onEdit={onEdit} onDelete={onDelete} className="pt-3" />
-      ) : (
-        <div className="flex items-center justify-center py-2.5 rounded-2xl bg-slate-50 text-xs font-semibold text-slate-400 dark:bg-slate-800/40 dark:text-slate-500">
-          Chỉ Quản trị viên mới có quyền thao tác
-        </div>
-      )}
-    </div>
+      {/* Footer: Status Badge + Edit / Lock Notice */}
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--qros-line)]/75 pt-3">
+        <span
+          className={`inline-flex rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${statusMeta.cls}`}
+        >
+          {statusMeta.label}
+        </span>
+
+        {canManage ? (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex h-8 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-ink)] transition hover:border-[var(--qros-forest)] hover:bg-[var(--qros-cream)]"
+          >
+            Sửa
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--qros-muted)]">
+            <Lock size={12} />
+            <span>Chỉ Quản trị viên được thao tác</span>
+          </span>
+        )}
+      </div>
+    </article>
   );
 };
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import StatusModal from '@shared/ui/StatusModal.jsx';
+import StatusModal from './StatusModal.jsx';
 import { useStatusModal } from '@shared/hooks/useStatusModal.js';
 
 const GlobalStatusModal = () => {

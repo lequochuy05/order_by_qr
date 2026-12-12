@@ -40,39 +40,38 @@ const actionIcons = {
 
 const toneStyles = {
   amber: {
-    icon: 'bg-amber-50 text-amber-600 ring-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20',
-    code: 'text-amber-600 dark:text-amber-300',
-    eyebrow: 'text-amber-700 dark:text-amber-300',
-    border: 'border-amber-100 dark:border-amber-500/20',
+    bar: 'bg-amber-500',
+    icon: 'border-amber-300/70 bg-amber-50 text-amber-700',
+    code: 'text-amber-600',
+    pill: 'bg-amber-100 text-amber-800',
   },
   orange: {
-    icon: 'bg-indigo-50 text-indigo-600 ring-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-500/20',
-    code: 'text-indigo-600 dark:text-indigo-300',
-    eyebrow: 'text-indigo-700 dark:text-indigo-300',
-    border: 'border-indigo-100 dark:border-indigo-500/20',
+    bar: 'bg-[var(--qros-orange)]',
+    icon: 'border-[var(--qros-orange)]/30 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)]',
+    code: 'text-[var(--qros-orange)]',
+    pill: 'bg-[var(--qros-orange)]/15 text-[var(--qros-orange)]',
   },
   red: {
-    icon: 'bg-rose-50 text-rose-600 ring-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20',
-    code: 'text-rose-600 dark:text-rose-300',
-    eyebrow: 'text-rose-700 dark:text-rose-300',
-    border: 'border-rose-100 dark:border-rose-500/20',
+    bar: 'bg-[var(--qros-orange)]',
+    icon: 'border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/12 text-[var(--qros-orange)]',
+    code: 'text-[var(--qros-orange)]',
+    pill: 'bg-[var(--qros-orange)]/15 text-[var(--qros-orange)]',
   },
   slate: {
-    icon: 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700',
-    code: 'text-slate-800 dark:text-slate-100',
-    eyebrow: 'text-slate-500 dark:text-slate-400',
-    border: 'border-slate-200 dark:border-slate-700',
+    bar: 'bg-[var(--qros-forest)]',
+    icon: 'border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/25 text-[var(--qros-forest-ink)]',
+    code: 'text-[var(--qros-forest)] dark:text-[var(--qros-lime)]',
+    pill: 'bg-[var(--qros-forest)] text-[var(--qros-lime)]',
   },
 };
 
 const actionBaseClass =
-  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto';
+  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qros-orange)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto';
 
 const actionVariants = {
-  primary:
-    'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98]',
+  primary: 'bg-[var(--qros-orange)] text-white shadow-[0_8px_20px_rgba(196,71,26,0.3)] hover:brightness-105 active:scale-[0.98]',
   secondary:
-    'border border-slate-200/80 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
+    'border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] active:scale-[0.98]',
 };
 
 const runClientAction = (action) => {
@@ -152,44 +151,50 @@ const SystemErrorPage = ({
   return (
     <main
       role="alert"
-      className={`flex items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-950 dark:text-white ${
-        fullScreen ? 'min-h-screen' : 'min-h-64 rounded-lg'
+      className={`qros-admin-shell flex items-center justify-center px-4 py-10 ${
+        fullScreen ? 'min-h-screen' : 'min-h-64 rounded-[24px]'
       } ${className}`}
     >
-      <section
-        className={`w-full max-w-xl rounded-lg border bg-white p-6 text-center shadow-xl shadow-slate-200/50 dark:bg-slate-900 dark:shadow-none sm:p-8 ${styles.border}`}
-      >
-        <div
-          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-lg ring-1 ${styles.icon}`}
-        >
-          <Icon size={30} aria-hidden="true" />
-        </div>
+      <section className="w-full max-w-xl overflow-hidden rounded-[28px] border border-[var(--qros-line)] bg-[var(--qros-white)] text-center shadow-[0_24px_60px_rgba(23,72,42,0.16)]">
+        <div className={`h-2 w-full ${styles.bar}`} />
 
-        <p className={`mt-6 text-xs font-bold uppercase tracking-[0.2em] ${styles.eyebrow}`}>
-          {eyebrow}
-        </p>
-        <p className={`mt-3 break-words text-6xl font-black leading-none ${styles.code}`}>
-          {content.statusCode}
-        </p>
-        <h1 className="mt-4 text-2xl font-black text-slate-950 dark:text-white sm:text-3xl">
-          {displayTitle}
-        </h1>
-        <p className="mx-auto mt-3 max-w-md whitespace-pre-line break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
-          {displayMessage}
-        </p>
-
-        {details && (
-          <p className="mx-auto mt-4 max-w-md whitespace-pre-line break-words rounded-lg border border-slate-200 bg-slate-50 p-3 text-left text-xs leading-5 text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
-            {details}
-          </p>
-        )}
-
-        {(displayPrimaryAction || displaySecondaryAction) && (
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ErrorAction action={displayPrimaryAction} />
-            <ErrorAction action={displaySecondaryAction} variant="secondary" />
+        <div className="p-6 sm:p-9">
+          <div
+            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] border shadow-xs ${styles.icon}`}
+          >
+            <Icon size={30} aria-hidden="true" />
           </div>
-        )}
+
+          <span
+            className={`mt-5 inline-flex items-center rounded-full px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] ${styles.pill}`}
+          >
+            {eyebrow}
+          </span>
+          <p
+            className={`mt-3 break-words font-['Anton'] text-6xl font-normal uppercase leading-none tracking-wide ${styles.code}`}
+          >
+            {content.statusCode}
+          </p>
+          <h1 className="mt-3 font-['Anton'] text-2xl font-normal uppercase tracking-wide text-[var(--qros-ink)] sm:text-3xl">
+            {displayTitle}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md whitespace-pre-line break-words text-sm font-medium leading-6 text-[var(--qros-muted)]">
+            {displayMessage}
+          </p>
+
+          {details && (
+            <p className="mx-auto mt-4 max-w-md whitespace-pre-line break-words rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-cream)] p-3.5 text-left text-xs font-medium leading-5 text-[var(--qros-ink)]">
+              {details}
+            </p>
+          )}
+
+          {(displayPrimaryAction || displaySecondaryAction) && (
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <ErrorAction action={displayPrimaryAction} />
+              <ErrorAction action={displaySecondaryAction} variant="secondary" />
+            </div>
+          )}
+        </div>
       </section>
     </main>
   );

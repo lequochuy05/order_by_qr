@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 const SharedModal = ({
   isOpen,
   onClose,
   children,
   className = '',
-  backdropClassName = 'bg-slate-950/60 backdrop-blur-md transition-opacity',
+  backdropClassName = 'bg-[var(--qros-backdrop)] backdrop-blur-sm transition-opacity',
   closeOnBackdrop = false,
   ariaLabel = 'Hộp thoại',
   placement = 'center',
@@ -77,7 +78,7 @@ const SharedModal = ({
     right: {
       backdrop: 'items-stretch justify-end p-0',
       panel:
-        'h-full w-full rounded-none border-l border-slate-200 p-0 animate-in slide-in-from-right duration-300 dark:border-slate-800 sm:rounded-l-2xl',
+        'h-full w-full rounded-none border-l border-[var(--qros-line)] p-0 animate-in slide-in-from-right duration-300 sm:rounded-l-[28px]',
       defaultWidth: 'max-w-md',
     },
     bottom: {
@@ -90,9 +91,9 @@ const SharedModal = ({
   const styles = placementStyles[placement] || placementStyles.center;
   const resolvedMaxWidth = className.includes('max-w-') ? '' : styles.defaultWidth;
 
-  return (
+  const modalNode = (
     <div
-      className={`fixed inset-0 z-[60] flex animate-in fade-in duration-200 ${styles.backdrop} ${backdropClassName}`}
+      className={`fixed inset-0 z-[120] flex animate-in fade-in duration-200 ${styles.backdrop} ${backdropClassName}`}
       onMouseDown={() => {
         if (closeOnBackdrop) onCloseRef.current?.();
       }}
@@ -103,13 +104,18 @@ const SharedModal = ({
         aria-modal="true"
         aria-label={ariaLabel}
         tabIndex={-1}
-        className={`flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 text-slate-900 shadow-[0_24px_64px_-12px_rgba(15,23,42,0.3)] ring-1 ring-slate-900/5 backdrop-blur-md transition-colors dark:border-slate-800/90 dark:bg-[#0F172A]/95 dark:text-slate-100 dark:shadow-[0_28px_70px_-12px_rgba(0,0,0,0.75)] dark:ring-white/10 ${resolvedMaxWidth} ${styles.panel} ${className}`}
+        className={`qros-modal-shell flex min-w-0 flex-col overflow-hidden rounded-[28px] border shadow-[var(--qros-modal-shadow)] transition-colors ${resolvedMaxWidth} ${styles.panel} ${className}`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         {children}
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalNode, document.body);
+  }
+  return modalNode;
 };
 
 export default SharedModal;

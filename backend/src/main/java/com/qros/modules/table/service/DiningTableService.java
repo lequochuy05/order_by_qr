@@ -137,6 +137,14 @@ public class DiningTableService {
         return tableRepo.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND));
     }
 
+    private String normalizeArea(String area) {
+        if (area == null) {
+            return null;
+        }
+        String trimmed = area.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private DiningTable getEntityByIdForUpdate(Long id) {
         return tableRepo.findByIdForUpdate(id).orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND));
     }
@@ -190,6 +198,7 @@ public class DiningTableService {
                 DiningTable table = DiningTable.builder()
                         .tableNumber(normalizedTableNumber)
                         .capacity(req.capacity())
+                        .area(normalizeArea(req.area()))
                         .status(TableStatus.AVAILABLE)
                         .tableCode(tableCode)
                         .qrCodeUrl(qrMedia.url())
@@ -219,6 +228,7 @@ public class DiningTableService {
 
         table.setTableNumber(normalizedTableNumber);
         table.setCapacity(req.capacity());
+        table.setArea(normalizeArea(req.area()));
 
         DiningTable saved = tableRepo.save(table);
         eventPublisher.publishEvent(new TableChangeEvent());

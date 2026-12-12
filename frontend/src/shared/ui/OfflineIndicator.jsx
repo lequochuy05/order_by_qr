@@ -23,7 +23,7 @@ const OfflineIndicator = () => {
 
   return (
     <div
-      className="fixed left-1/2 z-[100] flex w-[calc(100%_-_1rem)] max-w-md -translate-x-1/2 items-center justify-center gap-2 rounded-b-2xl bg-red-600 px-4 py-2.5 text-center text-xs font-bold text-white shadow-lg"
+      className="fixed left-1/2 z-[100] flex w-[calc(100%_-_1rem)] max-w-md -translate-x-1/2 items-center justify-center gap-2 rounded-b-full border-x border-b border-white/25 bg-[var(--qros-orange)] px-5 py-2.5 text-center text-xs font-bold text-white shadow-[var(--qros-offline-shadow)]"
       style={{ top: 'var(--safe-area-inset-top)' }}
       role="status"
       aria-live="assertive"

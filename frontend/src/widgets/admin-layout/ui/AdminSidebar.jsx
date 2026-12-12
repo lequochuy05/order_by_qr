@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@entities/session';
 import { useServiceRequestsQueueQuery } from '@entities/service-request';
@@ -6,147 +6,20 @@ import { useAdminPreferences } from '@shared/hooks/useAdminPreferences.js';
 import { useSettingsQuery } from '@entities/settings';
 import { useSubscription } from '@entities/subscription';
 import { formatNumber } from '@shared/lib';
-import { getAdminRouteTitle } from '../lib/adminRouteMeta.js';
-import {
-  LayoutDashboard,
-  Layers,
-  UtensilsCrossed,
-  ClipboardList,
-  Table,
-  Users,
-  BarChart3,
-  Boxes,
-  Package,
-  TicketIcon,
-  ChevronDown,
-  Settings,
-  ChevronRight,
-  Circle,
-  ShoppingBag,
-  KeyRound,
-  ShieldAlert,
-  BadgePercent,
-  BellRing,
-  Crown,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight, Circle, ShieldAlert } from 'lucide-react';
+import { getAccessibleNavGroups, getNavItemLabel } from '../lib/adminNavigation.js';
+import { AdminNavIcon, QrosAdminLogo } from './AdminNavIcon.jsx';
 
-const menuItems = [
-  {
-    title: 'Bảng điều khiển',
-    path: '/admin/dashboard',
-    icon: <LayoutDashboard size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Đơn mang về',
-    path: '/admin/takeaway',
-    icon: <ShoppingBag size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'],
-  },
-  {
-    title: 'Quản lý bàn',
-    path: '/admin/tables',
-    icon: <Table size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'],
-  },
-  {
-    title: 'Yêu cầu bàn',
-    path: '/admin/service-requests',
-    icon: <BellRing size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'],
-    badgeKey: 'serviceRequests',
-  },
-  {
-    title: 'Nhà bếp',
-    path: '/admin/kitchen',
-    icon: <UtensilsCrossed size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CHEF'],
-  },
-  {
-    title: 'Quản lý danh mục',
-    path: '/admin/categories',
-    icon: <Layers size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Quản lý món ăn',
-    path: '/admin/menu',
-    icon: <UtensilsCrossed size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Quản lý combo',
-    path: '/admin/combo',
-    icon: <Package size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Quản lý kho',
-    path: '/admin/inventory',
-    icon: <Boxes size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CHEF'],
-  },
-  {
-    title: 'Quản lý voucher',
-    path: '/admin/voucher',
-    icon: <TicketIcon size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Quản lý khuyến mãi',
-    path: '/admin/promotions',
-    icon: <BadgePercent size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Quản lý nhân viên',
-    path: '/admin/staffs',
-    icon: <Users size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-  },
-  {
-    title: 'Lịch sử đơn hàng',
-    path: '/admin/history',
-    icon: <ClipboardList size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CASHIER'],
-  },
-  {
-    title: 'Thống kê',
-    icon: <BarChart3 size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-    children: [
-      { title: 'Doanh thu', path: '/admin/statistics/revenue', roles: ['ADMIN', 'MANAGER'] },
-      { title: 'Món ăn bán chạy', path: '/admin/statistics/top-dishes' },
-      { title: 'Hiệu suất nhân viên', path: '/admin/statistics/staff' },
-    ],
-  },
-  {
-    title: 'Gói dịch vụ',
-    path: '/admin/billing',
-    icon: <Crown size={20} />,
-    roles: ['ADMIN', 'MANAGER'],
-    badgeKey: 'subscriptionTier',
-  },
-  {
-    title: 'Cài đặt',
-    icon: <Settings size={20} />,
-    roles: ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF', 'CHEF'],
-    children: [
-      { title: 'Thông tin cá nhân', path: '/admin/profile' },
-      { title: 'Cài đặt nhà hàng', path: '/admin/settings', roles: ['ADMIN'] },
-      {
-        title: 'Tùy chọn cá nhân',
-        path: '/admin/settings',
-        roles: ['MANAGER', 'CASHIER', 'STAFF', 'CHEF'],
-      },
-    ],
-  },
-];
+const ROLE_SCOPED_CHILD_PATHS = {
+  '/admin/statistics/revenue': ['ADMIN', 'MANAGER'],
+};
 
 const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
   const location = useLocation();
   const { user } = useAuth();
   const [preferences] = useAdminPreferences();
+  const isEn = preferences.language === 'en';
+
   const { data: settings } = useSettingsQuery({
     enabled: Boolean(user && !user.mustChangePassword),
     staleTime: 5 * 60 * 1000,
@@ -156,8 +29,8 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
   });
   const canSeeServiceRequests = Boolean(
     user?.role &&
-    ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].includes(user.role) &&
-    !user.mustChangePassword,
+      ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].includes(user.role) &&
+      !user.mustChangePassword,
   );
   const { data: openServiceRequests } = useServiceRequestsQueueQuery(
     { status: 'OPEN', mineOnly: false, tableId: null },
@@ -166,57 +39,32 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
   const openServiceRequestCount = Array.isArray(openServiceRequests)
     ? openServiceRequests.length
     : 0;
+
   const restaurantName = settings?.restaurantName?.trim() || 'QROS';
-  const initial = restaurantName.charAt(0).toUpperCase();
-  const label = (text, path) => {
-    if (path && path !== '/admin/settings') {
-      return getAdminRouteTitle(path, preferences.language);
-    }
-    return getMenuLabel(text, preferences.language);
-  };
-
-  // State để quản lý menu nào đang mở (lưu theo title)
-  const [expandedMenu, setExpandedMenu] = useState(null);
-
-  // Hàm toggle menu con
-  const toggleSubMenu = (title) => {
-    if (expandedMenu === title) {
-      setExpandedMenu(null);
-    } else {
-      setExpandedMenu(title);
-    }
-  };
-
-  const effectiveMenuItems = useMemo(
-    () =>
-      user?.mustChangePassword
-        ? [
-            {
-              title: 'Đổi mật khẩu',
-              path: '/admin/profile',
-              icon: <KeyRound size={20} />,
-              roles: ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF', 'CHEF'],
-            },
-          ]
-        : menuItems,
-    [user?.mustChangePassword],
+  const navGroups = useMemo(
+    () => getAccessibleNavGroups(user, preferences.language),
+    [user, preferences.language],
   );
 
-  // Tự động mở menu cha nếu đang ở trang con
+  const [expandedMenu, setExpandedMenu] = useState(null);
+
+  const toggleSubMenu = (title) => {
+    setExpandedMenu((prev) => (prev === title ? null : title));
+  };
+
   useEffect(() => {
-    effectiveMenuItems.forEach((item) => {
-      if (item.children) {
-        const isChildActive = item.children.some((child) => child.path === location.pathname);
-        if (isChildActive) {
+    navGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.children?.some((child) => child.path === location.pathname)) {
           setExpandedMenu(item.title);
         }
-      }
+      });
     });
-  }, [location.pathname, effectiveMenuItems]);
+  }, [location.pathname, navGroups]);
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-[#0F172A] text-slate-300 shadow-2xl transition-all duration-300 ease-in-out dark:bg-[#090D16] border-r border-slate-800/80 ${
+      className={`qros-admin-sidebar fixed inset-y-0 left-0 z-40 flex flex-col shadow-2xl transition-all duration-300 ease-in-out ${
         isCompactViewport
           ? isOpen
             ? 'w-64 translate-x-0'
@@ -226,198 +74,172 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
             : 'w-20 translate-x-0 overflow-visible'
       }`}
     >
-      {/* Header Sidebar: Brand logo & name */}
-      <div className="h-20 flex items-center px-5 border-b border-slate-800/80 flex-shrink-0">
-        <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-2xl flex-shrink-0 flex items-center justify-center text-white font-black shadow-lg shadow-indigo-500/25">
-            {initial}
+      {/* Brand Header */}
+      <div className="flex shrink-0 items-center gap-3 px-5 pt-5 pb-4">
+        <QrosAdminLogo size={44} />
+        {isOpen && (
+          <div className="min-w-0">
+            <span className="qros-admin-head block truncate text-[26px] leading-none tracking-[0.06em] text-white">
+              {restaurantName}
+            </span>
+            <span className="qros-admin-script mt-0.5 block truncate text-[14px] text-[var(--qros-lime)]">
+              {isEn ? 'Scan, order & enjoy' : 'Quét mã, gọi món'}
+            </span>
           </div>
-          {isOpen && (
-            <div className="min-w-0">
-              <span className="text-base font-black text-white tracking-tight truncate block">
-                {restaurantName}
-              </span>
-              <span className="text-[10px] font-bold text-indigo-400 tracking-wider uppercase block">
-                POS Management
-              </span>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* Menu Area */}
-      <nav className="flex-1 p-3.5 space-y-1.5 mt-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800">
+      {/* Navigation Area */}
+      <nav className="flex-1 overflow-y-auto px-3.5 pb-6 scrollbar-thin scrollbar-thumb-white/15">
         {user?.mustChangePassword && isOpen && (
-          <div className="mb-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
-            <div className="flex items-center gap-1.5 font-bold mb-1">
-              <ShieldAlert size={14} className="text-amber-400" />
-              <span>{label('Yêu cầu bảo mật')}</span>
+          <div className="mb-3 rounded-2xl border border-[var(--qros-lime)]/40 bg-black/20 p-3 text-xs text-white">
+            <div className="mb-1 flex items-center gap-1.5 font-bold text-[var(--qros-lime)]">
+              <ShieldAlert size={14} />
+              <span>{getNavItemLabel('Yêu cầu bảo mật', null, preferences.language)}</span>
             </div>
-            <p className="text-slate-400 text-[11px] leading-relaxed">
-              {preferences.language === 'en'
+            <p className="text-[11px] leading-relaxed text-white/80">
+              {isEn
                 ? 'You must change your initial password to activate full access.'
                 : 'Bạn cần đổi mật khẩu khởi tạo để kích hoạt đầy đủ tính năng.'}
             </p>
           </div>
         )}
 
-        {effectiveMenuItems.map((item, index) => {
-          if (user?.role && !item.roles.includes(user.role)) return null;
+        {navGroups.map((group) => (
+          <div key={group.id}>
+            {isOpen && <div className="qros-admin-grp">{group.label}</div>}
 
-          const hasChildren = !!item.children;
-          const isParentExpanded = expandedMenu === item.title;
-          const isActive = !hasChildren
-            ? location.pathname === item.path
-            : item.children.some((child) => child.path === location.pathname);
-          const itemBadgeCount = item.badgeKey === 'serviceRequests' ? openServiceRequestCount : 0;
+            {group.items.map((item) => {
+              const hasChildren = Boolean(item.children?.length);
+              const isParentExpanded = expandedMenu === item.title;
+              const isActive = !hasChildren
+                ? location.pathname === item.path
+                : item.children.some((child) => child.path === location.pathname);
+              const itemBadgeCount =
+                item.badgeKey === 'serviceRequests' ? openServiceRequestCount : 0;
+              const itemLabel = getNavItemLabel(item.title, item.path, preferences.language);
 
-          return (
-            <div key={index}>
-              {/* === RENDER PARENT OR SINGLE ITEM === */}
-              {hasChildren ? (
-                <div
-                  onClick={() => isOpen && toggleSubMenu(item.title)}
-                  className={`flex items-center gap-3.5 px-3 py-2.5 rounded-2xl transition-all group relative cursor-pointer select-none
-                    ${isActive && !isParentExpanded ? 'bg-indigo-950/40 text-indigo-400 font-bold' : 'hover:bg-slate-800/60 hover:text-white text-slate-400'}
-                    ${isParentExpanded ? 'bg-slate-800/80 text-white font-bold' : ''}
-                  `}
-                >
-                  <div
-                    className={`${
-                      isActive
-                        ? 'text-indigo-400'
-                        : 'text-slate-400 group-hover:text-white group-hover:scale-105 transition-all'
-                    }`}
-                  >
-                    {item.icon}
-                  </div>
-
-                  {isOpen && (
-                    <>
-                      <span className="whitespace-nowrap flex-1 text-xs font-semibold">
-                        {label(item.title)}
-                      </span>
-                      <span className="text-slate-500 group-hover:text-slate-300 transition-colors">
-                        {isParentExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                      </span>
-                    </>
-                  )}
-
-                  {/* Tooltip on collapsed sidebar */}
-                  {!isOpen && (
-                    <div className="absolute left-16 bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-2xl border border-slate-700/80">
-                      {label(item.title, item.path)}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link
-                  to={item.path}
-                  className={`flex items-center gap-3.5 px-3 py-2.5 rounded-2xl transition-all group relative
-                    ${
-                      isActive
-                        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25 font-bold'
-                        : 'hover:bg-slate-800/60 hover:text-white text-slate-400 font-medium'
-                    }`}
-                >
-                  <div
-                    className={`${
-                      isActive
-                        ? 'text-white'
-                        : 'text-slate-400 group-hover:text-white group-hover:scale-105 transition-all'
-                    }`}
-                  >
-                    {item.icon}
-                  </div>
-
-                  {isOpen && (
-                    <>
-                      <span className="whitespace-nowrap animate-in fade-in slide-in-from-left-2 text-xs font-semibold">
-                        {label(item.title, item.path)}
-                      </span>
-                      {itemBadgeCount > 0 && (
-                        <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                          {formatNumber(itemBadgeCount, { maximumFractionDigits: 0 })}
-                        </span>
+              return (
+                <div key={item.title}>
+                  {hasChildren ? (
+                    <button
+                      type="button"
+                      onClick={() => isOpen && toggleSubMenu(item.title)}
+                      className={`qros-admin-nav-link group relative w-full cursor-pointer border-0 text-left ${
+                        isActive && !isParentExpanded
+                          ? 'on'
+                          : isParentExpanded
+                            ? 'bg-white/15 font-bold'
+                            : 'bg-transparent'
+                      } ${!isOpen ? 'justify-center px-0' : ''}`}
+                    >
+                      <AdminNavIcon iconKey={item.iconKey} size={18} className="shrink-0" />
+                      {isOpen && (
+                        <>
+                          <span className="flex-1 truncate">{itemLabel}</span>
+                          <span className="text-white/75">
+                            {isParentExpanded ? (
+                              <ChevronDown size={14} />
+                            ) : (
+                              <ChevronRight size={14} />
+                            )}
+                          </span>
+                        </>
                       )}
-                      {item.badgeKey === 'subscriptionTier' && (
+
+                      {!isOpen && (
+                        <div className="pointer-events-none absolute left-16 z-50 rounded-xl border border-white/15 bg-[#0f3720] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
+                          {itemLabel}
+                        </div>
+                      )}
+                    </button>
+                  ) : (
+                    <Link
+                      to={item.path}
+                      className={`qros-admin-nav-link group relative ${isActive ? 'on' : ''} ${
+                        !isOpen ? 'justify-center px-0' : ''
+                      }`}
+                    >
+                      <AdminNavIcon iconKey={item.iconKey} size={18} className="shrink-0" />
+                      {isOpen && (
+                        <>
+                          <span className="flex-1 truncate">{itemLabel}</span>
+                          {itemBadgeCount > 0 && (
+                            <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--qros-lime)] px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--qros-forest)]">
+                              {formatNumber(itemBadgeCount, { maximumFractionDigits: 0 })}
+                            </span>
+                          )}
+                          {item.badgeKey === 'subscriptionTier' && (
+                            <span
+                              className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                                isPro
+                                  ? 'bg-[var(--qros-lime)] text-[var(--qros-forest)]'
+                                  : 'bg-white/15 text-white'
+                              }`}
+                            >
+                              {isPro ? 'PRO' : 'FREE'}
+                            </span>
+                          )}
+                        </>
+                      )}
+
+                      {!isOpen && itemBadgeCount > 0 && (
                         <span
-                          className={`ml-auto inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-black uppercase ${
-                            isPro ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-200'
-                          }`}
-                        >
-                          {isPro ? 'PRO' : 'FREE'}
-                        </span>
+                          aria-hidden="true"
+                          className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--qros-lime)] ring-2 ring-[var(--qros-forest)]"
+                        />
                       )}
-                    </>
+
+                      {!isOpen && (
+                        <div className="pointer-events-none absolute left-16 z-50 rounded-xl border border-white/15 bg-[#0f3720] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
+                          {itemLabel}
+                        </div>
+                      )}
+                    </Link>
                   )}
 
-                  {!isOpen && itemBadgeCount > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-2 top-2 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[#0F172A]"
-                    />
-                  )}
-
-                  {!isOpen && (
-                    <div className="absolute left-16 bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50 shadow-2xl border border-slate-700/80">
-                      {label(item.title, item.path)}
+                  {hasChildren && isOpen && isParentExpanded && (
+                    <div className="mt-0.5 mb-1.5 space-y-1 pl-8">
+                      {item.children.map((child, childIndex) => {
+                        const scopedRoles = ROLE_SCOPED_CHILD_PATHS[child.path] || child.roles;
+                        if (scopedRoles && user?.role && !scopedRoles.includes(user.role)) {
+                          return null;
+                        }
+                        const isChildActive = location.pathname === child.path;
+                        return (
+                          <Link
+                            key={`${child.path}-${childIndex}`}
+                            to={child.path}
+                            className={`flex items-center gap-2 rounded-full px-3 py-2 text-xs transition-colors ${
+                              isChildActive
+                                ? 'bg-white/15 font-extrabold text-[var(--qros-lime)]'
+                                : 'font-medium text-white/80 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <Circle
+                              size={6}
+                              className={
+                                isChildActive
+                                  ? 'fill-[var(--qros-lime)] text-[var(--qros-lime)]'
+                                  : 'fill-transparent text-white/50'
+                              }
+                            />
+                            <span className="truncate">
+                              {getNavItemLabel(child.title, child.path, preferences.language)}
+                            </span>
+                          </Link>
+                        );
+                      })}
                     </div>
                   )}
-                </Link>
-              )}
-
-              {/* === RENDER SUB-MENU ITEMS === */}
-              {hasChildren && isOpen && isParentExpanded && (
-                <div className="mt-1 space-y-1 pl-10 overflow-hidden animate-in slide-in-from-top-2 duration-200">
-                  {item.children.map((child, childIndex) => {
-                    if (child.roles && user?.role && !child.roles.includes(user.role)) return null;
-                    const isChildActive = location.pathname === child.path;
-                    return (
-                      <Link
-                        key={childIndex}
-                        to={child.path}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-colors
-                          ${
-                            isChildActive
-                              ? 'text-indigo-400 bg-indigo-950/40 font-bold'
-                              : 'text-slate-400 hover:text-white hover:bg-slate-800/40 font-medium'
-                          }`}
-                      >
-                        <Circle
-                          size={6}
-                          className={
-                            isChildActive
-                              ? 'fill-indigo-400 text-indigo-400'
-                              : 'fill-transparent text-slate-600'
-                          }
-                        />
-                        <span className="whitespace-nowrap">{label(child.title, child.path)}</span>
-                      </Link>
-                    );
-                  })}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              );
+            })}
+          </div>
+        ))}
       </nav>
     </aside>
   );
-};
-
-const englishMenuLabels = {
-  'Thống kê': 'Statistics',
-  'Cài đặt': 'Settings',
-  'Cài đặt nhà hàng': 'Restaurant Settings',
-  'Tùy chọn cá nhân': 'Preferences',
-  'Đổi mật khẩu': 'Change Password',
-  'Yêu cầu bảo mật': 'Security Requirement',
-};
-
-const getMenuLabel = (text, language) => {
-  if (language !== 'en') return text;
-  return englishMenuLabels[text] || text;
 };
 
 export default AdminSidebar;

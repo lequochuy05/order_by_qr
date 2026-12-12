@@ -4,6 +4,7 @@ import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
 import com.qros.modules.order.dto.response.PublicOrderResponse;
 import com.qros.modules.order.dto.response.TableBoardResponse;
+import com.qros.modules.order.dto.response.TakeawayTodaySummaryResponse;
 import com.qros.modules.order.mapper.OrderMapper;
 import com.qros.modules.order.model.Order;
 import com.qros.modules.order.model.enums.OrderStatus;
@@ -21,6 +22,7 @@ import com.qros.modules.table.service.TableSessionService;
 import com.qros.shared.cache.CacheNames;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.time.AppTime;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -168,6 +170,35 @@ public class OrderQueryService {
         return orderRepository.findActiveOrdersByType(OrderType.TAKEAWAY, activeStatuses()).stream()
                 .map(orderMapper::toResponse)
                 .toList();
+    }
+
+    public TakeawayTodaySummaryResponse getTakeawayTodaySummary() {
+        LocalDate today = AppTime.today();
+        List<Object[]> rows = orderRepository.summarizeOrdersByTypeBetween(
+                OrderType.TAKEAWAY,
+                OrderStatus.CANCELLED,
+                PaymentStatus.PAID,
+                OrderStatus.COMPLETED,
+                today.atStartOfDay(),
+                today.plusDays(1).atStartOfDay());
+        if (rows == null || rows.isEmpty()) {
+            return new TakeawayTodaySummaryResponse(0L, BigDecimal.ZERO, BigDecimal.ZERO);
+        }
+        Object[] row = rows.get(0);
+        long totalCount = row[0] instanceof Number n ? n.longValue() : 0L;
+        BigDecimal totalRevenue = toBigDecimal(row[1]);
+        BigDecimal paidRevenue = toBigDecimal(row[2]);
+        return new TakeawayTodaySummaryResponse(totalCount, totalRevenue, paidRevenue);
+    }
+
+    private BigDecimal toBigDecimal(Object value) {
+        if (value instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (value instanceof Number n) {
+            return BigDecimal.valueOf(n.doubleValue());
+        }
+        return BigDecimal.ZERO;
     }
 
     public TableBoardResponse getTableBoard() {

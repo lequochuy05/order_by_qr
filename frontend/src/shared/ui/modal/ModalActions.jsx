@@ -11,13 +11,13 @@ const ModalActions = ({
   className = '',
 }) => (
   <div
-    className={`flex shrink-0 items-center justify-end gap-3 border-t border-slate-200/70 bg-slate-50/85 px-6 py-4 backdrop-blur-sm transition-colors dark:border-slate-800/80 dark:bg-slate-900/95 sm:px-8 ${className}`}
+    className={`flex shrink-0 items-center justify-end gap-3 border-t border-[var(--qros-line)] bg-[var(--qros-white)] px-5 py-3.5 transition-colors sm:px-7 sm:py-4 ${className}`}
   >
     <button
       type="button"
       onClick={onClose}
       disabled={isSubmitting}
-      className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-slate-200/90 bg-white px-5 text-sm font-bold text-slate-600 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-100/80 hover:text-slate-900 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white sm:flex-none sm:min-w-[120px]"
+      className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] px-5 text-sm font-extrabold text-[var(--qros-muted)] shadow-xs transition-all hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:min-w-[120px]"
     >
       {cancelLabel}
     </button>

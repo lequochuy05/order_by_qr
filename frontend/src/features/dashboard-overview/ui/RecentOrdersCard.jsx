@@ -1,21 +1,14 @@
 import React from 'react';
-import { Clock, Receipt } from 'lucide-react';
+import { Receipt } from 'lucide-react';
 import { getOrderFinalAmount, getOrderStatusMeta } from '@entities/order';
 import { formatCurrency, formatOrderCode, formatOrderSource, formatTime } from '@shared/lib';
 
 const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
-  <div className="min-w-0 relative rounded-3xl bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-sm border border-[#1E293B] p-6 sm:p-7 shadow-sm hover:shadow-[0_12px_32px_rgba(30,41,59,0.08)] transition-all duration-300">
-    <div className="flex items-center gap-2 mb-1">
-      <span className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
-        <Clock size={20} />
-      </span>
-      <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-        {isEn ? 'Recent orders' : 'Đơn hàng mới nhất'}
-      </h3>
+  <div className="qros-admin-tray">
+    <div className="mb-4">
+      <h3 className="qros-admin-sh-title">{isEn ? 'Recent orders' : 'Đơn hàng mới nhất'}</h3>
+      <p className="qros-admin-sh-sc">{isEn ? 'Today transactions' : 'Trong ca hôm nay'}</p>
     </div>
-    <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-      {isEn ? 'Latest transactions today' : 'Nhật ký giao dịch phát sinh gần nhất trong ngày'}
-    </p>
 
     <div className="space-y-3">
       {recentOrders.map((order, idx) => {
@@ -23,10 +16,10 @@ const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
         const statusMeta = getOrderStatusMeta(order.status, language);
         const hasTable = Boolean(
           order.orderType !== 'TAKEAWAY' &&
-          (order.tableDisplayName ||
-            order.tableNumber ||
-            order.table?.displayName ||
-            order.table?.tableNumber),
+            (order.tableDisplayName ||
+              order.tableNumber ||
+              order.table?.displayName ||
+              order.table?.tableNumber),
         );
         const sourceLabel = formatOrderSource(hasTable ? order : { orderType: 'TAKEAWAY' }, {
           language,
@@ -35,34 +28,32 @@ const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
         return (
           <div
             key={order.id || idx}
-            className="flex items-center justify-between p-3 rounded-2xl border border-[#1E293B]/20 dark:border-[#1E293B]/60 bg-slate-50/70 dark:bg-slate-800/30 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-colors"
+            className="qros-admin-item flex items-center justify-between gap-3"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
-                <Receipt size={18} />
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--qros-cream)] text-[var(--qros-forest-ink)]">
+                <Receipt size={16} />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-[var(--qros-ink)]">
                     {formatOrderCode(order)}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200/60 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                  <span className="rounded-full bg-[var(--qros-cream)] px-2 py-0.5 text-[10px] font-bold text-[var(--qros-forest-ink)]">
                     {sourceLabel}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                <p className="mt-0.5 text-[11px] text-[var(--qros-muted)]">
                   {formatTime(order.paymentTime || order.createdAt)}
                 </p>
               </div>
             </div>
 
-            <div className="text-right shrink-0 flex flex-col items-end gap-1">
-              <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusMeta.classes}`}
-              >
+            <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${statusMeta.classes}`}>
                 {statusMeta.label}
               </span>
-              <span className="text-xs font-black text-slate-900 dark:text-white font-mono">
+              <span className="font-mono text-xs font-extrabold text-[var(--qros-orange)]">
                 {formatCurrency(orderAmount)}
               </span>
             </div>
@@ -71,7 +62,7 @@ const RecentOrdersCard = ({ recentOrders, isEn, language }) => (
       })}
 
       {recentOrders.length === 0 && (
-        <div className="py-8 text-center text-slate-400 text-xs">
+        <div className="py-8 text-center text-xs text-[var(--qros-muted)]">
           {isEn ? 'No orders today yet.' : 'Chưa phát sinh đơn hàng nào hôm nay.'}
         </div>
       )}

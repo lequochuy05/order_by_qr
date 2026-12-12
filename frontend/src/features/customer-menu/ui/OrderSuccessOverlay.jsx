@@ -32,19 +32,19 @@ const OrderSuccessOverlay = ({
       role="dialog"
       aria-modal="true"
       aria-label="Đặt món thành công"
-      className="fixed inset-0 z-[70] flex justify-center bg-[#0D2416]/95"
+      className="fixed inset-0 z-[70] flex justify-center bg-[#102016]/90"
     >
-      <div className="qros-menu qros-menu-no-scrollbar relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col justify-between overflow-y-auto !bg-[#17482A] text-white shadow-2xl">
+      <div className="qros-menu qros-menu-no-scrollbar relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col justify-between overflow-y-auto !bg-[var(--qros-forest)] text-white shadow-2xl">
         <FoodPatternBackground strokeColor="rgba(228, 227, 196, 0.16)" className="z-0" />
 
         <div className="relative z-10 flex flex-1 flex-col items-center px-[24px] text-center">
           {/* Checkmark circle: 116px, center (195, 112) => top 54px */}
-          <div className="qros-menu-success-check qros-menu-pop-check mt-[54px] flex h-[116px] w-[116px] shrink-0 items-center justify-center rounded-full bg-[#C3D62F]">
-            <Check size={58} strokeWidth={4.2} className="text-[#17482A]" />
+          <div className="qros-menu-success-check qros-menu-pop-check mt-[54px] flex h-[116px] w-[116px] shrink-0 items-center justify-center rounded-full bg-[var(--qros-lime)]">
+            <Check size={58} strokeWidth={4.2} className="text-[var(--qros-forest)]" />
           </div>
 
           {/* "Tuyệt vời!": Lobster 42px lime, y185 */}
-          <p className="qros-menu-lobster mt-[15px] text-[42px] leading-[1.12] text-[#C3D62F]">
+          <p className="qros-menu-lobster mt-[15px] text-[42px] leading-[1.12] text-[var(--qros-lime)]">
             Tuyệt vời!
           </p>
 
@@ -61,7 +61,7 @@ const OrderSuccessOverlay = ({
           </p>
 
           {/* Dish photo circle: 280px total diameter, outer lime 11px, inner cream 16px */}
-          <div className="qros-menu-success-photo mt-[24px] flex h-[280px] w-[280px] max-[370px]:h-[248px] max-[370px]:w-[248px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[11px] border-[#C3D62F] bg-[#FBF5E6] p-[16px]">
+          <div className="qros-menu-success-photo mt-[24px] flex h-[280px] w-[280px] max-[370px]:h-[248px] max-[370px]:w-[248px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[11px] border-[var(--qros-lime)] bg-[#FBF5E6] p-[16px]">
             {imageUrl && !imgFailed ? (
               <img
                 src={imageUrl}
@@ -70,7 +70,7 @@ const OrderSuccessOverlay = ({
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#E4E3C4]/45 text-[#17482A]">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#E4E3C4]/45 text-[var(--qros-forest)]">
                 <UtensilsCrossed size={64} strokeWidth={1.8} />
               </div>
             )}
@@ -86,7 +86,7 @@ const OrderSuccessOverlay = ({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="qros-menu-condensed flex h-[60px] min-h-[60px] w-full cursor-pointer items-center justify-center rounded-[18px] bg-[#C4471A] text-[20px] uppercase tracking-[0.04em] text-white transition-transform active:scale-[0.98]"
+            className="qros-menu-condensed flex h-[60px] min-h-[60px] w-full cursor-pointer items-center justify-center rounded-full bg-[var(--qros-orange)] text-[20px] uppercase tracking-[0.04em] text-white transition-transform active:scale-[0.98]"
           >
             ĐÓNG
           </button>

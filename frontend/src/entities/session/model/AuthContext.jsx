@@ -15,6 +15,7 @@ import {
 } from '@shared/api/httpClient.js';
 import { queryClient } from '@shared/api/queryClient.js';
 import { adminWsService } from '@shared/lib/websocket.js';
+import { setAdminPreferencesScope } from '@shared/hooks/useAdminPreferences.js';
 import { isAdminRoute, isKitchenDisplayRoute } from '@shared/lib/routeMatchers.js';
 
 const AuthContext = createContext();
@@ -50,6 +51,7 @@ export const AuthProvider = ({ children }) => {
     adminWsService.disconnect();
     setAccessToken(null);
     queryClient.clear();
+    setAdminPreferencesScope(null);
     authService.logout(activeToken).catch(() => {});
     setUser(null);
   }, []);
@@ -59,6 +61,7 @@ export const AuthProvider = ({ children }) => {
       adminWsService.disconnect();
       setAccessToken(null);
       queryClient.clear();
+      setAdminPreferencesScope(null);
       setUser(null);
       if (isAdminRoute(window.location.pathname)) {
         window.location.href = '/login';
@@ -79,11 +82,13 @@ export const AuthProvider = ({ children }) => {
       .then((data) => {
         if (!mounted) return;
         setAccessToken(data.accessToken);
+        setAdminPreferencesScope(data.userId);
         setUser(toAuthUser(data));
         reconnectAdminWebSocketIfNeeded();
       })
       .catch(() => {
         setAccessToken(null);
+        setAdminPreferencesScope(null);
         adminWsService.disconnect();
         if (mounted) setUser(null);
       })
@@ -146,6 +151,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = useCallback((data) => {
     setAccessToken(data.accessToken);
+    setAdminPreferencesScope(data.userId);
     setUser(toAuthUser(data));
     reconnectAdminWebSocketIfNeeded();
   }, []);
@@ -162,7 +168,21 @@ export const AuthProvider = ({ children }) => {
     [user, login, logout, loading, updateUser],
   );
 
-  return <AuthContext.Provider value={contextValue}>{!loading && children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={contextValue}>
+      {loading ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex min-h-screen items-center justify-center bg-[var(--qros-cream)] text-sm font-semibold text-[var(--qros-ink)]"
+        >
+          Đang tải...
+        </div>
+      ) : (
+        children
+      )}
+    </AuthContext.Provider>
+  );
 };
 
 // eslint-disable-next-line react-refresh/only-export-components

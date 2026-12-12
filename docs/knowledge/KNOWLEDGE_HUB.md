@@ -49,7 +49,8 @@ flowchart TB
 | Tài liệu | Nội dung cốt lõi | Trạng thái |
 |---|---|---|
 | [project-intake.md](./01-po/project-intake.md) | Tiếp nhận ý tưởng dự án, In-Scope / Out-of-Scope, Stakeholder Matrix (`PER-01` → `PER-06`), ràng buộc sản phẩm | ✅ Sẵn sàng |
-| [source-preparation.md](./01-po/source-preparation.md) | Khảo sát thực địa, mô hình khái niệm nghiệp vụ 8 nhóm thực thể & bằng chứng số liệu 30 ngày | ✅ Sẵn sàng |
+| [opportunity-backlog.md](./01-po/opportunity-backlog.md) | Opportunity Backlog (4 candidate problems `OPP-01..04` kèm chấm điểm chọn QROS) & **Initial Product Opportunity Canvas** | ✅ Sẵn sàng |
+| [source-preparation.md](./01-po/source-preparation.md) | Khảo sát tham chiếu, mô hình khái niệm 8 thực thể, số liệu baseline 30 ngày, **Empathy Map** & **Problem Validation Log (`VAL-01..04`)** | 🔄 Discovery dựa trên baseline & quan sát; validation đang thực hiện |
 | [problem.md](./01-po/problem.md) | Phân tích nỗi đau As-Is của 6 vai trò, 5 Whys & định lượng tổn thất vận hành | ✅ Sẵn sàng |
 | [personas.md](./01-po/personas.md) | Chân dung 6 nhóm người dùng: `PER-01` Customer, `PER-02` Staff, `PER-03` Chef, `PER-04` Cashier, `PER-05` Manager, `PER-06` Admin | ✅ Sẵn sàng |
 | [vision.md](./01-po/vision.md) | Tuyên ngôn tầm nhìn, North Star Metric (`PTJR`), 3 trụ cột giá trị, Value Proposition & OKRs | ✅ Sẵn sàng |
@@ -63,7 +64,7 @@ flowchart TB
 
 | Tài liệu | Nội dung cốt lõi | Trạng thái |
 |---|---|---|
-| [DESIGN_SYSTEM.md](./02-design/DESIGN_SYSTEM.md) | QROS Master Design System v3.0 (*Evondev Signature*), Token 2 tầng, Light/Dark WCAG 2.1 AA, Typography & Patterns | ✅ Sẵn sàng |
+| [DESIGN_SYSTEM.md](./02-design/DESIGN_SYSTEM.md) | QROS Master Design System v4.0 (*Lyly Edition*), 8 màu chuẩn (Xanh Rừng / Kem / Cam Đỏ / Xanh Chanh) + Dark Forest WCAG 2.1 AA, 3 font `Anton`/`Lobster`/`Montserrat`, Bo góc `12/20/28/999` & Họa tiết 12% | ✅ Sẵn sàng |
 | [figma-tokens.json](./02-design/figma-tokens.json) | Bộ Design Tokens chuẩn JSON đồng bộ Figma ↔ Dev | ✅ Sẵn sàng |
 | [PROTOTYPE_SCREEN_MAP.md](./02-design/PROTOTYPE_SCREEN_MAP.md) | Bản đồ 28 màn hình (`SCR-01` → `SCR-28`, gồm `SCR-28` Billing & Soft Paywall trên `SCR-05`, `SCR-10`, `SCR-12`, `SCR-17`, `SCR-18`, `SCR-20`, `SCR-27`) gắn 1-1 với `PER-01..06`, `F1.1..F6.8` & 5 trạng thái UI chuẩn | ✅ Sẵn sàng |
 | [figma/](./02-design/figma/) | Figma plugins & scripts sinh canvas/hifi auth | ✅ Sẵn sàng |
@@ -81,7 +82,7 @@ flowchart TB
 
 | Tài liệu | Nội dung cốt lõi | Trạng thái |
 |---|---|---|
-| [SYSTEM_DESIGN.md](./04-tech/SYSTEM_DESIGN.md) | Ánh xạ `US/BR/SCR` → Kiến trúc Modular Monolith (Spring Boot 4.1.2 / Java 25) + FSD (React 19.2 / Capacitor 8.6), 37 bảng DB (`V1`–`V1.28`), 12 STOMP topics, 6-Role RBAC, chuẩn hóa JSON/Pagination & CI Quality Gates | ✅ Sẵn sàng |
+| [SYSTEM_DESIGN.md](./04-tech/SYSTEM_DESIGN.md) | Ánh xạ `US/BR/SCR` → Kiến trúc Modular Monolith (Spring Boot 4.1.2 / Java 25) + FSD (React 19.2 / Capacitor 8.6), 37 bảng DB (`V1`–`V1.29`), 12 STOMP topics, 6-Role RBAC, chuẩn hóa JSON/Pagination & CI Quality Gates | ✅ Sẵn sàng |
 
 ### Tầng 5 — Spec-Driven Execution & Sync (`05-specs/`) · Skill: `sdd-coding-sync`
 *Áp dụng phương pháp Spec-Driven Development (lấy cảm hứng từ GitHub Spec Kit). Luồng chuẩn là **chiều thuận sinh ra code** (`Nhánh A`). Thư mục này chỉ là **lịch sử thực thi** (`Draft → In Progress → Implemented → Archived`), không phải bản sao thứ hai của `03-ba/` hay `04-tech/`. Riêng `001-`..`003-` là **Baseline Spec dựng ngược từ code có sẵn** để minh họa quy trình duyệt Sync-Back.*
@@ -101,7 +102,9 @@ flowchart TB
 | [010-plan-entitlement-and-quota/](./05-specs/010-plan-entitlement-and-quota/spec.md) | **Security & Entitlement Hardening (`Nhánh A`)** — Kiểm soát `@RequiresPlanFeature` gói Pro & hạn mức bàn/nhân sự chống race condition (`BR-37`, `US-036`) | ✅ `Archived` |
 | [011-ratelimit-qr-and-auth-hardening/](./05-specs/011-ratelimit-qr-and-auth-hardening/spec.md) | **Security & Auth Hardening (`Nhánh A`)** — Rate-Limit IP, secret guard, bảo vệ phiên self-checkout, Refresh Token & Auth/RBAC (`BR-01..04`, `BR-19`) | ✅ `Archived` |
 | [012-cross-module-format-and-contract-standardization/](./05-specs/012-cross-module-format-and-contract-standardization/spec.md) | **New Feature (`Nhánh A`)** — Chuẩn hóa toàn hệ thống định dạng hiển thị, kiểm tra SĐT/mật khẩu, múi giờ `+07:00`, `PageResponse<T>` & mẫu email (`F1.1..F6.8`, `SCR-01..28`, `V1.28`) | ✅ `Archived` |
+| [013-scr05-qa-bugfixes/](./05-specs/013-scr05-qa-bugfixes/spec.md) | **QA Bugfix (`Nhánh A`)** — Khắc phục `BUG-001..003` trên `SCR-05` (`VI/EN`, `?sig=`/`qrValid`, `Empty State` + nút `Xóa bộ lọc`, hợp nhất `customer-menu` `v2 → v1`) & đồng bộ `SB-013-01..02` (`US-001`, `US-005`) | ✅ `Archived` |
 | [014-sequential-promotion-voucher-pricing/](./05-specs/014-sequential-promotion-voucher-pricing/spec.md) | **New Feature (`Nhánh A`)** — Tính ưu đãi nối tiếp: Khuyến mãi tự động trước trên tạm tính, kiểm tra & tính Voucher trên phần còn lại sau khuyến mãi (`BR-16`, `BR-17`, `US-016`, `SCR-05/11/13`) | ✅ `Archived` |
+| [015-table-board-scale-and-zones/](./05-specs/015-table-board-scale-and-zones/spec.md) | **New Feature (`Nhánh A`)** — Mở rộng Sơ đồ bàn (`SCR-11`, `US-013`, `V1.29`): phân khu/tầng (`area`), tìm kiếm không dấu, ghim ưu tiên bàn cần xử lý, chế độ **Sơ đồ gọn** + quick-action & phân trang `24/48` | ✅ `Archived` |
 
 ---
 
@@ -110,11 +113,11 @@ flowchart TB
 
 | Tài liệu (`06-qa/000-baseline/`) | Nội dung cốt lõi | Trạng thái |
 |---|---|---|
-| [test-plan.md](./06-qa/000-baseline/test-plan.md) | Phạm vi, chiến lược theo rủi ro, Entry/Exit, 17 Open Questions `OQ-*`, 4 lệch tài liệu `D-*`, nhật ký duyệt cổng | ✅ Gate 1 Đã duyệt (`OQ-01..17` đã chốt) |
+| [test-plan.md](./06-qa/000-baseline/test-plan.md) | Phạm vi, chiến lược theo rủi ro, Entry/Exit, 17 Open Questions `OQ-*`, 4 lệch tài liệu `D-*`, nhật ký duyệt cổng | ✅ Gate 1 Đã duyệt (`OQ-01..17` đã chốt `A` cho 7 mục rủi ro `2026-12-12`) |
 | [qa-tasks.md](./06-qa/000-baseline/qa-tasks.md) | 8 task `QT-01..08` (đã gán người thực hiện & lịch) | 🔄 Đã phân công `QT-01..08` (`QT-01`/`06`/`07`/`08` `Done`) |
-| [test-data.md](./06-qa/000-baseline/test-data.md) | Bộ dữ liệu `TD-*` (6 vai trò, bàn, thực đơn, kho, voucher, thanh toán, gói cước, AI mock) | ✅ Gate 2 Đã duyệt (đã chốt ngưỡng) |
-| [test-cases.md](./06-qa/000-baseline/test-cases.md) | 104 TC (`TC-000-001..104`) từ 104 AC + ma trận bao phủ `US/AC → TC` + Automation Mapping | ✅ Gate 3 Đợt 1 Đã duyệt (`37/57` TC `P0` + `QT-06` CI & Playwright mapping) |
-| [test-report.md](./06-qa/000-baseline/test-report.md) | Báo cáo kiểm thử Run #1–#3 (sau `Spec 013`, `BUG-001..003` `Verified`) | ✅ Run #3 — Gate 4 Đã duyệt (`37/37 PASS`, `0` bug mở · Đạt Đợt 1) |
+| [test-data.md](./06-qa/000-baseline/test-data.md) | Bộ dữ liệu `TD-*` (6 vai trò, bàn, thực đơn, kho, voucher, thanh toán, gói cước, AI mock) | ✅ Gate 2 Đã duyệt (`2026-12-06`) |
+| [test-cases.md](./06-qa/000-baseline/test-cases.md) | 108 TC (`TC-000-001..108`) từ 108 AC (`P0: 48`, `P1: 38`, `P2: 22`) + ma trận bao phủ `US/AC → TC` + Automation Mapping | ✅ Gate 3 Đợt 1 Đã duyệt lại (`37/48` TC `P0` `Approved` + `71` TC `Draft` Đợt 2) |
+| [test-report.md](./06-qa/000-baseline/test-report.md) | Báo cáo kiểm thử Run #1–#4 (Run #4: Playwright `TC-000-059` + CI `426` BE + `214` FE kèm log đính kèm) | ✅ **Run #4 (`2026-12-12`) — Gate 4 Đã xác nhận (`37/37 PASS`, `0` bug mở · Đạt Đợt 1)** |
 
 ## 3. Ma trận Truy vết End-to-End (100% đồng bộ 5 Tầng)
 
@@ -130,15 +133,15 @@ flowchart TB
 ---
 
 ## 4. Cổng kiểm soát bàn giao (Handoff Readiness Checklist)
-- [x] **Gate 1 (`01-po` → `02-design`):** 9 tài liệu thuần tư duy PO (`PER-01..06`, `STG-01..06`, `F1.1..F6.8` — 38 features), 0 thuật ngữ code.
+- [x] **Gate 1 (`01-po` → `02-design`):** 10 tài liệu thuần tư duy PO (`PER-01..06`, `STG-01..06`, `F1.1..F6.8` — 38 features, kèm `Opportunity Backlog`, `Product Opportunity Canvas` & `Empathy Map`), 0 thuật ngữ code.
 - [x] **Gate 2 (`01-po` + `02-design` → `03-ba`):** Đủ Design System (`DESIGN_SYSTEM.md`, `figma-tokens.json`) và 28 màn hình Prototype (`SCR-01..28`) thuần UI/UX.
 - [x] **Gate 3 (`03-ba` → `04-tech`):** Đủ PRD theo 6 User Stages (`BR-01..38`) và 36 User Stories (`US-001..36`) phủ 100% mã từ PO & Design, thuần nghiệp vụ.
-- [x] **Gate 4 (`04-tech` → `05-specs` / Sinh Code):** Đủ `SYSTEM_DESIGN.md` ánh xạ 1-1 `STG/US/BR/SCR` xuống kiến trúc thực tế (Spring Boot 4.1.2 / Java 25, React 19.2, 37 bảng `V1`–`V1.28`, 12 STOMP topics) và `CONSTITUTION.md` (DoD khớp CI).
-- [x] **Gate 5 (`05-specs` → Đã duyệt Sync-Back & Lưu trữ):**
-  - **Baseline Sync-Back Demo (giữ nguyên phục vụ trình bày):** `001-customer-self-checkout` (`SB-01` → `SB-04`), `002-customer-table-order` (`SB-05` → `SB-07`), `003-role-based-auth-login` (`SB-08` → `SB-10`) giữ trạng thái `Pending Sync-Back Review`.
-  - **Tính năng mới đã triển khai (`Nhánh A`):** `004-table-service-requests`, `005-ai-ordering-and-executive-insights`, `006-ai-operations-suite`, `007-ai-invoice-stock-in`, `008-pro-subscription-paywall`, `009-payos-webhook-and-pro-pricing`, `010-plan-entitlement-and-quota`, `011-ratelimit-qr-and-auth-hardening`, `012-cross-module-format-and-contract-standardization`, `013-scr05-qa-bugfixes`, `014-sequential-promotion-voucher-pricing` đã hoàn tất mã nguồn, kiểm thử, đồng bộ ngược và đóng trạng thái lưu trữ (`Archived`).
+- [x] **Gate 4 (`04-tech` → `05-specs` / Sinh Code):** Đủ `SYSTEM_DESIGN.md` ánh xạ 1-1 `STG/US/BR/SCR` xuống kiến trúc thực tế (Spring Boot 4.1.2 / Java 25, React 19.2, 37 bảng `V1`–`V1.29`, 12 STOMP topics) và `CONSTITUTION.md` (DoD khớp CI).
+- [x] **Gate 5 (`05-specs` → Tính năng mới `004–015` đã duyệt Sync-Back & Lưu trữ):**
+  - **Baseline Sync-Back Demo (cố ý giữ nguyên phục vụ trình bày):** `001-customer-self-checkout` (`SB-01` → `SB-04`), `002-customer-table-order` (`SB-05` → `SB-07`), `003-role-based-auth-login` (`SB-08` → `SB-10`) giữ trạng thái `Pending Sync-Back Review`.
+  - **Tính năng mới đã triển khai (`Nhánh A`):** `004-table-service-requests`, `005-ai-ordering-and-executive-insights`, `006-ai-operations-suite`, `007-ai-invoice-stock-in`, `008-pro-subscription-paywall`, `009-payos-webhook-and-pro-pricing`, `010-plan-entitlement-and-quota`, `011-ratelimit-qr-and-auth-hardening`, `012-cross-module-format-and-contract-standardization`, `013-scr05-qa-bugfixes`, `014-sequential-promotion-voucher-pricing`, `015-table-board-scale-and-zones` đã hoàn tất mã nguồn, kiểm thử, đồng bộ ngược và đóng trạng thái lưu trữ (`Archived`).
 
-- [ ] **Gate 6 (`03-ba` + `04-tech` → `06-qa` → Bàn giao):** 100% TC `P0` đã `Approved` và chạy `PASS` kèm bằng chứng; mọi `OQ-*` đã được quyết định; không còn `BUG` Critical/Major mở (Exit Criteria ở `06-qa/000-baseline/test-plan.md` mục 5). *Đợt 1 đã đạt (`37/37` TC `P0` `Approved` `PASS`, `0` `BUG` mở — Gate 4 Run #3 duyệt bởi Lê Quốc Huy ngày `2026-12-07`); còn `20` TC `P0` + `47` TC `P1` Đợt 2 đang `Draft`.*
+- [ ] **Gate 6 (`03-ba` + `04-tech` → `06-qa` → Bàn giao):** 100% TC `P0` đã `Approved` và chạy `PASS` kèm bằng chứng; mọi `OQ-*` đã được quyết định; không còn `BUG` Critical/Major mở (Exit Criteria ở `06-qa/000-baseline/test-plan.md` mục 5). *Đợt 1 đã đạt (`37/37` TC `P0` `Approved` `PASS`, `0` `BUG` mở — **Gate 4 Run #4 đã xác nhận bởi Lê Quốc Huy & Đào Duy Nhật ngày `2026-12-12`**, kèm Playwright `TC-000-059` & log CI); còn `71` TC Đợt 2 (`11` `P0` + `38` `P1` + `22` `P2`) ở trạng thái `Draft`.*
 
 ---
 
@@ -162,3 +165,9 @@ flowchart TB
 | `2026-12-07` | `013-scr05-qa-bugfixes` & `06-qa/000-baseline` *(Run #3 · Gate 4 · `SB-013-01/02` · `SB-QA-03`)* | Đồng bộ `SYSTEM_DESIGN.md` (`?sig=` & `qrValid` ở `/public/tables/{tableCode}/session-state`, CI `421` BE + `191` FE), `USER_STORIES.md` (`US-005` AC3 bỏ từ khóa tìm kiếm trên `SCR-05`), `TC-000-017`, hợp nhất `customer-menu`/`ai-assistant` `v2 → v1`, đóng `BUG-001..003` (`Verified`), Run #3 đạt **`37/37` TC `P0` `Approved` `PASS`** (Gate 4 Run #3 *Đạt*) & đóng `Spec 013` sang `Archived` | ✅ Đã duyệt bởi Lê Quốc Huy *(2026-12-07)* |
 | `2026-12-07` | `014-sequential-promotion-voucher-pricing` *(Phương án A · `SB-014-01`)* | Đồng bộ `PRD_BY_USER_STAGE.md` (`BR-16`, `BR-17`) & `USER_STORIES.md` (`US-016` AC 1): tính khuyến mãi tự động trước, kiểm tra điều kiện tối thiểu & tính voucher trên giá trị còn lại sau khuyến mãi (`subtotal` nếu không có khuyến mãi); CI **424** BE + **194** FE tests; đóng `Spec 014` sang `Archived` | ✅ Đã duyệt bởi Lê Quốc Huy *(2026-12-07)* |
 | `2026-12-07` | `009`–`011` *(Archive Closure)* & `test-report.md` (`D-05`) | Đóng trạng thái `Archived` cho `009-payos-webhook-and-pro-pricing`, `010-plan-entitlement-and-quota`, `011-ratelimit-qr-and-auth-hardening` trong `KNOWLEDGE_HUB.md` (Tầng 5 + Gate 5) và cập nhật `D-05` đã duyệt/đồng bộ trong `06-qa/000-baseline/test-report.md` | ✅ Đã duyệt bởi Lê Quốc Huy *(2026-12-07)* |
+| `2026-12-07` | `015-table-board-scale-and-zones` *(Nhánh A · `SB-015-01..03`)* | Đồng bộ `PROTOTYPE_SCREEN_MAP.md` (`SCR-11`), `USER_STORIES.md` (`US-013` AC 4), `SYSTEM_DESIGN.md` (`V1.29` `tables.area`, `TableBoardResponse.TableItem.area`, CI **426** BE + **197** FE tests) và đóng `Spec 015` sang `Archived` | ✅ Đã duyệt bởi Huỳnh Lưu Ly *(2026-12-07)* |
+| `2026-12-08` | `Doc Metrics Alignment` | Đồng bộ `README.md`, `SYSTEM_DESIGN.md`, `KNOWLEDGE_HUB.md` (`16` domain modules, `V1–V1.29`, 7 skills) và loại bỏ các con số đếm test/precache/screenshot hard-code trong tài liệu kiến trúc; cập nhật trạng thái `D-01`..`D-03` trong `06-qa/000-baseline/test-report.md` | ✅ Đã duyệt bởi Lê Quốc Huy *(2026-12-08)* |
+| `2026-12-08` | `Design System v4.0 Sync-Back (Lyly Edition)` | Cập nhật `02-design/DESIGN_SYSTEM.md`, `02-design/figma-tokens.json` và `KNOWLEDGE_HUB.md` từ hệ Evondev v3.0 sang bảng màu QROS 8 màu (`#17482A`, `#C4471A`, `#C3D62F`, `#FBF5E6`, `#FFFFFF`, `#1C2A1B`, `#E8DFC8`, `#55624F`) + Dark Forest (`--qros-forest-ink`), 3 font (`Anton`, `Lobster`, `Montserrat`), bo góc `12/20/28/999`, vùng chạm `≥ 44px`, CTA `52px`, họa tiết nền 12% và đồng bộ với mã nguồn Frontend (`197/197` FE tests) | ✅ Đã duyệt bởi Huỳnh Lưu Ly *(2026-12-08)* |
+| `2026-12-08` | `Tech Docs, Rules & Frontend Refactor Clusters 1–5 Sync-Back` | Đồng bộ `SYSTEM_DESIGN.md` (§4 CSS mô-đun & Design System v4.0 `Lyly Edition`), `.agents/rules/frontend-fsd.md`, `AGENTS.md`, `design-system-prototype/SKILL.md`, 2 tài liệu `PRESENTATION_*`, tách stylesheet (`tokens.css`, `auth.css`, `admin-shell.css`, `admin-mobile.css`, `admin-pages.css`, `base.css`) & refactor 5 cụm FSD Frontend (`197/197` FE tests pass) | ✅ Đã duyệt bởi Huỳnh Lưu Ly *(2026-12-08)* |
+| `2026-12-12` | `01-po` *(Tuần 1 Syllabus Completion)* | Bổ sung `01-po/opportunity-backlog.md` (4 candidate problems `OPP-01..04` + **Initial Product Opportunity Canvas**) và mở rộng `01-po/source-preparation.md` (**Empathy Map** + **Problem Validation Evidence Log `VAL-01..04`** ghi rõ trạng thái *Discovery dựa trên baseline và quan sát, validation đang thực hiện*) | ✅ Đã duyệt bởi Lê Quốc Huy *(2026-12-12)* |
+| `2026-12-12` | `Audit Alignment (PO → Design → BA → QA → Hub)` | Đồng bộ rà soát 12 điểm: tách nhãn giả thuyết/tham chiếu và sửa số học `01-po/`; PO xác nhận phân tầng ưu tiên `P0/P1/P2` (`48/38/22`); nâng chuẩn tương phản WCAG AA `--qros-danger-ink` (`#9A2E0D`, `6.63:1`) & dark `info` (`#93C5FD`, `5.74:1`), đồng bộ `figma-tokens.json`, thêm ma trận 5 trạng thái UI (`02-design/` + `tokens.css`); BA cập nhật `BR-02/03`, chốt `OQ-01/02/05/06/08/09/14` (`B→A`) vào `USER_STORIES.md`; Gate 3 duyệt lại `7` TC (`005/011/022/059/060/068/104`), bổ sung `TC-000-105..108` (`71` TC `Draft` Đợt 2), chạy lại Playwright `TC-000-059` (`PASS`) & đính kèm log CI Run #4 (`426/426` BE + `214/214` FE), thêm `013` vào `KNOWLEDGE_HUB.md` & **chốt Gate 4 Run #4 (`Đạt` Đợt 1)** | ✅ Đã duyệt & xác nhận Gate 4 Run #4 (`Nguyễn Thị Thanh Thảo`, `Lê Thị Mỹ Duyên`, `Huỳnh Lưu Ly`, `Lê Quốc Huy`, `Đào Duy Nhật`, `2026-12-12`) |

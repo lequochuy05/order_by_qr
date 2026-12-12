@@ -58,7 +58,7 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
   return (
     <div className="mt-2.5 space-y-2">
       {orderingBlocked && orderBridge?.orderingBlockReason && (
-        <div className="rounded-[14px] border border-[#C4471A]/35 bg-[#FDECEA] px-3 py-1.5 text-[11px] font-semibold text-[#C4471A]">
+        <div className="rounded-[14px] border border-[var(--qros-orange)]/35 bg-[var(--qros-soldout-bg)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qros-danger-ink)]">
           {orderBridge.orderingBlockReason}
         </div>
       )}
@@ -74,13 +74,13 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
           return (
             <div
               key={itemKey}
-              className="flex items-center gap-2.5 rounded-[18px] border border-[#E8DFC8] bg-white p-2 shadow-xs dark:border-[#28563A] dark:bg-[#143521]"
+              className="flex items-center gap-2.5 rounded-[18px] border border-[var(--qros-line)] bg-white p-2 shadow-xs dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]"
             >
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[#FBF5E6] dark:bg-[#0D2416]">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[var(--qros-cream)]">
                 {item.imageUrl ? (
                   <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[#17482A] dark:text-[#C3D62F]">
+                  <div className="flex h-full w-full items-center justify-center text-[var(--qros-forest-ink)]">
                     <Utensils size={16} />
                   </div>
                 )}
@@ -88,33 +88,33 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[12px] font-bold text-[#1C2A1B] dark:text-[#FBF5E6]">
+                  <span className="truncate text-[12px] font-bold text-[var(--qros-ink)]">
                     {item.name}
                   </span>
                   {item.type === 'COMBO' && (
-                    <span className="shrink-0 rounded-full bg-[#C3D62F] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#17482A]">
+                    <span className="shrink-0 rounded-full bg-[var(--qros-lime)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--qros-forest)]">
                       {copy.comboLabel}
                     </span>
                   )}
                 </div>
 
                 {item.reason && (
-                  <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-[#55624F] dark:text-[#B9C7B0]">
+                  <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-[var(--qros-muted)]">
                     {item.reason}
                   </p>
                 )}
 
                 <div className="mt-1 flex items-center gap-2">
-                  <span className="text-[12px] font-bold tabular-nums text-[#17482A] dark:text-[#C3D62F]">
+                  <span className="text-[12px] font-bold tabular-nums text-[var(--qros-forest-ink)]">
                     {formatCurrency(item.price)}
                   </span>
                   {item.quantity > 1 && (
-                    <span className="rounded bg-[#FBF5E6] px-1.5 py-0.5 text-[10px] font-bold text-[#55624F] dark:bg-[#0D2416] dark:text-[#B9C7B0]">
+                    <span className="rounded bg-[var(--qros-cream)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--qros-muted)] dark:bg-[var(--qros-cream)] dark:text-[var(--qros-muted)]">
                       x{item.quantity}
                     </span>
                   )}
                   {inCartQty > 0 && (
-                    <span className="text-[10px] font-bold text-[#C4471A]">
+                    <span className="text-[10px] font-bold text-[var(--qros-orange)]">
                       • {copy.inCart}: {inCartQty}
                     </span>
                   )}
@@ -128,12 +128,12 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
                   onClick={() => handleAddSingle(item)}
                   className={`relative inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition-transform active:scale-95 before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-[''] ${
                     isDisabled
-                      ? 'cursor-not-allowed bg-[#FDECEA] text-[#C4471A]'
+                      ? 'cursor-not-allowed bg-[var(--qros-soldout-bg)] text-[var(--qros-danger-ink)]'
                       : isJustAdded
-                        ? 'bg-[#C3D62F] text-[#17482A]'
+                        ? 'bg-[var(--qros-lime)] text-[var(--qros-forest)]'
                         : item.hasOptions
-                          ? 'bg-[#17482A] text-white'
-                          : 'bg-[#C4471A] text-white'
+                          ? 'bg-[var(--qros-forest)] text-white'
+                          : 'bg-[var(--qros-orange)] text-white'
                   }`}
                 >
                   {!item.available ? (
@@ -168,7 +168,7 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
               type="button"
               disabled={orderingBlocked}
               onClick={handleQuickAddAll}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#17482A] bg-white px-3 py-1.5 text-[11px] font-bold text-[#17482A] transition-colors active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#C3D62F] dark:bg-[#143521] dark:text-[#C3D62F]"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qros-forest)] bg-white px-3 py-1.5 text-[11px] font-bold text-[var(--qros-forest)] transition-colors active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[var(--qros-lime)] dark:bg-[var(--qros-white)] dark:text-[var(--qros-lime)]"
             >
               {recentAddedKey === 'ALL' ? <Check size={12} /> : <Plus size={12} />}
               <span>
@@ -181,7 +181,7 @@ const AiSuggestionList = ({ suggestions, copy, orderBridge, onCloseChat }) => {
             <button
               type="button"
               onClick={handleOpenCart}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[#17482A] px-3 py-1.5 text-[11px] font-bold text-[#C3D62F] transition-transform active:scale-95"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[var(--qros-forest)] px-3 py-1.5 text-[11px] font-bold text-[var(--qros-lime)] transition-transform active:scale-95"
             >
               <ShoppingBag size={12} />
               <span>

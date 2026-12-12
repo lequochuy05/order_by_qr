@@ -207,9 +207,9 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
         <thead>
           <tr>
             <th style="width: 45%;">Tên món</th>
-            <th style="width: 10%; text-align: center;">SL</th>
+            <th style="width: 10%; text-align: center;">Số lượng</th>
             <th style="width: 20%; text-align: right;">Đơn giá</th>
-            <th style="width: 25%; text-align: right;">T.Tiền</th>
+            <th style="width: 25%; text-align: right;">Thành tiền</th>
           </tr>
         </thead>
         <tbody>
@@ -231,7 +231,7 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
         <tr>
           <td style="padding: 3px 0;">${
             order.voucherCode
-              ? `Giảm giá (KM / ${escapeHtml(order.voucherCode)}):`
+              ? `Giảm giá (Khuyến mãi / ${escapeHtml(order.voucherCode)}):`
               : 'Khuyến mãi tự động:'
           }</td>
           <td style="text-align: right;">-${escapeHtml(formatCurrency(discountAmount))}</td>

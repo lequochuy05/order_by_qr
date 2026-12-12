@@ -7,11 +7,11 @@ const SkeletonBlock = ({ className = '', style }) => (
 
 const CustomerMenuSkeleton = () => (
   <div className="qros-menu relative flex h-dvh min-h-dvh justify-center overflow-hidden bg-[#EFE8D5]">
-    <div className="safe-left safe-right relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col overflow-y-auto bg-[#FBF5E6] shadow-2xl">
-      <FoodPatternBackground strokeColor="#E4E3C4" />
+    <div className="safe-left safe-right relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col overflow-y-auto bg-[var(--qros-cream)] shadow-2xl">
+      <FoodPatternBackground strokeColor="rgba(23, 72, 42, 0.12)" />
 
       <div
-        className="relative z-10 rounded-b-[32px] bg-[#17482A] pb-[17px]"
+        className="relative z-10 rounded-b-[32px] bg-[var(--qros-forest)] pb-[17px]"
         style={{ paddingTop: 'calc(21px + var(--safe-area-inset-top))' }}
       >
         <div className="flex items-center justify-between gap-[9px] pl-[16px] pr-[24px]">
@@ -24,7 +24,7 @@ const CustomerMenuSkeleton = () => (
           </div>
           <SkeletonBlock className="h-[60px] w-[60px] shrink-0 rounded-[18px] bg-white/20" />
         </div>
-        <div className="ml-[18px] mr-[24px] mt-[13px] h-[56px] rounded-[18px] bg-[#FBF5E6] p-2">
+        <div className="ml-[18px] mr-[24px] mt-[13px] h-[56px] rounded-[18px] bg-[var(--qros-cream)] p-2">
           <SkeletonBlock className="h-full w-24 rounded-[12px]" />
         </div>
       </div>

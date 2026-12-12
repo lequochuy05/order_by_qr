@@ -1,7 +1,7 @@
 import { BellRing, Moon, Sun } from 'lucide-react';
 import { formatOrderSource } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
-import qrosLogo from './qros-logo.png';
+import qrosLogo from '@shared/assets/qros-logo.png';
 
 const parseWeatherParts = (weatherLine) => {
   if (!weatherLine) return null;
@@ -34,7 +34,7 @@ const CustomerMenuHeader = ({
 
   return (
     <header
-      className="relative z-[2] overflow-hidden rounded-b-[32px] bg-[#17482A] pb-[17px] text-white"
+      className="relative z-[2] overflow-hidden rounded-b-[32px] bg-[var(--qros-forest)] pb-[17px] text-white"
       style={{ paddingTop: 'calc(21px + var(--safe-area-inset-top))' }}
     >
       {/* Decorative translucent & dashed rings */}
@@ -43,7 +43,7 @@ const CustomerMenuHeader = ({
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -right-[8px] -top-[42px] h-[138px] w-[138px] rounded-full border border-dashed border-[#C3D62F]/25"
+        className="pointer-events-none absolute -right-[8px] -top-[42px] h-[138px] w-[138px] rounded-full border border-dashed border-[var(--qros-lime)]/25"
         aria-hidden="true"
       />
       <div
@@ -54,7 +54,7 @@ const CustomerMenuHeader = ({
       {/* Top row: Logo (x16 y21, 66x66), Greeting + Name (x91), Language + Dark Mode + Call Staff */}
       <div className="relative z-10 flex items-start justify-between gap-[8px] pl-[16px] pr-[24px]">
         <div className="flex min-w-0 flex-1 items-center gap-[9px]">
-          <div className="flex h-[66px] w-[66px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border-[3px] border-[#C3D62F] bg-[#FBF5E6] p-[3px]">
+          <div className="flex h-[66px] w-[66px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border-[3px] border-[var(--qros-lime)] bg-[#FBF5E6] p-[3px]">
             <img
               src={qrosLogo}
               alt={restaurantSettings?.restaurantName || 'QROS'}
@@ -63,7 +63,7 @@ const CustomerMenuHeader = ({
           </div>
 
           <div className="min-w-0 flex-1 pt-[1px]">
-            <p className="qros-menu-script truncate text-[20px] leading-[1.15] text-[#C3D62F]">
+            <p className="qros-menu-lobster truncate text-[20px] leading-[1.15] text-[var(--qros-lime)]">
               {t('greeting')}
             </p>
             <h1 className="qros-menu-condensed mt-[2px] truncate text-[30px] uppercase leading-[1.02] text-white">
@@ -81,7 +81,7 @@ const CustomerMenuHeader = ({
                   onClick={onToggleDarkMode}
                   aria-label={isDarkMode ? t('lightModeLabel') : t('darkModeLabel')}
                   title={isDarkMode ? t('lightModeLabel') : t('darkModeLabel')}
-                  className="relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-[#FBF5E6] transition-transform active:scale-95"
+                  className="relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-[#FBF5E6] transition-transform active:scale-95 before:absolute before:-inset-[8px] before:content-['']"
                 >
                   {isDarkMode ? (
                     <Sun size={14} strokeWidth={2.2} />
@@ -98,7 +98,7 @@ const CustomerMenuHeader = ({
                   aria-label={t('switchLanguageLabel')}
                   title={t('switchLanguageLabel')}
                   data-testid="language-toggle-btn"
-                  className="relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-[10px] font-bold uppercase tracking-wider text-[#FBF5E6] transition-transform active:scale-95"
+                  className="relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/15 text-[10px] font-bold uppercase tracking-wider text-[#FBF5E6] transition-transform active:scale-95 before:absolute before:-inset-[8px] before:content-['']"
                 >
                   {language === 'en' ? 'EN' : 'VI'}
                 </button>
@@ -112,7 +112,7 @@ const CustomerMenuHeader = ({
               onClick={onCallStaff}
               disabled={!canCallStaff}
               aria-label={t('callStaffLabel')}
-              className="relative flex h-[60px] w-[60px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[4px] rounded-[18px] bg-[#C4471A] text-white shadow-sm transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="relative flex h-[60px] w-[60px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[4px] rounded-[18px] bg-[var(--qros-orange)] text-white shadow-sm transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <BellRing
                 size={21}
@@ -121,7 +121,7 @@ const CustomerMenuHeader = ({
               />
               <span className="text-[11px] font-semibold leading-none">{t('callStaff')}</span>
               {openServiceRequestCount > 0 && (
-                <span className="absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C3D62F] px-1 text-[10px] font-bold text-[#17482A]">
+                <span className="absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--qros-lime)] px-1 text-[10px] font-bold text-[var(--qros-forest)]">
                   {openServiceRequestCount}
                 </span>
               )}
@@ -131,9 +131,9 @@ const CustomerMenuHeader = ({
       </div>
 
       {/* Info card: x18-366, y100-156, bg cream, rounded 18 */}
-      <div className="qros-menu-info-card relative z-10 ml-[18px] mr-[24px] mt-[13px] flex h-[56px] items-center justify-between gap-2 rounded-[18px] bg-[#FBF5E6] px-[8px]">
+      <div className="qros-menu-info-card relative z-10 ml-[18px] mr-[24px] mt-[13px] flex h-[56px] items-center justify-between gap-2 rounded-[18px] bg-[var(--qros-cream)] px-[8px]">
         <div className="flex min-w-0 items-center gap-[10px]">
-          <div className="flex h-[40px] min-w-[76px] shrink-0 items-center justify-center gap-[5px] rounded-[12px] bg-[#C3D62F] px-2.5 text-[#17482A]">
+          <div className="flex h-[40px] min-w-[76px] shrink-0 items-center justify-center gap-[5px] rounded-[12px] bg-[var(--qros-lime)] px-2.5 text-[var(--qros-forest)]">
             {hasTable ? (
               <>
                 <span className="text-[12px] font-semibold leading-none">{t('tablePrefix')}</span>
@@ -154,19 +154,19 @@ const CustomerMenuHeader = ({
               </div>
             ) : weatherParts ? (
               <>
-                <p className="qros-menu-info-temp truncate text-[13px] font-bold leading-[1.2] text-[#1C2A1B]">
+                <p className="qros-menu-info-temp truncate text-[13px] font-bold leading-[1.2] text-[var(--qros-ink)]">
                   {weatherParts.temp}
                 </p>
-                <p className="qros-menu-info-cond truncate text-[12px] font-medium leading-[1.25] text-[#55624F]">
+                <p className="qros-menu-info-cond truncate text-[12px] font-medium leading-[1.25] text-[var(--qros-muted)]">
                   {weatherParts.condition || t('weatherAtRestaurant')}
                 </p>
               </>
             ) : (
               <>
-                <p className="qros-menu-info-temp truncate text-[13px] font-bold leading-[1.2] text-[#1C2A1B]">
+                <p className="qros-menu-info-temp truncate text-[13px] font-bold leading-[1.2] text-[var(--qros-ink)]">
                   {t('weatherFallbackTitle')}
                 </p>
-                <p className="qros-menu-info-cond truncate text-[12px] font-medium leading-[1.25] text-[#55624F]">
+                <p className="qros-menu-info-cond truncate text-[12px] font-medium leading-[1.25] text-[var(--qros-muted)]">
                   {t('weatherFallbackSubtitle')}
                 </p>
               </>
@@ -174,7 +174,7 @@ const CustomerMenuHeader = ({
           </div>
         </div>
 
-        <div className="qros-menu-status-pill flex shrink-0 items-center gap-[6px] rounded-full bg-white px-[11px] py-[7px] text-[#1C2A1B] shadow-[0_1px_2px_rgba(23,72,42,0.06)]">
+        <div className="qros-menu-status-pill flex shrink-0 items-center gap-[6px] rounded-full bg-[var(--qros-white)] px-[11px] py-[7px] text-[var(--qros-ink)] shadow-[0_1px_2px_rgba(23,72,42,0.06)]">
           <span
             className={`h-[8px] w-[8px] rounded-full ${
               wsConnected ? 'bg-[#22C55E]' : 'bg-rose-500'

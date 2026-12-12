@@ -2,34 +2,28 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { getOrderHistoryDateRange } from '../lib/orderHistoryDates.js';
 
-const useOrderHistoryFilters = (itemsPerPage = 10) => {
+const useOrderHistoryFilters = (itemsPerPage = 100) => {
   const [currentPage, setCurrentPage] = useState(0);
-  const [orderId, setOrderId] = useState('');
-  const [tableNumber, setTableNumber] = useState('');
-  const [status, setStatus] = useState('');
-  const [datePreset, setDatePreset] = useState('today');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [channel, setChannel] = useState('ALL'); // 'ALL' | 'DINE_IN' | 'TAKEAWAY'
+  const [status, setStatus] = useState(''); // '' | 'COMPLETED' | 'AWAITING_PAYMENT' | 'PREPARING' | 'CANCELLED'
+  const [datePreset, setDatePreset] = useState('7days');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const [appliedFilters, setAppliedFilters] = useState(() => {
-    const range = getOrderHistoryDateRange('today');
-    return {
-      orderId: '',
-      tableNumber: '',
-      status: '',
-      startDate: range.startDate,
-      endDate: range.endDate,
-    };
-  });
+
+  const dateRange = useMemo(() => {
+    if (datePreset === 'custom') {
+      return { startDate: customStartDate, endDate: customEndDate };
+    }
+    return getOrderHistoryDateRange(datePreset);
+  }, [customEndDate, customStartDate, datePreset]);
 
   const filterParams = useMemo(
     () => ({
-      ...(appliedFilters.orderId && { orderId: appliedFilters.orderId }),
-      ...(appliedFilters.tableNumber && { tableNumber: appliedFilters.tableNumber }),
-      ...(appliedFilters.status && { status: appliedFilters.status }),
-      ...(appliedFilters.startDate && { from: appliedFilters.startDate }),
-      ...(appliedFilters.endDate && { to: appliedFilters.endDate }),
+      ...(dateRange.startDate && { from: dateRange.startDate }),
+      ...(dateRange.endDate && { to: dateRange.endDate }),
     }),
-    [appliedFilters],
+    [dateRange.endDate, dateRange.startDate],
   );
 
   const queryParams = useMemo(
@@ -41,26 +35,25 @@ const useOrderHistoryFilters = (itemsPerPage = 10) => {
     [currentPage, filterParams, itemsPerPage],
   );
 
-  const applyFilters = useCallback(() => {
-    const dateRange =
-      datePreset === 'custom'
-        ? { startDate: customStartDate, endDate: customEndDate }
-        : getOrderHistoryDateRange(datePreset);
-
-    setAppliedFilters({
-      orderId: orderId.trim(),
-      tableNumber: tableNumber.trim(),
-      status,
-      startDate: dateRange.startDate,
-      endDate: dateRange.endDate,
-    });
+  const handleDatePresetChange = useCallback((preset) => {
+    setDatePreset(preset);
     setCurrentPage(0);
-  }, [customEndDate, customStartDate, datePreset, orderId, status, tableNumber]);
+  }, []);
+
+  const handleCustomStartDateChange = useCallback((value) => {
+    setCustomStartDate(value);
+    setCurrentPage(0);
+  }, []);
+
+  const handleCustomEndDateChange = useCallback((value) => {
+    setCustomEndDate(value);
+    setCurrentPage(0);
+  }, []);
 
   return {
     currentPage,
-    orderId,
-    tableNumber,
+    searchTerm,
+    channel,
     status,
     datePreset,
     customStartDate,
@@ -68,13 +61,12 @@ const useOrderHistoryFilters = (itemsPerPage = 10) => {
     filterParams,
     queryParams,
     setCurrentPage,
-    setOrderId,
-    setTableNumber,
+    setSearchTerm,
+    setChannel,
     setStatus,
-    setDatePreset,
-    setCustomStartDate,
-    setCustomEndDate,
-    applyFilters,
+    setDatePreset: handleDatePresetChange,
+    setCustomStartDate: handleCustomStartDateChange,
+    setCustomEndDate: handleCustomEndDateChange,
   };
 };
 

@@ -52,4 +52,7 @@ public class DiningTable extends BaseEntity {
 
     @Column(nullable = false)
     private Integer capacity;
+
+    @Column(length = 50)
+    private String area;
 }

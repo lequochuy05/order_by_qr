@@ -12,6 +12,7 @@ public record DiningTableResponse(
         String tableCode,
         TableStatus status,
         Integer capacity,
+        String area,
         String qrCodeUrl,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,

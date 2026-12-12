@@ -66,29 +66,27 @@ const KitchenCard = ({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border bg-white/95 backdrop-blur-sm shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900/95 ${priority.card}`}
+      className={`overflow-hidden rounded-[22px] border bg-[var(--qros-white)] shadow-[0_4px_14px_rgba(23,72,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(23,72,42,0.11)] ${priority.card}`}
     >
-      <div className={`h-1 ${priority.bar}`} />
+      <div className={`h-1.5 ${priority.bar}`} />
 
       <div className="p-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {isTakeaway ? (
-              <span className="rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-2.5 py-1 text-xs font-black text-white shadow-sm">
+              <span className="rounded-full bg-[var(--qros-orange)] px-3 py-1 text-xs font-extrabold text-white shadow-xs">
                 {sourceLabel}
               </span>
             ) : (
-              <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-black text-white dark:bg-slate-700">
+              <span className="rounded-full bg-[var(--qros-forest)] px-3 py-1 text-xs font-extrabold text-[var(--qros-lime)]">
                 {sourceLabel}
               </span>
             )}
-            <span className="text-xs font-semibold text-slate-400">
-              <span className="font-mono font-bold text-slate-600 dark:text-slate-300">
-                {formatOrderCode(item.orderId, { withNoun: true, language })}
-              </span>
+            <span className="font-mono text-xs font-bold text-[var(--qros-muted)]">
+              {formatOrderCode(item.orderId, { withNoun: true, language })}
             </span>
             {item.batchNumber > 1 && (
-              <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+              <span className="rounded-full border border-[var(--qros-orange)]/30 bg-[var(--qros-cream)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-orange)]">
                 {isEn ? `Batch ${item.batchNumber} (Add-on)` : `Đợt ${item.batchNumber} (Gọi thêm)`}
               </span>
             )}
@@ -103,7 +101,7 @@ const KitchenCard = ({
                   type="button"
                   onClick={handleCancel}
                   disabled={isProcessing}
-                  className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-rose-950/30"
+                  className="rounded-full p-1.5 text-[var(--qros-muted)] transition hover:bg-[var(--qros-orange)]/10 hover:text-[var(--qros-orange)] disabled:cursor-not-allowed disabled:opacity-50"
                   title={isEn ? 'Cancel item' : 'Hủy món ăn'}
                 >
                   <Trash2 size={14} />
@@ -112,26 +110,26 @@ const KitchenCard = ({
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3.5">
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  <Tag size={13} />
+                <p className="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[var(--qros-muted)]">
+                  <Tag size={12} />
                   {item.category}
                 </p>
                 {!isAvailable && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-black uppercase text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
-                    <Ban size={11} />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/10 px-2 py-0.5 text-[10px] font-extrabold uppercase text-[var(--qros-orange)]">
+                    <Ban size={10} />
                     {formatStatus('available', false, language).label}
                   </span>
                 )}
               </div>
-              <h3 className="text-lg font-black leading-snug text-slate-800 dark:text-slate-100">
+              <h3 className="text-lg font-extrabold leading-snug text-[var(--qros-ink)]">
                 {item.itemName}
               </h3>
             </div>
-            <span className="min-w-12 rounded-2xl bg-indigo-50 border border-indigo-200/60 px-3 py-1.5 text-center text-lg font-black font-mono text-indigo-700 dark:bg-indigo-950/40 dark:border-indigo-800/40 dark:text-indigo-400 shadow-sm">
+            <span className="min-w-12 shrink-0 rounded-full border border-[var(--qros-forest)]/25 bg-[var(--qros-cream)] px-3 py-1 text-center font-mono text-base font-black text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
               x{item.quantity}
             </span>
           </div>
@@ -142,7 +140,7 @@ const KitchenCard = ({
             {item.options.map((option) => (
               <span
                 key={`${option.optionName}-${option.optionValueName}-${option.valueId || ''}`}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/80 px-2.5 py-1 text-xs font-semibold text-[var(--qros-ink)]"
               >
                 {option.optionName}: {option.optionValueName}
               </span>
@@ -151,11 +149,11 @@ const KitchenCard = ({
         )}
 
         {item.hasNotes && (
-          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+          <div className="mt-3 rounded-[16px] border border-[var(--qros-orange)]/35 bg-[var(--qros-cream)] p-3 text-sm text-[var(--qros-ink)]">
             <div className="flex items-start gap-2">
-              <StickyNote size={16} className="mt-0.5 shrink-0" />
+              <StickyNote size={16} className="mt-0.5 shrink-0 text-[var(--qros-orange)]" />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-[11px] font-black uppercase tracking-wider opacity-70">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--qros-orange)]">
                   {isEn ? 'Kitchen notes' : 'Ghi chú bếp'}
                 </p>
                 <p className="font-semibold">{item.notes}</p>
@@ -170,7 +168,7 @@ const KitchenCard = ({
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800">
+        <div className="mt-3.5 flex items-center justify-between border-t border-[var(--qros-line)] pt-2.5 text-xs font-semibold text-[var(--qros-muted)]">
           <span>
             {isEn
               ? `Received at ${formatTime(item.createdAt)}`
@@ -207,7 +205,7 @@ const KitchenCard = ({
                     isAvailable,
                   })
                 }
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-indigo-500/30 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-3 py-1.5 text-xs font-extrabold text-[var(--qros-forest)] transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] dark:text-[var(--qros-lime)]"
               >
                 <BookOpen size={14} />
                 {isEn ? 'Recipe' : 'Công thức'}
@@ -225,10 +223,10 @@ const KitchenCard = ({
                   })
                 }
                 disabled={isTogglingAvailability}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                   isAvailable
-                    ? 'border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20'
+                    ? 'border-[var(--qros-orange)]/30 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)] hover:bg-[var(--qros-orange)]/15'
+                    : 'border-[var(--qros-forest)]/30 bg-[var(--qros-lime)]/30 text-[var(--qros-forest)] hover:bg-[var(--qros-lime)]/45 dark:text-[var(--qros-lime)]'
                 }`}
               >
                 {isTogglingAvailability ? (
@@ -259,7 +257,7 @@ const KitchenCard = ({
               icon={Flame}
               label={isEn ? 'Start cooking' : 'Bắt đầu nấu'}
               loadingLabel={isEn ? 'Moving...' : 'Đang chuyển món...'}
-              className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-600/25"
+              className="bg-[var(--qros-orange)] text-white shadow-[0_6px_16px_rgba(196,71,26,0.28)] hover:brightness-110"
             />
           )}
           {status === ORDER_ITEM_STATUSES.COOKING && (
@@ -270,11 +268,11 @@ const KitchenCard = ({
               icon={Check}
               label={isEn ? 'Complete item' : 'Hoàn thành món'}
               loadingLabel={isEn ? 'Completing...' : 'Đang hoàn thành...'}
-              className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/25"
+              className="bg-[var(--qros-forest)] text-white shadow-[0_6px_16px_rgba(23,72,42,0.25)] hover:brightness-110"
             />
           )}
           {status === ORDER_ITEM_STATUSES.FINISHED && (
-            <div className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50/80 py-2 text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <div className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--qros-forest)]/20 bg-[var(--qros-lime)]/30 py-2 text-xs font-extrabold text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
               <CheckCircle2 size={14} />
               {isEn ? 'Completed — waiting for service' : 'Đã hoàn thành — chờ phục vụ'}
             </div>
@@ -288,7 +286,7 @@ const KitchenCard = ({
 const WaitBadge = ({ item, priority, isEn }) => {
   if (item.status === ORDER_ITEM_STATUSES.FINISHED) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--qros-forest)]/20 bg-[var(--qros-lime)]/35 px-2.5 py-1 text-xs font-extrabold text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
         <Check size={13} />
         {isEn ? 'Done' : 'Đã xong'}
       </span>
@@ -297,7 +295,7 @@ const WaitBadge = ({ item, priority, isEn }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-black ${priority.badge}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold ${priority.badge}`}
     >
       {item.isOverdue ? <AlertTriangle size={13} /> : <Clock3 size={13} />}
       {formatElapsedDuration(item.waitMinutes, {
@@ -314,7 +312,7 @@ const ActionButton = ({ onClick, disabled, loading, icon, label, loadingLabel, c
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-black text-white shadow-sm transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+    className={`flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-extrabold transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
   >
     {loading ? (
       <Loader2 size={17} className="animate-spin" />
@@ -328,40 +326,41 @@ const ActionButton = ({ onClick, disabled, loading, icon, label, loadingLabel, c
 const getPriority = (item) => {
   if (item.status === ORDER_ITEM_STATUSES.FINISHED) {
     return {
-      card: 'border-emerald-100 dark:border-emerald-500/20',
-      bar: 'bg-emerald-500',
+      card: 'border-[var(--qros-forest)]/25',
+      bar: 'bg-[var(--qros-lime)]',
       badge: '',
     };
   }
 
   if (item.hasAllergenAlert) {
     return {
-      card: 'border-rose-500 ring-2 ring-rose-500/20 dark:border-rose-500/75 dark:ring-rose-500/20',
-      bar: 'bg-rose-600',
-      badge: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200',
+      card: 'border-[var(--qros-orange)] ring-2 ring-[var(--qros-orange)]/25',
+      bar: 'bg-[var(--qros-orange)]',
+      badge:
+        'border border-[var(--qros-orange)]/30 bg-[var(--qros-orange)]/15 text-[var(--qros-orange)]',
     };
   }
 
   if (item.waitMinutes >= 20) {
     return {
-      card: 'border-rose-300 ring-1 ring-rose-100 dark:border-rose-500/40 dark:ring-rose-500/10',
-      bar: 'bg-rose-500',
-      badge: 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300',
+      card: 'border-[var(--qros-orange)]/65 ring-1 ring-[var(--qros-orange)]/15',
+      bar: 'bg-[var(--qros-orange)]',
+      badge: 'bg-[var(--qros-orange)]/15 text-[var(--qros-orange)]',
     };
   }
 
   if (item.waitMinutes >= 12) {
     return {
-      card: 'border-amber-200 dark:border-amber-500/30',
-      bar: 'bg-amber-400',
-      badge: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300',
+      card: 'border-amber-400/70',
+      bar: 'bg-amber-500',
+      badge: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
     };
   }
 
   return {
-    card: 'border-slate-200 dark:border-slate-800',
-    bar: 'bg-slate-200 dark:bg-slate-700',
-    badge: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300',
+    card: 'border-[var(--qros-line)]',
+    bar: 'bg-[var(--qros-forest)]/30',
+    badge: 'border border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-muted)]',
   };
 };
 

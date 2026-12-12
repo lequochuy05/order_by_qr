@@ -1,17 +1,12 @@
 import {
-  AlertTriangle,
   BellRing,
-  CheckCircle2,
-  Clock3,
   Droplets,
   HandHelping,
   Loader2,
   MessageSquarePlus,
   ReceiptText,
   Sparkles,
-  UserCheck,
   Utensils,
-  XCircle,
 } from 'lucide-react';
 
 import {
@@ -21,9 +16,8 @@ import {
   isServiceRequestOverdue,
   SERVICE_REQUEST_STATUSES,
 } from '@entities/service-request';
-import { formatDateTime, formatElapsedDuration, formatOrderSource } from '@shared/lib';
-import { analyzeCustomerNote, RISK_LEVELS } from '@entities/ai';
-import { NoteSafetyBadges } from '@entities/ai';
+import { formatDateTime, formatTime } from '@shared/lib';
+import { analyzeCustomerNote, NoteSafetyBadges, RISK_LEVELS } from '@entities/ai';
 
 const REASON_ICONS = {
   Droplets,
@@ -35,10 +29,21 @@ const REASON_ICONS = {
   BellRing,
 };
 
-const formatWaitLabel = (request, nowMs, copy, language) => {
-  const mins = getServiceRequestWaitMinutes(request, nowMs);
-  if (mins < 1) return copy.justNow;
-  return formatElapsedDuration(mins, { language, isMinutes: true });
+const formatTimerClock = (createdAt, nowMs) => {
+  if (!createdAt) return '00:00';
+  const parsed = new Date(createdAt).getTime();
+  if (!Number.isFinite(parsed)) return '00:00';
+  const totalSec = Math.max(0, Math.floor((nowMs - parsed) / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const extractTableNumberLabel = (request) => {
+  const raw = String(request?.tableNumber ?? request?.tableCode ?? request?.tableId ?? '--');
+  const digits = raw.replace(/\D+/g, '');
+  if (digits) return digits.padStart(2, '0');
+  return raw;
 };
 
 const ServiceRequestCard = ({
@@ -52,133 +57,189 @@ const ServiceRequestCard = ({
   onResolve,
   onCancel,
 }) => {
+  const isEn = language === 'en';
   const reasonMeta = getServiceRequestReasonMeta(request.reason, language);
   const statusMeta = getServiceRequestStatusMeta(request.status, language);
+  const waitMins = getServiceRequestWaitMinutes(request, nowMs);
   const overdue = isServiceRequestOverdue(request, nowMs);
+  const nearOverdue = !overdue && waitMins >= 3;
   const ReasonIcon = REASON_ICONS[reasonMeta.icon] || BellRing;
 
   const isPending = request.status === SERVICE_REQUEST_STATUSES.PENDING;
   const isClaimed = request.status === SERVICE_REQUEST_STATUSES.CLAIMED;
   const isManagerOrAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'MANAGER';
+  const currentUserId = currentUser?.userId ?? currentUser?.id;
   const isAssignedToCurrentUser =
     request.claimedByUserId != null &&
-    currentUser?.id != null &&
-    String(request.claimedByUserId) === String(currentUser.id);
+    currentUserId != null &&
+    String(request.claimedByUserId) === String(currentUserId);
   const canManageClaimed = isManagerOrAdmin || isAssignedToCurrentUser;
 
   const noteSafety = analyzeCustomerNote(request.note);
   const hasAllergyNote = noteSafety.riskLevel === RISK_LEVELS.CRITICAL;
+  const timerClock = formatTimerClock(request.createdAt, nowMs);
+  const tableDigits = extractTableNumberLabel(request);
 
-  const cardSurfaceClass =
+  const leftStripeClass =
     overdue || hasAllergyNote
-      ? 'border-2 border-rose-500 bg-rose-50/40 shadow-md shadow-rose-500/10 ring-2 ring-rose-500/15 dark:border-rose-500/80 dark:bg-rose-950/20'
-      : isPending
-        ? 'border border-amber-300/80 bg-white/95 shadow-sm dark:border-amber-500/40 dark:bg-slate-900/95'
-        : isClaimed
-          ? 'border border-indigo-300/80 bg-indigo-50/30 shadow-sm dark:border-indigo-500/40 dark:bg-slate-900/95'
-          : 'border border-slate-200/80 bg-white/95 dark:border-slate-800 dark:bg-slate-900/95';
+      ? 'border-l-[5px] border-l-[var(--qros-orange)]'
+      : nearOverdue
+        ? 'border-l-[5px] border-l-[#b7d633]'
+        : isPending || isClaimed
+          ? 'border-l-[5px] border-l-[var(--qros-forest)]'
+          : 'border-l-[5px] border-l-[var(--qros-line)]';
+
+  const iconToneClass =
+    overdue || request.reason === 'REQUEST_BILL'
+      ? 'bg-[#fdece7] text-[var(--qros-orange)]'
+      : 'bg-[var(--qros-cream)] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]';
+
+  const waitHeading = overdue
+    ? isEn
+      ? 'WAIT · OVERDUE'
+      : 'ĐÃ CHỜ · TRỄ'
+    : nearOverdue
+      ? isEn
+        ? 'WAIT · SOON'
+        : 'ĐÃ CHỜ · SẮP TRỄ'
+      : isEn
+        ? 'WAITING'
+        : 'ĐÃ CHỜ';
+
+  const waitHeadingMobile = overdue
+    ? isEn
+      ? 'OVERDUE'
+      : 'TRỄ'
+    : nearOverdue
+      ? isEn
+        ? 'SOON'
+        : 'SẮP TRỄ'
+      : isEn
+        ? 'WAIT'
+        : 'ĐÃ CHỜ';
 
   return (
-    <div
-      className={`flex flex-col justify-between rounded-3xl p-4 transition-all ${cardSurfaceClass}`}
+    <article
+      className={`rounded-[22px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-3.5 shadow-[0_4px_14px_rgba(23,72,42,0.05)] transition hover:shadow-[0_10px_24px_rgba(23,72,42,0.09)] sm:px-5 sm:py-3.5 ${leftStripeClass}`}
     >
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h3 className="truncate text-lg font-black tracking-tight text-slate-900 dark:text-white">
-              {formatOrderSource(request, { language })}
-            </h3>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <Clock3 size={12} className="shrink-0" />
-              <span>{formatWaitLabel(request, nowMs, copy, language)}</span>
-              {request.createdAt && (
-                <span className="text-[11px] opacity-75">
-                  • {formatDateTime(request.createdAt)}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Left: Table Badge + Icon + Request Details */}
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+          <div className="flex w-11 shrink-0 flex-col items-center text-center sm:w-12">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
+              {isEn ? 'TBL' : 'BÀN'}
+            </span>
+            <span className="[font-family:var(--qros-font-head)] text-3xl leading-none text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
+              {tableDigits}
+            </span>
+          </div>
+
+          <div
+            className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:flex ${iconToneClass}`}
+          >
+            <ReasonIcon size={19} />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-extrabold text-[var(--qros-ink)] sm:text-[15px]">
+                {reasonMeta.label}
+              </h3>
+              {!isPending && !isClaimed && (
+                <span className="rounded-full bg-[var(--qros-cream)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
+                  {statusMeta.label}
                 </span>
+              )}
+              {request.note && (
+                <NoteSafetyBadges
+                  note={request.note}
+                  safety={noteSafety}
+                  language={language}
+                  compact
+                />
+              )}
+            </div>
+
+            <p className="mt-0.5 truncate text-xs font-medium text-[var(--qros-muted)]">
+              {isClaimed && request.claimedByName ? (
+                <>
+                  {copy.claimedByPrefix}{' '}
+                  <span className="font-extrabold text-[var(--qros-ink)]">
+                    {request.claimedByName}
+                  </span>
+                  {request.createdAt ? ` · ${formatTime(request.createdAt)}` : ''}
+                </>
+              ) : (
+                <>
+                  {request.note ? `${request.note} · ` : ''}
+                  {request.createdAt ? formatDateTime(request.createdAt) : ''}
+                </>
               )}
             </p>
           </div>
 
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <span
-              className={`rounded-lg border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${statusMeta.classes}`}
+          {/* Mobile inline timer on top-right */}
+          <div className="shrink-0 text-right sm:hidden">
+            <p
+              className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                overdue ? 'text-[var(--qros-orange)]' : 'text-[var(--qros-muted)]'
+              }`}
             >
-              {statusMeta.label}
-            </span>
-            {overdue && (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-100 px-2 py-0.5 text-[10px] font-black uppercase text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/60 dark:text-rose-300">
-                <AlertTriangle size={11} />
-                <span>{copy.overdueBadge}</span>
-              </span>
-            )}
+              {waitHeadingMobile}
+            </p>
+            <p
+              className={`[font-family:var(--qros-font-head)] text-2xl leading-none ${
+                overdue
+                  ? 'text-[var(--qros-orange)]'
+                  : 'text-[var(--qros-forest)] dark:text-[var(--qros-lime)]'
+              }`}
+            >
+              {timerClock}
+            </p>
           </div>
         </div>
 
-        <div className="mt-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-800/50">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-            <ReasonIcon size={16} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
-            <span>{reasonMeta.label}</span>
+        {/* Right: Desktop timer + Action buttons */}
+        <div className="flex items-center gap-2 sm:shrink-0 sm:gap-3">
+          <div className="hidden min-w-[82px] text-right sm:block">
+            <p
+              className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                overdue ? 'text-[var(--qros-orange)]' : 'text-[var(--qros-muted)]'
+              }`}
+            >
+              {waitHeading}
+            </p>
+            <p
+              className={`[font-family:var(--qros-font-head)] text-[28px] leading-none ${
+                overdue
+                  ? 'text-[var(--qros-orange)]'
+                  : 'text-[var(--qros-forest)] dark:text-[var(--qros-lime)]'
+              }`}
+            >
+              {timerClock}
+            </p>
           </div>
-          {request.note && (
-            <div className="mt-1.5 space-y-1.5">
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                “{request.note}”
-              </p>
-              <NoteSafetyBadges
-                note={request.note}
-                safety={noteSafety}
-                language={language}
-                compact
-              />
-            </div>
-          )}
-        </div>
 
-        {request.claimedByName && (
-          <p className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-            <UserCheck size={13} className="shrink-0" />
-            <span>
-              {copy.claimedByPrefix} {request.claimedByName}
-            </span>
-          </p>
-        )}
-
-        {request.status === SERVICE_REQUEST_STATUSES.RESOLVED && request.resolvedByName && (
-          <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-            <CheckCircle2 size={13} className="shrink-0" />
-            <span>
-              {copy.resolvedByPrefix} {request.resolvedByName}
-            </span>
-          </p>
-        )}
-
-        {request.status === SERVICE_REQUEST_STATUSES.CANCELLED && request.cancelledByType && (
-          <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <XCircle size={13} className="shrink-0" />
-            <span>
-              {copy.cancelledByPrefix} {request.cancelledByType}
-              {request.cancelledReason ? ` (${request.cancelledReason})` : ''}
-            </span>
-          </p>
-        )}
-      </div>
-
-      {(isPending || (isClaimed && canManageClaimed)) && (
-        <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
           {isPending && (
-            <button
-              type="button"
-              disabled={isActing}
-              onClick={() => onClaim(request.id)}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-xs font-black text-white shadow-sm shadow-indigo-600/20 transition hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:opacity-50"
-            >
-              {isActing ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <HandHelping size={14} />
-              )}
-              <span>{copy.claimAction}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={isActing}
+                onClick={() => onClaim(request.id)}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--qros-orange)] px-5 text-xs font-extrabold uppercase tracking-wide text-white shadow-xs transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 sm:flex-initial"
+              >
+                {isActing && <Loader2 size={14} className="animate-spin" />}
+                <span>{copy.claimAction}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isActing}
+                onClick={() => onCancel(request)}
+                className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-ink)] transition hover:border-[var(--qros-orange)]/45 hover:text-[var(--qros-orange)] disabled:opacity-50"
+              >
+                {copy.cancelAction}
+              </button>
+            </>
           )}
 
           {isClaimed && canManageClaimed && (
@@ -186,30 +247,15 @@ const ServiceRequestCard = ({
               type="button"
               disabled={isActing}
               onClick={() => onResolve(request.id)}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-95 disabled:opacity-50"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[var(--qros-forest)] px-5 text-xs font-extrabold uppercase tracking-wide text-[var(--qros-lime)] shadow-xs transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 sm:w-auto"
             >
-              {isActing ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <CheckCircle2 size={14} />
-              )}
+              {isActing && <Loader2 size={14} className="animate-spin" />}
               <span>{copy.resolveAction}</span>
             </button>
           )}
-
-          {(isPending || (isClaimed && canManageClaimed)) && (
-            <button
-              type="button"
-              disabled={isActing}
-              onClick={() => onCancel(request)}
-              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50"
-            >
-              {copy.cancelAction}
-            </button>
-          )}
         </div>
-      )}
-    </div>
+      </div>
+    </article>
   );
 };
 

@@ -3,11 +3,11 @@
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 4)
 > **Kế thừa từ:** [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-001` → `US-036`) · [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-*`) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-*`)
 > **Đi kèm:** [test-plan.md](./test-plan.md) · [qa-tasks.md](./qa-tasks.md) · [test-data.md](./test-data.md) · [test-report.md](./test-report.md)
-> **Trạng thái cổng:** ✅ **GATE 3 — ĐÃ DUYỆT ĐỢT 1** bởi **Lê Quốc Huy** (`2026-12-06`): **37/57 TC P0** đã `Approved` (**Run #3 sau Spec `013`**, `2026-12-07`: **`37 PASS / 0 FAIL / 0 NOT RUN`** — đã verify đóng `BUG-001`, `BUG-002`, `BUG-003`); `67` TC còn lại giữ `Draft` (`NOT RUN`). Xem chi tiết tại [test-report.md](./test-report.md).
+> **Trạng thái cổng:** ✅ **GATE 3 — ĐÃ DUYỆT LẠI ĐỢT 1** bởi **Lê Quốc Huy & Đào Duy Nhật** (`2026-12-12`; kế thừa Gate 3 gốc `2026-12-06`): giữ **`30` TC `Approved` từ Run #3** + **duyệt lại `7` TC sửa đổi (`TC-000-005`, `011`, `022`, `059`, `060`, `068`, `104`)** = **`37/48` TC `P0` `Approved` (`37/37` PASS ở Run #4)**; còn **`71` TC Đợt 2 (`11` `P0` + `38` `P1` + `22` `P2`)** giữ trạng thái **`Draft`** (`NOT RUN`). Xem chi tiết và log CI tại [test-report.md](./test-report.md).
 
 ## Quy ước đọc
 
-- Mỗi **Acceptance Criteria** của BA = **1 test case** (104 AC → `TC-000-001` … `TC-000-104`). **Điều kiện tiên quyết** và **Kết quả mong đợi** được trích **nguyên văn** từ AC; mỗi TC ghi nguồn `US-xxx (AC #n)`. QA Agent không tự thêm hành vi mới.
+- Mỗi **Acceptance Criteria** của BA = **1 test case** (108 AC → `TC-000-001` … `TC-000-108`). **Điều kiện tiên quyết** và **Kết quả mong đợi** được trích **nguyên văn** từ AC; mỗi TC ghi nguồn `US-xxx (AC #n)`. QA Agent không tự thêm hành vi mới.
 - **Các bước** chỉ là cách trình bày lại Given/When của AC thành bước thực hiện, không thêm hành vi.
 - Các **trường do QA đề xuất** (cần người review xác nhận): `Loại`, `Mức`, `Dữ liệu`. `Loại` được gán theo từ khóa trong AC.
 - Các kịch bản biên/âm tính **không có nguồn** trong AC/BR **không** viết thành test case; chúng nằm ở **Open Questions** trong [test-plan.md](./test-plan.md) (mục `OQ-xx`) theo nguyên tắc chống bịa của skill.
@@ -77,15 +77,14 @@
 - **Loại:** Edge *(đề xuất)*
 - **Mức:** E2E / API · **Ưu tiên:** P0
 - **Traceability:** `US-002` (AC #2) · `BR-03` `BR-04` · `SCR-02` `SCR-06`
-- **Điều kiện tiên quyết:** tôi nhập sai mật khẩu liên tiếp vượt ngưỡng cho phép *(Dữ liệu: TD-ACC-02.07, TD-TBL-01)*
+- **Điều kiện tiên quyết:** tôi nhập sai mật khẩu **5 lần liên tiếp trong vòng 15 phút** *(Dữ liệu: TD-ACC-02.07, TD-TBL-01)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: tôi nhập sai mật khẩu liên tiếp vượt ngưỡng cho phép.
+  1. Chuẩn bị điều kiện: tôi nhập sai mật khẩu **5 lần liên tiếp trong vòng 15 phút**.
   2. Thực hiện: tôi thử đăng nhập tiếp.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** tài khoản bị khóa tạm thời và `SCR-02` thông báo rõ thời điểm có thể thử lại. *(Nguồn: US-002 AC#2)*
-- **Giá trị cụ thể:** `[Chưa xác định – cần BA/PO xác nhận]` *(AC chỉ nêu "ngưỡng", không có con số)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `AccountLockoutServiceTest#recordFailedAttemptThrowsAccountLockedWhenThresholdReached`, `AuthServiceTest#loginWhenAccountIsLockedThrowsAccountLocked`)*
+- **Kết quả mong đợi:** tài khoản bị khóa tạm thời **15 phút** và `SCR-02` thông báo rõ thời điểm có thể thử lại (`BR-03`). *(Nguồn: US-002 AC#2; đã chốt `OQ-01` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật ngưỡng `OQ-01`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `AccountLockoutServiceTest#recordFailedAttemptThrowsAccountLockedWhenThresholdReached`, `AuthServiceTest#loginWhenAccountIsLockedThrowsAccountLocked` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-006: Đăng nhập nhân sự & điều hướng đúng không gian theo vai trò — AC3
 - **Loại:** Permission *(đề xuất)*
@@ -160,15 +159,14 @@
 - **Loại:** Edge *(đề xuất)*
 - **Mức:** API / E2E · **Ưu tiên:** P0
 - **Traceability:** `US-003` (AC #3) · `BR-02` · `SCR-02` `SCR-10`
-- **Điều kiện tiên quyết:** tôi bấm "Gửi lại OTP" quá nhanh liên tiếp hoặc vượt quá **3 lần gửi lại** trong thời hạn tuyệt đối 5 phút *(Dữ liệu: TD-ACC-06, TD-MAIL-01)*
+- **Điều kiện tiên quyết:** tôi bấm "Gửi lại OTP" trong thời gian chờ **cooldown 60 giây**, vượt quá **3 lần gửi lại** trong thời hạn tuyệt đối **5 phút**, hoặc nhập sai mã OTP đủ **5 lần** *(Dữ liệu: TD-ACC-06, TD-MAIL-01)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: tôi bấm "Gửi lại OTP" quá nhanh liên tiếp hoặc vượt quá **3 lần gửi lại** trong thời hạn tuyệt đối 5 phút.
-  2. Thực hiện: vượt ngưỡng cho phép.
+  1. Chuẩn bị điều kiện: tôi bấm "Gửi lại OTP" trong thời gian chờ **cooldown 60 giây**, vượt quá **3 lần gửi lại** trong thời hạn tuyệt đối **5 phút**, hoặc nhập sai mã OTP đủ **5 lần**.
+  2. Thực hiện: chạm ngưỡng tương ứng.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** nút gửi lại tạm khóa kèm đồng hồ đếm ngược hoặc yêu cầu đăng nhập lại từ đầu; nếu dịch vụ gửi email gặp sự cố, hệ thống hủy phiên chờ 2FA và hiển thị thông báo tạm gián đoạn thân thiện (`BR-02`). *(Nguồn: US-003 AC#3)*
-- **Giá trị cụ thể:** `[Chưa xác định – cần BA/PO xác nhận]` *(AC chỉ nêu "ngưỡng", không có con số)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `Admin2faServiceTest#resend2faDuringCooldownThrowsCooldownError`, `verify2faWhenMaxAttemptsReachedThrowsTooManyAttempts`, `initiate2faCleansUpTicketAndThrowsDependencyUnavailableWhenMailFails`, `RedisAuthAndConcurrencyIT#admin2faAtomicLuaVerificationAndResendCooldownPreserveAttemptsAgainstRealRedis`)*
+- **Kết quả mong đợi:** nút gửi lại tạm khóa kèm đồng hồ đếm ngược 60 giây (nếu còn trong cooldown) hoặc phiên chờ 2FA bị khóa/hủy yêu cầu đăng nhập lại từ đầu (nếu quá 3 lần gửi lại hoặc sai đủ 5 lần); nếu dịch vụ gửi email gặp sự cố, hệ thống hủy phiên chờ 2FA và hiển thị thông báo tạm gián đoạn thân thiện (`BR-02`). *(Nguồn: US-003 AC#3; đã chốt `OQ-02` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật ngưỡng `OQ-02`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `Admin2faServiceTest#resend2faDuringCooldownThrowsCooldownError`, `resend2faRejectsWhenResendLimitReached`, `verify2faWhenMaxAttemptsReachedThrowsTooManyAttempts`, `initiate2faCleansUpTicketAndThrowsDependencyUnavailableWhenMailFails`, `RedisAuthAndConcurrencyIT#admin2faAtomicLuaVerificationAndResendCooldownPreserveAttemptsAgainstRealRedis` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-004`: Khôi phục mật khẩu an toàn & bắt buộc đổi mật khẩu lần đầu
 
@@ -271,11 +269,11 @@
 
 ## `US-006`: Hỏi Trợ lý AI gợi ý món ăn tại bàn
 
-**Stage:** `STG-02` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-TBL-01, TD-AI-01
+**Stage:** `STG-02` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-TBL-01, TD-AI-01
 
 ### TC-000-019: Hỏi Trợ lý AI gợi ý món ăn tại bàn — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-006` (AC #1) · `BR-08` · `SCR-05`
 - **Điều kiện tiên quyết:** Trợ lý AI đang hoạt động và tôi còn lượt hỏi *(Dữ liệu: TD-TBL-01, TD-AI-01)*
 - **Các bước:**
@@ -288,7 +286,7 @@
 
 ### TC-000-020: Hỏi Trợ lý AI gợi ý món ăn tại bàn — AC2
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-006` (AC #2) · `BR-08` · `SCR-05`
 - **Điều kiện tiên quyết:** tôi vượt giới hạn lượt hỏi hoặc dịch vụ AI tạm gián đoạn *(Dữ liệu: TD-TBL-01, TD-AI-01)*
 - **Các bước:**
@@ -320,14 +318,14 @@
 - **Loại:** Happy *(đề xuất)*
 - **Mức:** API / E2E · **Ưu tiên:** P0
 - **Traceability:** `US-007` (AC #2) · `BR-05` `BR-06` `BR-07` · `SCR-05`
-- **Điều kiện tiên quyết:** mạng chập chờn khiến yêu cầu gửi cùng một giỏ hàng bị gửi lặp 2 lần *(Dữ liệu: TD-TBL-01, TD-MENU-01)*
+- **Điều kiện tiên quyết:** mạng chập chờn khiến hai yêu cầu gửi cùng một giỏ hàng (mang cùng khóa chống trùng) được gửi lặp hoặc gửi đồng thời song song *(Dữ liệu: TD-TBL-01, TD-MENU-01)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: mạng chập chờn khiến yêu cầu gửi cùng một giỏ hàng bị gửi lặp 2 lần.
+  1. Chuẩn bị điều kiện: mạng chập chờn khiến hai yêu cầu gửi cùng một giỏ hàng (mang cùng khóa chống trùng) được gửi lặp hoặc gửi đồng thời song song.
   2. Thực hiện: hệ thống tiếp nhận.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** chỉ tạo duy nhất 1 đợt gọi món (không nhân đôi đơn). *(Nguồn: US-007 AC#2)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `PostgresFlywayAndDomainIT#idempotencyClaimBlocksActiveDuplicateAndReclaimsExpiredKeyImmediately`, `IdempotencyServiceTest#storesSuccessfulResponseAndRunsActionOnce`, `rejectsSameKeyWithDifferentPayload`)*
+- **Kết quả mong đợi:** chỉ tạo duy nhất **1** đợt gọi món, chỉ giữ/trừ tồn kho **1 lần** và trả về cùng kết quả đơn đã tạo cho yêu cầu trùng (`BR-06`). *(Nguồn: US-007 AC#2; đã chốt `OQ-05` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật `OQ-05`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `PostgresFlywayAndDomainIT#idempotencyClaimBlocksActiveDuplicateAndReclaimsExpiredKeyImmediately`, `IdempotencyServiceTest#storesSuccessfulResponseAndRunsActionOnce`, `rejectsSameKeyWithDifferentPayload` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-023: Gửi đơn chống trùng lặp & gọi thêm nhiều đợt vào chung hóa đơn — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -387,11 +385,11 @@
 
 ## `US-025`: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam
 
-**Stage:** `STG-02` · **Ưu tiên:** `P0` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-TBL-02, TD-REQ-01
+**Stage:** `STG-02` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-TBL-02, TD-REQ-01
 
 ### TC-000-027: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-025` (AC #1) · `BR-01` `BR-24` `BR-25` `BR-26` · `SCR-05`
 - **Điều kiện tiên quyết:** tôi đang ngồi tại bàn hợp lệ (không *Tạm ngưng*) với phiên QR đang mở trên `SCR-05` *(Dữ liệu: TD-TBL-02, TD-REQ-01)*
 - **Các bước:**
@@ -404,7 +402,7 @@
 
 ### TC-000-028: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam — AC2
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-025` (AC #2) · `BR-01` `BR-24` `BR-25` `BR-26` · `SCR-05`
 - **Điều kiện tiên quyết:** tôi chọn lý do *"Khác"* nhưng để trống ghi chú hoặc ghi chú dưới 2 ký tự *(Dữ liệu: TD-TBL-02, TD-REQ-01)*
 - **Các bước:**
@@ -417,7 +415,7 @@
 
 ### TC-000-029: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam — AC3
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-025` (AC #3) · `BR-01` `BR-24` `BR-25` `BR-26` · `SCR-05`
 - **Điều kiện tiên quyết:** tôi vừa gửi yêu cầu gọi nhân viên và vẫn mở `SCR-05` (hoặc tải lại trang / quét lại QR bàn) *(Dữ liệu: TD-TBL-02, TD-REQ-01)*
 - **Các bước:**
@@ -430,11 +428,11 @@
 
 ## `US-028`: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI
 
-**Stage:** `STG-02` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-TBL-01, TD-AI-01, TD-MENU-05
+**Stage:** `STG-02` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-TBL-01, TD-AI-01, TD-MENU-05
 
 ### TC-000-030: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI — AC1
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-028` (AC #1) · `BR-01` `BR-05` `BR-08` `BR-24` `BR-29` `BR-30` · `SCR-05`
 - **Điều kiện tiên quyết:** tôi mở khung Trợ lý AI trên `SCR-05` khi bàn hợp lệ *(Dữ liệu: TD-TBL-01, TD-AI-01, TD-MENU-05)*
 - **Các bước:**
@@ -447,7 +445,7 @@
 
 ### TC-000-031: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI — AC2
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-028` (AC #2) · `BR-01` `BR-05` `BR-08` `BR-24` `BR-29` `BR-30` · `SCR-05`
 - **Điều kiện tiên quyết:** trong danh sách thẻ gợi ý có món **không có tùy chọn** *(hoặc Combo)* và món **có tùy chọn kích cỡ/topping** *(Dữ liệu: TD-TBL-01, TD-AI-01, TD-MENU-05)*
 - **Các bước:**
@@ -460,7 +458,7 @@
 
 ### TC-000-032: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI — AC3
 - **Loại:** UI-State *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-028` (AC #3) · `BR-01` `BR-05` `BR-08` `BR-24` `BR-29` `BR-30` · `SCR-05`
 - **Điều kiện tiên quyết:** bàn đang bị khóa vì đang thanh toán hoặc quán đang tạm ngưng nhận đơn, hoặc phản hồi AI gặp lỗi cấu trúc/gián đoạn *(Dữ liệu: TD-TBL-01, TD-AI-01, TD-MENU-05)*
 - **Các bước:**
@@ -615,6 +613,19 @@
 - **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
 - **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `RecipeMapperTest#toResponseIncludesStockStatusForKitchenViewer`, `toResponseMarksOutOfStockWhenAvailableIsZero`, `AiExecutiveInsightsServiceTest` (`lowStockThreshold = 5.000`))*
 
+### TC-000-106: Tự động giữ/trừ tồn kho theo công thức món (BOM) — AC4 (Cạnh tranh giữ kho cuối cùng)
+- **Loại:** Edge *(đề xuất)*
+- **Mức:** API / Integration · **Ưu tiên:** P0
+- **Traceability:** `US-011` (AC #4) · `BR-11` · `SCR-05` `SCR-12` `SCR-18`
+- **Điều kiện tiên quyết:** tồn kho nguyên liệu chỉ còn đủ cho đúng **1 phần** món theo định mức BOM và hai yêu cầu đặt món gửi đến đồng thời *(Dữ liệu: TD-INV-01.04, TD-MENU-01)*
+- **Các bước:**
+  1. Chuẩn bị điều kiện: tồn kho nguyên liệu chỉ còn đủ cho đúng **1 phần** món theo định mức BOM và gửi 2 yêu cầu đặt món đồng thời.
+  2. Thực hiện: hệ thống xử lý giữ tồn kho.
+  3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
+- **Kết quả mong đợi:** chỉ **1** đơn được phép giữ kho thành công, đơn còn lại bị từ chối với thông báo không đủ nguyên liệu/hết món và tồn kho không bị trừ âm (`BR-11`). *(Nguồn: US-011 AC#4; đã chốt `OQ-09` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Draft
+- **Kết quả chạy:** NOT RUN
+
 ## `US-012`: Bếp nhập kho & điều chỉnh tồn kho thực tế tại `SCR-18`
 
 **Stage:** `STG-03` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-ACC-03, TD-INV-01
@@ -688,13 +699,26 @@
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
+### TC-000-105: Sơ đồ bàn phân khu/tầng, tìm kiếm không dấu, ghim ưu tiên & Sơ đồ gọn có phân trang — AC4
+- **Loại:** UI-State *(đề xuất)*
+- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Traceability:** `US-013` (AC #4) · `BR-13` `BR-15` · `SCR-11` *(bổ sung từ `Spec 015`)*
+- **Điều kiện tiên quyết:** nhà hàng có nhiều bàn phân theo nhiều khu vực/tầng trên `SCR-11` *(Dữ liệu: TD-ACC-02, TD-TBL-01.03)*
+- **Các bước:**
+  1. Chuẩn bị điều kiện: mở `SCR-11` với danh sách bàn nhiều khu vực/tầng.
+  2. Thực hiện: lọc theo khu vực/tầng, tìm kiếm theo số bàn hoặc khu vực (không dấu), bật ưu tiên bàn đang gọi phục vụ/chờ thanh toán, hoặc chuyển giữa góc nhìn **Chi tiết** và **Sơ đồ gọn** có phân trang (`24/48`).
+  3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
+- **Kết quả mong đợi:** danh sách bàn lọc, sắp xếp và phân trang tức thì mà vẫn giữ nguyên mọi thao tác theo đúng phân quyền. *(Nguồn: US-013 AC#4)*
+- **Trạng thái duyệt:** Draft
+- **Kết quả chạy:** NOT RUN
+
 ## `US-014`: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần
 
-**Stage:** `STG-04` · **Ưu tiên:** `P0` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-ACC-02, TD-TBL-04, TD-TBL-05
+**Stage:** `STG-04` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-ACC-02, TD-TBL-04, TD-TBL-05
 
 ### TC-000-048: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC1
 - **Loại:** UI-State *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-014` (AC #1) · `BR-13` `BR-14` · `SCR-11`
 - **Điều kiện tiên quyết:** bàn T02 và T03 đều không ở trạng thái *Tạm ngưng* (kể cả khi một bàn phụ đang mở phiên trống chưa có đơn) *(Dữ liệu: TD-ACC-02, TD-TBL-04, TD-TBL-05)*
 - **Các bước:**
@@ -707,7 +731,7 @@
 
 ### TC-000-049: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC2
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-014` (AC #2) · `BR-13` `BR-14` · `SCR-11`
 - **Điều kiện tiên quyết:** một bàn đang ở trạng thái *Tạm ngưng* *(Dữ liệu: TD-ACC-02, TD-TBL-04, TD-TBL-05)*
 - **Các bước:**
@@ -720,7 +744,7 @@
 
 ### TC-000-050: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC3
 - **Loại:** UI-State *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-014` (AC #3) · `BR-13` `BR-14` · `SCR-11`
 - **Điều kiện tiên quyết:** nhóm bàn đã gộp chưa thanh toán *(Dữ liệu: TD-ACC-02, TD-TBL-04, TD-TBL-05)*
 - **Các bước:**
@@ -733,7 +757,7 @@
 
 ### TC-000-051: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC4
 - **Loại:** UI-State *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-014` (AC #4) · `BR-13` `BR-14` · `SCR-11`
 - **Điều kiện tiên quyết:** một bàn đang ở trạng thái *Đang có khách* nhưng chưa có đơn hàng mở nào *(Dữ liệu: TD-ACC-02, TD-TBL-04, TD-TBL-05)*
 - **Các bước:**
@@ -763,11 +787,11 @@
 
 ## `US-026`: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người
 
-**Stage:** `STG-04` · **Ưu tiên:** `P0` · **Mức đề xuất:** E2E (realtime) · **Dữ liệu:** TD-ACC-02, TD-ACC-04, TD-REQ-01
+**Stage:** `STG-04` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (realtime) · **Dữ liệu:** TD-ACC-02, TD-ACC-04, TD-REQ-01
 
 ### TC-000-053: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người — AC1
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E (realtime) · **Ưu tiên:** P0
+- **Mức:** E2E (realtime) · **Ưu tiên:** P1
 - **Traceability:** `US-026` (AC #1) · `BR-04` `BR-24` `BR-27` `BR-28` · `SCR-27` `SCR-11` `SCR-06`
 - **Điều kiện tiên quyết:** tôi đang mở `SCR-27` hoặc `SCR-11` bằng tài khoản `PER-02 (Staff)` *(hoặc `PER-04`/`PER-05`/`PER-06`)* *(Dữ liệu: TD-ACC-02, TD-ACC-04, TD-REQ-01)*
 - **Các bước:**
@@ -780,7 +804,7 @@
 
 ### TC-000-054: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người — AC2
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E (realtime) · **Ưu tiên:** P0
+- **Mức:** E2E (realtime) · **Ưu tiên:** P1
 - **Traceability:** `US-026` (AC #2) · `BR-04` `BR-24` `BR-27` `BR-28` · `SCR-27` `SCR-11` `SCR-06`
 - **Điều kiện tiên quyết:** hai nhân viên phục vụ cùng nhìn thấy một yêu cầu đang *Chờ tiếp nhận* trên `SCR-27` và bấm **"Nhận xử lý"** gần như đồng thời *(Dữ liệu: TD-ACC-02, TD-ACC-04, TD-REQ-01)*
 - **Các bước:**
@@ -793,7 +817,7 @@
 
 ### TC-000-055: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người — AC3
 - **Loại:** Permission *(đề xuất)*
-- **Mức:** E2E (realtime) · **Ưu tiên:** P0
+- **Mức:** E2E (realtime) · **Ưu tiên:** P1
 - **Traceability:** `US-026` (AC #3) · `BR-04` `BR-24` `BR-27` `BR-28` · `SCR-27` `SCR-11` `SCR-06`
 - **Điều kiện tiên quyết:** tôi đăng nhập bằng `PER-03 (Chef)` và cố truy cập `SCR-27` *(Dữ liệu: TD-ACC-02, TD-ACC-04, TD-REQ-01)*
 - **Các bước:**
@@ -851,31 +875,31 @@
 
 **Stage:** `STG-05` · **Ưu tiên:** `P0` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-ACC-04, TD-VCH-01.04
 
-### TC-000-059: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động — AC1
+### TC-000-059: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động — AC1 (Tính nối tiếp `Spec 014`)
 - **Loại:** Happy *(đề xuất)*
 - **Mức:** E2E / API · **Ưu tiên:** P0
 - **Traceability:** `US-016` (AC #1) · `BR-16` `BR-17` · `SCR-11` `SCR-13` `SCR-05`
-- **Điều kiện tiên quyết:** đơn đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng *(Dữ liệu: TD-ACC-04, TD-VCH-01.04)*
+- **Điều kiện tiên quyết:** phần giá trị còn lại sau khuyến mãi tự động (`Tạm tính − Khuyến mãi tự động`, hoặc `Tạm tính` nếu không có khuyến mãi) đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng *(Dữ liệu: TD-ACC-04, TD-VCH-01.04)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: đơn đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng.
+  1. Chuẩn bị điều kiện: phần giá trị còn lại sau khuyến mãi tự động đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng.
   2. Thực hiện: tôi nhập mã và áp dụng (trên cả tab Tiền mặt lẫn VietQR).
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** hệ thống hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) và tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`tabular/mono`). *(Nguồn: US-016 AC#1)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `OrderPricingServiceTest#previewStaffOrderAutomaticallyAppliesPromotionAndStacksVoucher`, `AuditHardeningFinancialTest#orderPricingCalculatesServiceChargeThenTaxAndPersistsSnapshots`, `DiscountCalculatorTest#fixedDiscountIsCappedAtSubtotal` · `npm test`: `orderMoney.test.js`, `selfCheckout.test.js`)*
+- **Kết quả mong đợi:** hệ thống tính mức giảm voucher trên số tiền sau khuyến mãi đó và hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) cùng tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`tabular/mono`) (`BR-16`, `BR-17`). *(Nguồn: US-016 AC#1 — đồng bộ `Spec 014`)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật `Spec 014`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; Playwright E2E live `node scripts/qa_e2e_tc059_seq_promo_voucher.js`: `Tạm tính 278.000` → `-27.800 (10%)` → `Voucher CUCKIT 98%: -245.196` → `5.004 VND` trên cả tab Tiền mặt & VietQR · [tc-000-059-cash-tab.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-cash-tab.png), [tc-000-059-vietqr-tab.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-vietqr-tab.png), [tc-000-059-result.json](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-result.json) · CI: `OrderPricingServiceTest#previewStaffOrderAppliesPercentageVoucherOnPostPromotionBase`, `OrderSettlementServiceTest#prepareForPaymentAppliesPercentageVoucherOnPostPromotionBase`, `orderMoney.test.js`, `selfCheckout.test.js`)*
 
 ### TC-000-060: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động — AC2
 - **Loại:** Edge *(đề xuất)*
 - **Mức:** E2E / API · **Ưu tiên:** P0
 - **Traceability:** `US-016` (AC #2) · `BR-16` `BR-17` · `SCR-11` `SCR-13` `SCR-05`
-- **Điều kiện tiên quyết:** mã voucher sai, hết hạn, chưa đến thời gian áp dụng hoặc đã hết lượt dùng (kể cả khi lượt cuối đang được giữ chỗ bởi một giao dịch trực tuyến khác) *(Dữ liệu: TD-ACC-04, TD-VCH-01.04)*
+- **Điều kiện tiên quyết:** mã voucher sai, hết hạn, chưa đến thời gian áp dụng hoặc đã hết lượt dùng (bao gồm trường hợp hai thu ngân/khách hàng sử dụng đồng thời **lượt voucher cuối cùng**) *(Dữ liệu: TD-ACC-04, TD-VCH-01.04)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: mã voucher sai, hết hạn, chưa đến thời gian áp dụng hoặc đã hết lượt dùng (kể cả khi lượt cuối đang được giữ chỗ bởi một giao dịch trực tuyến khác).
+  1. Chuẩn bị điều kiện: mã voucher sai, hết hạn, chưa đến thời gian áp dụng hoặc hai thao tác sử dụng đồng thời lượt voucher cuối cùng.
   2. Thực hiện: tôi bấm áp dụng hoặc khởi tạo thanh toán.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** hệ thống từ chối kèm thông báo lý do cụ thể và giữ nguyên tổng tiền cũ (`BR-17`). *(Nguồn: US-016 AC#2)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `DiscountCalculatorTest#incrementUsageThrowsWhenAtomicIncrementFails` · `npm test`: `selfCheckout.test.js#getVoucherValidationError`, `promotion.test.js#errorMessages`)*
+- **Kết quả mong đợi:** tối đa chỉ 1 giao dịch giữ/dùng thành công lượt cuối; yêu cầu còn lại bị từ chối kèm thông báo lý do cụ thể và giữ nguyên tổng tiền cũ (`BR-17`). *(Nguồn: US-016 AC#2; đã chốt `OQ-08` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật `OQ-08`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `DiscountCalculatorTest#incrementUsageThrowsWhenAtomicIncrementFails` · `npm test`: `selfCheckout.test.js#getVoucherValidationError`, `promotion.test.js#errorMessages` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log), [ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log))*
 
 ### TC-000-061: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -980,14 +1004,27 @@
 - **Loại:** Edge *(đề xuất)*
 - **Mức:** API / E2E (mock webhook) · **Ưu tiên:** P0
 - **Traceability:** `US-018` (AC #3) · `BR-18` `BR-19` · `SCR-11` `SCR-13` `SCR-05`
-- **Điều kiện tiên quyết:** cổng thanh toán gửi trùng thông báo xác nhận, hoặc gửi trễ sau khi đơn đã hủy/đã thu tiền mặt *(Dữ liệu: TD-ACC-04, TD-PAY-02)*
+- **Điều kiện tiên quyết:** cổng thanh toán gửi xác nhận trễ sau khi đơn đã hủy hoặc đã thu tiền mặt, hoặc khách kiểm tra trạng thái giao dịch tự thanh toán *(Dữ liệu: TD-ACC-04, TD-PAY-02)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: cổng thanh toán gửi trùng thông báo xác nhận, hoặc gửi trễ sau khi đơn đã hủy/đã thu tiền mặt.
+  1. Chuẩn bị điều kiện: cổng thanh toán gửi xác nhận trễ sau khi đơn đã hủy/đã thu tiền mặt, hoặc khách kiểm tra trạng thái giao dịch tự thanh toán.
   2. Thực hiện: hệ thống xử lý.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** không cộng trùng doanh thu và lưu dấu vết yêu cầu hoàn tiền thủ công cho giao dịch trễ; khi khách kiểm tra trạng thái giao dịch tự thanh toán, hệ thống bắt buộc xác thực đúng mã phiên bàn và quyền thành viên bàn (chặn xem chéo bàn khác, `BR-19`). *(Nguồn: US-018 AC#3)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PaymentHardeningRegressionTest#lateWebhookOnCancelledOrderMarksTransactionPaidWithManualRefundAuditWithoutThrowing`, `CustomerSelfCheckoutServiceTest#syncSelfCheckoutStatusAuthenticatesSessionBeforeLoadingTransactionToPreventOracle`, `syncSelfCheckoutStatusRejectsCrossSessionTransactionId`)*
+- **Kết quả mong đợi:** không cộng trùng doanh thu và lưu dấu vết yêu cầu hoàn tiền thủ công cho giao dịch trễ; đồng thời hệ thống bắt buộc xác thực đúng mã phiên bàn và quyền thành viên bàn (chặn xem chéo bàn khác, `BR-19`). *(Nguồn: US-018 AC#3)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau tách `TC-000-107`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PaymentHardeningRegressionTest#lateWebhookOnCancelledOrderMarksTransactionPaidWithManualRefundAuditWithoutThrowing`, `CustomerSelfCheckoutServiceTest#syncSelfCheckoutStatusAuthenticatesSessionBeforeLoadingTransactionToPreventOracle`, `syncSelfCheckoutStatusRejectsCrossSessionTransactionId` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
+
+### TC-000-107: Webhook thanh toán gửi lặp & webhook sai chữ ký xác thực — AC4
+- **Loại:** Edge *(đề xuất)*
+- **Mức:** API (mock webhook) · **Ưu tiên:** P0
+- **Traceability:** `US-018` (AC #4) · `BR-18` · `SCR-11` `SCR-13` `SCR-05`
+- **Điều kiện tiên quyết:** cổng thanh toán gửi lặp lại nhiều lần thông báo xác nhận cho cùng một giao dịch, hoặc gửi thông báo có chữ ký xác thực không hợp lệ *(Dữ liệu: TD-ACC-04, TD-PAY-02)*
+- **Các bước:**
+  1. Chuẩn bị điều kiện: cổng thanh toán gửi lặp thông báo xác nhận hợp lệ nhiều lần hoặc gửi thông báo sai chữ ký.
+  2. Thực hiện: hệ thống tiếp nhận phản hồi webhook.
+  3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
+- **Kết quả mong đợi:** thông báo hợp lệ bị gửi lặp chỉ được xử lý duy nhất **1** lần (idempotent, không cộng trùng doanh thu), còn thông báo sai chữ ký bị từ chối ngay và không thay đổi trạng thái đơn/giao dịch (`BR-18`). *(Nguồn: US-018 AC#4; đã chốt `OQ-06` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Draft
+- **Kết quả chạy:** NOT RUN
 
 ## `US-019`: Tra cứu lịch sử hóa đơn & đối soát cuối ca
 
@@ -1021,11 +1058,11 @@
 
 ## `US-020`: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI
 
-**Stage:** `STG-06` · **Ưu tiên:** `P0` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-ACC-05, TD-MENU-01.05, TD-INV-01
+**Stage:** `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E / API · **Dữ liệu:** TD-ACC-05, TD-MENU-01.05, TD-INV-01
 
 ### TC-000-071: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-020` (AC #1) · `BR-20` `BR-21` `BR-23` · `SCR-15` `SCR-16` `SCR-17`
 - **Điều kiện tiên quyết:** tôi thêm/sửa món hoặc tắt bán một món trên `SCR-15` *(Dữ liệu: TD-ACC-05, TD-MENU-01.05, TD-INV-01)*
 - **Các bước:**
@@ -1038,7 +1075,7 @@
 
 ### TC-000-072: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI — AC2
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-020` (AC #2) · `BR-20` `BR-21` `BR-23` · `SCR-15` `SCR-16` `SCR-17`
 - **Điều kiện tiên quyết:** tôi bấm nút "Gợi ý mô tả bằng AI" trên `SCR-15` hoặc `SCR-17` *(Dữ liệu: TD-ACC-05, TD-MENU-01.05, TD-INV-01)*
 - **Các bước:**
@@ -1051,7 +1088,7 @@
 
 ### TC-000-073: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI — AC3
 - **Loại:** UI-State *(đề xuất)*
-- **Mức:** E2E / API · **Ưu tiên:** P0
+- **Mức:** E2E / API · **Ưu tiên:** P1
 - **Traceability:** `US-020` (AC #3) · `BR-20` `BR-21` `BR-23` · `SCR-15` `SCR-16` `SCR-17`
 - **Điều kiện tiên quyết:** tôi tạo hoặc sửa giá bán một món lẻ trên `SCR-15` hoặc gói Combo trên `SCR-17` với mức giá nhỏ hơn `1.000đ` *(Dữ liệu: TD-ACC-05, TD-MENU-01.05, TD-INV-01)*
 - **Các bước:**
@@ -1124,11 +1161,11 @@
 
 ## `US-023`: Xem Báo cáo Doanh thu chuyên sâu & Dự báo AI
 
-**Stage:** `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-06, TD-ORD-03
+**Stage:** `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-06, TD-ORD-03
 
 ### TC-000-078: Xem Báo cáo Doanh thu chuyên sâu & Dự báo AI — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-023` (AC #1) · `BR-22` `BR-23` · `SCR-22` `SCR-25`
 - **Điều kiện tiên quyết:** tôi đăng nhập bằng `PER-05 (Manager)` hoặc `PER-06 (Admin)` *(Dữ liệu: TD-ACC-06, TD-ORD-03)*
 - **Các bước:**
@@ -1141,7 +1178,7 @@
 
 ### TC-000-079: Xem Báo cáo Doanh thu chuyên sâu & Dự báo AI — AC2
 - **Loại:** Permission *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-023` (AC #2) · `BR-22` `BR-23` · `SCR-22` `SCR-25`
 - **Điều kiện tiên quyết:** nhân sự có vai trò thấp hơn (`PER-04 Cashier`, `PER-03 Chef`, `PER-02 Staff`) cố mở `SCR-22` hoặc `SCR-25` *(Dữ liệu: TD-ACC-06, TD-ORD-03)*
 - **Các bước:**
@@ -1184,11 +1221,11 @@
 
 ## `US-029`: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard
 
-**Stage:** `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-02
+**Stage:** `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-02
 
 ### TC-000-082: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard — AC1
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-029` (AC #1) · `BR-04` `BR-24` `BR-31` · `SCR-10`
 - **Điều kiện tiên quyết:** tôi đăng nhập bằng `PER-05 (Manager)` hoặc `PER-06 (Admin)` và mở `SCR-10` *(Dữ liệu: TD-ACC-05, TD-AI-02)*
 - **Các bước:**
@@ -1202,7 +1239,7 @@
 
 ### TC-000-083: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard — AC2
 - **Loại:** Edge *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-029` (AC #2) · `BR-04` `BR-24` `BR-31` · `SCR-10`
 - **Điều kiện tiên quyết:** dịch vụ AI đang tắt, quá tải hoặc trả về dữ liệu sai định dạng *(Dữ liệu: TD-ACC-05, TD-AI-02)*
 - **Các bước:**
@@ -1215,7 +1252,7 @@
 
 ### TC-000-084: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard — AC3
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-029` (AC #3) · `BR-04` `BR-24` `BR-31` · `SCR-10`
 - **Điều kiện tiên quyết:** nhân sự có vai trò `PER-02 (Staff)`, `PER-03 (Chef)` hoặc `PER-04 (Cashier)` cố gửi yêu cầu phân tích điều hành AI *(Dữ liệu: TD-ACC-05, TD-AI-02)*
 - **Các bước:**
@@ -1228,11 +1265,11 @@
 
 ## `US-030`: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18`
 
-**Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-INV-01.03, TD-AI-02
+**Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-INV-01.03, TD-AI-02
 
 ### TC-000-085: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18` — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-030` (AC #1) · `BR-04` `BR-11` `BR-24` `BR-32` · `SCR-18`
 - **Điều kiện tiên quyết:** tôi đăng nhập bằng `PER-03`, `PER-05` hoặc `PER-06` và mở `SCR-18` *(Dữ liệu: TD-ACC-05, TD-INV-01.03, TD-AI-02)*
 - **Các bước:**
@@ -1245,7 +1282,7 @@
 
 ### TC-000-086: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18` — AC2
 - **Loại:** Validation *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-030` (AC #2) · `BR-04` `BR-11` `BR-24` `BR-32` · `SCR-18`
 - **Điều kiện tiên quyết:** một nguyên liệu đang thiếu hoặc sắp hết trên thẻ đề xuất *(Dữ liệu: TD-ACC-05, TD-INV-01.03, TD-AI-02)*
 - **Các bước:**
@@ -1258,7 +1295,7 @@
 
 ### TC-000-087: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18` — AC3
 - **Loại:** Permission *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-030` (AC #3) · `BR-04` `BR-11` `BR-24` `BR-32` · `SCR-18`
 - **Điều kiện tiên quyết:** dịch vụ AI đang tắt/lỗi hoặc tôi là `PER-02`/`PER-04` cố gọi tính năng này *(Dữ liệu: TD-ACC-05, TD-INV-01.03, TD-AI-02)*
 - **Các bước:**
@@ -1271,11 +1308,11 @@
 
 ## `US-031`: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20`
 
-**Stage:** `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-02
+**Stage:** `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-02
 
 ### TC-000-088: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20` — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-031` (AC #1) · `BR-04` `BR-17` `BR-20` `BR-24` `BR-33` · `SCR-17` `SCR-20`
 - **Điều kiện tiên quyết:** tôi là `PER-05` hoặc `PER-06` *(Dữ liệu: TD-ACC-05, TD-AI-02)*
 - **Các bước:**
@@ -1288,7 +1325,7 @@
 
 ### TC-000-089: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20` — AC2
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-031` (AC #2) · `BR-04` `BR-17` `BR-20` `BR-24` `BR-33` · `SCR-17` `SCR-20`
 - **Điều kiện tiên quyết:** tôi chọn *"Tạo Combo từ gợi ý"* trên `SCR-17` hoặc *"Tạo Khuyến mãi từ gợi ý"* trên `SCR-20` *(Dữ liệu: TD-ACC-05, TD-AI-02)*
 - **Các bước:**
@@ -1301,7 +1338,7 @@
 
 ### TC-000-090: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20` — AC3
 - **Loại:** Permission *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-031` (AC #3) · `BR-04` `BR-17` `BR-20` `BR-24` `BR-33` · `SCR-17` `SCR-20`
 - **Điều kiện tiên quyết:** nhân sự có vai trò `PER-02`, `PER-03` hoặc `PER-04` cố gọi chức năng đề xuất này *(Dữ liệu: TD-ACC-05, TD-AI-02)*
 - **Các bước:**
@@ -1357,11 +1394,11 @@
 
 ## `US-033`: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`)
 
-**Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-INV-01, TD-AI-02
+**Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-INV-01, TD-AI-02
 
 ### TC-000-094: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`) — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-033` (AC #1) · `BR-21` `BR-24` `BR-35` · `SCR-18`
 - **Điều kiện tiên quyết:** tôi mở hộp thoại Thêm/Sửa nguyên liệu trên `SCR-18` *(Dữ liệu: TD-ACC-05, TD-INV-01, TD-AI-02)*
 - **Các bước:**
@@ -1374,7 +1411,7 @@
 
 ### TC-000-095: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`) — AC2
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-033` (AC #2) · `BR-21` `BR-24` `BR-35` · `SCR-18`
 - **Điều kiện tiên quyết:** tôi bấm *"AI Gợi ý định mức & Kiểm tra giá vốn"* trong hộp thoại Định mức *(Dữ liệu: TD-ACC-05, TD-INV-01, TD-AI-02)*
 - **Các bước:**
@@ -1387,7 +1424,7 @@
 
 ### TC-000-096: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`) — AC3
 - **Loại:** UI-State *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-033` (AC #3) · `BR-21` `BR-24` `BR-35` · `SCR-18`
 - **Điều kiện tiên quyết:** một nguyên liệu đang nhập giá vốn âm `< 0` hoặc khoảng AI bị gián đoạn *(Dữ liệu: TD-ACC-05, TD-INV-01, TD-AI-02)*
 - **Các bước:**
@@ -1400,11 +1437,11 @@
 
 ## `US-034`: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18`
 
-**Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P1` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-04
+**Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-04
 
 ### TC-000-097: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18` — AC1
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-034` (AC #1) · `BR-04` `BR-11` `BR-24` `BR-36` · `SCR-18`
 - **Điều kiện tiên quyết:** tôi đăng nhập bằng `PER-03`, `PER-05` hoặc `PER-06` tại `SCR-18` và mở hộp thoại *"Nhập từ hóa đơn AI"* *(Dữ liệu: TD-ACC-05, TD-AI-04)*
 - **Các bước:**
@@ -1417,7 +1454,7 @@
 
 ### TC-000-098: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18` — AC2
 - **Loại:** Happy *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-034` (AC #2) · `BR-04` `BR-11` `BR-24` `BR-36` · `SCR-18`
 - **Điều kiện tiên quyết:** kết quả trích xuất đã hiển thị trên bảng rà soát *(Dữ liệu: TD-ACC-05, TD-AI-04)*
 - **Các bước:**
@@ -1430,7 +1467,7 @@
 
 ### TC-000-099: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18` — AC3
 - **Loại:** Permission *(đề xuất)*
-- **Mức:** E2E (AI mock) · **Ưu tiên:** P1
+- **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-034` (AC #3) · `BR-04` `BR-11` `BR-24` `BR-36` · `SCR-18`
 - **Điều kiện tiên quyết:** tệp tải lên sai định dạng/vượt quá 5MB, dịch vụ AI gián đoạn không đọc được hóa đơn, hoặc nhân sự `PER-02`/`PER-04` cố gọi chức năng quét/nhập kho hàng loạt *(Dữ liệu: TD-ACC-05, TD-AI-04)*
 - **Các bước:**
@@ -1508,11 +1545,24 @@
 - **Điều kiện tiên quyết:** nhà hàng đang ở gói `FREE` *(Dữ liệu: TD-SUB-01.04, TD-ACC-02.06)*
 - **Các bước:**
   1. Chuẩn bị điều kiện: nhà hàng đang ở gói `FREE`.
-  2. Thực hiện: bất kỳ client nào gửi yêu cầu trực tiếp tới chức năng AI vận hành, AI chat khách hàng hoặc tạo vượt quá 10 bàn / 5 tài khoản nhân sự.
+  2. Thực hiện: kiểm tra hạn mức tạo mới/kích hoạt lại vượt quá **10 bàn** hoặc **5 tài khoản nhân sự** và kiểm tra nút AI trên `SCR-05`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** máy chủ từ chối với mã lỗi yêu cầu nâng cấp gói `PRO` / vượt hạn mức gói; đồng thời `SCR-05` tự động ẩn nút trợ lý AI khách hàng (`BR-37`). *(Server-Side Enforcement)*. *(Nguồn: US-036 AC#2)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
-- **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `SubscriptionFeatureInterceptorTest`, `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits`, `UserServiceTest#updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser`, `PostgresFlywayAndDomainIT#concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock`)*
+- **Kết quả mong đợi:** hệ thống từ chối kèm thông báo vượt hạn mức gói; đồng thời `SCR-05` tự động ẩn nút trợ lý AI khách hàng (`BR-37`). *(Plan Limits & UI Hiding)*. *(Nguồn: US-036 AC#2)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau tách `TC-000-108`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits`, `UserServiceTest#updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser`, `PostgresFlywayAndDomainIT#concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
+
+### TC-000-108: Gói Free gọi trực tiếp chức năng Pro bỏ qua giao diện — AC3
+- **Loại:** Permission *(đề xuất)*
+- **Mức:** API · **Ưu tiên:** P0
+- **Traceability:** `US-036` (AC #3) · `BR-24` `BR-37` · `SCR-05` `SCR-10` `SCR-12` `SCR-17` `SCR-18` `SCR-20` `SCR-27` `SCR-28`
+- **Điều kiện tiên quyết:** nhà hàng đang ở gói `FREE` (hoặc `PRO` hết hạn) *(Dữ liệu: TD-SUB-01.04, TD-ACC-02.06)*
+- **Các bước:**
+  1. Chuẩn bị điều kiện: nhà hàng đang ở gói `FREE` (hoặc `PRO` hết hạn).
+  2. Thực hiện: gửi yêu cầu gọi trực tiếp chức năng AI vận hành hoặc AI chat khách hàng (bỏ qua lớp paywall trên giao diện).
+  3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
+- **Kết quả mong đợi:** lớp bảo vệ phía máy chủ từ chối thực thi kèm mã lỗi yêu cầu nâng cấp gói `PRO` (`BR-37`). *(Backend Guard / Defense-in-Depth)*. *(Nguồn: US-036 AC#3; đã chốt `OQ-14` → phương án A `2026-12-12`)*
+- **Trạng thái duyệt:** Draft
+- **Kết quả chạy:** NOT RUN
 
 ---
 
@@ -1525,41 +1575,41 @@
 | `US-003` | P0 | 3 | AC1→`TC-000-009`, AC2→`TC-000-010`, AC3→`TC-000-011` |
 | `US-004` | P1 | 3 | AC1→`TC-000-012`, AC2→`TC-000-013`, AC3→`TC-000-014` |
 | `US-005` | P0 | 4 | AC1→`TC-000-015`, AC2→`TC-000-016`, AC3→`TC-000-017`, AC4→`TC-000-018` |
-| `US-006` | P1 | 2 | AC1→`TC-000-019`, AC2→`TC-000-020` |
+| `US-006` | P2 | 2 | AC1→`TC-000-019`, AC2→`TC-000-020` |
 | `US-007` | P0 | 4 | AC1→`TC-000-021`, AC2→`TC-000-022`, AC3→`TC-000-023`, AC4→`TC-000-024` |
 | `US-008` | P1 | 2 | AC1→`TC-000-025`, AC2→`TC-000-026` |
-| `US-025` | P0 | 3 | AC1→`TC-000-027`, AC2→`TC-000-028`, AC3→`TC-000-029` |
-| `US-028` | P1 | 3 | AC1→`TC-000-030`, AC2→`TC-000-031`, AC3→`TC-000-032` |
+| `US-025` | P1 | 3 | AC1→`TC-000-027`, AC2→`TC-000-028`, AC3→`TC-000-029` |
+| `US-028` | P2 | 3 | AC1→`TC-000-030`, AC2→`TC-000-031`, AC3→`TC-000-032` |
 | `US-009` | P0 | 4 | AC1→`TC-000-033`, AC2→`TC-000-034`, AC3→`TC-000-035`, AC4→`TC-000-036` |
 | `US-010` | P1 | 3 | AC1→`TC-000-037`, AC2→`TC-000-038`, AC3→`TC-000-039` |
-| `US-011` | P0 | 3 | AC1→`TC-000-040`, AC2→`TC-000-041`, AC3→`TC-000-042` |
+| `US-011` | P0 | 4 | AC1→`TC-000-040`, AC2→`TC-000-041`, AC3→`TC-000-042`, AC4→`TC-000-106` |
 | `US-012` | P1 | 2 | AC1→`TC-000-043`, AC2→`TC-000-044` |
-| `US-013` | P0 | 3 | AC1→`TC-000-045`, AC2→`TC-000-046`, AC3→`TC-000-047` |
-| `US-014` | P0 | 4 | AC1→`TC-000-048`, AC2→`TC-000-049`, AC3→`TC-000-050`, AC4→`TC-000-051` |
+| `US-013` | P0 | 4 | AC1→`TC-000-045`, AC2→`TC-000-046`, AC3→`TC-000-047`, AC4→`TC-000-105` |
+| `US-014` | P1 | 4 | AC1→`TC-000-048`, AC2→`TC-000-049`, AC3→`TC-000-050`, AC4→`TC-000-051` |
 | `US-015` | P1 | 1 | AC1→`TC-000-052` |
-| `US-026` | P0 | 3 | AC1→`TC-000-053`, AC2→`TC-000-054`, AC3→`TC-000-055` |
+| `US-026` | P1 | 3 | AC1→`TC-000-053`, AC2→`TC-000-054`, AC3→`TC-000-055` |
 | `US-027` | P1 | 3 | AC1→`TC-000-056`, AC2→`TC-000-057`, AC3→`TC-000-058` |
 | `US-016` | P0 | 4 | AC1→`TC-000-059`, AC2→`TC-000-060`, AC3→`TC-000-061`, AC4→`TC-000-062` |
 | `US-017` | P0 | 3 | AC1→`TC-000-063`, AC2→`TC-000-064`, AC3→`TC-000-065` |
-| `US-018` | P0 | 3 | AC1→`TC-000-066`, AC2→`TC-000-067`, AC3→`TC-000-068` |
+| `US-018` | P0 | 4 | AC1→`TC-000-066`, AC2→`TC-000-067`, AC3→`TC-000-068`, AC4→`TC-000-107` |
 | `US-019` | P1 | 2 | AC1→`TC-000-069`, AC2→`TC-000-070` |
-| `US-020` | P0 | 3 | AC1→`TC-000-071`, AC2→`TC-000-072`, AC3→`TC-000-073` |
+| `US-020` | P1 | 3 | AC1→`TC-000-071`, AC2→`TC-000-072`, AC3→`TC-000-073` |
 | `US-021` | P1 | 2 | AC1→`TC-000-074`, AC2→`TC-000-075` |
 | `US-022` | P1 | 2 | AC1→`TC-000-076`, AC2→`TC-000-077` |
-| `US-023` | P1 | 2 | AC1→`TC-000-078`, AC2→`TC-000-079` |
+| `US-023` | P2 | 2 | AC1→`TC-000-078`, AC2→`TC-000-079` |
 | `US-024` | P1 | 2 | AC1→`TC-000-080`, AC2→`TC-000-081` |
-| `US-029` | P1 | 3 | AC1→`TC-000-082`, AC2→`TC-000-083`, AC3→`TC-000-084` |
-| `US-030` | P1 | 3 | AC1→`TC-000-085`, AC2→`TC-000-086`, AC3→`TC-000-087` |
-| `US-031` | P1 | 3 | AC1→`TC-000-088`, AC2→`TC-000-089`, AC3→`TC-000-090` |
+| `US-029` | P2 | 3 | AC1→`TC-000-082`, AC2→`TC-000-083`, AC3→`TC-000-084` |
+| `US-030` | P2 | 3 | AC1→`TC-000-085`, AC2→`TC-000-086`, AC3→`TC-000-087` |
+| `US-031` | P2 | 3 | AC1→`TC-000-088`, AC2→`TC-000-089`, AC3→`TC-000-090` |
 | `US-032` | P0 | 3 | AC1→`TC-000-091`, AC2→`TC-000-092`, AC3→`TC-000-093` |
-| `US-033` | P1 | 3 | AC1→`TC-000-094`, AC2→`TC-000-095`, AC3→`TC-000-096` |
-| `US-034` | P1 | 3 | AC1→`TC-000-097`, AC2→`TC-000-098`, AC3→`TC-000-099` |
+| `US-033` | P2 | 3 | AC1→`TC-000-094`, AC2→`TC-000-095`, AC3→`TC-000-096` |
+| `US-034` | P2 | 3 | AC1→`TC-000-097`, AC2→`TC-000-098`, AC3→`TC-000-099` |
 | `US-035` | P1 | 3 | AC1→`TC-000-100`, AC2→`TC-000-101`, AC3→`TC-000-102` |
-| `US-036` | P0 | 2 | AC1→`TC-000-103`, AC2→`TC-000-104` |
+| `US-036` | P0 | 3 | AC1→`TC-000-103`, AC2→`TC-000-104`, AC3→`TC-000-108` |
 
-**Tổng:** 36 US · 104 AC · 104 TC (P0: 57, P1: 47). **AC chưa có TC: 0** *(độ phủ phản ánh việc mỗi AC có TC, không phản ánh chất lượng của AC)*.
+**Tổng:** 36 US · 108 AC · 108 TC (`P0`: 48, `P1`: 38, `P2`: 22). **AC chưa có TC: 0** *(độ phủ phản ánh việc mỗi AC có TC, không phản ánh chất lượng của AC)*.
 
-Phân bố `Loại` (đề xuất): Edge 19, Happy 58, Permission 10, UI-State 13, Validation 4.
+Phân bố `Loại` (đề xuất): Edge 21, Happy 58, Permission 11, UI-State 14, Validation 4.
 
 ### Phủ theo Business Rule & Screen (ở mức `US`)
 
@@ -1585,26 +1635,26 @@ Phân bố `Loại` (đề xuất): Edge 19, Happy 58, Permission 10, UI-State 1
 | `TC-000-002` | `node scripts/qa_e2e_baseline_batch1.js` · `TableSessionServiceTest` (`qrValid`) · `customerMenuHelpers.test.js` | `PASS` (Run #3 — Spec `013`) |
 | `TC-000-003` | `node scripts/qa_e2e_baseline_batch1.js` · `frontendHardening.test.js` | `PASS` (Run #2 — `60869b8`) |
 | `TC-000-004` | `node scripts/qa_e2e_baseline_batch1.js` · `AuthServiceTest` | `PASS` (Run #2 — `60869b8`) |
-| `TC-000-005` | `mvn verify`: `AccountLockoutServiceTest#recordFailedAttemptThrowsAccountLockedWhenThresholdReached`, `AuthServiceTest#loginWhenAccountIsLockedThrowsAccountLocked` | `PASS` (Run #1 — `60869b8`) |
+| `TC-000-005` | `mvn verify`: `AccountLockoutServiceTest#recordFailedAttemptThrowsAccountLockedWhenThresholdReached`, `AuthServiceTest#loginWhenAccountIsLockedThrowsAccountLocked` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
 | `TC-000-006` | `mvn verify`: `CoreApiSecurityIntegrationTest`, `RbacHardeningSecurityTest` · `npm test`: `frontendHardening.test.js` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-007` | `mvn verify`: `UserServiceTest#updateCannotDemoteLastActiveManager`, `updateCannotDeactivateLastActiveManager`, `deleteRejectsSelfDelete`, `deleteRejectsLastActiveManager` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-008` | `mvn verify`: `RedisAuthAndConcurrencyIT#multiDeviceRefreshTokensRotateIndependentlyAndRevokeAllClearsEveryDevice`, `RefreshTokenServiceTest#refreshTokenIssuedBeforePasswordChangeCannotBeRefreshed`, `UserServiceTest#updateRevokesTokensWhenUserDeactivated` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-009` | `mvn verify`: `AuthServiceTest#loginWithAdminRoleInitiates2faAndReturnsPreAuthTokenWithoutSessionTokens`, `Admin2faServiceTest#initiate2faStoresHashedOtpInHashAndSetsEmailCooldown` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-010` | `mvn verify`: `RedisAuthAndConcurrencyIT#admin2faAtomicLuaVerificationAndResendCooldownPreserveAttemptsAgainstRealRedis`, `Admin2faServiceTest#verify2faWithValidOtpExecutesAtomicLuaScriptWithSha256Hash`, `AuthServiceTest#complete2faLoginWithActiveAdminIssuesAccessToken` | `PASS` (Run #1 — `60869b8`) |
-| `TC-000-011` | `mvn verify`: `Admin2faServiceTest#resend2faDuringCooldownThrowsCooldownError`, `verify2faWhenMaxAttemptsReachedThrowsTooManyAttempts`, `initiate2faCleansUpTicketAndThrowsDependencyUnavailableWhenMailFails`, `RedisAuthAndConcurrencyIT#admin2faAtomicLuaVerificationAndResendCooldownPreserveAttemptsAgainstRealRedis` | `PASS` (Run #1 — `60869b8`) |
+| `TC-000-011` | `mvn verify`: `Admin2faServiceTest#resend2faDuringCooldownThrowsCooldownError`, `resend2faRejectsWhenResendLimitReached`, `verify2faWhenMaxAttemptsReachedThrowsTooManyAttempts`, `initiate2faCleansUpTicketAndThrowsDependencyUnavailableWhenMailFails`, `RedisAuthAndConcurrencyIT#admin2faAtomicLuaVerificationAndResendCooldownPreserveAttemptsAgainstRealRedis` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
 | `TC-000-015` | `node scripts/qa_e2e_baseline_batch1.js` · `OrderPricingServiceTest` | `PASS` (Run #2 — `60869b8`) |
 | `TC-000-016` | `mvn verify`: `PublicCatalogServiceTest#getCatalogFiltersUnavailableItemsAndHidesCombosWhenDisabled`, `getCombosAppliesInventoryAvailability`, `InventoryAvailabilityServiceTest#ingredientOutOfStockMarksMenuItemAndComboUnavailableAndRestockReEnablesThem` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-017` | `node scripts/qa_e2e_baseline_batch1.js` · `customerMenuHelpers.test.js` | `PASS` (Run #3 — Spec `013`) |
 | `TC-000-018` | `npm test`: `wave2Hardening.test.js` (`CartModal`, `selectBestActivePromotion`), `promotion.test.js` · `mvn verify`: `InventoryAvailabilityServiceTest#getComboAvailabilityReturnsFalseWhenAnyConstituentDishIsUnavailable` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-021` | `mvn verify`: `OrderCreationServiceTest#createOrderBatchLoadsSelectedOptionValuesOnceForAllItems`, `createCustomerOrderMergesDuplicatesInSameRequestIntoSingleItemWithinSameBatch` | `PASS` (Run #1 — `60869b8`) |
-| `TC-000-022` | `mvn verify`: `PostgresFlywayAndDomainIT#idempotencyClaimBlocksActiveDuplicateAndReclaimsExpiredKeyImmediately`, `IdempotencyServiceTest#storesSuccessfulResponseAndRunsActionOnce`, `rejectsSameKeyWithDifferentPayload` | `PASS` (Run #1 — `60869b8`) |
+| `TC-000-022` | `mvn verify`: `PostgresFlywayAndDomainIT#idempotencyClaimBlocksActiveDuplicateAndReclaimsExpiredKeyImmediately`, `IdempotencyServiceTest#storesSuccessfulResponseAndRunsActionOnce`, `rejectsSameKeyWithDifferentPayload` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
 | `TC-000-023` | `mvn verify`: `OrderCreationServiceTest#createCustomerOrderWithAdditionalItemsAssignsToNewBatchWithoutOrphanedBatches`, `OrderStatusServiceTest#addingPendingItemReopensAwaitingPaymentOrderToServing` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-024` | `mvn verify`: `Wave2HardeningRegressionTest#issue025_operatingHoursValidatorBlocksOutsideWindowIncludingOvernightSupport` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-040` | `mvn verify`: `OrderItemWorkflowServiceTest#updateItemStatusConsumesInventoryWhenTransitioningToFinished`, `InventoryAvailabilityServiceTest#ingredientOutOfStockMarksMenuItemAndComboUnavailableAndRestockReEnablesThem` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-041` | `mvn verify`: `OrderItemWorkflowServiceTest#cancelOrderItemAllowsCookingItemAndRestoresInventory`, `OrderStatusServiceTest#cancelOrderRestoresOnlyReservableItems`, `deleteOrderRestoresOnlyReservableItems` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-042` | `mvn verify`: `RecipeMapperTest#toResponseIncludesStockStatusForKitchenViewer`, `toResponseMarksOutOfStockWhenAvailableIsZero`, `AiExecutiveInsightsServiceTest` (`lowStockThreshold = 5.000`) | `PASS` (Run #1 — `60869b8`) |
-| `TC-000-059` | `mvn verify`: `OrderPricingServiceTest#previewStaffOrderAutomaticallyAppliesPromotionAndStacksVoucher`, `AuditHardeningFinancialTest#orderPricingCalculatesServiceChargeThenTaxAndPersistsSnapshots`, `DiscountCalculatorTest#fixedDiscountIsCappedAtSubtotal` · `npm test`: `orderMoney.test.js`, `selfCheckout.test.js` | `PASS` (Run #1 — `60869b8`) |
-| `TC-000-060` | `mvn verify`: `DiscountCalculatorTest#incrementUsageThrowsWhenAtomicIncrementFails` · `npm test`: `selfCheckout.test.js#getVoucherValidationError`, `promotion.test.js#errorMessages` | `PASS` (Run #1 — `60869b8`) |
+| `TC-000-059` | `node scripts/qa_e2e_tc059_seq_promo_voucher.js` · `mvn verify`: `OrderPricingServiceTest#previewStaffOrderAppliesPercentageVoucherOnPostPromotionBase`, `OrderSettlementServiceTest#prepareForPaymentAppliesPercentageVoucherOnPostPromotionBase` · `npm test`: `orderMoney.test.js`, `selfCheckout.test.js` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) · [ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log) | `PASS` *(Playwright E2E + CI Run #4 — `2026-12-12`)* |
+| `TC-000-060` | `mvn verify`: `DiscountCalculatorTest#incrementUsageThrowsWhenAtomicIncrementFails` · `npm test`: `selfCheckout.test.js#getVoucherValidationError`, `promotion.test.js#errorMessages` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) · [ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
 | `TC-000-061` | `mvn verify`: `PaymentHardeningRegressionTest#zeroAmountOnlinePaymentSettlesDirectlyWithoutCallingPayosGateway` · `npm test`: `orderMoney.test.js` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-062` | `mvn verify`: `Wave2HardeningRegressionTest#issue024_happyHourSnapshotSurvivesAfterPromotionWindowEnds` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-063` | `mvn verify`: `PaymentServiceTest#createPaymentSettlesCashImmediatelyWithUnifiedResponse` · `npm test`: `frontendHardening.test.js`, `invoiceGenerator.test.js` | `PASS` (Run #1 — `60869b8`) |
@@ -1612,9 +1662,18 @@ Phân bố `Loại` (đề xuất): Edge 19, Happy 58, Permission 10, UI-State 1
 | `TC-000-065` | `mvn verify`: `OrderSettlementServiceTest#prepareForPaymentThrowsWhenUnfinishedItemsAndSettingDisabled`, `prepareForPaymentSucceedsWhenUnfinishedItemsSettingEnabledAndConfirmed`, `earlySettlementFromAwaitingPaymentTransitionsToServingViaStateFactory`, `AuditHardeningFinancialTest#earlySettlementWithUnfinishedItemsMarksOrderPaidWhileKeepingKitchenActive` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-066` | `mvn verify`: `PaymentServiceTest#createPaymentLinkUsesOrderFinalAmountInsteadOfClientAmount`, `createPaymentLinkReusesMatchingIdempotentTransaction`, `CustomerSelfCheckoutServiceTest#createSelfCheckoutDelegatesPayosPaymentWhenEnabled` · `npm test`: `frontendHardening.test.js`, `selfCheckout.test.js` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-067` | `mvn verify`: `PayosWebhookControllerTest#fallsBackToOrderPaymentServiceForNonSubscriptionOrderCodes`, `PaymentServiceTest#confirmPaymentFromWebhookLocksOrderBeforeTransaction`, `PaymentHardeningRegressionTest#partialWebhookAmountRejectsSettlementWithoutMarkingPaid` | `PASS` (Run #1 — `60869b8`) |
-| `TC-000-068` | `mvn verify`: `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PaymentHardeningRegressionTest#lateWebhookOnCancelledOrderMarksTransactionPaidWithManualRefundAuditWithoutThrowing`, `CustomerSelfCheckoutServiceTest#syncSelfCheckoutStatusAuthenticatesSessionBeforeLoadingTransactionToPreventOracle`, `syncSelfCheckoutStatusRejectsCrossSessionTransactionId` | `PASS` (Run #1 — `60869b8`) |
+| `TC-000-068` | `mvn verify`: `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PaymentHardeningRegressionTest#lateWebhookOnCancelledOrderMarksTransactionPaidWithManualRefundAuditWithoutThrowing`, `CustomerSelfCheckoutServiceTest#syncSelfCheckoutStatusAuthenticatesSessionBeforeLoadingTransactionToPreventOracle`, `syncSelfCheckoutStatusRejectsCrossSessionTransactionId` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
 | `TC-000-091` | `mvn verify`: `NoteSafetyAnalyzerTest#detectsVietnameseAllergensWithAndWithoutDiacritics`, `foldsVietnameseDAndDetectsHighUrgencyNotes`, `avoidsFalsePositivesOnAccentedVietnameseHomographs` · `npm test`: `noteSafety.test.js` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-092` | `mvn verify`: `AiNoteTriageServiceTest#combinesKitchenAndServiceNotesAndNeverDowngradesCriticalRisk`, `usesEnglishFallbackSortedByRiskThenWaitMinutes`, `NoteSafetyAnalyzerTest#maxRiskAndRankNeverDowngradeCritical` · `npm test`: `noteSafety.test.js` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-093` | `mvn verify`: `AiNoteTriageServiceTest#returnsEmptyWithoutCallingAiWhenNoNotesExist`, `Wave2HardeningRegressionTest#issue062_noteTriageSkipsQuotaWhenNoNotesExistAndPromptIsolatesUntrustedData`, `CoreApiSecurityIntegrationTest#noteTriageAllowsStaffChefCashierManagerAndAdminButBlocksAnonymous` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-103` | `mvn verify`: `SubscriptionServiceTest#expiredProGracefullyDowngradesToFreeExpired` · `npm test`: `subscription.test.js` | `PASS` (Run #1 — `60869b8`) |
-| `TC-000-104` | `mvn verify`: `SubscriptionFeatureInterceptorTest`, `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits`, `UserServiceTest#updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser`, `PostgresFlywayAndDomainIT#concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock` | `PASS` (Run #1 — `60869b8`) |
+| `TC-000-104` | `mvn verify`: `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits`, `UserServiceTest#updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser`, `PostgresFlywayAndDomainIT#concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
+
+### Đề xuất ánh xạ các TC bổ sung (`Draft` Đợt 2 — `QT-06`, chưa duyệt/chưa chạy trong Đợt 1)
+
+| TC | Kiểm thử tự động đề xuất trong repo | Trạng thái (`2026-12-12`) |
+|---|---|---|
+| `TC-000-105` | `mvn verify`: `DiningTableServiceTest#createAndUpdateNormalizeAreaAndReturnItInResponse` (+ E2E UI `SCR-11` chưa chạy) | `Draft` / `NOT RUN` |
+| `TC-000-106` | `OrderInventoryReservation` / `OrderCreationService` *(cần bổ sung integration test song song 1 phần tồn kho cuối)* | `Draft` / `NOT RUN` |
+| `TC-000-107` | `mvn verify`: `PayosGatewayTest#verifyWebhookAlwaysVerifiesSignatureEvenForZeroOrderCode`, `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid` | `Draft` / `NOT RUN` |
+| `TC-000-108` | `mvn verify`: `SubscriptionFeatureInterceptorTest#enforcesMethodLevelAndClassLevelAnnotationsAndSkipsUnannotatedHandlers`, `enforcesProOperationsSuiteOnAiMenuDescriptionAndAiStaffQueryControllers` | `Draft` / `NOT RUN` |

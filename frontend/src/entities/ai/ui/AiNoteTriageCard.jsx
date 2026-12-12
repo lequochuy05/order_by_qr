@@ -51,7 +51,7 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
       aria-label={
         isEn ? 'AI Allergy & Priority Note Triage' : 'AI Cảnh báo dị ứng & Ưu tiên ghi chú khách'
       }
-      className="rounded-3xl border border-rose-200/80 bg-gradient-to-br from-rose-50/60 via-white to-amber-50/50 p-4 shadow-sm transition-colors sm:p-5 dark:border-rose-500/25 dark:from-rose-950/25 dark:via-slate-900 dark:to-amber-950/15"
+      className="rounded-[24px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-4 shadow-xs transition-colors sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -59,33 +59,33 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
           onClick={() => setExpanded((prev) => !prev)}
           className="flex min-w-0 items-center gap-3 text-left"
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-rose-600 to-amber-500 text-white shadow-md shadow-rose-500/20">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-[var(--qros-orange)] text-white shadow-xs">
             <ShieldAlert size={18} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-black text-slate-900 sm:text-base dark:text-white">
+              <h2 className="font-['Anton'] text-base tracking-wide text-[var(--qros-ink)] sm:text-lg">
                 {isEn ? 'AI Allergy & Note Triage' : 'AI Cảnh báo dị ứng & Ưu tiên ghi chú'}
               </h2>
               {locked && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--qros-forest)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[var(--qros-lime)]">
                   <Crown size={10} />
                   <span>PRO</span>
                 </span>
               )}
               {result && (
-                <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                <span className="rounded-full border border-[var(--qros-orange)]/30 bg-[var(--qros-orange)]/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-orange)]">
                   {result.aiGenerated ? 'Gemini AI' : isEn ? 'Safety Rules' : 'Bộ lọc an toàn'}
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-[var(--qros-muted)]">
               {isEn
                 ? 'Scans open kitchen & table notes to surface allergy risks and urgent needs first.'
                 : 'Quét toàn bộ ghi chú món bếp & yêu cầu bàn để xếp ưu tiên dị ứng và xử lý gấp.'}
             </p>
           </div>
-          <span className="ml-1 text-slate-400 dark:text-slate-500">
+          <span className="ml-1 text-[var(--qros-muted)]">
             {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </span>
         </button>
@@ -94,7 +94,7 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
           type="button"
           onClick={handleAnalyze}
           disabled={loading}
-          className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 px-3.5 text-xs font-black text-white shadow-md shadow-rose-600/20 transition hover:from-rose-500 hover:to-amber-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          className="qros-admin-btn-pri inline-flex !min-h-[44px] items-center gap-2 !rounded-full !px-4 !text-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
           {loading
@@ -112,9 +112,9 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
       </div>
 
       {expanded && (
-        <div className="mt-4 space-y-3 border-t border-rose-200/60 pt-4 dark:border-rose-500/20">
+        <div className="mt-4 space-y-3 border-t border-[var(--qros-line)] pt-4">
           {loading && !result && (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-rose-200 bg-white/70 py-6 text-xs font-bold text-rose-600 dark:border-rose-500/25 dark:bg-slate-950/40 dark:text-rose-300">
+            <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--qros-line)] bg-[var(--qros-cream)]/60 py-6 text-xs font-bold text-[var(--qros-orange)]">
               <Loader2 size={16} className="animate-spin" />
               {isEn
                 ? 'Auditing active kitchen & service notes for allergens...'
@@ -123,7 +123,7 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
           )}
 
           {error && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--qros-orange)]/40 bg-[var(--qros-orange)]/10 px-4 py-3 text-xs font-bold text-[var(--qros-orange)]">
               <span className="inline-flex items-center gap-2">
                 <AlertTriangle size={15} className="shrink-0" />
                 {error}
@@ -131,7 +131,7 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
               <button
                 type="button"
                 onClick={handleAnalyze}
-                className="rounded-lg border border-rose-300 bg-white px-2.5 py-1 font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-950 dark:text-rose-200"
+                className="rounded-full border border-[var(--qros-orange)]/40 bg-[var(--qros-white)] px-3 py-1 font-extrabold text-[var(--qros-orange)] transition hover:bg-[var(--qros-cream)]"
               >
                 {isEn ? 'Retry' : 'Thử lại'}
               </button>
@@ -140,22 +140,22 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
 
           {result && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-100 bg-white/90 px-4 py-2.5 dark:border-rose-500/20 dark:bg-slate-950/60">
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-4 py-2.5">
+                <p className="text-xs font-bold text-[var(--qros-ink)]">
                   {result.summary}
                 </p>
                 <div className="flex items-center gap-2 text-[11px] font-black">
-                  <span className="rounded-lg bg-rose-100 px-2 py-0.5 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200">
+                  <span className="rounded-full bg-[var(--qros-orange)] px-2.5 py-0.5 text-white">
                     {result.criticalCount} {isEn ? 'critical' : 'dị ứng / khẩn cấp'}
                   </span>
-                  <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                  <span className="rounded-full bg-[var(--qros-forest)] px-2.5 py-0.5 text-[var(--qros-lime)]">
                     {result.highCount} {isEn ? 'priority' : 'ưu tiên cao'}
                   </span>
                 </div>
               </div>
 
               {alerts.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 py-5 text-center text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400">
+                <div className="rounded-2xl border border-dashed border-[var(--qros-line)] bg-[var(--qros-cream)]/40 py-5 text-center text-xs font-semibold text-[var(--qros-muted)]">
                   {isEn
                     ? 'No active kitchen or table notes require safety triage.'
                     : 'Hiện không có ghi chú đang mở nào cần phân loại.'}
@@ -166,10 +166,10 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
                     const isCritical = alert.riskLevel === RISK_LEVELS.CRITICAL;
                     const isHigh = alert.riskLevel === RISK_LEVELS.HIGH;
                     const rowSurface = isCritical
-                      ? 'border-rose-300 bg-rose-50/70 dark:border-rose-500/40 dark:bg-rose-950/25'
+                      ? 'border-[var(--qros-orange)]/45 bg-[var(--qros-orange)]/10'
                       : isHigh
-                        ? 'border-amber-300 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-950/20'
-                        : 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950/70';
+                        ? 'border-amber-300 bg-amber-50/70'
+                        : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/40';
 
                     return (
                       <article
@@ -178,10 +178,10 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-lg bg-slate-900 px-2 py-0.5 text-xs font-black text-white dark:bg-slate-700">
+                            <span className="rounded-full bg-[var(--qros-forest)] px-2.5 py-0.5 text-xs font-black text-[var(--qros-lime)]">
                               {alert.tableLabel}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--qros-muted)]">
                               {alert.sourceType === 'KITCHEN_ITEM' ? (
                                 <UtensilsCrossed size={11} />
                               ) : (
@@ -195,12 +195,12 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
                                   ? 'Table Request'
                                   : 'Yêu cầu bàn'}
                             </span>
-                            <h3 className="text-xs font-black text-slate-900 sm:text-sm dark:text-white">
+                            <h3 className="text-xs font-black text-[var(--qros-ink)] sm:text-sm">
                               {alert.itemName}
                             </h3>
                           </div>
 
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--qros-muted)]">
                             <Clock3 size={12} />
                             {alert.waitMinutes} {isEn ? 'mins' : 'phút'}
                           </span>
@@ -216,12 +216,12 @@ const AiNoteTriageCard = ({ namespace = 'kitchen', locked = false, onRequestUpgr
                           />
                         </div>
 
-                        <p className="mt-2 text-xs italic text-slate-700 dark:text-slate-200">
+                        <p className="mt-2 text-xs italic text-[var(--qros-ink)]">
                           “{alert.rawNote}”
                         </p>
 
                         {alert.actionInstruction && (
-                          <p className="mt-1.5 rounded-xl bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:bg-slate-900/70 dark:text-slate-200">
+                          <p className="mt-1.5 rounded-xl border border-[var(--qros-line)] bg-[var(--qros-white)] px-2.5 py-1.5 text-xs font-semibold text-[var(--qros-ink)]">
                             → {alert.actionInstruction}
                           </p>
                         )}

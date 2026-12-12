@@ -1,90 +1,301 @@
-import React from 'react';
-import { Power, PowerOff, Package, ShoppingBag, ShoppingCart } from 'lucide-react';
-import { formatCurrency, formatStatus } from '@shared/lib';
-import { EditDeleteActions } from '@shared/ui';
+import { useMemo, useState } from 'react';
+import { Copy, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { formatCurrency, formatNumber } from '@shared/lib';
 
-// K-fix: added onToggleAvailable prop + available toggle button.
-// Previously admins had to open the full edit modal to change stock availability.
-const ComboCard = ({ combo, onEdit, onDelete, onToggle, onToggleAvailable, isEditing = false }) => (
-  <div className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#1E293B] bg-white/90 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500 hover:shadow-xl dark:border-[#1E293B] dark:bg-[#0F172A]/90 dark:hover:border-indigo-500/40">
-    <div className="flex items-center justify-between mb-5">
-      <div
-        className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-lg ${
-          combo.active
-            ? 'bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-indigo-500/25'
-            : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500 shadow-none'
-        }`}
-      >
-        <Package size={22} />
-      </div>
-      <div className="flex flex-col items-end gap-1">
-        <span
-          className={`text-[10px] font-black px-3 py-1 rounded-full border uppercase tracking-wider ${formatStatus('active', combo.active).classes}`}
-        >
-          {formatStatus('active', combo.active).label}
-        </span>
-        {combo.active && (
-          <span
-            className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${formatStatus('available', combo.available !== false).classes}`}
+const parseServingInfo = (combo) => {
+  const text = `${combo?.name || ''} ${combo?.description || ''}`;
+  const match = text.match(/(\d+)\s*người/i);
+  if (match) {
+    const count = Number(match[1]);
+    return { count, label: `${count}` };
+  }
+  const lower = text.toLowerCase();
+  if (lower.includes('cặp đôi') || lower.includes('hai người')) return { count: 2, label: '2' };
+  if (lower.includes('gia đình') || lower.includes('cả nhà')) return { count: 4, label: '4' };
+  if (lower.includes('đại tiệc') || lower.includes('nhậu') || lower.includes('nhóm bạn')) {
+    return { count: 6, label: '6' };
+  }
+  const totalQty = (combo?.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+  const estimated = totalQty >= 7 ? 6 : totalQty >= 4 ? 4 : 2;
+  return { count: estimated, label: `${estimated}` };
+};
+
+const stripServingFromTitle = (name = '') =>
+  String(name)
+    .replace(/\s*\(\s*\d+\s*người\s*\)\s*/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+const getServingBadgeTone = (count, isActive) => {
+  if (!isActive) return 'bg-[#cfd1ce] text-[#2e322f]';
+  if (count <= 2) return 'bg-[#b7d633] text-[#17482a]';
+  if (count <= 4) return 'bg-[#17482a] text-[#d5f050]';
+  return 'bg-[#c84b21] text-white';
+};
+
+const ComboCard = ({
+  combo,
+  menuItemsMap,
+  onEdit,
+  onDuplicate,
+  onDelete,
+  onToggleActive,
+  onGoToInventory,
+  isEditing = false,
+}) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isActive = combo.active !== false;
+  const serving = useMemo(() => parseServingInfo(combo), [combo]);
+  const cleanTitle = useMemo(() => stripServingFromTitle(combo.name), [combo.name]);
+
+  const enrichedItems = useMemo(
+    () =>
+      (combo.items || []).map((item) => {
+        const menuId = item.menuItemId ?? item.menuItem?.id;
+        const catalogItem = menuItemsMap.get(Number(menuId)) || item.menuItem || null;
+        const name = item.menuItemName || catalogItem?.name || `Món #${menuId}`;
+        const unitPrice = Number(item.unitPrice ?? catalogItem?.price ?? 0);
+        const isItemOutOfStock =
+          catalogItem != null
+            ? catalogItem.available === false || catalogItem.active === false
+            : item.available === false;
+        return {
+          key: item.id || `${menuId}-${name}`,
+          name,
+          quantity: Number(item.quantity) || 1,
+          unitPrice,
+          isOutOfStock: isItemOutOfStock,
+        };
+      }),
+    [combo.items, menuItemsMap],
+  );
+
+  const missingItemNames = enrichedItems.filter((i) => i.isOutOfStock).map((i) => i.name);
+  const isOutOfStock = combo.available === false || missingItemNames.length > 0;
+
+  const retailTotal = useMemo(() => {
+    const computed = enrichedItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    return computed > 0 ? computed : Number(combo.originalPrice || 0);
+  }, [enrichedItems, combo.originalPrice]);
+
+  const comboPrice = Number(combo.price || 0);
+  const savings = retailTotal > comboPrice ? retailTotal - comboPrice : 0;
+  const savingsPercent =
+    retailTotal > 0 && savings > 0 ? Math.round((savings / retailTotal) * 100) : 0;
+
+  const statusMeta = !isActive
+    ? { label: 'TẠM NGƯNG', className: 'bg-[#e7e2d3] text-[#494a44]' }
+    : isOutOfStock
+      ? { label: 'HẾT HÀNG', className: 'bg-[var(--qros-orange)] text-white' }
+      : { label: 'ĐANG BÁN', className: 'bg-[var(--qros-lime)] text-[var(--qros-forest)]' };
+
+  const sizeToneClass = getServingBadgeTone(serving.count, isActive);
+
+  return (
+    <article
+      className={`rounded-[22px] border bg-[var(--qros-white)] p-3.5 shadow-[0_4px_14px_rgba(23,72,42,0.05)] transition hover:shadow-[0_10px_24px_rgba(23,72,42,0.09)] sm:p-4 ${
+        !isActive
+          ? 'border-[var(--qros-line)] opacity-90'
+          : isOutOfStock
+            ? 'border-[var(--qros-orange)]/35'
+            : 'border-[var(--qros-line)] hover:border-[var(--qros-forest)]/40'
+      }`}
+    >
+      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Left + Middle */}
+        <div className="flex min-w-0 flex-1 items-start gap-3.5">
+          {/* Serving count badge */}
+          <div
+            className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[16px] shadow-xs sm:h-20 sm:w-20 sm:rounded-[18px] ${sizeToneClass}`}
           >
-            {formatStatus('available', combo.available !== false).label}
-          </span>
-        )}
+            <span className="[font-family:var(--qros-font-head)] text-2xl leading-none sm:text-3xl">
+              {serving.label}
+            </span>
+            <span className="mt-0.5 text-[9px] font-extrabold uppercase tracking-wider sm:text-[10px]">
+              NGƯỜI
+            </span>
+          </div>
+
+          {/* Info & dish chips */}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <span
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.06em] ${statusMeta.className}`}
+            >
+              {statusMeta.label}
+            </span>
+
+            <h3 className="[font-family:var(--qros-font-head)] text-xl font-normal uppercase leading-tight tracking-[0.01em] text-[var(--qros-forest)] dark:text-[var(--qros-lime)] sm:text-2xl">
+              {cleanTitle}
+            </h3>
+
+            {combo.description?.trim() && (
+              <p className="hidden text-xs font-medium text-[var(--qros-muted)] sm:block">
+                {combo.description.trim()}
+              </p>
+            )}
+
+            {enrichedItems.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {enrichedItems.map((item) => (
+                  <span
+                    key={item.key}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                      item.isOutOfStock
+                        ? 'border-[var(--qros-orange)] bg-[var(--qros-soldout-bg)] text-[var(--qros-ink)]'
+                        : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/65 text-[var(--qros-ink)]'
+                    }`}
+                  >
+                    <span>{item.name}</span>
+                    <span className="text-[var(--qros-muted)]">×{formatNumber(item.quantity)}</span>
+                    {item.isOutOfStock && (
+                      <span className="font-extrabold text-[var(--qros-orange)]">hết</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right: Price block + Switch + Edit + Menu */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--qros-line)]/60 pt-2.5 lg:shrink-0 lg:flex-col lg:items-end lg:border-t-0 lg:pt-0">
+          <div className="text-left lg:text-right">
+            {retailTotal > comboPrice && (
+              <p className="text-[11px] font-semibold text-[var(--qros-muted)] line-through">
+                Mua lẻ {formatCurrency(retailTotal)}
+              </p>
+            )}
+            <p className="font-mono text-lg font-extrabold leading-tight text-[var(--qros-ink)] sm:text-xl">
+              {formatCurrency(comboPrice)}
+            </p>
+            {savings > 0 && (
+              <span className="mt-1 inline-flex rounded-full bg-[var(--qros-lime)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-forest)]">
+                Tiết kiệm {formatNumber(savings)} · {savingsPercent}%
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Active / Paused Switch */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isActive}
+                onClick={() => onToggleActive?.(combo.id, combo.version)}
+                aria-label={`${cleanTitle}: ${isActive ? 'Đang bán' : 'Tạm ngưng'}`}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                  isActive
+                    ? 'bg-[var(--qros-forest)]'
+                    : 'bg-[var(--qros-cream)] ring-1 ring-[var(--qros-line)]'
+                }`}
+              >
+                <span
+                  className={`inline-block h-6 w-6 rounded-full shadow-xs transition-transform ${
+                    isActive ? 'translate-x-5 bg-[var(--qros-lime)]' : 'translate-x-0 bg-white'
+                  }`}
+                />
+              </button>
+              <span
+                className={`text-xs font-extrabold whitespace-nowrap ${
+                  isActive ? 'text-[var(--qros-ink)]' : 'text-[var(--qros-orange)]'
+                }`}
+              >
+                {isActive ? 'Đang bán' : 'Tạm ngưng'}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              disabled={isEditing}
+              onClick={() => onEdit?.(combo.id)}
+              className="inline-flex h-9 items-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-3.5 text-xs font-extrabold text-[var(--qros-ink)] transition hover:border-[var(--qros-forest)]/45 hover:bg-[var(--qros-cream)] disabled:opacity-50"
+            >
+              Sửa
+            </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label={`Tùy chọn cho ${cleanTitle}`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] transition hover:bg-[var(--qros-cream)]"
+              >
+                <MoreVertical size={15} />
+              </button>
+
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
+                  <div className="absolute right-0 top-10 z-40 w-40 rounded-2xl border border-[var(--qros-line)] bg-[var(--qros-white)] p-1.5 shadow-xl">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onEdit?.(combo.id);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold text-[var(--qros-ink)] hover:bg-[var(--qros-cream)]"
+                    >
+                      <Pencil size={13} />
+                      <span>Chỉnh sửa</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onDuplicate?.(combo.id);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold text-[var(--qros-ink)] hover:bg-[var(--qros-cream)]"
+                    >
+                      <Copy size={13} />
+                      <span>Nhân bản</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onDelete?.(combo);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold text-[var(--qros-orange)] hover:bg-[var(--qros-soldout-bg)]"
+                    >
+                      <Trash2 size={13} />
+                      <span>Xóa combo</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div className="flex-grow">
-      <h3 className="mb-2 text-xl font-black text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-        {combo.name}
-      </h3>
-      {combo.description && (
-        <p className="mb-4 line-clamp-2 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400">
-          {combo.description}
-        </p>
+      {/* Out-of-stock reason bar */}
+      {isOutOfStock && (
+        <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-[#fdece7] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs font-semibold text-[var(--qros-ink)]">
+            {missingItemNames.length > 0 ? (
+              <>
+                Tự khóa vì thiếu{' '}
+                <span className="font-extrabold text-[var(--qros-orange)]">
+                  {missingItemNames.join(', ')}
+                </span>
+              </>
+            ) : (
+              'Combo đang tạm khóa vì có món thành phần hết hàng'
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => onGoToInventory?.()}
+            className="inline-flex h-9 w-full items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-ink)] shadow-xs transition hover:bg-[var(--qros-cream)] sm:w-auto"
+          >
+            Nhập kho
+          </button>
+        </div>
       )}
-      <div className="mb-5 text-2xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
-        {formatCurrency(combo.price)}
-      </div>
-    </div>
-
-    <div className="mt-auto space-y-2">
-      <button
-        type="button"
-        onClick={() => onToggle(combo.id)}
-        className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition-all active:scale-95 ${
-          combo.active
-            ? 'border-rose-200/60 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white'
-            : 'border-emerald-200/60 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white'
-        }`}
-      >
-        {combo.active ? <PowerOff size={15} /> : <Power size={15} />}
-        {combo.active ? 'Tạm ngưng' : 'Kích hoạt'}
-      </button>
-
-      {/* K-fix: quick toggle available without opening the full edit modal */}
-      {combo.active && onToggleAvailable && (
-        <button
-          type="button"
-          onClick={() => onToggleAvailable(combo.id, combo.version)}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-bold transition-all active:scale-95 ${
-            combo.available !== false
-              ? 'border-amber-200/60 bg-amber-50 text-amber-600 hover:bg-amber-500 hover:text-white dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500 dark:hover:text-white'
-              : 'border-emerald-200/60 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500 dark:hover:text-white'
-          }`}
-        >
-          {combo.available !== false ? <ShoppingCart size={14} /> : <ShoppingBag size={14} />}
-          {combo.available !== false ? 'Đánh dấu hết món' : 'Mở bán lại'}
-        </button>
-      )}
-
-      <EditDeleteActions
-        onEdit={() => onEdit(combo.id)}
-        onDelete={() => onDelete(combo.id)}
-        editing={isEditing}
-        className="pt-2"
-      />
-    </div>
-  </div>
-);
+    </article>
+  );
+};
 
 export default ComboCard;

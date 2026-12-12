@@ -47,11 +47,11 @@ const BillSettingsTab = ({
 
       <SettingsGroup title={copy.bill.behaviorTitle}>
         <div className="grid gap-4">
-          <label className="grid gap-2 rounded-2xl border border-slate-200/80 bg-white p-4 transition-all hover:border-indigo-200 dark:border-slate-800/80 dark:bg-slate-900/60 dark:hover:border-indigo-500/30">
-            <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+          <label className="grid gap-2 rounded-2xl border border-[var(--qros-line)] bg-[var(--qros-white)] p-4 transition-all hover:border-[var(--qros-orange)]/60">
+            <span className="text-sm font-bold text-[var(--qros-ink)]">
               {copy.bill.paperSize}
             </span>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-medium text-[var(--qros-muted)]">
               {copy.bill.paperSizeHelp}
             </span>
             <select
@@ -59,7 +59,7 @@ const BillSettingsTab = ({
               onChange={(event) =>
                 setSettingsValue(setSettings, 'billPaperSize', event.target.value)
               }
-              className="h-11 rounded-xl border border-slate-200/80 bg-white px-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:ring-indigo-500/20"
+              className="h-11 rounded-2xl border border-[var(--qros-line)] bg-[var(--qros-white)] px-3 text-sm font-medium text-[var(--qros-ink)] outline-none transition focus:border-[var(--qros-orange)] focus:ring-2 focus:ring-[var(--qros-orange)]/20"
             >
               <option value="58">58 mm</option>
               <option value="80">80 mm</option>

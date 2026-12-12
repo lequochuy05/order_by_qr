@@ -11,19 +11,19 @@ const PaymentMethodTabs = ({
   onSelectCash,
   onSelectPayos,
 }) => (
-  <div className="flex gap-3">
+  <div className="qros-admin-seg flex gap-2 !rounded-[20px] !p-1.5">
     {cashEnabled && (
       <button
         type="button"
         onClick={onSelectCash}
         disabled={payosStatus === 'waiting'}
-        className={`flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 py-3 text-sm font-bold transition-all active:scale-[0.98] ${
+        className={`flex flex-1 items-center justify-center gap-2 rounded-[14px] py-2.5 text-sm font-extrabold transition-all active:scale-[0.98] ${
           paymentMethod === PAYMENT_METHODS.CASH
-            ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-sm dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300'
-            : 'border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+            ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-sm'
+            : 'text-[var(--qros-muted)] hover:bg-[var(--qros-white)]/70 hover:text-[var(--qros-ink)]'
         } ${payosStatus === 'waiting' ? 'cursor-not-allowed opacity-50' : ''}`}
       >
-        <Banknote size={20} /> {formatPaymentMethod(PAYMENT_METHODS.CASH)}
+        <Banknote size={18} /> {formatPaymentMethod(PAYMENT_METHODS.CASH)}
       </button>
     )}
     {onlineEnabled && (
@@ -31,13 +31,13 @@ const PaymentMethodTabs = ({
         type="button"
         onClick={onSelectPayos}
         disabled={payosStatus === 'waiting' && paymentMethod !== PAYMENT_METHODS.PAYOS}
-        className={`flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 py-3 text-sm font-bold transition-all active:scale-[0.98] ${
+        className={`flex flex-1 items-center justify-center gap-2 rounded-[14px] py-2.5 text-sm font-extrabold transition-all active:scale-[0.98] ${
           paymentMethod === PAYMENT_METHODS.PAYOS
-            ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-sm dark:border-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300'
-            : 'border-transparent bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+            ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-sm'
+            : 'text-[var(--qros-muted)] hover:bg-[var(--qros-white)]/70 hover:text-[var(--qros-ink)]'
         }`}
       >
-        <QrCode size={20} /> {formatPaymentMethod(PAYMENT_METHODS.PAYOS)}
+        <QrCode size={18} /> {formatPaymentMethod(PAYMENT_METHODS.PAYOS)}
       </button>
     )}
   </div>

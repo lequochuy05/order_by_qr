@@ -262,7 +262,7 @@ const UserModal = ({
                 placeholder="8 ký tự, chữ hoa, số và ký tự đặc biệt"
                 error={errors.password}
               />
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--qros-muted)]">
                 Nhân viên sẽ được yêu cầu đổi mật khẩu ở lần đăng nhập đầu tiên.
               </p>
             </div>

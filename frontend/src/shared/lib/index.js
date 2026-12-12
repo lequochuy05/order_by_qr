@@ -6,6 +6,7 @@ export {
 } from './businessTime.js';
 
 export { getStatusClasses } from './statusClasses.js';
+export { QROS_CHART_COLORS, QROS_CHART_THEME } from './chartTheme.js';
 
 export {
   EMPTY_VALUE,
@@ -50,3 +51,5 @@ export {
   normalizeVnPhone,
   validatePasswordPolicy,
 } from './validation.js';
+
+export { normalizeSearchText } from './textSearch.js';

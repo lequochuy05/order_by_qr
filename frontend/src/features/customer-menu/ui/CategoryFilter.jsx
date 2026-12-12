@@ -3,7 +3,7 @@ import { useTranslation } from '@shared/lib/i18n';
 const CategoryFilter = ({ categories, selectedCategory, onSelectCategory, hasTopBanner = true }) => {
   const { t } = useTranslation('customerMenu');
   const chipBase =
-    'qros-menu-lobster inline-flex h-[44px] min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full px-[20px] pb-[2px] text-[18px] leading-none whitespace-nowrap transition-all active:scale-95';
+    'qros-menu-lobster inline-flex h-[44px] min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full px-[20px] pb-[2px] text-[18px] leading-none whitespace-nowrap transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--qros-forest)] focus-visible:ring-offset-2';
 
   return (
     <nav
@@ -13,11 +13,12 @@ const CategoryFilter = ({ categories, selectedCategory, onSelectCategory, hasTop
       <div className="qros-menu-no-scrollbar flex items-center gap-[8px] overflow-x-auto pl-[18px] pr-[18px]">
         <button
           type="button"
+          aria-pressed={selectedCategory === 'all'}
           onClick={() => onSelectCategory('all')}
           className={`${chipBase} ${
             selectedCategory === 'all'
-              ? 'border border-[#C4471A] bg-[#C4471A] text-white'
-              : 'qros-menu-chip-inactive border border-[#E8DFC8] bg-white text-[#17482A]'
+              ? 'border border-[var(--qros-orange)] bg-[var(--qros-orange)] text-white'
+              : 'qros-menu-chip-inactive border border-[var(--qros-line)] bg-white text-[var(--qros-forest)]'
           }`}
         >
           {t('allCategories')}
@@ -29,11 +30,12 @@ const CategoryFilter = ({ categories, selectedCategory, onSelectCategory, hasTop
             <button
               key={category.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => onSelectCategory(category.id)}
               className={`${chipBase} ${
                 isActive
-                  ? 'border border-[#C4471A] bg-[#C4471A] text-white'
-                  : 'qros-menu-chip-inactive border border-[#E8DFC8] bg-white text-[#17482A]'
+                  ? 'border border-[var(--qros-orange)] bg-[var(--qros-orange)] text-white'
+                  : 'qros-menu-chip-inactive border border-[var(--qros-line)] bg-white text-[var(--qros-forest)]'
               }`}
             >
               {category.name}

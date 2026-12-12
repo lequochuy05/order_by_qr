@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Camera } from 'lucide-react';
 
 import { useBatchStockInMutation } from '@entities/inventory';
 import { aiInventoryService } from '@entities/ai';
@@ -203,6 +203,7 @@ const InvoiceOcrModal = ({
             ? 'Upload or take a receipt photo, review matched ingredients & unit conversions, then confirm.'
             : 'Chụp hoặc tải ảnh hóa đơn, kiểm tra đối chiếu nguyên liệu & quy đổi đơn vị trước khi xác nhận.'
         }
+        icon={Camera}
         onClose={handleSafeClose}
         disabled={busy}
       />
@@ -210,7 +211,7 @@ const InvoiceOcrModal = ({
       <form
         id="invoiceOcrForm"
         onSubmit={handleSubmit}
-        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto p-5 sm:p-7"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-white)] p-5 sm:p-7"
       >
         <input
           ref={uploadInputRef}
@@ -264,7 +265,7 @@ const InvoiceOcrModal = ({
         {submitError && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300"
+            className="flex items-start gap-2.5 rounded-[18px] border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/10 px-4 py-3 text-xs font-bold text-[var(--qros-orange)]"
           >
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <span>{submitError}</span>

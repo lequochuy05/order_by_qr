@@ -46,11 +46,11 @@ const RecommendationSection = ({
       <div className="relative z-[2] mb-[14px] px-[18px]">
         <h2
           id="qros-menu-rec-heading"
-          className="qros-menu-condensed qros-menu-section-title text-[30px] uppercase leading-[1.04] text-[#17482A]"
+          className="qros-menu-condensed qros-menu-section-title text-[30px] uppercase leading-[1.04] text-[var(--qros-forest)]"
         >
           {t('recommendedHeading')}
         </h2>
-        <p className="qros-menu-lobster -mt-[1px] text-[24px] leading-[1.1] text-[#C4471A]">
+        <p className="qros-menu-lobster -mt-[1px] text-[24px] leading-[1.1] text-[var(--qros-orange)]">
           {subtitle}
         </p>
       </div>

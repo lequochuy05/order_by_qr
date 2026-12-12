@@ -12,6 +12,7 @@ public record TableBoardResponse(List<TableItem> tables, List<ActiveOrder> activ
             String tableCode,
             String status,
             int capacity,
+            String area,
             String qrCodeUrl,
             boolean hasOpenSession,
             String sessionStatus,

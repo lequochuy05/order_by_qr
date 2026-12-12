@@ -1,6 +1,6 @@
 # Trình Bày Phần Design System & Prototype — QROS
 
-> **Phong cách:** *Evondev Signature Edition* — Sạch, hiện đại, tập trung vào vận hành nhà hàng  
+> **Phong cách:** *QROS Design System v4.0 (Lyly Edition)* — Ấm áp, đặc trưng ẩm thực, tập trung vào vận hành nhà hàng  
 > **Tài liệu chi tiết:** [DESIGN_SYSTEM.md](./knowledge/02-design/DESIGN_SYSTEM.md) · [PROTOTYPE_SCREEN_MAP.md](./knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) · [figma-tokens.json](./knowledge/02-design/figma-tokens.json)
 
 ---
@@ -33,24 +33,24 @@ flowchart LR
 
 ## 3. Ngôn ngữ thị giác thống nhất
 
-### Hệ màu thương hiệu & bề mặt
-- **Màu nhấn thương hiệu:** Sắc xanh tím hiện đại (**Electric Indigo** kết hợp **Royal Violet**) dùng cho hành động chính, mục đang chọn và biểu đồ — đủ tinh tế cho giao diện quản trị cường độ cao mà không xung đột với màu món ăn hay màu cảnh báo.
-- **Hai chế độ Sáng & Tối nhất quán:** Mọi bề mặt (nền tổng thể, thẻ nội dung, trạng thái di chuột, viền phân cách và 3 cấp màu chữ) đều chuyển đổi đồng bộ qua bộ biến ngữ nghĩa thay vì chọn màu thủ công ở từng màn hình.
+### Hệ màu thương hiệu & bề mặt (8 màu QROS + Dark Forest)
+- **Bảng màu 8 token cốt lõi:** **Xanh Rừng (`#17482A`)** làm chủ đạo tin cậy, **Cam Lửa (`#C4471A`)** làm CTA/cảnh báo nổi bật, **Chanh Vàng (`#C3D62F`)** tạo điểm nhấn tươi mới và huy hiệu, đặt trên nền **Kem Ấm (`#FBF5E6`)** và bề mặt **Trắng (`#FFFFFF`)** cùng mực **Mực Đậm (`#1C2A1B`)**, viền **Viền Kem (`#E8DFC8`)**, chữ phụ **Chữ Phụ (`#55624F`)**.
+- **Hai chế độ Sáng & Tối (*Dark Forest*) nhất quán:** Chế độ tối chuyển sang bảng nền rừng đêm (`#102016` / `#162A1D`), chữ kem `#F5EFE0` và tự động nâng sáng nhãn xanh qua `--qros-forest-ink` (`#C3D62F`) để giữ độ tương phản WCAG 2.1 AA, kết hợp họa tiết nền ẩm thực opacity `12%`.
 
-### 5 Màu trạng thái gắn trực tiếp vào vận hành nhà hàng
+### Màu trạng thái gắn trực tiếp vào vận hành nhà hàng
 
-| Nhóm màu | Ý nghĩa vận hành | Ví dụ thực tế trên QROS |
+| Nhóm màu | Token QROS / Ngữ nghĩa | Ví dụ thực tế trên QROS |
 |---|---|---|
-| **Xanh ngọc (Success)** | Sẵn sàng / Hoàn tất | Bàn trống, món đã nấu xong, hóa đơn đã thanh toán |
-| **Vàng hổ phách (Warning)** | Đang chờ / Lưu ý | Bàn chờ thanh toán, món đang xử lý, nguyên liệu sắp hết |
-| **Đỏ hồng (Danger)** | Khẩn cấp / Hủy / Lỗi | Món quá giờ bếp, cảnh báo dị ứng, hết hàng, lỗi nhập liệu |
-| **Xanh dương (Info)** | Trực tuyến / Phân loại | Đơn mang về (Takeaway), giao dịch chuyển khoản VietQR |
-| **Xanh tím (Brand / AI)** | Thông minh / Nâng cao | Gợi ý món từ Trợ lý AI, tóm tắt điều hành, nhãn gói Pro |
+| **Xanh Rừng / Chanh (`--qros-forest`, `--qros-lime`)** | Sẵn sàng / Hoàn tất | Bàn trống, món đã nấu xong, hóa đơn đã thanh toán |
+| **Vàng hổ phách (`Warning`)** | Đang chờ / Lưu ý | Bàn chờ thanh toán, món đang xử lý, tồn kho thấp |
+| **Cam Lửa (`--qros-orange`, `--qros-soldout-bg`)** | CTA / Khẩn cấp / Hết món | Nút chính 52px, món quá giờ bếp, cảnh báo dị ứng, hết hàng, lỗi nhập liệu |
+| **Xanh dương (`Info`)** | Trực tuyến / Phân loại | Đơn mang về (Takeaway), giao dịch chuyển khoản VietQR |
+| **Xanh Rừng + Chanh (`Brand / AI`)** | Thông minh / Nâng cao | Gợi ý món từ Trợ lý AI, tóm tắt điều hành, nhãn gói Pro |
 
 ### Chữ viết, Hình khối & Chuyển động
-- **Hệ chữ tiếng Việt sắc nét:** Dùng **Be Vietnam Pro** làm font chủ đạo cho cả tiêu đề và nội dung để hiển thị dấu tiếng Việt rõ ràng ở cả cỡ nhỏ trên điện thoại lẫn nhìn xa ở bếp. Riêng **giá món, tiền thối và số liệu KPI** luôn dùng chữ số thẳng cột để không bị nhảy lệch khi cập nhật trực tiếp.
-- **Bố cục & Bo góc có cấp bậc:** Khoảng cách theo lưới đều, bo góc mềm mại tăng dần từ nhãn nhỏ → ô nhập liệu → thẻ món/hộp thoại → thẻ Dashboard chính → nhãn trạng thái bo tròn.
-- **Chuyển động có chủ đích:** Phản hồi nhẹ khi thêm món vào giỏ, hiệu ứng khung xương khi đang tải, nhịp chấm báo cập nhật trực tiếp, và chừa sẵn vùng an toàn cho màn hình tai thỏ trên thiết bị di động.
+- **Hệ 3 font đặc trưng:** **Anton** cho tiêu đề lớn & số KPI, **Lobster** cho điểm nhấn cảm xúc & chip lọc, và **Montserrat** cho toàn bộ nội dung đọc & bảng số thẳng cột (`tabular-nums`) không bị nhảy lệch khi cập nhật trực tiếp.
+- **Bố cục, Vùng chạm & Bo góc chuẩn hóa:** Khóa thang bo góc **`12 / 20 / 28 / 999px`** (input → thẻ → khay/modal → nút & chip pill), vùng chạm tối thiểu **`>= 44px`**, nút CTA chính **`52px`** và chừa sẵn vùng an toàn (`safe-area-inset-*`) trên thiết bị di động.
+- **Chuyển động có chủ đích:** Phản hồi nhẹ khi thêm món vào giỏ, hiệu ứng khung xương khi đang tải, nhịp chấm báo cập nhật trực tiếp ở KDS/POS.
 
 ---
 

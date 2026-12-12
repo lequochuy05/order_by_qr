@@ -4,6 +4,7 @@ import com.qros.modules.order.model.Order;
 import com.qros.modules.order.model.enums.OrderItemStatus;
 import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.OrderType;
+import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.projection.ActiveOrderLockProjection;
 import com.qros.modules.order.repository.projection.ActiveOrderSummary;
 import com.qros.modules.table.model.TableSession;
@@ -346,4 +347,22 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
             @Param("activeItemStatuses") List<OrderItemStatus> activeItemStatuses,
             @Param("finishedStatus") OrderItemStatus finishedStatus,
             @Param("recentlyFinishedCutoff") LocalDateTime recentlyFinishedCutoff);
+
+    @Query("""
+            SELECT COUNT(o),
+                   COALESCE(SUM(o.finalAmount), 0),
+                   COALESCE(SUM(CASE WHEN o.paymentStatus = :paidStatus OR o.status = :completedStatus THEN o.finalAmount ELSE 0 END), 0)
+            FROM Order o
+            WHERE o.orderType = :orderType
+              AND o.status <> :cancelledStatus
+              AND o.createdAt >= :startOfDay
+              AND o.createdAt < :endOfDay
+            """)
+    List<Object[]> summarizeOrdersByTypeBetween(
+            @Param("orderType") OrderType orderType,
+            @Param("cancelledStatus") OrderStatus cancelledStatus,
+            @Param("paidStatus") PaymentStatus paidStatus,
+            @Param("completedStatus") OrderStatus completedStatus,
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("endOfDay") LocalDateTime endOfDay);
 }

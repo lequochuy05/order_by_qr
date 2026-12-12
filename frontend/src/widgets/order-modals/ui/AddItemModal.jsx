@@ -1,7 +1,7 @@
 import { ItemOptionsModal } from '@entities/menu-item';
 import { formatOrderSource } from '@shared/lib';
 import useAddItemsCart from '../model/useAddItemsCart.js';
-import SharedModal from '@shared/ui/SharedModal.jsx';
+import { SharedModal } from '@shared/ui';
 import AddItemCartPane from './add-item/AddItemCartPane.jsx';
 import AddItemCatalogPane from './add-item/AddItemCatalogPane.jsx';
 
@@ -18,7 +18,7 @@ const AddItemModal = ({ isOpen, onClose, table, onSubmit, isSubmitting }) => {
       <SharedModal
         isOpen={isOpen}
         onClose={onClose}
-        className="max-w-5xl !h-[94vh] !flex-col !overflow-hidden !rounded-2xl !p-0 md:!h-[90vh] md:!flex-row"
+        className="max-w-5xl !h-[92dvh] !max-h-[92dvh] !w-[calc(100vw-1rem)] !flex-col !overflow-hidden !rounded-[28px] !p-0 md:!h-[90vh] md:!max-h-[90vh] md:!w-full md:!flex-row"
         ariaLabel={`Thêm món - ${sourceLabel}`}
       >
         <AddItemCatalogPane

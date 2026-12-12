@@ -87,8 +87,12 @@ const ForgotPasswordPage = () => {
       <p className="qros-auth-sub">Nhập email đăng ký để nhận liên kết đặt lại mật khẩu</p>
 
       {error && (
-        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
-          <AlertCircle size={18} className="shrink-0" />
+        <div
+          id="forgot-password-error"
+          role="alert"
+          className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700"
+        >
+          <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}

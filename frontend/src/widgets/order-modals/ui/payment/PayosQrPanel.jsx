@@ -10,38 +10,38 @@ const PayosQrPanel = ({ status, data, loading, error, onCreate, onCancel, onExpi
           type="button"
           onClick={onCreate}
           disabled={loading}
-          className="flex w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-8 font-black text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:opacity-50"
+          className="flex w-full flex-col items-center justify-center gap-3 rounded-[22px] bg-[var(--qros-forest)] py-8 font-black text-[var(--qros-lime)] shadow-md transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
         >
           {loading ? <Loader2 size={32} className="animate-spin" /> : <QrCode size={32} />}
-          <span className="text-base sm:text-lg">Tạo mã QR PayOS</span>
+          <span className="font-['Anton'] text-lg tracking-wide text-white">Tạo mã QR PayOS</span>
         </button>
-        {error && <p className="text-center text-xs font-semibold text-rose-500">{error}</p>}
+        {error && <p className="text-center text-xs font-bold text-[var(--qros-orange)]">{error}</p>}
       </>
     )}
 
     {(status === 'waiting' || status === 'expired') && data && (
-      <div className="relative space-y-4 overflow-hidden rounded-2xl border-2 border-dashed border-indigo-200/80 bg-slate-50/60 p-6 text-center dark:border-indigo-500/30 dark:bg-slate-950/60">
+      <div className="relative space-y-4 overflow-hidden rounded-[22px] border-2 border-dashed border-[var(--qros-forest)]/30 bg-[var(--qros-white)] p-4 text-center shadow-sm sm:p-6">
         {status === 'expired' && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/85 p-4 text-center backdrop-blur-[2px] dark:bg-slate-950/85">
-            <div className="mb-2 rounded-2xl bg-rose-50 p-3 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--qros-cream)]/92 p-4 text-center backdrop-blur-[2px]">
+            <div className="mb-2 rounded-2xl bg-[var(--qros-orange)]/15 p-3 text-[var(--qros-orange)]">
               <XCircle size={32} />
             </div>
-            <p className="font-bold text-rose-600">Mã thanh toán đã hết hạn</p>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
+            <p className="font-extrabold text-[var(--qros-orange)]">Mã thanh toán đã hết hạn</p>
+            <p className="mb-4 text-xs font-medium text-[var(--qros-muted)]">
               Vui lòng tạo lại mã mới để tiếp tục
             </p>
             <button
               type="button"
               onClick={onCreate}
-              className="mx-auto flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95"
+              className="qros-admin-btn-pri mx-auto flex items-center gap-2 !min-h-[44px] !rounded-full !px-6 !text-sm active:scale-95"
             >
-              <RefreshCw size={16} /> Tạo mã mới
+              <RefreshCw size={15} /> Tạo mã mới
             </button>
           </div>
         )}
         <div className="flex justify-center">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-            <QRCodeSVG value={data.qrCode} size={220} level="H" includeMargin />
+          <div className="rounded-[20px] border border-[var(--qros-line)] bg-white p-3.5 shadow-sm">
+            <QRCodeSVG value={data.qrCode} size={196} level="H" includeMargin />
           </div>
         </div>
         <div className="space-y-1">
@@ -52,17 +52,17 @@ const PayosQrPanel = ({ status, data, loading, error, onCreate, onCancel, onExpi
               onExpire={onExpire}
             />
           </div>
-          <p className="flex items-center justify-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+          <p className="flex items-center justify-center gap-2 text-sm font-extrabold text-[var(--qros-ink)]">
             Đang chờ thanh toán...
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-[var(--qros-muted)]">
             Quét mã bằng ứng dụng Ngân hàng để thanh toán
           </p>
         </div>
         <button
           type="button"
           onClick={onCancel}
-          className="mx-auto flex items-center justify-center gap-1 text-xs font-bold text-rose-500 transition hover:text-rose-700"
+          className="mx-auto flex items-center justify-center gap-1 text-xs font-extrabold text-[var(--qros-orange)] transition hover:underline"
         >
           <XCircle size={14} /> Hủy giao dịch này
         </button>
@@ -70,14 +70,14 @@ const PayosQrPanel = ({ status, data, loading, error, onCreate, onCancel, onExpi
     )}
 
     {status === 'success' && (
-      <div className="space-y-3 py-8 text-center animate-in zoom-in duration-500">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+      <div className="space-y-3 rounded-[22px] border border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/20 py-8 text-center animate-in zoom-in duration-500">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-sm">
           <CheckCircle2 size={44} />
         </div>
-        <h4 className="text-xl font-black text-emerald-700 dark:text-emerald-300">
+        <h4 className="font-['Anton'] text-2xl tracking-wide text-[var(--qros-forest-ink)]">
           Thanh toán thành công!
         </h4>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs font-medium text-[var(--qros-muted)]">
           Hệ thống đang chuẩn bị in hóa đơn...
         </p>
       </div>

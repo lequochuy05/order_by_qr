@@ -45,16 +45,16 @@ const WifiSettingsTab = ({
       </SettingsGroup>
 
       <SettingsGroup title={copy.wifi.previewTitle}>
-        <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200/80 bg-white p-5 shadow-inner transition-colors dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--qros-line)] bg-[var(--qros-white)] p-5 shadow-inner transition-colors">
           {wifiQrValue ? (
             <>
               <QRCodeCanvas value={wifiQrValue} size={190} includeMargin />
-              <p className="mt-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <p className="mt-3 text-center text-xs font-semibold text-[var(--qros-muted)]">
                 {copy.wifi.qrLabel}
               </p>
             </>
           ) : (
-            <div className="flex h-48 flex-col items-center justify-center text-slate-400 dark:text-slate-500">
+            <div className="flex h-48 flex-col items-center justify-center text-[var(--qros-muted)]">
               <QrCode size={44} />
               <p className="mt-3 text-sm font-semibold">{copy.wifi.empty}</p>
             </div>

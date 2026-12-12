@@ -3,9 +3,9 @@ import { Award, ChevronLeft, ChevronRight, UtensilsCrossed } from 'lucide-react'
 import { formatCurrency, formatItemCount, formatNumber, formatPercent } from '@shared/lib';
 
 const RANK_COLORS = [
-  'bg-gradient-to-r from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/25',
-  'bg-gradient-to-r from-slate-400 to-slate-600 text-white shadow-md shadow-slate-500/25',
-  'bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-800/25',
+  'bg-[var(--qros-orange)] text-white shadow-sm',
+  'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-sm',
+  'bg-[var(--qros-cream)] text-[var(--qros-ink)] border border-[var(--qros-line)] shadow-sm',
 ];
 
 const TopDishesTableSection = ({
@@ -17,23 +17,23 @@ const TopDishesTableSection = ({
   itemsPerPage,
   onPageChange,
 }) => (
-  <div className="rounded-3xl bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-sm border border-[#1E293B] shadow-sm overflow-hidden">
+  <div className="qros-admin-tray !p-0 overflow-hidden">
     {/* Table Header */}
-    <div className="p-6 border-b border-[#1E293B]/20 dark:border-[#1E293B] flex items-center justify-between">
+    <div className="p-6 border-b border-[var(--qros-line)] flex items-center justify-between">
       <div className="flex items-center gap-2.5">
-        <span className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
-          <Award size={20} />
+        <span className="qros-admin-ic qros-ic-1 !w-9 !h-9 !rounded-xl">
+          <Award size={18} />
         </span>
         <div>
-          <h3 className="font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+          <h3 className="font-extrabold text-lg text-[var(--qros-ink)] tracking-tight">
             Bảng xếp hạng toàn bộ món ăn
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--qros-muted)]">
             Danh sách tổng hợp sản lượng và doanh thu từng món
           </p>
         </div>
       </div>
-      <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+      <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--qros-cream)] text-[var(--qros-ink)] border border-[var(--qros-line)]">
         {formatItemCount(dishes.length)}
       </span>
     </div>
@@ -42,17 +42,17 @@ const TopDishesTableSection = ({
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 text-xs uppercase font-bold tracking-wider">
+          <tr className="border-b border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-muted)] text-xs uppercase font-bold tracking-wider">
             <th className="p-4 w-16 text-center">#</th>
             <th className="p-4 w-16">Hình</th>
             <th className="p-4">Tên món</th>
             <th className="p-4">Danh mục</th>
-            <th className="p-4 text-center">SL đã bán</th>
+            <th className="p-4 text-center">Số lượng đã bán</th>
             <th className="p-4 text-right">Doanh thu</th>
             <th className="p-4 w-44 pr-6">Tỉ trọng bán</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+        <tbody className="divide-y divide-[var(--qros-line)] text-sm">
           {paginatedDishes.map((dish, idx) => {
             const rank = currentPage * itemsPerPage + idx + 1;
             const percentOfTop = Math.min(100, Math.round((dish.totalQty / maxQty) * 100));
@@ -60,12 +60,12 @@ const TopDishesTableSection = ({
             const rankBadge =
               rank <= 3 ? (
                 <span
-                  className={`inline-flex items-center justify-center w-8 h-8 rounded-xl text-xs font-black ${RANK_COLORS[rank - 1]}`}
+                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-black ${RANK_COLORS[rank - 1]}`}
                 >
                   {rank}
                 </span>
               ) : (
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold">
+                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--qros-cream)] text-[var(--qros-muted)] border border-[var(--qros-line)] text-xs font-bold">
                   {rank}
                 </span>
               );
@@ -73,7 +73,7 @@ const TopDishesTableSection = ({
             return (
               <tr
                 key={`dish-${dish.menuItemId || rank}`}
-                className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors"
+                className="hover:bg-[var(--qros-cream)]/60 transition-colors"
               >
                 <td className="p-4 text-center">{rankBadge}</td>
 
@@ -82,49 +82,46 @@ const TopDishesTableSection = ({
                     <img
                       src={dish.img}
                       alt={dish.name}
-                      className="w-11 h-11 rounded-xl object-cover border border-slate-200/80 dark:border-slate-700 shadow-sm"
+                      className="w-11 h-11 rounded-xl object-cover border border-[var(--qros-line)] shadow-sm"
                     />
                   ) : (
-                    <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 flex items-center justify-center text-slate-400">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--qros-cream)] border border-[var(--qros-line)] flex items-center justify-center text-[var(--qros-muted)]">
                       <UtensilsCrossed size={18} />
                     </div>
                   )}
                 </td>
 
                 <td className="p-4">
-                  <p
-                    className="font-bold text-slate-900 dark:text-white line-clamp-1"
-                    title={dish.name}
-                  >
+                  <p className="font-bold text-[var(--qros-ink)] line-clamp-1" title={dish.name}>
                     {dish.name}
                   </p>
                 </td>
 
                 <td className="p-4">
-                  <span className="inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100/60 dark:border-indigo-900/40">
+                  <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--qros-cream)] text-[var(--qros-forest-ink)] border border-[var(--qros-line)]">
                     {dish.categoryName || dish.category || 'Khác'}
                   </span>
                 </td>
 
                 <td className="p-4 text-center">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-black font-mono bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-black font-mono bg-[var(--qros-lime)]/35 text-[var(--qros-forest-ink)]">
                     {formatNumber(dish.totalQty)}
                   </span>
                 </td>
 
-                <td className="p-4 text-right font-black font-mono text-slate-900 dark:text-white">
+                <td className="p-4 text-right font-black font-mono text-[var(--qros-ink)]">
                   {formatCurrency(dish.totalRevenue)}
                 </td>
 
                 <td className="p-4 pr-6">
                   <div className="w-full flex items-center gap-2">
-                    <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div className="flex-1 bg-[var(--qros-cream)] rounded-full h-2 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-700 ease-out"
+                        className="h-full rounded-full bg-[var(--qros-orange)] transition-all duration-700 ease-out"
                         style={{ width: `${percentOfTop}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 font-mono w-8 text-right">
+                    <span className="text-[10px] font-bold text-[var(--qros-muted)] font-mono w-8 text-right">
                       {formatPercent(percentOfTop)}
                     </span>
                   </div>
@@ -135,8 +132,8 @@ const TopDishesTableSection = ({
 
           {dishes.length === 0 && (
             <tr key="empty-row">
-              <td colSpan="7" className="p-12 text-center text-slate-400 dark:text-slate-500">
-                <UtensilsCrossed className="w-12 h-12 mx-auto mb-3 opacity-20" />
+              <td colSpan="7" className="p-12 text-center text-[var(--qros-muted)]">
+                <UtensilsCrossed className="w-12 h-12 mx-auto mb-3 opacity-25" />
                 <p className="font-semibold text-sm">
                   Không có dữ liệu món ăn trong khoảng thời gian đã chọn.
                 </p>
@@ -149,18 +146,18 @@ const TopDishesTableSection = ({
 
     {/* Pagination Controls */}
     {totalPages > 1 && (
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 px-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 px-6 border-t border-[var(--qros-line)] bg-[var(--qros-cream)]/50">
+        <span className="text-xs font-medium text-[var(--qros-muted)]">
           Hiển thị{' '}
-          <span className="font-bold text-slate-800 dark:text-slate-200">
+          <span className="font-bold text-[var(--qros-ink)]">
             {formatNumber(currentPage * itemsPerPage + 1)}
           </span>{' '}
           -{' '}
-          <span className="font-bold text-slate-800 dark:text-slate-200">
+          <span className="font-bold text-[var(--qros-ink)]">
             {formatNumber(Math.min((currentPage + 1) * itemsPerPage, dishes.length))}
           </span>{' '}
           trong tổng số{' '}
-          <span className="font-bold text-slate-800 dark:text-slate-200">
+          <span className="font-bold text-[var(--qros-ink)]">
             {formatItemCount(dishes.length)}
           </span>
         </span>
@@ -170,13 +167,13 @@ const TopDishesTableSection = ({
             type="button"
             disabled={currentPage === 0}
             onClick={() => onPageChange(Math.max(currentPage - 1, 0))}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-40 transition-all shadow-sm"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-xs font-bold text-[var(--qros-ink)] hover:border-[var(--qros-forest)] hover:text-[var(--qros-forest-ink)] disabled:opacity-40 transition-all shadow-sm"
           >
             <ChevronLeft size={14} />
             <span>Trước</span>
           </button>
 
-          <span className="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <span className="px-3.5 py-1 rounded-full text-xs font-bold text-[var(--qros-ink)] bg-[var(--qros-white)] border border-[var(--qros-line)]">
             {currentPage + 1} / {totalPages}
           </span>
 
@@ -184,7 +181,7 @@ const TopDishesTableSection = ({
             type="button"
             disabled={currentPage >= totalPages - 1}
             onClick={() => onPageChange(Math.min(currentPage + 1, totalPages - 1))}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 disabled:opacity-40 transition-all shadow-sm"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-xs font-bold text-[var(--qros-ink)] hover:border-[var(--qros-forest)] hover:text-[var(--qros-forest-ink)] disabled:opacity-40 transition-all shadow-sm"
           >
             <span>Sau</span>
             <ChevronRight size={14} />

@@ -22,6 +22,16 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   const query = useTableSessionQuery(tableCode, sessionToken, { sig: effectiveSig });
 
   useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setSessionToken(
+        tableCode ? sessionStorage.getItem(getSessionStorageKey(tableCode)) || '' : '',
+      );
+      setPaymentInProgress(false);
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [tableCode]);
+
+  useEffect(() => {
     if (tableCode && sig) {
       sessionStorage.setItem(getSigStorageKey(tableCode), sig);
     }

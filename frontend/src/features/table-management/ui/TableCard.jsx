@@ -11,6 +11,7 @@ import {
   Link2,
   CheckCircle2,
   DoorOpen,
+  MapPin,
 } from 'lucide-react';
 import { formatCurrency, formatElapsedDuration, formatOrderSource } from '@shared/lib';
 import { getOrderFinalAmount } from '@entities/order';
@@ -59,49 +60,45 @@ const TableCard = ({
   const statusTheme = (() => {
     if (isWaitingPayment) {
       return {
-        card: 'border-2 border-amber-500 bg-amber-50/50 dark:bg-amber-950/20 shadow-amber-500/10 ring-2 ring-amber-400/40 animate-pulse',
-        badge:
-          'border border-amber-300/80 bg-amber-100/90 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700',
+        card: 'border-2 border-[var(--qros-orange)] bg-[var(--qros-orange)]/[0.06] shadow-[0_14px_34px_rgba(196,71,26,0.14)] ring-2 ring-[var(--qros-orange)]/20',
+        badge: 'bg-[var(--qros-orange)] text-white shadow-xs',
       };
     }
     switch (table.status) {
       case TABLE_STATUSES.OCCUPIED:
         return {
-          card: 'border border-indigo-400/70 bg-indigo-50/40 dark:bg-indigo-950/25 dark:border-indigo-500/50 shadow-sm shadow-indigo-500/10',
-          badge:
-            'border border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80',
+          card: 'border border-[var(--qros-forest)]/40 bg-[var(--qros-white)] shadow-[0_12px_28px_rgba(23,72,42,0.08)]',
+          badge: 'bg-[var(--qros-forest)] text-[var(--qros-lime)]',
         };
       case TABLE_STATUSES.INACTIVE:
         return {
-          card: 'border border-rose-300/60 bg-rose-50/20 opacity-75 dark:bg-rose-950/20 dark:border-rose-900/40',
-          badge:
-            'border border-rose-200 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+          card: 'border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 opacity-75',
+          badge: 'bg-[var(--qros-line)] text-[var(--qros-muted)]',
         };
       case TABLE_STATUSES.AVAILABLE:
       default:
         return {
-          card: 'border border-[#1E293B] bg-white/95 dark:bg-[#0F172A]/95',
-          badge:
-            'border border-slate-200/80 bg-slate-100 text-slate-600 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-300',
+          card: 'border border-[var(--qros-line)] bg-[var(--qros-white)] shadow-xs',
+          badge: 'border border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-forest-ink)]',
         };
     }
   })();
 
   return (
     <div
-      className={`group relative min-w-0 rounded-3xl p-5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${statusTheme.card}`}
+      className={`group relative min-w-0 rounded-[24px] p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${statusTheme.card}`}
     >
       <div className="mb-3 flex min-w-0 items-start justify-between gap-2">
-        <h3 className="min-w-0 text-xl font-black text-slate-900 dark:text-white tracking-tight">
+        <h3 className="min-w-0 font-['Anton'] text-xl tracking-wide text-[var(--qros-ink)]">
           {tableTitle}
         </h3>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <span
-            className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider sm:text-xs ${statusTheme.badge}`}
+            className={`whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider sm:text-[11px] ${statusTheme.badge}`}
           >
             {status.label}
           </span>
-          <div className="flex gap-1.5 mt-0.5">
+          <div className="mt-0.5 flex gap-1.5">
             <button
               type="button"
               onClick={onMerge}
@@ -123,7 +120,7 @@ const TableCard = ({
                     ? 'Merge table'
                     : 'Gộp bàn'
               }
-              className="rounded-xl border border-slate-200/80 bg-white/90 p-1.5 text-indigo-600 shadow-sm transition hover:bg-indigo-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-forest-ink)] transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-forest)] hover:text-[var(--qros-lime)] active:scale-95"
             >
               <Link2 size={14} />
             </button>
@@ -133,7 +130,7 @@ const TableCard = ({
                   type="button"
                   onClick={onEdit}
                   aria-label={isEn ? 'Edit table' : 'Sửa bàn'}
-                  className="rounded-xl border border-slate-200/80 bg-white/90 p-1.5 text-slate-600 shadow-sm transition hover:bg-indigo-50 hover:text-indigo-600 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-400"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-muted)] transition hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-forest-ink)] active:scale-95"
                   title={isEn ? 'Edit table' : 'Sửa bàn'}
                 >
                   <Edit size={14} />
@@ -142,7 +139,7 @@ const TableCard = ({
                   type="button"
                   onClick={onDelete}
                   aria-label={isEn ? 'Delete table' : 'Xóa bàn'}
-                  className="rounded-xl border border-slate-200/80 bg-white/90 p-1.5 text-rose-600 shadow-sm transition hover:bg-rose-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--qros-orange)]/30 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)] transition hover:bg-[var(--qros-orange)] hover:text-white active:scale-95"
                   title={isEn ? 'Delete table' : 'Xóa bàn'}
                 >
                   <Trash2 size={14} />
@@ -153,32 +150,37 @@ const TableCard = ({
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
-        <div className="flex items-center gap-1 font-medium">
-          <Users size={14} className="text-slate-400" />
+      <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--qros-muted)]">
+        <div className="flex items-center gap-1 font-semibold">
+          <Users size={14} className="text-[var(--qros-forest-ink)]/70" />
           <span>
             {table.guestCount ? `${table.guestCount} ${isEn ? 'guests' : 'khách'} / ` : ''}
             {totalCapacity} {isEn ? 'seats' : 'chỗ'}
           </span>
         </div>
+        {table.area && (
+          <div className="flex items-center gap-1 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] px-2.5 py-0.5 font-bold text-[var(--qros-forest-ink)]">
+            <MapPin size={11} /> <span>{table.area}</span>
+          </div>
+        )}
         {table.merged && (
-          <div className="flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700 border border-indigo-200/60 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800/40">
-            <Link2 size={13} /> <span>{memberNumbers.join(' + ')}</span>
+          <div className="flex items-center gap-1 rounded-full border border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/25 px-2.5 py-0.5 font-extrabold text-[var(--qros-forest-ink)]">
+            <Link2 size={12} /> <span>{memberNumbers.join(' + ')}</span>
           </div>
         )}
         {timeElapsed && (
-          <div className="flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-bold text-amber-700 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800/40">
-            <Clock size={13} /> <span>{timeElapsed}</span>
+          <div className="flex items-center gap-1 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] px-2.5 py-0.5 font-bold text-[var(--qros-ink)]">
+            <Clock size={12} className="text-[var(--qros-orange)]" /> <span>{timeElapsed}</span>
           </div>
         )}
         {serviceRequestSummary?.openCount > 0 && (
           <button
             type="button"
             onClick={onOpenServiceRequests}
-            className={`flex items-center gap-1 rounded-lg border px-2 py-0.5 font-bold transition active:scale-95 ${
+            className={`flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-extrabold transition active:scale-95 ${
               serviceRequestSummary.hasOverdue
-                ? 'animate-pulse border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-300'
-                : 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-300'
+                ? 'animate-pulse border-[var(--qros-orange)] bg-[var(--qros-orange)] text-white'
+                : 'border-[var(--qros-orange)]/40 bg-[var(--qros-orange)]/15 text-[var(--qros-orange)] hover:bg-[var(--qros-orange)]/25'
             }`}
           >
             <BellRing size={12} />
@@ -189,11 +191,15 @@ const TableCard = ({
         )}
       </div>
 
-      <div className="mb-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 p-3 border border-slate-100 dark:border-slate-800/60">
-        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+      <div className="mb-4 rounded-[18px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/80 p-3.5">
+        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
           {isEn ? 'Subtotal' : 'Tạm tính'}
         </p>
-        <p className="text-2xl font-black font-mono tracking-tight text-slate-900 dark:text-white mt-0.5">
+        <p
+          className={`mt-0.5 font-['Anton'] text-2xl tracking-wide ${
+            hasOrder ? 'text-[var(--qros-orange)]' : 'text-[var(--qros-forest-ink)]'
+          }`}
+        >
           {hasOrder ? formatCurrency(finalAmount) : formatCurrency(0)}
         </p>
       </div>
@@ -201,27 +207,27 @@ const TableCard = ({
       <div className="grid min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2">
         <button
           onClick={onDetail}
-          className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="flex min-w-0 items-center justify-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-3 py-2.5 text-xs font-extrabold text-[var(--qros-ink)] shadow-xs transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] active:scale-95"
         >
-          <FileText className="shrink-0 text-slate-400" size={15} />{' '}
+          <FileText className="shrink-0 text-[var(--qros-muted)]" size={14} />{' '}
           <span className="truncate">{isEn ? 'Details' : 'Chi tiết'}</span>
         </button>
         <button
           onClick={onAddItems}
-          className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2.5 text-xs font-bold text-indigo-600 transition hover:bg-indigo-100 active:scale-95 dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-900/40"
+          className="flex min-w-0 items-center justify-center gap-1.5 rounded-full bg-[var(--qros-forest)] px-3 py-2.5 text-xs font-extrabold text-[var(--qros-lime)] shadow-xs transition hover:brightness-110 active:scale-95"
         >
-          <PlusCircle className="shrink-0" size={15} />{' '}
+          <PlusCircle className="shrink-0" size={14} />{' '}
           <span className="truncate">{isEn ? 'Add items' : 'Thêm món'}</span>
         </button>
         {hasOrder && isOrderPaid && (
-          <div className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 min-[360px]:col-span-2 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <div className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/25 px-3 py-2 text-xs font-extrabold text-[var(--qros-forest-ink)] min-[360px]:col-span-2">
             <CheckCircle2 size={15} /> {isEn ? 'Paid • Preparing' : 'Đã thanh toán • Đang ra món'}
           </div>
         )}
         {hasOrder && !isOrderPaid && canPay && (
           <button
             onClick={onPay}
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-emerald-600/25 hover:from-emerald-500 hover:to-teal-500 active:scale-95 min-[360px]:col-span-2 transition-all"
+            className="qros-admin-btn-pri flex items-center justify-center gap-1.5 !min-h-[44px] !rounded-full !px-3 !text-sm active:scale-95 min-[360px]:col-span-2"
           >
             <CreditCard size={15} /> {isEn ? 'Payment' : 'Thanh toán'}
           </button>
@@ -230,7 +236,7 @@ const TableCard = ({
           <button
             type="button"
             onClick={onCloseEmpty}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300/80 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 active:scale-95 min-[360px]:col-span-2 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/40"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/10 px-3 py-2.5 text-xs font-extrabold text-[var(--qros-orange)] transition hover:bg-[var(--qros-orange)] hover:text-white active:scale-95 min-[360px]:col-span-2"
           >
             <DoorOpen size={15} /> {isEn ? 'Release empty table' : 'Trả bàn trống'}
           </button>

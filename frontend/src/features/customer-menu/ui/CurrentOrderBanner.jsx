@@ -32,15 +32,15 @@ const CurrentOrderBanner = ({
     <button
       type="button"
       onClick={onClick}
-      className="qros-menu-card flex min-h-[56px] w-full cursor-pointer items-center gap-[10px] rounded-[18px] border border-[#E8DFC8] bg-white px-[12px] py-[10px] text-left shadow-[0_2px_10px_rgba(23,72,42,0.06)] transition-transform active:scale-[0.99] dark:border-[#28563A] dark:bg-[#143521]"
+      className="qros-menu-card flex min-h-[56px] w-full cursor-pointer items-center gap-[10px] rounded-[18px] border border-[var(--qros-line)] bg-white px-[12px] py-[10px] text-left shadow-[0_2px_10px_rgba(23,72,42,0.06)] transition-transform active:scale-[0.99] dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]"
     >
-      <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[#17482A] text-[#C3D62F]">
+      <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[var(--qros-forest)] text-[var(--qros-lime)]">
         <ReceiptText size={18} strokeWidth={2.2} />
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-[6px] gap-y-[3px]">
-          <p className="qros-menu-card-title shrink-0 text-[13.5px] font-bold leading-tight text-[#1C2A1B] dark:text-[#FBF5E6]">
+          <p className="qros-menu-card-title shrink-0 text-[13.5px] font-bold leading-tight text-[var(--qros-ink)]">
             {formatOrderCode(order, { withNoun: true })}
           </p>
           <span
@@ -50,7 +50,7 @@ const CurrentOrderBanner = ({
           </span>
         </div>
 
-        <div className="qros-menu-info-cond mt-[4px] flex items-center gap-[4px] text-[11.5px] font-medium text-[#55624F] dark:text-[#B9C7B0]">
+        <div className="qros-menu-info-cond mt-[4px] flex items-center gap-[4px] text-[11.5px] font-medium text-[var(--qros-muted)]">
           <Clock3 size={11} className="shrink-0" />
           {status.helper && (
             <>
@@ -63,16 +63,16 @@ const CurrentOrderBanner = ({
       </div>
 
       <div className="shrink-0 text-right">
-        <p className="qros-menu-card-price whitespace-nowrap text-[14px] font-bold leading-tight text-[#17482A] dark:text-[#C3D62F]">
+        <p className="qros-menu-card-price whitespace-nowrap text-[14px] font-bold leading-tight text-[var(--qros-forest-ink)]">
           {formatCurrency(breakdown.finalAmount)}
         </p>
         {breakdown.discountAmount > 0 && (
-          <p className="mt-[2px] whitespace-nowrap text-[10px] font-bold text-[#C4471A]">
-            KM -{formatCurrency(breakdown.discountAmount)}
+          <p className="mt-[2px] whitespace-nowrap text-[10px] font-bold text-[var(--qros-orange)]">
+            Khuyến mãi -{formatCurrency(breakdown.discountAmount)}
           </p>
         )}
         <ChevronRight
-          className="ml-auto mt-[2px] text-[#55624F] dark:text-[#B9C7B0]"
+          className="ml-auto mt-[2px] text-[var(--qros-muted)]"
           size={14}
         />
       </div>

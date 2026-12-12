@@ -35,10 +35,10 @@ const PromoBanner = ({ promotion }) => {
   return (
     <section
       aria-label="Ưu đãi đang áp dụng"
-      className="relative z-[2] ml-[10px] mr-[12px] mt-[31px] flex min-h-[188px] items-center justify-between gap-3 rounded-[24px] bg-[#17482A] px-[20px] py-[20px] text-white"
+      className="relative z-[2] ml-[10px] mr-[12px] mt-[31px] flex min-h-[188px] items-center justify-between gap-3 rounded-[24px] bg-[var(--qros-forest)] px-[20px] py-[20px] text-white"
     >
       <div className="min-w-0 flex-1">
-        <p className="qros-menu-lobster text-[28px] leading-[1.15] text-[#C3D62F]">{kicker}</p>
+        <p className="qros-menu-lobster text-[28px] leading-[1.15] text-[var(--qros-lime)]">{kicker}</p>
         <h2 className="qros-menu-condensed mt-[2px] break-words text-[44px] uppercase leading-[1.0] text-white">
           {headline}
         </h2>
@@ -52,8 +52,8 @@ const PromoBanner = ({ promotion }) => {
         </p>
       </div>
 
-      <div className="flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-[#C4471A] bg-[#FBF5E6]">
-        <span className="qros-menu-condensed text-[36px] leading-none text-[#C4471A]">
+      <div className="flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-[var(--qros-orange)] bg-[#FBF5E6]">
+        <span className="qros-menu-condensed text-[36px] leading-none text-[var(--qros-orange)]">
           -{formatPercent(promotion.discountPercent)}
         </span>
       </div>

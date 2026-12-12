@@ -7,15 +7,15 @@ import StockBadge from './StockBadge.jsx';
 const ActionButton = ({ icon, label, onClick, tone }) => {
   const classes =
     tone === 'indigo'
-      ? 'border border-indigo-200/60 bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white dark:border-indigo-800/40 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white'
-      : 'border border-slate-200/80 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
+      ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)] hover:brightness-110 shadow-xs'
+      : 'border border-[var(--qros-line)] bg-[var(--qros-cream)]/75 text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)]';
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 flex h-11 items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${classes}`}
+      className={`flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-extrabold transition-all active:scale-95 ${classes}`}
     >
-      {createElement(icon, { size: 16 })} {label}
+      {createElement(icon, { size: 15 })} {label}
     </button>
   );
 };
@@ -30,62 +30,72 @@ const InventoryCard = ({ item, onEdit, onStockIn, onAdjust, isManager = true }) 
       : 100;
 
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#1E293B] bg-white/90 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500 hover:shadow-xl dark:border-[#1E293B] dark:bg-[#0F172A]/90 dark:hover:border-indigo-500/40">
-      <div className="mb-5 flex items-start justify-between gap-3 relative z-10">
+    <article
+      className={`group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border p-5 transition-all duration-300 hover:-translate-y-1 ${
+        item.outOfStock
+          ? 'border-[var(--qros-orange)]/45 bg-[var(--qros-orange)]/[0.04] shadow-xs hover:border-[var(--qros-orange)]/70 hover:shadow-md'
+          : 'border-[var(--qros-line)] bg-[var(--qros-white)] shadow-[0_6px_18px_rgba(23,72,42,0.06)] hover:border-[var(--qros-forest)]/45 hover:shadow-[0_14px_28px_rgba(23,72,42,0.12)]'
+      }`}
+    >
+      <div className="relative z-10 mb-4 flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/25 transition-transform duration-300 group-hover:scale-110">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs transition-transform duration-300 group-hover:scale-110">
             <Boxes size={22} />
           </div>
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+            <h3 className="truncate [font-family:var(--qros-font-head)] text-xl uppercase tracking-[0.02em] text-[var(--qros-ink)] transition-colors group-hover:text-[var(--qros-forest-ink)] dark:group-hover:text-[var(--qros-lime)]">
               {item.name}
             </h3>
-            <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">{item.unit}</p>
+            <p className="text-xs font-bold text-[var(--qros-muted)]">{item.unit}</p>
           </div>
         </div>
         <StockBadge item={item} />
       </div>
 
-      <div className="mb-4 relative z-10">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Tồn hiện tại
-        </p>
+      <div className="relative z-10 mb-4">
+        <p className="qros-admin-lbl">Tồn hiện tại</p>
         <div className="mt-1 flex items-end gap-2">
-          <span className="text-3xl font-black font-mono tracking-tight text-slate-900 dark:text-white">
+          <span
+            className={`[font-family:var(--qros-font-head)] text-3xl tracking-wide ${
+              item.outOfStock ? 'text-[var(--qros-orange)]' : 'text-[var(--qros-ink)]'
+            }`}
+          >
             {formatNumber(item.quantityOnHand)}
           </span>
-          <span className="pb-1 text-xs font-semibold text-slate-400 dark:text-slate-500">
-            {item.unit}
-          </span>
+          <span className="pb-1 text-xs font-bold text-[var(--qros-muted)]">{item.unit}</span>
         </div>
       </div>
 
-      <div className="mb-6 flex-grow relative z-10">
+      <div className="relative z-10 mb-5 flex-grow space-y-2.5 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 p-3.5">
         {toNumber(item.unitCost) > 0 && (
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-            <span className="text-slate-400 dark:text-slate-500">Đơn giá nhập</span>
-            <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="text-[var(--qros-muted)]">Đơn giá nhập</span>
+            <span className="font-mono font-extrabold text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
               {formatCurrency(item.unitCost)} / {item.unit}
             </span>
           </div>
         )}
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-          <span className="text-slate-400 dark:text-slate-500">Ngưỡng cảnh báo</span>
-          <span className="font-mono text-slate-700 dark:text-slate-300">
+        <div className="flex items-center justify-between text-xs font-semibold">
+          <span className="text-[var(--qros-muted)]">Ngưỡng cảnh báo</span>
+          <span className="font-mono font-bold text-[var(--qros-ink)]">
             {formatNumber(item.lowStockThreshold)} {item.unit}
           </span>
         </div>
-        <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="h-2 rounded-full bg-[var(--qros-line)]">
           <div
             className={`h-2 rounded-full transition-all duration-500 ${
-              item.outOfStock ? 'bg-rose-500' : item.lowStock ? 'bg-amber-400' : 'bg-emerald-500'
+              item.outOfStock
+                ? 'bg-[var(--qros-orange)]'
+                : item.lowStock
+                  ? 'bg-amber-500'
+                  : 'bg-[var(--qros-forest)]'
             }`}
-            style={{ width: `${item.outOfStock ? 4 : Math.max(8, ratio)}%` }}
+            style={{ width: `${item.outOfStock ? 6 : Math.max(8, ratio)}%` }}
           />
         </div>
       </div>
 
-      <div className="flex gap-2 mt-auto relative z-10">
+      <div className="relative z-10 mt-auto flex gap-2">
         <ActionButton
           icon={PackagePlus}
           label="Nhập"
@@ -103,13 +113,13 @@ const InventoryCard = ({ item, onEdit, onStockIn, onAdjust, isManager = true }) 
             type="button"
             title="Sửa"
             onClick={() => onEdit(item)}
-            className="flex h-11 flex-[0.3] items-center justify-center rounded-xl border border-indigo-200/60 bg-indigo-50 text-indigo-600 transition-all hover:bg-indigo-600 hover:text-white active:scale-95 dark:border-indigo-800/40 dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-600 dark:hover:text-white"
+            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-forest)] transition-all hover:border-[var(--qros-forest)] hover:bg-[var(--qros-forest)] hover:text-[var(--qros-lime)] active:scale-95 dark:text-[var(--qros-lime)]"
           >
-            <Pencil size={17} />
+            <Pencil size={16} />
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 };
 

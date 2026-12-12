@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarDays, Clock3, Percent } from 'lucide-react';
+import { BadgePercent, CalendarDays, Clock3, Percent } from 'lucide-react';
 import {
   DAYS_OF_WEEK_ORDER,
   WEEKDAY_CODES,
@@ -185,6 +185,7 @@ const PromotionModal = ({
       <ModalHeader
         title={initialData?.id ? copy.modalEditTitle : copy.modalAddTitle}
         subtitle={copy.modalSubtitle}
+        icon={BadgePercent}
         onClose={onClose}
         disabled={isSubmitting}
       />
@@ -192,7 +193,7 @@ const PromotionModal = ({
       <form
         id="promotionForm"
         onSubmit={handleSubmit}
-        className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-white)] p-6 sm:p-7"
       >
         <TextField
           label={copy.nameLabel}
@@ -227,9 +228,9 @@ const PromotionModal = ({
           error={discountError}
         />
 
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 dark:border-slate-800/80 dark:bg-slate-800/40">
-          <p className="mb-4 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            <Clock3 size={13} />
+        <div className="rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/65 p-5">
+          <p className="mb-4 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
+            <Clock3 size={13} className="text-[var(--qros-orange)]" />
             {copy.timeSlot}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -264,9 +265,9 @@ const PromotionModal = ({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 dark:border-slate-800/80 dark:bg-slate-800/40">
+        <div className="rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/65 p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <FormLabel className="mb-0 flex items-center gap-1.5">
+            <FormLabel className="!mb-0 flex items-center gap-1.5">
               <CalendarDays size={13} />
               {copy.daysOfWeekLabel}
             </FormLabel>
@@ -276,10 +277,10 @@ const PromotionModal = ({
             <button
               type="button"
               onClick={() => applyPreset([])}
-              className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
                 isEveryDaySelected
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--qros-orange)] text-white shadow-xs'
+                  : 'border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)]'
               }`}
             >
               {copy.everyDay}
@@ -287,10 +288,10 @@ const PromotionModal = ({
             <button
               type="button"
               onClick={() => applyPreset(WEEKDAY_CODES)}
-              className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
                 isWeekdaysSelected
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--qros-orange)] text-white shadow-xs'
+                  : 'border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)]'
               }`}
             >
               {copy.weekdays}
@@ -298,10 +299,10 @@ const PromotionModal = ({
             <button
               type="button"
               onClick={() => applyPreset(WEEKEND_CODES)}
-              className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
                 isWeekendSelected
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--qros-orange)] text-white shadow-xs'
+                  : 'border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)]'
               }`}
             >
               {copy.weekend}
@@ -318,10 +319,10 @@ const PromotionModal = ({
                   onClick={() => toggleDay(day)}
                   title={copy[`dayFull${day}`]}
                   aria-pressed={selected}
-                  className={`rounded-xl py-2.5 text-xs font-black transition-all active:scale-95 ${
+                  className={`rounded-full py-2 text-xs font-black transition-all active:scale-95 ${
                     selected
-                      ? 'bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-md shadow-indigo-500/25'
-                      : 'border border-slate-200/80 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500/50 dark:hover:text-indigo-400'
+                      ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs'
+                      : 'border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-forest-ink)]'
                   }`}
                 >
                   {copy[`dayShort${day}`]}
@@ -330,13 +331,14 @@ const PromotionModal = ({
             })}
           </div>
 
-          <p className="mt-3 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+          <p className="mt-3 text-[11px] font-medium text-[var(--qros-muted)]">
             {copy.everyDayHint}
           </p>
           <FormError message={errors.daysOfWeek || serverErrors.daysOfWeek} />
         </div>
 
         <CheckboxCard
+          tone="green"
           checked={formData.active}
           onChange={(checked) => setFormData((prev) => ({ ...prev, active: checked }))}
           label={copy.activeLabel}

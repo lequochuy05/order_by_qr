@@ -38,14 +38,14 @@ const ShoppingCart = forwardRef(({ cart, onOpenCart }, ref) => {
       <button
         type="button"
         onClick={onOpenCart}
-        className={`pointer-events-auto mx-auto flex min-h-[52px] w-full max-w-[394px] cursor-pointer items-center justify-between rounded-[18px] bg-[#17482A] px-4 py-3 text-white shadow-[0_12px_28px_rgba(23,72,42,0.32)] transition-transform active:scale-95 ${
+        className={`pointer-events-auto mx-auto flex min-h-[52px] w-full max-w-[394px] cursor-pointer items-center justify-between rounded-full bg-[var(--qros-forest)] px-4 py-3 text-white shadow-[0_12px_28px_rgba(23,72,42,0.32)] transition-transform active:scale-95 ${
           bumping ? 'animate-cart-bump' : ''
         }`}
       >
         <div className="flex items-center gap-3">
-          <div className="relative flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[#C4471A]">
+          <div className="relative flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[var(--qros-orange)]">
             <ShoppingCartIcon size={17} />
-            <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#C3D62F] px-1 text-[10px] font-bold text-[#17482A]">
+            <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--qros-lime)] px-1 text-[10px] font-bold text-[var(--qros-forest)]">
               {totalItems}
             </span>
           </div>
@@ -54,7 +54,7 @@ const ShoppingCart = forwardRef(({ cart, onOpenCart }, ref) => {
           </span>
         </div>
 
-        <span className="text-[16px] font-bold text-[#C3D62F]">{formatCurrency(cartAmount)}</span>
+        <span className="text-[16px] font-extrabold tabular-nums text-[var(--qros-lime)]">{formatCurrency(cartAmount)}</span>
       </button>
     </div>
   );

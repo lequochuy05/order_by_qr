@@ -8,6 +8,7 @@ import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
 import com.qros.modules.order.dto.response.PublicOrderResponse;
 import com.qros.modules.order.dto.response.TableBoardResponse;
+import com.qros.modules.order.dto.response.TakeawayTodaySummaryResponse;
 import com.qros.modules.order.mapper.OrderMapper;
 import com.qros.modules.order.model.Order;
 import com.qros.modules.order.model.enums.OrderItemStatus;
@@ -105,6 +106,10 @@ public class OrderService {
 
     public List<OrderResponse> getActiveTakeawayOrders() {
         return orderQueryService.getActiveTakeawayOrders();
+    }
+
+    public TakeawayTodaySummaryResponse getTakeawayTodaySummary() {
+        return orderQueryService.getTakeawayTodaySummary();
     }
 
     public TableBoardResponse getTableBoard() {

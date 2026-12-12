@@ -1,25 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '@entities/session';
-import { authService } from '@entities/session';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { authService, useAuth } from '@entities/session';
+import { LoginCredentialsForm, LoginTwoFactorForm } from '@features/auth';
 import { formatDurationSeconds, formatElapsedDuration } from '@shared/lib';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
 import { showSuccessToast } from '@shared/lib/toast.js';
-import { QrosBrandLogo } from '@features/auth';
-import {
-  Lock,
-  Mail,
-  Loader2,
-  AlertCircle,
-  ShieldCheck,
-  ArrowLeft,
-  ArrowRight,
-  RefreshCw,
-  KeyRound,
-  Eye,
-  EyeOff,
-  QrCode,
-} from 'lucide-react';
 
 const REMEMBERED_EMAIL_KEY = 'qros_remembered_email';
 
@@ -41,8 +26,7 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // 2FA State for ADMIN
-  const [twoFactorData, setTwoFactorData] = useState(null); // { preAuthToken, email }
+  const [twoFactorData, setTwoFactorData] = useState(null);
   const [otp, setOtp] = useState('');
   const [resendCooldown, setResendCooldown] = useState(60);
   const [rateLimitCooldown, setRateLimitCooldown] = useState(0);
@@ -51,7 +35,6 @@ const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // Cooldown countdown for resending 2FA OTP
   useEffect(() => {
     let timer;
     if (twoFactorData && resendCooldown > 0) {
@@ -64,7 +47,6 @@ const LoginPage = () => {
     };
   }, [twoFactorData, resendCooldown]);
 
-  // Rate limit cooldown countdown for 2FA verification attempts
   useEffect(() => {
     let timer;
     if (rateLimitCooldown > 0) {
@@ -114,7 +96,6 @@ const LoginPage = () => {
         // Ignore storage errors (e.g. private browsing restrictions)
       }
 
-      // Nếu tài khoản ADMIN yêu cầu xác thực 2 bước
       if (data?.requires2fa) {
         setTwoFactorData({
           preAuthToken: data.preAuthToken,
@@ -138,8 +119,7 @@ const LoginPage = () => {
           `Thao tác quá nhanh. Vui lòng thử lại sau ${formatDurationSeconds(retrySec || 60)}.`,
         );
       } else {
-        const msg = buildErrorMessage(err, { includeDetails: false });
-        setError(msg);
+        setError(buildErrorMessage(err, { includeDetails: false }));
       }
     } finally {
       setIsSubmitting(false);
@@ -170,8 +150,7 @@ const LoginPage = () => {
           `Bạn đã thử xác thực quá nhiều lần. Vui lòng chờ ${formatDurationSeconds(cooldown)} trước khi thử lại.`,
         );
       } else {
-        const msg = buildErrorMessage(err, { includeDetails: false });
-        setError(msg);
+        setError(buildErrorMessage(err, { includeDetails: false }));
       }
     } finally {
       setIsSubmitting(false);
@@ -188,8 +167,7 @@ const LoginPage = () => {
       setResendCooldown(60);
       showSuccessToast('Mã OTP mới đã được gửi về email của bạn');
     } catch (err) {
-      const msg = buildErrorMessage(err, { includeDetails: false });
-      setError(msg);
+      setError(buildErrorMessage(err, { includeDetails: false }));
     } finally {
       setIsResending(false);
     }
@@ -204,208 +182,34 @@ const LoginPage = () => {
   };
 
   return twoFactorData ? (
-    <div>
-      <button
-        type="button"
-        onClick={handleBackToLogin}
-        className="mb-4 inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[var(--qros-forest)] transition-opacity hover:underline"
-      >
-        <ArrowLeft size={16} /> Quay lại đăng nhập
-      </button>
-
-      <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-[70px] w-[70px] items-center justify-center rounded-[18px] bg-[var(--qros-orange)] text-white shadow-md">
-          <ShieldCheck size={34} />
-        </div>
-        <h1 className="qros-auth-title">Xác Thực 2 Bước</h1>
-        <p className="qros-auth-script">Bảo mật tài khoản quản trị</p>
-        <p className="qros-auth-sub">
-          Hệ thống đã gửi mã OTP 6 chữ số tới:{' '}
-          <span className="mt-1 inline-block font-mono font-semibold text-[var(--qros-ink)]">
-            {twoFactorData.email || 'email quản trị'}
-          </span>
-        </p>
-      </div>
-
-      {/* Hiển thị lỗi */}
-      {error && (
-        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
-          <AlertCircle size={18} className="shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleVerify2fa}>
-        <label
-          htmlFor="otp"
-          className="mb-2 block text-center text-[12px] font-semibold tracking-[0.06em] uppercase text-[var(--qros-ink)]"
-        >
-          Nhập mã OTP (6 chữ số)
-        </label>
-        <div className="qros-auth-field">
-          <KeyRound className="qros-auth-field-icon" size={18} />
-          <input
-            id="otp"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            pattern="[0-9]*"
-            autoFocus
-            value={otp}
-            onChange={(e) => {
-              const val = e.target.value.replace(/\D/g, '').slice(0, 6);
-              setOtp(val);
-              if (error) setError('');
-            }}
-            className="qros-auth-input text-center font-mono text-2xl font-bold tracking-[0.35em]"
-            placeholder="••••••"
-          />
-        </div>
-
-        {/* Countdown / Resend OTP */}
-        <div className="mb-4 flex items-center justify-between px-1 text-xs text-[var(--qros-muted)]">
-          <span>Hết hạn trong 5 phút</span>
-          {resendCooldown > 0 ? (
-            <span className="font-medium opacity-80">
-              Gửi lại mã ({formatDurationSeconds(resendCooldown, { compact: true })})
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={handleResendOtp}
-              disabled={isResending}
-              className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[var(--qros-orange)] hover:underline"
-            >
-              {isResending ? (
-                <Loader2 size={13} className="animate-spin" />
-              ) : (
-                <RefreshCw size={13} />
-              )}
-              Gửi lại mã OTP
-            </button>
-          )}
-        </div>
-
-        {/* Nút xác nhận 2FA */}
-        <button
-          type="submit"
-          disabled={isSubmitting || otp.trim().length !== 6 || rateLimitCooldown > 0}
-          className="qros-auth-btn"
-        >
-          {isSubmitting ? (
-            <Loader2 className="animate-spin text-white" size={20} />
-          ) : rateLimitCooldown > 0 ? (
-            <span>
-              Thử lại sau ({formatDurationSeconds(rateLimitCooldown, { compact: true })})
-            </span>
-          ) : (
-            <span>Xác nhận đăng nhập</span>
-          )}
-        </button>
-      </form>
-    </div>
+    <LoginTwoFactorForm
+      email={twoFactorData.email}
+      otp={otp}
+      onOtpChange={(nextOtp) => {
+        setOtp(nextOtp);
+        if (error) setError('');
+      }}
+      error={error}
+      resendCooldown={resendCooldown}
+      rateLimitCooldown={rateLimitCooldown}
+      isSubmitting={isSubmitting}
+      isResending={isResending}
+      onBack={handleBackToLogin}
+      onResendOtp={handleResendOtp}
+      onSubmit={handleVerify2fa}
+    />
   ) : (
-    <div>
-      {/* Logo & Header */}
-      <QrosBrandLogo className="qros-auth-logo qros-auth-web" />
-      <h1 className="qros-auth-title">
-        <span className="qros-auth-web">Chào mừng trở lại</span>
-        <span className="qros-auth-mob">Đăng nhập</span>
-      </h1>
-      <p className="qros-auth-script">Quét mã, gọi món, ăn ngon</p>
-      <p className="qros-auth-sub qros-auth-web">Đăng nhập vào hệ thống gọi món QROS</p>
-      <div className="qros-auth-mob h-6" aria-hidden="true" />
-
-      {/* Hiển thị lỗi */}
-      {error && (
-        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
-          <AlertCircle size={18} className="shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit}>
-        {/* Email Input */}
-        <div className="qros-auth-field">
-          <Mail className="qros-auth-field-icon" size={18} />
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            aria-label="Email"
-            className="qros-auth-input"
-            placeholder="Email"
-            value={credentials.email}
-            onChange={(e) => setCredentials({ ...credentials, email: e.target.value })}
-          />
-        </div>
-
-        {/* Password Input */}
-        <div className="qros-auth-field">
-          <Lock className="qros-auth-field-icon" size={18} />
-          <input
-            id="pw"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="current-password"
-            aria-label="Mật khẩu"
-            className="qros-auth-input"
-            placeholder="Mật khẩu"
-            value={credentials.password}
-            onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-          />
-          <button
-            type="button"
-            className="qros-auth-eye"
-            aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            onClick={() => setShowPassword((prev) => !prev)}
-          >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
-        </div>
-
-        {/* Remember Me & Forgot Password Row */}
-        <div className="qros-auth-row">
-          <label className="qros-auth-chk">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-            />
-            <span className="qros-auth-web">Ghi nhớ đăng nhập</span>
-            <span className="qros-auth-mob">Ghi nhớ tôi</span>
-          </label>
-          <Link to="/forgot-password" className="qros-auth-forgot">
-            Quên mật khẩu?
-          </Link>
-        </div>
-
-        {/* Nút Đăng nhập */}
-        <button type="submit" disabled={isSubmitting} className="qros-auth-btn">
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin text-white" size={18} />
-              <span>Đang xác thực...</span>
-            </>
-          ) : (
-            <>
-              <span>Đăng nhập</span>
-              <ArrowRight className="qros-auth-web" size={20} strokeWidth={2.4} />
-            </>
-          )}
-        </button>
-      </form>
-
-      <div className="qros-auth-or qros-auth-web">
-        <span>Hoặc</span>
-      </div>
-      <div className="qros-auth-divider" />
-      <Link to="/" className="qros-auth-alt">
-        <QrCode className="qros-auth-alt-ic" size={18} />
-        <QrosBrandLogo className="qros-auth-alt-lg" />
-        <span>Về trang quét mã QR</span>
-      </Link>
-    </div>
+    <LoginCredentialsForm
+      credentials={credentials}
+      setCredentials={setCredentials}
+      rememberMe={rememberMe}
+      setRememberMe={setRememberMe}
+      showPassword={showPassword}
+      onTogglePassword={() => setShowPassword((prev) => !prev)}
+      error={error}
+      isSubmitting={isSubmitting}
+      onSubmit={handleSubmit}
+    />
   );
 };
 

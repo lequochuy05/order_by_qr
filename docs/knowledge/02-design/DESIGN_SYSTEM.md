@@ -1,112 +1,130 @@
-# QROS Master Design System — Evondev Signature Edition (`02-design`)
+# QROS Master Design System — Lyly Edition (`02-design`)
 
 > **Tầng Knowledge:** `02-design` (Design System & Visual Language)  
 > **Kế thừa bắt buộc từ (`01-po`):** [personas.md](../01-po/personas.md) · [vision.md](../01-po/vision.md) · [journey-features.md](../01-po/journey-features.md)  
 > **Đồng bộ tài nguyên thiết kế:** [figma-tokens.json](./figma-tokens.json) · [PROTOTYPE_SCREEN_MAP.md](./PROTOTYPE_SCREEN_MAP.md) · [figma/](./figma/)  
-> **Style:** Modern SaaS & Restaurant POS — Sleek, Clean & High Aesthetic (`v3.0.0`)  
+> **Style:** *Xanh rừng đậm, kem ấm và một nhát cam đỏ* (`v4.0.0`)  
 > **Thiết bị mục tiêu:** Mobile Order (Khách tại bàn), Tablet POS (Phục vụ & Thu ngân), Màn hình Bếp (KDS), Desktop Quản trị
 
 ---
 
 ## 1. Nguyên tắc Thiết kế Sản phẩm (Grounded in `01-po`)
 
-1. **Khoảng thở & Phân cấp thị giác (Clarity, Air & Breathing Room):**  
-   Mọi thành phần đều có khoảng trắng hợp lý. Mật độ thông tin cao của nghiệp vụ nhà hàng đạt được nhờ tương phản màu, thang cỡ chữ rõ ràng và hệ thống nhãn trạng thái (status badges) thay vì nhồi nhét chi tiết.
+1. **Bản sắc Ẩm thực Ấm áp & Tương phản Cao:**  
+   Kết hợp nền Kem ấm (`#FBF5E6`) làm bệ đỡ cho ảnh món ăn thực tế, các khối nhận diện Xanh Rừng đậm (`#17482A`), điểm nhấn Xanh Chanh (`#C3D62F`) và một nhát Cam Đỏ (`#C4471A`) cho hành động chính và giá giảm. Mọi khoảng cách, cỡ chữ, bo góc và độ tương phản đều khóa bằng thông số cụ thể.
 
-2. **Thẩm mỹ SaaS hiện đại & Chống "AI Slop":**  
-   Sử dụng nền sạch (`#F8FAFC` ở Light Mode, `#0B0F17` ở Dark Mode) làm bệ đỡ cho ảnh món ăn thực tế và các điểm nhấn thương hiệu Electric Indigo → Royal Violet. Mọi khoảng cách, cỡ chữ, bo góc và độ tương phản đều được khóa bằng thông số cụ thể thay vì trang trí cảm tính.
+2. **Khoảng thở & Phân cấp Thị giác (Clarity & Hierarchy):**  
+   Mọi thành phần tuân theo bước lưới 4px (`8, 12, 16, 24`). Phân cấp thông tin đạt được qua bộ 3 kiểu chữ tương phản rõ rệt (**tiêu đề cao Anton**, **chữ viết tay Lobster**, **thân bài tròn Montserrat**) và hệ thống nhãn trạng thái thay vì nhồi nhét chi tiết.
 
 3. **Thích ứng theo 6 vai trò vận hành (Role-Adaptive Experience):**
-   - **`PER-01` (Thực khách — Mobile-First):** Thẻ món giàu hình ảnh, thao tác 1 tay vừa ngón cái, ngăn kéo giỏ hàng nổi ở cạnh dưới, nhãn theo dõi tiến độ món trực tiếp.
-   - **`PER-02` (Phục vụ) & `PER-04` (Thu ngân — Tablet/Desktop POS):** Sơ đồ bàn 4 trạng thái nhận diện tức thì, modal gộp bàn & thanh toán ít bước, số tiền lớn dễ kiểm tra.
+   - **`PER-01` (Thực khách — Mobile-First):** Thẻ món bo `20px` giàu hình ảnh, thao tác 1 tay với vùng chạm tối thiểu `44px`, nút `+ Thêm` nhanh hoặc `Tùy chọn`, ngăn kéo giỏ hàng nổi cạnh dưới và theo dõi tiến độ món trực tiếp.
+   - **`PER-02` (Phục vụ) & `PER-04` (Thu ngân — Tablet/Desktop POS):** Sơ đồ bàn 4 trạng thái nhận diện tức thì, hộp thoại gộp bàn & thanh toán ít bước, số tiền lớn dễ kiểm tra.
    - **`PER-03` (Đầu bếp — KDS):** Bảng Kanban 3 cột & chế độ Nấu gom tương phản cao, nhìn rõ từ xa, đồng hồ đếm giờ nổi bật kèm cảnh báo quá hạn 20 phút.
-   - **`PER-05` (Quản lý) & `PER-06` (Chủ quán — Desktop Dashboard):** Thẻ KPI trực quan, biểu đồ doanh thu/tỷ trọng gọn mắt, bảng dữ liệu phân trang và hỗ trợ chuyển đổi song ngữ Việt – Anh mượt mà.
+   - **`PER-05` (Quản lý) & `PER-06` (Chủ quán — Desktop Dashboard):** Khay thống kê bo `28px`, thẻ KPI nổi bật, biểu đồ doanh thu/tỷ trọng gọn mắt, bảng dữ liệu phân trang và chuyển đổi song ngữ Việt – Anh mượt mà.
 
-4. **Đồng nhất Light Mode & Dark Mode (WCAG 2.1 AA):**  
-   Dark Mode được thiết kế theo tầng độ sâu *Deep Midnight* (`#0B0F17` nền → `#131B2E` thẻ → `#1E293B` hover) giúp nhân viên làm ca tối và bếp đỡ mỏi mắt, đảm bảo toàn bộ văn bản đạt chuẩn tương phản **WCAG 2.1 AA**.
+4. **Đồng nhất Light Mode & Dark Forest Mode (WCAG 2.1 AA):**  
+   Dark Mode dùng hệ tầng sâu *Dark Forest* (`#102016` nền → `#162A1D` thẻ/khay → `#1E3828` hover → `#274432` viền) giúp nhân viên ca tối, đầu bếp và thực khách trong không gian tối đỡ mỏi mắt mà vẫn giữ trọn tinh thần thương hiệu và đạt chuẩn tương phản **WCAG 2.1 AA**. Riêng các màn hình đăng nhập/khôi phục mật khẩu giữ bảng màu sáng để đồng bộ với minh họa món ăn nền sáng.
 
 ---
 
 ## 2. Hệ thống Màu sắc & Design Tokens
 
 Toàn bộ token được chuẩn hóa đồng bộ với [figma-tokens.json](./figma-tokens.json) theo **kiến trúc 2 tầng**:
-- **Tầng Token Thương hiệu (Static Brand Tokens — `--color-brand-*`):** Bảng màu chuẩn cốt lõi dùng chung trong bộ UI Kit.
-- **Tầng Token Ngữ nghĩa (Semantic Theme Tokens — `:root` / `.dark`):** Biến đổi linh hoạt giữa Light Mode và Dark Mode ở thời điểm hiển thị mà không phải thiết kế trùng lặp component.
+- **Tầng Token Thương hiệu (Core Palette):** 8 màu cốt lõi (Xanh Rừng, Cam Đỏ, Xanh Chanh, Kem, Trắng, Mực Rêu, Viền Kem, Chữ Phụ).
+- **Tầng Token Ngữ nghĩa (Semantic Tokens — Light / Dark):** Tự động thích ứng giữa Light Mode và Dark Forest Mode mà không phải thiết kế trùng lặp thành phần.
 
-### 2.1 Bảng màu Thương hiệu & Bề mặt (Light / Dark)
+### 2.1 Bảng màu Cốt lõi & Bề mặt (8 Màu Chuẩn + Dark Forest)
 
-| Semantic Token (`:root` / `.dark`) | Brand Token (`@theme`) | Light Mode | Dark Mode | Mục đích sử dụng |
+| Token Ngữ nghĩa | Tên màu | Light Mode | Dark Mode | Mục đích sử dụng |
 |---|---|---|---|---|
-| `--brand-primary` | `--color-brand-primary` | `#6366F1` (Indigo 500) | `#818CF8` (Indigo 400) | Màu nhận diện chính, nút CTA chính, mục menu đang chọn, đường biểu đồ |
-| `--brand-primary-hover` | `--color-brand-primary-hover` | `#4F46E5` (Indigo 600) | `#A5B4FC` (Indigo 300) | Trạng thái di chuột (hover) nút chính |
-| `--brand-secondary` | `--color-brand-secondary` | `#8B5CF6` (Violet 500) | `#A78BFA` (Violet 400) | Điểm nhấn phụ, nổi bật danh mục, gradient phụ |
-| `--brand-secondary-hover` | `--color-brand-secondary-hover` | `#7C3AED` (Violet 600) | `#C4B5FD` (Violet 300) | Trạng thái hover nút phụ |
-| `--bg-app` / `--brand-surface` | `--color-brand-surface` | `#F8FAFC` (Slate 50) | `#0B0F17` (Deep Midnight) | Nền tổng thể toàn ứng dụng |
-| `--bg-card` | `--color-brand-surface-card` | `#FFFFFF` (Pure White) | `#131B2E` (Deep Slate) | Nền thẻ nổi, modal, khung bảng dữ liệu |
-| `--bg-card-hover` | `--color-brand-surface-card-hover` | `#F1F5F9` (Slate 100) | `#1E293B` (Slate 800) | Nền khi di chuột vào thẻ hoặc dòng bảng |
-| `--border-color` | `--color-brand-border` | `#E2E8F0` (Slate 200) | `#1E293B` (Slate 800) | Đường kẻ phân cách, viền card và viền ô nhập |
+| `--qros-forest` | **Xanh Rừng** | `#17482A` | `#17482A` | Nền đậm cố định (thanh bên, phần đầu trang, banner ưu đãi, thẻ combo, nút phụ) đi kèm chữ trắng hoặc Xanh Chanh |
+| `--qros-forest-ink` | **Chữ Xanh Rừng Thích Ứng** | `#17482A` | `#C3D62F` | Chữ tiêu đề, giá tiền, biểu tượng màu xanh đặt trên nền Kem/Trắng/Thẻ (tránh chìm chữ ở Dark Mode) |
+| `--qros-orange` | **Cam Đỏ** | `#C4471A` | `#C4471A` | Nút CTA chính, giá giảm, phụ đề viết tay trên nền sáng, badge giảm giá, cảnh báo lỗi/khẩn |
+| `--qros-lime` | **Xanh Chanh** | `#C3D62F` | `#C3D62F` | Điểm nhấn nổi bật, số bàn, nút `+ Thêm`, chấm trực tuyến, phụ đề trên nền đậm |
+| `--qros-cream` | **Kem** | `#FBF5E6` | `#102016` | Nền trang tổng thể, nền ô nhập liệu, nền tóm tắt hóa đơn |
+| `--qros-white` | **Trắng** | `#FFFFFF` | `#162A1D` | Nền thẻ món, khay nội dung, hộp thoại (modal / bottom sheet) |
+| `--qros-ink` | **Mực Rêu** | `#1C2A1B` | `#F5EFE0` | Chữ chính, tên món, nội dung bảng |
+| `--qros-line` | **Viền Kem** | `#E8DFC8` | `#274432` | Viền thẻ/ô nhập, đường kẻ phân cách bảng tính tiền |
+| `--qros-muted` | **Chữ Phụ** | `#55624F` | `#A6B9A8` | Mô tả món, chú thích, nhãn phụ, placeholder |
+| `--qros-soldout-bg` | **Nền Nhấn Hết Món / Lỗi** | `#FDECEA` | `#3B1C1A` | Nền badge `Hết món`, thông báo lỗi xác thực, cảnh báo quá hạn |
+| `--qros-danger-ink` | **Chữ Cảnh báo / Hết món** | `#9A2E0D` | `#F87171` | Chữ/icon đặt trên `--qros-soldout-bg` (đạt chuẩn tương phản AA+ `6.63:1`) |
+| `--qros-chart-primary` | **Biểu đồ Chính** | `#17482A` | `#C3D62F` | Đường/cột dữ liệu chính trên biểu đồ thống kê & dự báo |
+| `--qros-chart-accent` | **Biểu đồ Nhấn** | `#C4471A` | `#E86B3B` | Đường dự báo AI, cột so sánh, đồ thị doanh thu |
 
-> *Ghi chú mở rộng:* Bộ token còn cung cấp 2 màu nhấn nhạt cho nền badge (`--color-brand-primary-light: #EEF2FF`, `--color-brand-secondary-light: #F5F3FF`).
+### 2.2 Kiểm định Tương phản Màu sắc (WCAG 2.1 AA)
 
-### 2.2 Bảng màu Chữ (Typography Colors)
+| Cặp màu | Tỷ lệ tương phản | Quy định áp dụng |
+|---|---|---|
+| Trắng `#FFFFFF` trên Xanh Rừng `#17482A` | `10.5 : 1` | Đạt chuẩn AAA — dùng cho phần đầu trang, thẻ combo, nút phụ |
+| Trắng `#FFFFFF` trên Cam Đỏ `#C4471A` | `4.9 : 1` | Đạt chuẩn AA — dùng cho nút CTA chính (`XÁC NHẬN ĐẶT MÓN`, `GỬI YÊU CẦU NGAY`) |
+| Xanh Rừng `#17482A` trên Xanh Chanh `#C3D62F` | `6.5 : 1` | Đạt chuẩn AA+ — dùng cho số bàn, badge `COMBO`, nút `+ Thêm`, tag đang nấu |
+| Cam Đỏ `#C4471A` trên Kem `#FBF5E6` | `4.5 : 1` | Đạt chuẩn AA — dùng cho giá giảm, dòng ưu đãi, chữ viết tay kích thước vừa/lớn |
+| Cam Đỏ Đậm `#9A2E0D` trên Nền Hết Món `#FDECEA` | `6.6 : 1` | Đạt chuẩn AA+ — dùng cho badge `HẾT MÓN`, thông báo lỗi và cảnh báo quá hạn *(tránh dùng chữ `#C4471A` trên `#FDECEA` do chỉ đạt `4.31:1`)* |
+| Xanh Dương Sáng `#93C5FD` trên Xanh Đậm `#1E3A8A` *(Dark)* | `5.7 : 1` | Đạt chuẩn AA+ — dùng cho trạng thái `Info` ở chế độ tối *(tránh `#60A5FA` do chỉ đạt `4.07:1`)* |
+| Chữ Phụ `#55624F` trên Kem `#FBF5E6` | `5.9 : 1` | Đạt chuẩn AA — dùng cho mô tả món, ghi chú, phụ đề |
+| **Cấm dùng:** Xanh lá nhạt `#8EAB41` trên nền Xanh Rừng | `4.0 : 1` | **Không đạt chuẩn AA cho chữ nhỏ** — loại bỏ khỏi toàn bộ giao diện (thay đường kẻ bằng Viền Kem `--qros-line`) |
+| **Cấm dùng:** Mực/Xanh Rừng `#17482A` trên nền Dark Forest | `< 2.0 : 1` | Luôn dùng `--qros-forest-ink` (`#C3D62F` ở Dark Mode) hoặc `--qros-ink` (`#F5EFE0` ở Dark Mode) |
 
-| Semantic Token | Cấp độ | Light Mode | Dark Mode | Ứng dụng |
-|---|---|---|---|---|
-| `--text-primary` | **Chữ chính** | `#0F172A` (`slate-900`) | `#F8FAFC` (`slate-50`) | Tiêu đề trang, số KPI lớn, tên món, tên bàn |
-| `--text-secondary` | **Chữ phụ** | `#475569` (`slate-600`) | `#94A3B8` (`slate-400`) | Mô tả món ăn, nội dung ô bảng, phụ đề |
-| `--text-muted` | **Chữ mờ** | `#94A3B8` (`slate-400`) | `#64748B` (`slate-500`) | Mốc thời gian, placeholder, trạng thái rỗng |
-
-### 2.3 Hệ màu Trạng thái Ngữ nghĩa (5 Trạng thái Vận hành)
+### 2.3 Hệ màu Trạng thái Ngữ nghĩa (5 Trạng thái Vận hành — Đồng bộ `figma-tokens.json`)
 
 | Trạng thái ngữ nghĩa | Nền (Light) | Chữ / Icon (Light) | Nền (Dark) | Chữ / Icon (Dark) | Ngữ cảnh sử dụng trên Prototype |
 |---|---|---|---|---|---|
-| **Success** (Thành công / Sẵn sàng) | `#ECFDF5` | `#047857` | `rgba(16, 185, 129, 0.12)` | `#34D399` | Bàn trống, món hoàn tất, yêu cầu hỗ trợ bàn đã hoàn tất, đã thanh toán |
-| **Warning** (Cảnh báo / Đang chờ) | `#FFFBEB` | `#B45309` | `rgba(245, 158, 11, 0.12)` | `#FBBF24` | Bàn chờ thanh toán, món đang chờ/nấu, yêu cầu bàn đang chờ tiếp nhận, tồn kho thấp |
-| **Danger** (Khẩn cấp / Hủy / Lỗi) | `#FEF2F2` | `#B91C1C` | `rgba(239, 68, 68, 0.12)` | `#F87171` | Món KDS quá 20 phút, yêu cầu bàn chờ quá 5 phút (vượt SLA), hủy món, hết hàng, lỗi nhập liệu |
-| **Info** (Thông tin / Trực tuyến) | `#EFF6FF` | `#1D4ED8` | `rgba(59, 130, 246, 0.12)` | `#60A5FA` | Đơn mang về (Takeaway), yêu cầu bàn đang có nhân viên xử lý, giao dịch VietQR trực tuyến |
-| **Brand / AI** (Điểm nhấn / AI) | `#EEF2FF` | `#4338CA` | `rgba(99, 102, 241, 0.12)` | `#818CF8` | Gợi ý món AI, sinh mô tả AI, dự báo nhu cầu |
+| **Success** (Thành công / Sẵn sàng) | `#ECFDF5` | `#047857` | `#064E3B` | `#34D399` | Bàn trống, món hoàn tất, yêu cầu hỗ trợ bàn đã hoàn tất, đã thanh toán |
+| **Warning** (Cảnh báo / Đang chờ) | `#FFFBEB` | `#B45309` | `#78350F` | `#FBBF24` | Bàn chờ thanh toán, món đang chờ/nấu, yêu cầu bàn đang chờ tiếp nhận, tồn kho thấp |
+| **Danger** (Khẩn cấp / Hủy / Lỗi) | `#FDECEA` | `#9A2E0D` | `#3B1C1A` | `#F87171` | Món KDS quá 20 phút, yêu cầu bàn chờ quá 5 phút (vượt SLA), hủy món, hết hàng, lỗi nhập liệu |
+| **Info** (Thông tin / Trực tuyến) | `#EFF6FF` | `#1D4ED8` | `#1E3A8A` | `#93C5FD` | Đơn mang về (Takeaway), yêu cầu bàn đang có nhân viên xử lý, giao dịch VietQR trực tuyến |
+| **Brand / QROS** (Điểm nhấn / Thương hiệu) | `#FBF5E6` | `#17482A` | `rgba(23, 72, 42, 0.35)` | `#C3D62F` | Thẻ gợi ý AI, nhãn thương hiệu, chế độ Pro, trạng thái đang phục vụ |
 
 ---
 
 ## 3. Hệ thống Chữ viết (Typography Scale)
 
-- **Font chủ đạo (`--font-display`, `--font-body`):** **Be Vietnam Pro** (trọng lượng `400` → `900`) — tối ưu dấu tiếng Việt rõ nét ở cả kích thước nhỏ trên điện thoại và khoảng cách xa trên màn hình bếp.
-- **Font hỗ trợ số liệu:** **Inter** / kiểu chữ số thẳng cột (`tabular-nums` / `font-mono`) cho giá món, tổng tiền, tiền thối và số KPI để tránh nhảy cột khi cập nhật trực tiếp.
+Hệ thống chỉ sử dụng **3 kiểu chữ chuẩn** hỗ trợ đầy đủ dấu tiếng Việt (`subset=vietnamese`):
 
-| Cấp độ chữ | Kích thước | Độ dày | Giãn chữ | Ứng dụng |
-|---|---|---|---|---|
-| **Display Hero** | `36px` (`2.25rem`) | `900 Black` | `-0.03em` | Tiêu đề trang chào, Landing |
-| **Page Title** | `28–30px` | `800 ExtraBold` | `-0.025em` | Tiêu đề màn hình quản trị & bảng điều khiển |
-| **Section Heading** | `20px` (`1.25rem`) | `700 Bold` | `-0.015em` | Tiêu đề khối nội dung, tiêu đề hộp thoại (Modal) |
-| **Card Heading** | `16px` (`1rem`) | `700 Bold` | `0em` | Số bàn, tên món ăn, tên tài khoản |
-| **Body Standard** | `14px` (`0.875rem`) | `500 Medium` | `0em` | Nhãn trường nhập, nội dung bảng, mô tả |
-| **Body Small** | `12px` (`0.75rem`) | `500 Medium` | `0em` | Phụ đề, ghi chú hướng dẫn, chi tiết topping |
-| **Micro Caption / Badge** | `11px` (`0.6875rem`) | `800 ExtraBold` | `+0.05em` | Nhãn trạng thái, tiêu đề cột bảng, pill nhỏ |
-| **Financial / KPI Metric** | `24–32px` | `800–900` | `tabular / mono` | Giá bán, tổng hóa đơn, tiền thối, doanh thu |
+- **Tiêu đề (`--qros-font-head`):** **Anton** (trọng lượng duy nhất `400`, chữ hoa `UPPERCASE`, giãn chữ nhẹ `+0.01em` → `+0.06em`) — tuyệt đối **không** áp dụng in đậm giả (faux-bold `700/800/900`) lên font Anton.
+- **Phụ đề viết tay (`--qros-font-script`):** **Lobster** (trọng lượng `400`) — dùng cho dòng dẫn cảm xúc/thời điểm (*"Ăn cùng nhau"*, *"Buổi chiều"*, *"Đúng như bài mẫu"*). Không dùng font viết tay khác ngoài Lobster.
+- **Thân bài & Giá (`--qros-font-body`):** **Montserrat** (`400 Regular`, `500 Medium`, `600 SemiBold`, `700 Bold`, `800 ExtraBold`) — dùng cho mô tả món, điều khiển nhập liệu và bảng số liệu; giá tiền dùng **`Montserrat 800` + `tabular-nums`** để số thẳng cột không rung giật khi cập nhật trực tiếp.
+
+| Cấp độ chữ | Kiểu chữ | Kích thước | Độ dày | Đặc tả | Ứng dụng |
+|---|---|---|---|---|---|
+| **Hero / Display** | `Anton` | `40–56px` | `400` | Chữ hoa, line-height `1.02–1.1` | Tiêu đề lớn (`COMBO TIẾT KIỆM`, `ĐẶT MÓN THÀNH CÔNG`, tiêu đề trang) |
+| **Section Heading** | `Anton` | `24–36px` | `400` | Chữ hoa, tracking `+0.02em` | Tiêu đề khu vực (`THỰC ĐƠN`, `GỢI Ý CHO BẠN`, `BẢNG ĐIỀU KHIỂN`) |
+| **Script Subtitle** | `Lobster` | `24–32px` | `400` | Cam Đỏ (nền sáng) / Xanh Chanh (nền đậm) | Phụ đề dưới tiêu đề lớn, nhãn lọc danh mục món |
+| **CTA Button Label** | `Anton` | `17–20px` | `400` | Chữ hoa, tracking `+0.03em..0.06em` | Nhãn nút hành động chính (`XÁC NHẬN ĐẶT MÓN`, `GỬI YÊU CẦU NGAY`) |
+| **Card Title** | `Montserrat` | `14–16px` | `600–700` | Line-height `1.25` | Tên món ăn, số bàn, tên tài khoản |
+| **Body Standard** | `Montserrat` | `13–16px` | `400–500` | Line-height `1.35–1.5` | Mô tả món ăn, nội dung bảng, văn bản hướng dẫn |
+| **Micro Label / Badge** | `Montserrat` | `10–12px` | `700–800` | Chữ hoa (cho label/badge) | Nhãn trạng thái, label trường nhập liệu, tiêu đề cột |
+| **Price & Financial** | `Montserrat` | `15–26px` | `800` | `tabular-nums` | Giá bán món (`65.000`), tổng dự kiến (`35.100 VND`), số liệu KPI |
 
 ---
 
-## 4. Khoảng cách, Hình khối, Độ sâu & Chuyển động
+## 4. Khoảng cách, Bo góc, Vùng chạm & Họa tiết nền
 
-### 4.1 Thang Khoảng cách (4px Grid System)
-- `xs` (`8px`): Khoảng cách giữa icon và chữ, padding dọc nút nhỏ
-- `sm` (`12px`): Khoảng cách giữa các dòng danh sách, khoảng thở nội bộ thẻ
-- `md` (`16px`): Padding chuẩn của thẻ, lề bên trong modal
-- `lg` (`24px`): Lề khung trang, khoảng cách giữa các khu vực nội dung
-- `xl` (`32px`): Khoảng cách lưới lớn trên Dashboard
+### 4.1 Thang Khoảng cách (Bước 4: `8, 12, 16, 24`)
+- `8px`: Khoảng cách giữa icon và chữ, khoảng cách giữa các chip lọc / nút trong hàng
+- `12px`: Khoảng cách giữa các dòng danh sách, khoảng cách lưới thẻ món trên di động
+- `16px`: Padding lề ngang trang di động, khoảng thở nội bộ thẻ món/giỏ hàng
+- `24px`: Padding khay nội dung lớn (`.tray`), khoảng cách giữa các phân khu chính
+- `32px` / `48px`: Khoảng cách lưới lớn trên Desktop Dashboard
 
-### 4.2 Hệ Bo góc (Evondev Smooth Curves)
-- `8px` (`rounded-lg`): Nhãn nhỏ, nút thao tác mini
-- `12px` (`rounded-xl`): Ô nhập liệu, hộp chọn (dropdown), nút phụ
-- `16px` (`rounded-2xl`): Thẻ món ăn, khung hộp thoại (modal), danh sách con
-- `24px` (`rounded-3xl`): Thẻ KPI, khung biểu đồ, khung bảng dữ liệu chính
-- `9999px` (`rounded-full`): Status pills, ảnh đại diện tròn, chấm trạng thái trực tiếp
+### 4.2 Hệ Bo góc 4 Mức Chuẩn (`12 / 20 / 28 / 999px`)
+- **`12px`:** Ô nhập liệu, hộp chọn (dropdown), ô ghi chú món, thẻ thống kê con, ảnh món ăn
+- **`20px`:** Thẻ món ăn, thẻ Combo, thẻ thông tin bàn, banner khuyến mãi, hộp tóm tắt hóa đơn, thông báo Toast
+- **`28px`:** Khay nội dung (panel/tray), khung hộp thoại (Modal), ngăn kéo đáy (Bottom Sheet), thẻ đăng nhập, thanh bên bo cạnh
+- **`999px` (Viên thuốc):** Toàn bộ nút bấm chính/phụ, nhãn lọc danh mục (`Tất cả`, `Khai Vị & Ăn Vặt`), badge trạng thái (`Hết món`, `Tùy chọn`, `+ Thêm`), thanh điều hướng nổi
+*(Lưu ý thiết kế: Các thành phần kế thừa hoặc thẻ đặc thù trên mobile trước đây có dùng `18px`/`24px` sẽ quy chuẩn dần về `20px` trong thang 4 mức trên.)*
 
-### 4.3 Độ sâu (Elevation) & Chuyển động (Motion)
-- **Thẻ mặc định:** Viền mảnh độ mờ 80% + đổ bóng nhẹ (`shadow-sm`).
-- **Thẻ tương tác (Hover):** Nâng nhẹ `-4px` kèm bóng lan mềm mượt trong `300ms`.
-- **Thanh tiêu đề cố định (Sticky Top Bar):** Hiệu ứng kính mờ nhẹ (`backdrop-blur`, nền mờ 90%) giúp giữ bối cảnh khi cuộn trang.
-- **Phản hồi chuyển động có chủ đích:** Phản hồi nảy nhẹ khi thêm món vào giỏ hàng, hiệu ứng xuất hiện mượt cho danh sách/modal, hiệu ứng khung xương (skeleton shimmer) khi đang tải dữ liệu và tôn trọng vùng an toàn màn hình tai thỏ (Safe Area) trên thiết bị di động.
+### 4.3 Vùng chạm, Độ sâu & Chuyển động
+- **Vùng chạm tối thiểu:** Mọi nút tương tác (bao gồm nút đóng `×`, nút chuyển sáng/tối, chuyển ngôn ngữ `VI/EN`, nút tăng giảm số lượng) phải đạt vùng chạm tối thiểu **`44×44px`**.
+- **Chiều cao nút chính:** Nút CTA chính cao **`52px`** (`min-height: 52px`), bo viên thuốc `999px`.
+- **Độ sâu (Elevation):** Thẻ dùng viền mảnh Viền Kem (`--qros-line`) kèm bóng đổ êm màu xanh rêu nhạt; khay/hộp thoại nổi dùng bóng sâu hơn tạo tách lớp rõ trên nền Kem.
+- **Chuyển động:** Phản hồi nảy nhẹ khi thêm món vào giỏ hàng, hiệu ứng trượt mượt cho Bottom Sheet/Modal, skeleton shimmer khi đang tải và tôn trọng vùng an toàn tai thỏ (`safe-area-inset-*`) trên thiết bị di động.
+
+### 4.4 Họa tiết Nền (Background Food Pattern)
+- Họa tiết line-art đồ ăn nét mảnh (tô, muỗng nĩa, chanh, lá, bánh, tôm, burger, há cảo) trên ô lặp `150×150px`.
+- **Light Mode:** Màu Xanh Rừng `#17482A` độ mờ **`12%`** trên nền Kem `#FBF5E6`.
+- **Dark Mode:** Màu Xanh Chanh `#C3D62F` độ mờ **`12–14%`** trên nền Dark Forest `#102016`.
+- **Quy tắc đặt:** Chỉ đặt ở nền trang / nền khay trống, **không đặt phía sau chữ nhỏ** làm giảm độ dễ đọc.
 
 ---
 
@@ -114,13 +132,15 @@ Toàn bộ token được chuẩn hóa đồng bộ với [figma-tokens.json](./
 
 | Nhóm Pattern | Quy chuẩn Thiết kế & Tương tác |
 |---|---|
-| **KPI Metric Card** | Khung bo `24px`, tiêu đề chữ hoa nhỏ phía trên, số liệu lớn `tabular/mono` nổi bật, khối icon bo `16px` nền gradient thương hiệu bên phải, chân thẻ có badge so sánh xu hướng. |
-| **Status Pill (Live)** | Bo tròn `9999px`, dùng 1 trong 5 bộ màu ngữ nghĩa (§2.3), gắn chấm tròn nhịp đập nhẹ cho các trạng thái đang cập nhật trực tiếp (bàn đang mở, món đang nấu). |
-| **Form & Input Controls** | Ô nhập bo `12px`, nhãn rõ phía trên, viền focus dùng `--brand-primary`, thông báo lỗi hiển thị ngay dưới trường nhập không làm mất dữ liệu đang gõ. |
-| **Modal & Drawer** | Desktop dùng hộp thoại bo `16–24px` canh giữa có nút đóng rõ; Mobile ưu tiên Bottom Sheet vuốt đóng thuận tay cho giỏ hàng, chọn topping và gọi nhân viên hỗ trợ. |
-| **Quick-Reason Chip Group & Service Queue Card** | Nhóm chip lý do chọn nhanh bo `12px`/`9999px` hỗ trợ chạm 1 tay (vùng bấm ≥ `44px`), nút gửi hiển thị đếm ngược thời gian chờ chống bấm lặp; Thẻ hàng đợi yêu cầu bàn bo `16px` gồm nhãn trạng thái Live (`Warning`/`Info`/`Danger`), đồng hồ đếm thời gian chờ `tabular/mono`, chip lý do, tên nhân viên đang phụ trách và 1 nút hành động chính nổi bật. |
-| **Biểu đồ (Area & Donut)** | Biểu đồ miền dùng đường mượt nét `3px` kèm tô chuyển sắc nhạt dưới đường và tooltip kính mờ; biểu đồ Donut hiển thị con số tổng ngay tâm kèm chú giải gọn phía dưới. |
-| **Bảng Dữ liệu (Data Table)** | Header chữ hoa nhỏ tương phản nhẹ, hàng đổi màu mượt khi hover, huy hiệu Vàng/Bạc/Đồng cho Top 3 món bán chạy, thanh tiến độ tỷ trọng và phân trang tối giản. |
+| **Nút & Nhãn lọc** | Nút chính Cam Đỏ viên thuốc `52px` chữ `Anton`; nút phụ Xanh Rừng viên thuốc; nút `+ Thêm` Xanh Chanh chữ Xanh Rừng; chip lọc dùng chữ `Lobster` (đang chọn nền Cam Đỏ chữ Trắng, chưa chọn nền Trắng viền Kem chữ Xanh Rừng). |
+| **Banner Khuyến mãi** | Khối nền Xanh Rừng bo `20px`, phụ đề `Lobster` Xanh Chanh phía trên, tên chương trình `Anton` Trắng, khung giờ hoạt động, bên phải là vòng tròn Kem viền nét đứt Cam Đỏ hiển thị mức giảm (vd. `-10%`). |
+| **Thẻ Combo** | Thẻ nền Xanh Rừng bo `20px`, badge `COMBO` Xanh Chanh (hoặc `HẾT MÓN` nền `#FDECEA` chữ `--qros-danger-ink` `#9A2E0D`), tiêu đề `Anton` Trắng, mô tả 2–3 dòng, giá `Montserrat 800` kèm nút `Thêm vào giỏ` hoặc bộ tăng giảm viên thuốc Kem. |
+| **Thẻ Món & Tùy chọn** | Thẻ Trắng bo `20px`, ảnh món bo `12px`, tên món tối đa 2 dòng, giá `Montserrat 800 tabular`, nút `+` tròn Cam Đỏ / `+ Thêm` / `Tùy chọn` Xanh Rừng; khi hết món hiển thị badge `HẾT MÓN` (`#9A2E0D` trên `#FDECEA`). |
+| **Tóm tắt Tính tiền & Giỏ hàng** | Khung Kem viền `--qros-line` bo `20px`, phân tách từng dòng Tạm tính, Khuyến mãi/Voucher (chữ Cam Đỏ `#C4471A` trên nền Kem), đường kẻ Viền Kem phía trên dòng `TỔNG DỰ KIẾN` cỡ lớn `Anton` + giá `Montserrat 800 tabular`. |
+| **Thẻ Thông tin Bàn & Trực tuyến** | Khối Kem bo `20px` gồm badge số bàn Xanh Chanh (`Bàn 01` số `Anton`), thời tiết thực tế khu vực nhà hàng và pill trắng hiển thị trạng thái kết nối trực tuyến (`● Trực tuyến`). |
+| **Quick-Reason Chip Group & Service Queue Card** | Lưới chip lý do chọn nhanh (2 cột, icon tròn Xanh Rừng/Xanh Chanh, viền Cam Đỏ khi đang chọn), ô ghi chú bo `12px`, nút `GỬI YÊU CẦU NGAY` hiển thị đếm ngược chống bấm lặp; Thẻ hàng đợi yêu cầu bàn gồm nhãn trạng thái Live, đồng hồ chờ `tabular`, chip lý do, tên nhân viên đang phụ trách và 1 nút hành động chính nổi bật. |
+| **Biểu đồ (Area, Bar & Donut)** | Màu biểu đồ dùng biến thích ứng `--qros-chart-primary` / `--qros-chart-accent`, đường lưới dùng Viền Kem `--qros-line`, chữ trục dùng `--qros-muted`, tooltip nền `--qros-white` viền `--qros-line` đảm bảo đọc rõ ở cả Light & Dark Mode. |
+| **Bảng Dữ liệu (Data Table)** | Header chữ hoa nhỏ tương phản nhẹ, hàng đổi màu mượt khi hover, huy hiệu Top 1–3 hài hòa bảng màu QROS và phân trang viên thuốc tối giản. |
 
 ### 5.1 Quy chuẩn Định dạng Hiển thị & Thuật ngữ Dùng chung (Data Display & Microcopy Standards)
 
@@ -143,4 +163,4 @@ Mọi màn hình từ Khách hàng (`PER-01`) tới Quản trị (`PER-02` → `
 
 ## 6. Ghi chú Bàn giao Design-to-Dev (Handoff Note)
 - Bộ token chuẩn nằm tại [figma-tokens.json](./figma-tokens.json) và tài nguyên dựng khung Figma nằm trong [figma/](./figma/).
-- Khi chuyển sang tầng kỹ thuật (`04-tech/` & `frontend/`), các biến màu và font trên được ánh xạ trực tiếp vào bảng biến CSS/Tailwind 2 tầng (không hardcode mã hex trong từng màn hình) để giữ đồng bộ 100% giữa Design và Code.
+- Toàn bộ giao diện ứng dụng (hành trình khách hàng tại bàn, xác thực nhân sự, sơ đồ bàn, bếp KDS, thống kê và quản trị) ánh xạ trực tiếp từ bảng biến `--qros-*` ở cấp gốc để giữ đồng bộ 100% giữa Figma Design và giao diện thực tế, không tự ý pha màu hoặc thêm font ngoài bộ chuẩn.

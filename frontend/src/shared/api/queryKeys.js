@@ -76,6 +76,7 @@ export const queryKeys = {
     all: ['orders'],
     active: ['orders', 'active'],
     activeTakeaway: ['orders', 'active-takeaway'],
+    takeawayTodaySummary: ['orders', 'takeaway-today-summary'],
     kitchen: ['orders', 'kitchen'],
     history: (filters = null) =>
       filters && Object.keys(filters).length > 0

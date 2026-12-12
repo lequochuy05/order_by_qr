@@ -1,105 +1,128 @@
 import React, { useMemo, useState } from 'react';
-import { BadgePercent, CalendarDays, Clock3, Loader2 } from 'lucide-react';
+import { BadgePercent, Loader2, Plus } from 'lucide-react';
 import { useAuth } from '@entities/session';
 import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 import { useCrudModal } from '@shared/hooks/useCrudModal.js';
-import { useDebouncedValue } from '@shared/hooks/useDebouncedValue.js';
-import { formatDayOfWeek, formatPercent, formatTimeRange } from '@shared/lib';
+import { formatNumber } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
 import { promotionProposalToDraft } from '@entities/ai';
 import { getErrorDetails } from '@shared/lib/errorMessages.js';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
-import EditDeleteActions from '@shared/ui/EditDeleteActions.jsx';
-import ManagementHeader from '@shared/ui/ManagementHeader.jsx';
-import PaginationControls from '@shared/ui/PaginationControls.jsx';
-import AiPromotionSuggestionsPanel from './AiPromotionSuggestionsPanel.jsx';
 import {
+  DAYS_OF_WEEK_ORDER,
   PROMOTION_STATUSES,
   isEveryDayPromotion,
+  parseTimeToMinutes,
   resolvePromotionStatus,
   sortDaysOfWeek,
+  toApiLocalTime,
   useCreatePromotionMutation,
   useDeletePromotionMutation,
   usePromotionPageQuery,
   useUpdatePromotionMutation,
 } from '@entities/promotion';
+import AiPromotionSuggestionsPanel from './AiPromotionSuggestionsPanel.jsx';
 import PromotionModal from './PromotionModal.jsx';
+import PromotionProgramCard from './PromotionProgramCard.jsx';
+import PromotionWeeklyTimetable from './PromotionWeeklyTimetable.jsx';
 
-const STATUS_BADGE_CLASSES = {
-  [PROMOTION_STATUSES.RUNNING]:
-    'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-  [PROMOTION_STATUSES.SCHEDULED]:
-    'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
-  [PROMOTION_STATUSES.INACTIVE]:
-    'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
+const TIMETABLE_START_HOUR = 6;
+const TIMETABLE_END_HOUR = 24;
+const TOTAL_WEEK_SLOTS = DAYS_OF_WEEK_ORDER.length * (TIMETABLE_END_HOUR - TIMETABLE_START_HOUR);
+
+const computeWeeklyCoveragePercent = (promotions = []) => {
+  const coveredSlots = new Set();
+  for (const promo of promotions) {
+    if (!promo?.active) continue;
+    const startMin = parseTimeToMinutes(promo.startTime);
+    const endMin = parseTimeToMinutes(promo.endTime);
+    if (startMin === null || endMin === null || endMin <= startMin) continue;
+
+    const days = isEveryDayPromotion(promo.daysOfWeek)
+      ? DAYS_OF_WEEK_ORDER
+      : sortDaysOfWeek(promo.daysOfWeek);
+
+    for (let hour = TIMETABLE_START_HOUR; hour < TIMETABLE_END_HOUR; hour += 1) {
+      const hourStart = hour * 60;
+      const hourEnd = (hour + 1) * 60;
+      if (startMin < hourEnd && endMin > hourStart) {
+        for (const day of days) {
+          coveredSlots.add(`${day}-${hour}`);
+        }
+      }
+    }
+  }
+  return Math.round((coveredSlots.size / TOTAL_WEEK_SLOTS) * 100);
 };
 
 const PromotionManagement = () => {
   const { user } = useAuth();
   const canManage = user?.role === 'ADMIN' || user?.role === 'MANAGER';
-  const { copy, language } = useTranslation('promotions');
+  const { copy, isEn } = useTranslation('promotions');
   const { confirm } = useConfirmModal();
 
-  const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [currentPage, setCurrentPage] = useState(0);
-  const pageSize = 24;
+  const [togglingId, setTogglingId] = useState(null);
 
   const crud = useCrudModal();
 
-  const handleSearchChange = (value) => {
-    setSearchTerm(value);
-    setCurrentPage(0);
-  };
+  const { data: promotionData, isFetching: loading } = usePromotionPageQuery({
+    page: 0,
+    size: 100,
+  });
 
-  const handleStatusFilterChange = (value) => {
-    setStatusFilter(value);
-    setCurrentPage(0);
-  };
-
-  const statusMetaMap = useMemo(
-    () => ({
-      [PROMOTION_STATUSES.RUNNING]: {
-        text: copy.statusRunning,
-        color: STATUS_BADGE_CLASSES[PROMOTION_STATUSES.RUNNING],
-      },
-      [PROMOTION_STATUSES.SCHEDULED]: {
-        text: copy.statusScheduled,
-        color: STATUS_BADGE_CLASSES[PROMOTION_STATUSES.SCHEDULED],
-      },
-      [PROMOTION_STATUSES.INACTIVE]: {
-        text: copy.statusInactive,
-        color: STATUS_BADGE_CLASSES[PROMOTION_STATUSES.INACTIVE],
-      },
-    }),
-    [copy],
-  );
-
-  const statusFilterOptions = useMemo(
-    () =>
-      Object.entries(statusMetaMap).map(([id, meta]) => ({
-        id,
-        name: meta.text,
-      })),
-    [statusMetaMap],
-  );
-
-  const debouncedSearchTerm = useDebouncedValue(searchTerm);
-  const queryParams = {
-    page: currentPage,
-    size: pageSize,
-    ...(debouncedSearchTerm.trim() ? { q: debouncedSearchTerm.trim() } : {}),
-    ...(statusFilter !== 'ALL' ? { status: statusFilter } : {}),
-  };
-
-  const { data: promotionData, isFetching: loading } = usePromotionPageQuery(queryParams);
-  const promotions = promotionData?.content || [];
-  const totalPages = promotionData?.totalPages || 0;
-  const totalElements = promotionData?.totalElements || 0;
+  const promotions = useMemo(() => promotionData?.content || [], [promotionData]);
 
   const { mutateAsync: createPromotion } = useCreatePromotionMutation();
   const { mutateAsync: updatePromotion } = useUpdatePromotionMutation();
   const { mutateAsync: deletePromotion } = useDeletePromotionMutation();
+
+  const statusCounts = useMemo(() => {
+    let running = 0;
+    let scheduled = 0;
+    let inactive = 0;
+    for (const promo of promotions) {
+      const st = resolvePromotionStatus(promo);
+      if (st === PROMOTION_STATUSES.RUNNING) running += 1;
+      else if (st === PROMOTION_STATUSES.SCHEDULED) scheduled += 1;
+      else inactive += 1;
+    }
+    return {
+      ALL: promotions.length,
+      [PROMOTION_STATUSES.RUNNING]: running,
+      [PROMOTION_STATUSES.SCHEDULED]: scheduled,
+      [PROMOTION_STATUSES.INACTIVE]: inactive,
+    };
+  }, [promotions]);
+
+  const filteredPromotions = useMemo(() => {
+    if (statusFilter === 'ALL') return promotions;
+    return promotions.filter((promo) => resolvePromotionStatus(promo) === statusFilter);
+  }, [promotions, statusFilter]);
+
+  const coveragePercent = useMemo(() => computeWeeklyCoveragePercent(promotions), [promotions]);
+
+  const filterChips = useMemo(
+    () => [
+      { id: 'ALL', label: copy.allStatuses || 'Tất cả trạng thái', count: statusCounts.ALL },
+      {
+        id: PROMOTION_STATUSES.RUNNING,
+        label: copy.statusRunning || 'Đang diễn ra',
+        count: statusCounts[PROMOTION_STATUSES.RUNNING],
+      },
+      {
+        id: PROMOTION_STATUSES.SCHEDULED,
+        label: copy.statusScheduled || 'Chờ khung giờ',
+        count: statusCounts[PROMOTION_STATUSES.SCHEDULED],
+      },
+      {
+        id: PROMOTION_STATUSES.INACTIVE,
+        label: isEn ? 'Paused' : 'Tạm ngưng',
+        count: statusCounts[PROMOTION_STATUSES.INACTIVE],
+      },
+    ],
+    [copy, isEn, statusCounts],
+  );
 
   const handleSubmit = async (payload) => {
     if (crud.isSubmitting) return;
@@ -149,22 +172,95 @@ const PromotionManagement = () => {
     }
   };
 
-  return (
-    <div className="w-full min-w-0 space-y-4 p-0 sm:space-y-6 sm:p-3 lg:p-6">
-      <ManagementHeader
-        searchPlaceholder={copy.searchPlaceholder}
-        searchTerm={searchTerm}
-        setSearchTerm={handleSearchChange}
-        onAddClick={() => crud.openCreate()}
-        addButtonText={copy.addButton}
-        hideAddButton={!canManage}
-        showFilter
-        filterAllLabel={copy.allStatuses}
-        filterValue={statusFilter}
-        setFilterValue={handleStatusFilterChange}
-        filterOptions={statusFilterOptions}
-      />
+  const handleToggleActive = async (promotion) => {
+    if (togglingId || !canManage) return;
+    setTogglingId(promotion.id);
+    try {
+      const normalizedDays = sortDaysOfWeek(promotion.daysOfWeek);
+      await updatePromotion({
+        id: promotion.id,
+        data: {
+          name: promotion.name,
+          discountPercent: Number(promotion.discountPercent),
+          startTime: toApiLocalTime(promotion.startTime),
+          endTime: toApiLocalTime(promotion.endTime),
+          daysOfWeek: normalizedDays.length === DAYS_OF_WEEK_ORDER.length ? [] : normalizedDays,
+          active: !promotion.active,
+        },
+      });
+      showSuccessToast(copy.updateSuccess);
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
+  const handleDuplicate = (promotion) => {
+    crud.openCreate({
+      name: `${promotion.name} (${isEn ? 'Copy' : 'Bản sao'})`,
+      discountPercent: promotion.discountPercent,
+      startTime: promotion.startTime,
+      endTime: promotion.endTime,
+      daysOfWeek: promotion.daysOfWeek,
+      active: false,
+      _draftKey: `dup-${promotion.id}-${Date.now()}`,
+    });
+  };
+
+  const handleCreateAtSlot = (dayCode, startTime, endTime) => {
+    crud.openCreate({
+      name: '',
+      discountPercent: '10',
+      startTime,
+      endTime,
+      daysOfWeek: [dayCode],
+      active: true,
+      _draftKey: `slot-${dayCode}-${startTime}-${Date.now()}`,
+    });
+  };
+
+  return (
+    <div className="w-full min-w-0 space-y-4 animate-fade-in-up text-[var(--qros-ink)]">
+      {/* Page Header Tray */}
+      <section className="qros-admin-tray qros-tk-ph">
+        <div className="qros-tk-ph-title-group">
+          <p className="qros-tk-ph-sc">{copy.subtitle || 'Ưu đãi theo khung giờ vàng'}</p>
+          <h1>{copy.title || 'Quản lý khuyến mãi'}</h1>
+        </div>
+        {canManage && (
+          <button
+            type="button"
+            onClick={() => crud.openCreate()}
+            className="qros-admin-btn-pri w-full justify-center sm:w-auto"
+          >
+            <Plus size={18} strokeWidth={2.5} />
+            <span>{copy.addButton || 'Thêm khuyến mãi'}</span>
+          </button>
+        )}
+      </section>
+
+      {/* Weekly Coverage Progress Strip */}
+      <section className="flex flex-col gap-2.5 rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-white)] px-5 py-3.5 shadow-xs sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex items-baseline gap-2.5 shrink-0">
+          <span className="font-['Anton'] text-2xl leading-none text-[var(--qros-forest)]">
+            {coveragePercent}%
+          </span>
+          <span className="text-xs font-semibold text-[var(--qros-muted)] sm:text-sm">
+            {isEn
+              ? 'of weekly time slots currently have promotions'
+              : 'khung giờ trong tuần đang có khuyến mãi'}
+          </span>
+        </div>
+        <div className="h-2.5 w-full flex-1 overflow-hidden rounded-full bg-[var(--qros-cream)]">
+          <div
+            className="h-full rounded-full bg-[var(--qros-forest)] transition-all duration-500"
+            style={{ width: `${Math.min(100, Math.max(0, coveragePercent))}%` }}
+          />
+        </div>
+      </section>
+
+      {/* Unified AI Suggestions Panel */}
       {canManage && (
         <AiPromotionSuggestionsPanel
           onUseDraft={(proposal, index) => {
@@ -173,110 +269,72 @@ const PromotionManagement = () => {
         />
       )}
 
-      {loading ? (
-        <div className="flex justify-center p-20">
-          <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={40} />
-        </div>
-      ) : (
-        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {promotions.map((promotion) => {
-            const statusKey = resolvePromotionStatus(promotion);
-            const statusMeta =
-              statusMetaMap[statusKey] || statusMetaMap[PROMOTION_STATUSES.INACTIVE];
-            const sortedDays = sortDaysOfWeek(promotion.daysOfWeek);
-            const everyDay = isEveryDayPromotion(sortedDays);
+      {/* Status Filter Chips */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {filterChips.map((chip) => {
+          const isActive = statusFilter === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              onClick={() => setStatusFilter(chip.id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-extrabold transition ${
+                isActive
+                  ? 'border-[var(--qros-orange)] bg-[var(--qros-orange)] text-white shadow-xs'
+                  : 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/45'
+              }`}
+            >
+              <span>{chip.label}</span>
+              <span>·</span>
+              <span>{formatNumber(chip.count)}</span>
+            </button>
+          );
+        })}
+      </div>
 
-            return (
-              <div
-                key={promotion.id}
-                className="flex h-full flex-col rounded-3xl border border-[#1E293B] bg-white/90 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500 hover:shadow-xl dark:border-[#1E293B] dark:bg-[#0F172A]/90 dark:hover:border-indigo-500/40"
-              >
-                <div className="mb-4 flex items-start justify-between gap-2">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/25">
-                    <BadgePercent size={22} />
-                  </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${statusMeta.color}`}
-                  >
-                    {statusMeta.text}
-                  </span>
-                </div>
-
-                <h3
-                  className="mb-1 line-clamp-2 text-base font-black tracking-tight text-slate-900 dark:text-white"
-                  title={promotion.name}
-                >
-                  {promotion.name}
-                </h3>
-
-                <div className="mb-4 text-2xl font-black font-mono tracking-tight text-indigo-600 dark:text-indigo-400">
-                  -{formatPercent(promotion.discountPercent)}
-                </div>
-
-                <div className="mb-6 space-y-3 text-xs text-slate-500 dark:text-slate-400">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock3 size={14} className="shrink-0 text-slate-400" />
-                      {copy.timeSlot}:
-                    </span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                      {formatTimeRange(promotion.startTime, promotion.endTime)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 flex items-center gap-1.5">
-                      <CalendarDays size={14} className="shrink-0 text-slate-400" />
-                      <span>{copy.activeDays}:</span>
-                    </div>
-                    {everyDay ? (
-                      <span className="inline-flex rounded-xl bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300">
-                        {copy.everyDay}
-                      </span>
-                    ) : (
-                      <div className="flex flex-wrap gap-1.5">
-                        {sortedDays.map((day) => (
-                          <span
-                            key={day}
-                            className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                          >
-                            {formatDayOfWeek(day, { language })}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {canManage && (
-                  <EditDeleteActions
-                    editLabel={copy.editLabel}
-                    deleting={crud.deletingId === promotion.id}
-                    onEdit={() => crud.openEdit(promotion)}
-                    onDelete={() => handleDelete(promotion.id)}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {!loading && promotions.length === 0 && (
-        <div className="rounded-3xl border border-dashed border-slate-200/80 bg-white py-20 text-center italic text-slate-400 transition-colors dark:border-slate-800/80 dark:bg-slate-900/90 dark:text-slate-500">
-          <BadgePercent size={40} className="mx-auto mb-4 opacity-30" />
-          {copy.emptyState}
-        </div>
-      )}
-
-      <PaginationControls
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalElements={totalElements}
-        itemLabel={copy.itemLabel}
-        loading={loading}
-        onPageChange={setCurrentPage}
+      {/* Weekly Timetable */}
+      <PromotionWeeklyTimetable
+        promotions={filteredPromotions}
+        canManage={canManage}
+        onEditPromotion={(promo) => crud.openEdit(promo)}
+        onCreateAtSlot={handleCreateAtSlot}
       />
+
+      {/* Promotion Programs Grid */}
+      <section className="space-y-3 pt-1">
+        <h2 className="font-['Anton'] text-xl uppercase tracking-wide text-[var(--qros-ink)]">
+          {isEn ? 'Promotion Programs' : 'Chương trình khuyến mãi'}
+        </h2>
+
+        {loading && promotions.length === 0 ? (
+          <div className="qros-admin-tray flex h-48 items-center justify-center">
+            <Loader2 className="animate-spin text-[var(--qros-orange)]" size={36} />
+          </div>
+        ) : filteredPromotions.length > 0 ? (
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+            {filteredPromotions.map((promotion) => (
+              <PromotionProgramCard
+                key={promotion.id}
+                promotion={promotion}
+                canManage={canManage}
+                isToggling={togglingId === promotion.id}
+                isDeleting={crud.deletingId === promotion.id}
+                onEdit={(item) => crud.openEdit(item)}
+                onDuplicate={handleDuplicate}
+                onDelete={handleDelete}
+                onToggleActive={handleToggleActive}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="qros-admin-tray flex flex-col items-center justify-center border-dashed py-14 text-center">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--qros-cream)] text-[var(--qros-forest)]">
+              <BadgePercent size={28} />
+            </div>
+            <p className="text-base font-extrabold text-[var(--qros-ink)]">{copy.emptyState}</p>
+          </div>
+        )}
+      </section>
 
       <PromotionModal
         key={crud.isOpen ? crud.editingItem?.id || crud.editingItem?._draftKey || 'new' : 'closed'}

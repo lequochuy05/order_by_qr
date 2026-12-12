@@ -107,17 +107,17 @@ const AiStaffPanel = () => {
   );
 
   return (
-    <section className="mt-5 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800/80 dark:bg-slate-900/90">
-      <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+    <section className="qros-admin-tray overflow-hidden !p-0">
+      <div className="flex flex-col gap-3 border-b border-[var(--qros-line)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/25">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs">
             <Sparkles size={20} />
           </span>
           <div className="min-w-0">
-            <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-white">
+            <h2 className="[font-family:var(--qros-font-head)] text-xl uppercase tracking-[0.02em] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
               {copy.staffAiTitle}
             </h2>
-            <p className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <p className="truncate text-xs font-semibold text-[var(--qros-muted)]">
               {copy.staffAiSubtitle}
             </p>
           </div>
@@ -125,7 +125,7 @@ const AiStaffPanel = () => {
         <button
           type="button"
           onClick={resetChat}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200/80 px-3.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 active:scale-95 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-4 text-xs font-extrabold text-[var(--qros-forest)] transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] active:scale-95 dark:text-[var(--qros-lime)]"
           title={copy.staffAiResetTitle}
         >
           <RotateCcw size={15} />
@@ -135,28 +135,28 @@ const AiStaffPanel = () => {
 
       <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
         <div className="flex h-[360px] min-h-0 flex-col">
-          <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 custom-scrollbar">
+          <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto px-5 py-4">
             {messages.map((message, index) => (
               <div
                 key={`${message.role}-${index}`}
                 className={`flex gap-2.5 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {message.role === 'assistant' && (
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-sm">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs">
                     <Bot size={14} />
                   </span>
                 )}
                 <p
-                  className={`max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[82%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-xs font-medium leading-relaxed ${
                     message.role === 'user'
-                      ? 'rounded-br-md bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20'
-                      : 'rounded-bl-md border border-slate-200/80 bg-slate-50 text-slate-800 shadow-sm dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-100'
+                      ? 'rounded-br-md bg-[var(--qros-forest)] text-white shadow-xs'
+                      : 'rounded-bl-md border border-[var(--qros-line)] bg-[var(--qros-cream)]/85 text-[var(--qros-ink)]'
                   }`}
                 >
                   {message.content}
                 </p>
                 {message.role === 'user' && (
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-200 shadow-sm">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--qros-orange)]/15 text-[var(--qros-orange)] shadow-xs">
                     <UserRound size={14} />
                   </span>
                 )}
@@ -165,14 +165,11 @@ const AiStaffPanel = () => {
 
             {isLoading && (
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-sm">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs">
                   <Bot size={14} />
                 </span>
-                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200/80 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-300">
-                  <Loader2
-                    size={15}
-                    className="animate-spin text-indigo-600 dark:text-indigo-400"
-                  />
+                <div className="inline-flex items-center gap-2 rounded-[20px] rounded-bl-md border border-[var(--qros-line)] bg-[var(--qros-cream)]/85 px-4 py-2.5 text-xs font-semibold text-[var(--qros-muted)]">
+                  <Loader2 size={15} className="animate-spin text-[var(--qros-orange)]" />
                   {copy.staffAiLoading}
                 </div>
               </div>
@@ -180,8 +177,8 @@ const AiStaffPanel = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="border-t border-slate-100 p-3.5 dark:border-slate-800">
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-2 transition-all focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700/80 dark:bg-slate-950/80 dark:focus-within:bg-slate-950 dark:focus-within:ring-indigo-500/20">
+          <div className="border-t border-[var(--qros-line)] p-3.5">
+            <div className="flex items-end gap-2 rounded-[22px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 p-2 transition-all focus-within:border-[var(--qros-forest)] focus-within:bg-[var(--qros-white)] focus-within:ring-2 focus-within:ring-[var(--qros-lime)]/40">
               <textarea
                 ref={inputRef}
                 value={input}
@@ -191,13 +188,13 @@ const AiStaffPanel = () => {
                 maxLength={500}
                 rows={2}
                 placeholder={copy.staffAiPlaceholder}
-                className="min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-xs font-medium text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-wait dark:text-slate-100"
+                className="min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2 text-xs font-semibold text-[var(--qros-ink)] outline-none placeholder:text-[var(--qros-muted)]/75 disabled:cursor-wait"
               />
               <button
                 type="button"
                 onClick={handleSend}
                 disabled={!input.trim() || isLoading}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-800"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--qros-orange)] text-white shadow-[0_6px_14px_rgba(196,71,26,0.28)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:bg-[var(--qros-line)] disabled:text-[var(--qros-muted)] disabled:shadow-none"
                 aria-label={copy.staffAiSendAria}
               >
                 {isLoading ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} />}
@@ -206,9 +203,9 @@ const AiStaffPanel = () => {
           </div>
         </div>
 
-        <aside className="border-t border-slate-100 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60 lg:border-l lg:border-t-0">
-          <div className="mb-3 flex items-center gap-2 text-xs font-black tracking-wider uppercase text-slate-500 dark:text-slate-400">
-            <MessageSquareText size={15} />
+        <aside className="border-t border-[var(--qros-line)] bg-[var(--qros-cream)]/55 p-4 lg:border-l lg:border-t-0">
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[var(--qros-muted)]">
+            <MessageSquareText size={15} className="text-[var(--qros-orange)]" />
             {copy.staffAiQuickPrompts}
           </div>
           <div className="flex flex-col gap-2">
@@ -218,7 +215,7 @@ const AiStaffPanel = () => {
                 type="button"
                 onClick={() => sendMessage(suggestion)}
                 disabled={isLoading}
-                className="min-h-11 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-left text-xs font-bold text-slate-700 shadow-sm transition-all hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
+                className="min-h-11 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-white)] px-3.5 py-2.5 text-left text-xs font-bold text-[var(--qros-ink)] shadow-xs transition-all hover:border-[var(--qros-orange)]/45 hover:bg-[var(--qros-cream)] hover:text-[var(--qros-orange)] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
               >
                 {suggestion}
               </button>

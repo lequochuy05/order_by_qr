@@ -85,11 +85,11 @@ Khách vẫy xin bill ──► Phục vụ báo Thu ngân ──► Thu ngân k
 
 ---
 
-## 5. Quantified Impact Analysis (Định lượng tổn thất vận hành)
+## 5. Quantified Impact Analysis (Định lượng Tổn thất Tham chiếu / Giả định)
 
-Dựa trên số liệu khảo sát tại các nhà hàng quy mô trung bình (20 – 40 bàn, phục vụ 200 – 400 lượt khách/ngày):
+Dựa trên kịch bản vận hành tham chiếu tại mô hình nhà hàng quy mô trung bình (20 – 40 bàn, phục vụ 200 – 400 lượt khách/ngày — *chỉ số baseline giả định phục vụ đánh giá tác động*):
 
-- **Thời gian chết của bàn ăn (Table Dwell Time):** Mỗi bàn lãng phí trung bình **18 phút** — gồm **9–15 phút chờ gọi món** (chờ menu và chờ ghi món vào giờ cao điểm) và **9 phút chờ thanh toán**. Cắt giảm thời gian chết này giúp tăng thêm ít nhất **1.5 lượt quay vòng bàn/ngày**.
-- **Tỷ lệ đơn hàng sai sót (Order Error Rate):** Chiếm **4.8%** tổng số đơn, trực tiếp gây lãng phí thực phẩm phải làm lại/hủy bỏ và làm giảm ~15% tỷ lệ khách quay lại.
-- **Chi phí nhân sự dư thừa:** Nhà hàng thường phải thuê thêm 2–3 nhân sự phục vụ giờ cao điểm chỉ để ghi chép và chạy tin, tốn thêm **15 – 25 triệu VNĐ/tháng**.
-- **Thất thoát nguyên liệu và dòng tiền:** Chênh lệch tồn kho không giải trình do không trừ nguyên liệu tự động theo công thức món gây tổn thất **~3.2% tổng giá vốn hàng bán (COGS)**, tương đương **2.5% – 4.0% doanh thu mỗi tháng**.
+- **Thời gian chết của bàn ăn (Table Dwell Time):** Mỗi bàn lãng phí **18 – 24 phút** (trung bình **~21 phút**) — gồm **9–15 phút chờ gọi món** (chờ menu và chờ ghi món vào giờ cao điểm) và **9 phút chờ thanh toán**. Cắt giảm thời gian chết này giúp tăng thêm mục tiêu **~1.5 lượt quay vòng bàn/ngày**.
+- **Tỷ lệ đơn hàng sai sót (Order Error Rate):** Giả định tham chiếu **4.8%** tổng số đơn, trực tiếp gây lãng phí thực phẩm phải làm lại/hủy bỏ và ảnh hưởng tỷ lệ khách quay lại.
+- **Chi phí nhân sự dư thừa:** Nhà hàng thường phải thuê thêm 2–3 nhân sự phục vụ giờ cao điểm chỉ để ghi chép và chạy tin, ước tính tốn thêm **15 – 25 triệu VNĐ/tháng**.
+- **Thất thoát nguyên liệu và dòng tiền:** Chênh lệch tồn kho không giải trình do không trừ nguyên liệu tự động theo công thức món gây tổn thất ước tính **~3.2% tổng giá vốn hàng bán (COGS)** (tương đương **~1.0% – 1.3% doanh thu mỗi tháng** với biên giá vốn ngành F&B phổ biến 32–40%).

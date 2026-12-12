@@ -22,7 +22,7 @@ QROS không chỉ là một công cụ tạo mã QR xem thực đơn; QROS đư�
 ### The Perfect Table Journey Rate (Tỷ lệ Phiên Phục vụ Hoàn hảo — PTJR)
 
 Được định nghĩa là **tỷ lệ % lượt bàn hoàn tất trọn vẹn bữa ăn đáp ứng đồng thời 4 tiêu chí**:
-1. Thời gian từ lúc thực khách quét QR đến khi đơn đầu tiên vào tới bếp **< 90 giây**.
+1. Thời gian từ lúc thực khách quét QR đến khi gửi xong đơn đầu tiên vào tới bếp **< 90 giây**.
 2. **100%** món ăn phục vụ đúng yêu cầu/ghi chú và không có món nào chờ quá **20 phút**.
 3. Không phát sinh nhầm lẫn đơn hay hóa đơn (kể cả khi bàn được gộp cho nhóm đông).
 4. Quá trình thanh toán và giải phóng bàn hoàn tất trong vòng **30 giây**.
@@ -85,7 +85,7 @@ QROS không chỉ là một công cụ tạo mã QR xem thực đơn; QROS đư�
 ## 5. Mục tiêu chiến lược định lượng (Strategic OKRs)
 
 ### Objective 1: Tăng công suất phục vụ bàn ăn và loại bỏ thời gian chết
-- **KR 1.1:** Thời gian từ lúc khách ngồi bàn đến khi bếp nhận đơn **< 90 giây**.
+- **KR 1.1:** Thời gian từ lúc khách quét QR đến khi gửi xong đơn đầu tiên vào bếp **< 90 giây**.
 - **KR 1.2:** Tăng tốc độ quay vòng bàn giờ cao điểm thêm tối thiểu **25%**.
 - **KR 1.3:** Tỷ lệ món ăn chờ quá hạn (> 20 phút) duy trì **< 1.0%**.
 

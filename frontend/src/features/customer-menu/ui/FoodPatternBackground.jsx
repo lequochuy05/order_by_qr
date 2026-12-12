@@ -5,7 +5,7 @@ import { useId } from 'react';
  * Icons ~20-24px spaced ~50px apart on a staggered 150x150 tile.
  */
 const FoodPatternBackground = ({
-  strokeColor = '#E4E3C4',
+  strokeColor = 'rgba(23, 72, 42, 0.12)',
   opacity = 1,
   className = '',
 }) => {

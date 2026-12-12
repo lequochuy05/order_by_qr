@@ -1,7 +1,7 @@
 const MARGIN_STATUS_META = {
   NO_RECIPE: {
     vi: 'Chưa có công thức',
-    en: 'No BOM recipe',
+    en: 'No recipe',
     badgeClass:
       'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
     barClass: 'bg-slate-400',

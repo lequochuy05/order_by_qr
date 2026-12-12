@@ -15,34 +15,40 @@ const KitchenToolbar = ({
   const { isEn } = useTranslation('kitchen');
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:w-auto lg:justify-end">
       {onViewModeChange && (
-        <div className="inline-flex rounded-2xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-800/60">
+        <div
+          className="qros-admin-seg grid w-full grid-cols-2 !p-1 sm:inline-flex sm:w-auto"
+          role="group"
+          aria-label={isEn ? 'View mode' : 'Chế độ hiển thị'}
+        >
           <button
             type="button"
             onClick={() => onViewModeChange('kanban')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-              viewMode === 'kanban'
-                ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            className={`inline-flex items-center justify-center gap-1.5 !min-h-[36px] !px-3.5 text-xs ${
+              viewMode === 'kanban' ? 'on' : ''
             }`}
           >
-            <LayoutGrid size={15} />
-            {isEn ? 'By Progress' : 'Theo tiến độ'}
+            <LayoutGrid size={14} />
+            <span>{isEn ? 'By Progress' : 'Theo tiến độ'}</span>
           </button>
           <button
             type="button"
             onClick={() => onViewModeChange('batch')}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-              viewMode === 'batch'
-                ? 'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-400'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            className={`inline-flex items-center justify-center gap-1.5 !min-h-[36px] !px-3.5 text-xs ${
+              viewMode === 'batch' ? 'on' : ''
             }`}
           >
-            <Layers size={15} />
-            {isEn ? 'Batch Cooking' : 'Gom món nấu'}
+            <Layers size={14} />
+            <span>{isEn ? 'Batch Cooking' : 'Gom món nấu'}</span>
             {batchCount > 0 && (
-              <span className="rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-1.5 py-0.5 text-[10px] font-black font-mono text-white shadow-sm">
+              <span
+                className={`ml-0.5 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-black leading-none ${
+                  viewMode === 'batch'
+                    ? 'bg-[var(--qros-lime)] text-[var(--qros-forest)]'
+                    : 'bg-[var(--qros-orange)] text-white'
+                }`}
+              >
                 {batchCount}
               </span>
             )}
@@ -50,70 +56,85 @@ const KitchenToolbar = ({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={wakeLock.requestWakeLock}
-        disabled={!wakeLock.isSupported}
-        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
-          wakeLock.isActive
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-            : wakeLock.isSupported
-              ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
-              : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800'
-        }`}
-        title={
-          wakeLock.isSupported
-            ? isEn
-              ? 'Keep kitchen screen awake'
-              : 'Giữ màn hình bếp không tự tắt'
-            : isEn
-              ? 'Screen Wake Lock not supported'
-              : 'Thiết bị này không hỗ trợ Screen Wake Lock'
-        }
-      >
-        <Sun size={17} className={wakeLock.isActive ? 'animate-pulse' : ''} />
-        {wakeLock.isActive
-          ? ''
-          : wakeLock.isSupported
-            ? isEn
-              ? 'Keep awake'
-              : 'Bật giữ màn hình'
-            : isEn
-              ? 'No Wake Lock'
-              : 'Không hỗ trợ Wake Lock'}
-      </button>
-      <button
-        type="button"
-        onClick={onToggleSound}
-        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
-        title={isEn ? 'Toggle sound notification' : 'Bật hoặc tắt âm thanh thông báo'}
-      >
-        {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
-      </button>
-      {onOpenQuick86 && (
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-nowrap sm:justify-end">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-initial sm:flex-nowrap">
+          <button
+            type="button"
+            onClick={wakeLock.requestWakeLock}
+            disabled={!wakeLock.isSupported}
+            className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border text-xs font-extrabold transition ${
+              wakeLock.isActive ? 'w-10 px-0' : 'px-3.5'
+            } ${
+              wakeLock.isActive
+                ? 'border-[var(--qros-forest)]/25 bg-[var(--qros-forest)] text-[var(--qros-lime)]'
+                : wakeLock.isSupported
+                  ? 'border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-forest)] hover:border-[var(--qros-forest)]/40 dark:text-[var(--qros-lime)]'
+                  : 'cursor-not-allowed border-[var(--qros-line)] bg-[var(--qros-cream)]/60 text-[var(--qros-muted)] opacity-60'
+            }`}
+            title={
+              wakeLock.isSupported
+                ? isEn
+                  ? 'Keep kitchen screen awake'
+                  : 'Giữ màn hình bếp không tự tắt'
+                : isEn
+                  ? 'Screen Wake Lock not supported'
+                  : 'Thiết bị này không hỗ trợ Screen Wake Lock'
+            }
+          >
+            <Sun size={16} className={wakeLock.isActive ? 'animate-pulse' : ''} />
+            {wakeLock.isActive
+              ? ''
+              : wakeLock.isSupported
+                ? isEn
+                  ? 'Keep awake'
+                  : 'Bật giữ màn hình'
+                : isEn
+                  ? 'No Wake Lock'
+                  : 'Không hỗ trợ'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={isEn ? 'Toggle sound notification' : 'Bật hoặc tắt âm thanh thông báo'}
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition ${
+              soundEnabled
+                ? 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-forest)] hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] dark:text-[var(--qros-lime)]'
+                : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/70 text-[var(--qros-muted)] hover:text-[var(--qros-ink)]'
+            }`}
+            title={isEn ? 'Toggle sound notification' : 'Bật hoặc tắt âm thanh thông báo'}
+          >
+            {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
+
+          {onOpenQuick86 && (
+            <button
+              type="button"
+              onClick={onOpenQuick86}
+              className="inline-flex h-10 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/10 px-3.5 text-xs font-extrabold text-[var(--qros-orange)] transition hover:bg-[var(--qros-orange)]/15 active:scale-95 sm:px-4"
+              title={
+                isEn
+                  ? 'Quickly toggle out-of-stock dishes and combos'
+                  : 'Khóa nhanh các món hoặc combo đã hết hàng'
+              }
+            >
+              <Ban size={15} className="shrink-0" />
+              <span className="whitespace-nowrap">{isEn ? 'Out of Stock' : 'Báo hết món'}</span>
+            </button>
+          )}
+        </div>
+
         <button
           type="button"
-          onClick={onOpenQuick86}
-          className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
-          title={
-            isEn
-              ? 'Quickly toggle out-of-stock dishes and combos'
-              : 'Khóa nhanh các món hoặc combo đã hết hàng'
-          }
+          onClick={onRefresh}
+          disabled={refreshing}
+          aria-label={isEn ? 'Refresh' : 'Làm mới'}
+          title={isEn ? 'Refresh' : 'Làm mới'}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-forest)] shadow-xs transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] active:scale-95 disabled:opacity-50 dark:text-[var(--qros-lime)]"
         >
-          <Ban size={16} />
-          {isEn ? 'Out of Stock' : 'Báo hết món'}
+          <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
         </button>
-      )}
-      <button
-        type="button"
-        onClick={onRefresh}
-        disabled={refreshing}
-        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
-      >
-        <RefreshCw size={17} className={refreshing ? 'animate-spin' : ''} />
-        {isEn ? 'Refresh' : 'Làm mới'}
-      </button>
+      </div>
     </div>
   );
 };

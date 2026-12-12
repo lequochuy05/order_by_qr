@@ -77,14 +77,14 @@ export const getDemandLevel = (quantity, language = 'vi') => {
   if (quantity >= 12) {
     return {
       label: language === 'en' ? 'Medium' : 'Trung bình',
-      className: 'bg-orange-50 text-orange-600 dark:bg-orange-950/30 dark:text-orange-300',
+      className: 'bg-[var(--qros-soldout-bg)] text-[var(--qros-danger-ink)]',
       color: 'orange',
     };
   }
 
   return {
     label: language === 'en' ? 'Low' : 'Thấp',
-    className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+    className: 'bg-[var(--qros-cream)] text-[var(--qros-muted)]',
     color: 'slate',
   };
 };

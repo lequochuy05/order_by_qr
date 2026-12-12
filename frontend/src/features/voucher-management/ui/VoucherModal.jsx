@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Wand2 } from 'lucide-react';
+import { Ticket, Wand2 } from 'lucide-react';
 import { normalizeCode, parseBusinessDate } from '@shared/lib';
 import {
   CheckboxCard,
@@ -200,6 +200,7 @@ const VoucherModal = ({
       <ModalHeader
         title={initialData ? 'Sửa Voucher' : 'Thêm Voucher Mới'}
         subtitle="Thiết lập ưu đãi"
+        icon={Ticket}
         onClose={onClose}
         disabled={isSubmitting}
       />
@@ -207,7 +208,7 @@ const VoucherModal = ({
       <form
         id="voucherForm"
         onSubmit={handleSubmit}
-        className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-white)] p-6 sm:p-7"
       >
         <div>
           <div className="flex items-start gap-2">
@@ -216,7 +217,7 @@ const VoucherModal = ({
               required
               placeholder="HELLO2026"
               className="min-w-0 flex-1"
-              inputClassName="font-mono font-black uppercase"
+              inputClassName="font-mono font-black uppercase text-[var(--qros-forest)] dark:text-[var(--qros-lime)]"
               value={formData.code}
               onChange={(value) => {
                 setFormData({ ...formData, code: value.toUpperCase().replace(/\s/g, '') });
@@ -228,7 +229,7 @@ const VoucherModal = ({
             <button
               type="button"
               onClick={generateCode}
-              className="mt-[26px] flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl border-2 border-indigo-200/70 bg-indigo-50 text-indigo-600 transition-all hover:border-indigo-500 hover:bg-indigo-600 hover:text-white active:scale-95 dark:border-indigo-800/50 dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-600 dark:hover:text-white"
+              className="mt-[26px] flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[18px] border-2 border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-forest)] transition-all hover:border-[var(--qros-forest)] hover:bg-[var(--qros-forest)] hover:text-[var(--qros-lime)] active:scale-95 dark:text-[var(--qros-lime)]"
               title="Tạo mã ngẫu nhiên"
               aria-label="Tạo mã voucher ngẫu nhiên"
             >
@@ -237,8 +238,8 @@ const VoucherModal = ({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5 dark:border-slate-800/80 dark:bg-slate-800/40">
-          <p className="mb-4 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/65 p-5">
+          <p className="mb-4 text-[11px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
             Hình thức giảm giá
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -309,6 +310,7 @@ const VoucherModal = ({
         </div>
 
         <CheckboxCard
+          tone="green"
           checked={formData.active}
           onChange={(checked) => setFormData({ ...formData, active: checked })}
           label="Kích hoạt voucher ngay"

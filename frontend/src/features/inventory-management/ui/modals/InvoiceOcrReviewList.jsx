@@ -5,17 +5,17 @@ const MATCH_BADGE_MAP = {
   MATCHED: {
     vi: 'Đã khớp',
     en: 'Matched',
-    cls: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
+    cls: 'border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/30 text-[var(--qros-forest)] dark:text-[var(--qros-lime)]',
   },
   UNIT_MISMATCH: {
     vi: 'Khác đơn vị',
     en: 'Unit differs',
-    cls: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300',
+    cls: 'border-amber-400/50 bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
   },
   UNMATCHED: {
     vi: 'Chưa khớp',
     en: 'Unmatched',
-    cls: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300',
+    cls: 'border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/15 text-[var(--qros-orange)]',
   },
 };
 
@@ -38,12 +38,12 @@ const InvoiceOcrReviewList = ({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-black text-slate-900 dark:text-white">
+          <h3 className="text-sm font-extrabold text-[var(--qros-ink)]">
             {isEn
               ? '2. Review Matched Inventory Lines'
               : '2. Đối chiếu dòng nguyên liệu trước khi nhập'}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-[var(--qros-muted)]">
             {isEn
               ? 'Nothing is added to stock until you click Confirm Stock-In.'
               : 'Hệ thống chỉ cộng tồn kho sau khi bạn kiểm tra và bấm Xác nhận nhập kho.'}
@@ -52,7 +52,7 @@ const InvoiceOcrReviewList = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {isManager && rows.some((row) => row.unitCost !== '') && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-3.5 py-1.5 text-xs font-bold text-[var(--qros-ink)]">
               <input
                 type="checkbox"
                 checked={
@@ -60,7 +60,7 @@ const InvoiceOcrReviewList = ({
                   rows.filter((row) => row.unitCost !== '').every((row) => row.updateUnitCost)
                 }
                 onChange={(e) => onToggleAllUnitCosts(e.target.checked)}
-                className="h-3.5 w-3.5 rounded accent-indigo-600"
+                className="h-3.5 w-3.5 rounded accent-[var(--qros-forest)]"
               />
               <span>{isEn ? 'Update all unit costs' : 'Cập nhật tất cả giá vốn'}</span>
             </label>
@@ -70,7 +70,7 @@ const InvoiceOcrReviewList = ({
             type="button"
             onClick={onAddRow}
             disabled={busy}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700 transition hover:bg-indigo-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-700/60 dark:bg-indigo-950/40 dark:text-indigo-300"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--qros-forest)] px-4 text-xs font-extrabold text-[var(--qros-lime)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={14} />
             {isEn ? 'Add Line' : 'Thêm dòng'}
@@ -79,8 +79,8 @@ const InvoiceOcrReviewList = ({
       </div>
 
       {!isManager && (
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-          <Lock size={14} className="shrink-0 text-slate-400" />
+        <div className="flex items-center gap-2 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-3.5 py-2 text-xs font-semibold text-[var(--qros-muted)]">
+          <Lock size={14} className="shrink-0 text-[var(--qros-orange)]" />
           <span>
             {isEn
               ? 'Chef role can batch stock-in quantities. Only Managers can update ingredient unit costs.'
@@ -90,14 +90,14 @@ const InvoiceOcrReviewList = ({
       )}
 
       {inventoryItemsLoading && (
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <Loader2 size={14} className="animate-spin" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--qros-muted)]">
+          <Loader2 size={14} className="animate-spin text-[var(--qros-orange)]" />
           <span>{isEn ? 'Loading inventory catalog...' : 'Đang tải danh mục nguyên liệu...'}</span>
         </div>
       )}
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-slate-200 py-8 text-center text-xs font-medium text-slate-500 dark:border-slate-800 dark:text-slate-400">
+        <div className="rounded-[20px] border-2 border-dashed border-[var(--qros-line)] bg-[var(--qros-cream)]/40 py-8 text-center text-xs font-semibold text-[var(--qros-muted)]">
           {isEn
             ? 'Scan an invoice image above or click "Add Line" to enter stock-in items manually.'
             : 'Chụp/tải ảnh hóa đơn ở trên để AI trích xuất, hoặc bấm "Thêm dòng" để nhập thủ công.'}
@@ -109,10 +109,10 @@ const InvoiceOcrReviewList = ({
             return (
               <div
                 key={row._key}
-                className={`rounded-2xl border p-3.5 transition ${
+                className={`rounded-[20px] border p-3.5 transition ${
                   row.selected
-                    ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
-                    : 'border-slate-200/60 bg-slate-50/70 opacity-70 dark:border-slate-800 dark:bg-slate-950/60'
+                    ? 'border-[var(--qros-line)] bg-[var(--qros-cream)]/45'
+                    : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/20 opacity-65'
                 }`}
               >
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -122,21 +122,21 @@ const InvoiceOcrReviewList = ({
                       aria-label={isEn ? 'Select line' : 'Chọn dòng nhập'}
                       checked={Boolean(row.selected)}
                       onChange={(e) => onUpdateRow(row._key, { selected: e.target.checked })}
-                      className="h-4 w-4 rounded accent-indigo-600"
+                      className="h-4 w-4 rounded accent-[var(--qros-forest)]"
                     />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                        <span className="truncate text-sm font-extrabold text-[var(--qros-ink)]">
                           {row.rawName || (isEn ? 'Manual item' : 'Dòng nhập thủ công')}
                         </span>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${badge.cls}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${badge.cls}`}
                         >
                           {isEn ? badge.en : badge.vi}
                         </span>
                       </div>
                       {(row.invoiceQuantity || row.invoiceUnit || row.invoiceUnitPrice) && (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] font-medium text-[var(--qros-muted)]">
                           {isEn ? 'Receipt:' : 'Hóa đơn:'}{' '}
                           {row.invoiceQuantity !== '' && row.invoiceQuantity != null
                             ? formatNumber(row.invoiceQuantity)
@@ -155,14 +155,14 @@ const InvoiceOcrReviewList = ({
                     onClick={() => onRemoveRow(row._key)}
                     title={isEn ? 'Remove line' : 'Xóa dòng'}
                     aria-label={isEn ? 'Remove line' : 'Xóa dòng'}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white dark:border-rose-800/40 dark:bg-rose-950/40 dark:text-rose-400"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--qros-orange)]/30 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)] transition hover:bg-[var(--qros-orange)] hover:text-white"
                   >
                     <Trash2 size={14} />
                   </button>
                 </div>
 
                 {row.conversionNote && (
-                  <p className="mb-2.5 rounded-xl bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800 dark:bg-amber-950/35 dark:text-amber-300">
+                  <p className="mb-2.5 rounded-[12px] border border-amber-400/40 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                     {row.conversionNote}
                   </p>
                 )}
@@ -174,13 +174,13 @@ const InvoiceOcrReviewList = ({
                 >
                   <div className="md:col-span-4">
                     <label className="block">
-                      <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      <span className="mb-1 block text-[11px] font-extrabold text-[var(--qros-muted)]">
                         {isEn ? 'Inventory Item' : 'Nguyên liệu kho'}
                       </span>
                       <select
                         value={row.inventoryItemId}
                         onChange={(e) => onSelectCatalogItem(row._key, e.target.value)}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="h-10 w-full rounded-[12px] border border-[var(--qros-line)] bg-[var(--qros-white)] px-3 text-xs font-bold text-[var(--qros-ink)] outline-none focus:border-[var(--qros-forest)]"
                       >
                         <option value="">
                           {isEn ? '-- Select ingredient --' : '-- Chọn nguyên liệu --'}
@@ -196,8 +196,8 @@ const InvoiceOcrReviewList = ({
 
                   <div className="md:col-span-2">
                     <label className="block">
-                      <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                        {isEn ? 'Stock Qty' : 'SL nhập'} {row.unit ? `(${row.unit})` : ''}
+                      <span className="mb-1 block text-[11px] font-extrabold text-[var(--qros-muted)]">
+                        {isEn ? 'Stock Quantity' : 'Số lượng nhập'} {row.unit ? `(${row.unit})` : ''}
                       </span>
                       <input
                         type="number"
@@ -205,7 +205,7 @@ const InvoiceOcrReviewList = ({
                         step="0.001"
                         value={row.quantity}
                         onChange={(e) => onUpdateRow(row._key, { quantity: e.target.value })}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                        className="h-10 w-full rounded-[12px] border border-[var(--qros-line)] bg-[var(--qros-white)] px-3 font-mono text-xs font-bold text-[var(--qros-ink)] outline-none focus:border-[var(--qros-forest)]"
                       />
                     </label>
                   </div>
@@ -213,11 +213,11 @@ const InvoiceOcrReviewList = ({
                   {isManager && (
                     <div className="md:col-span-4">
                       <label className="block">
-                        <span className="mb-1 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                        <span className="mb-1 flex items-center justify-between text-[11px] font-extrabold text-[var(--qros-muted)]">
                           <span>
                             {isEn ? 'Unit Cost' : 'Đơn giá'} ({row.unit || 'đv'})
                           </span>
-                          <span className="font-normal text-slate-400">
+                          <span className="font-semibold">
                             {isEn ? 'Cur:' : 'Hiện tại:'} {formatCurrency(row.currentUnitCost || 0)}
                           </span>
                         </span>
@@ -228,10 +228,10 @@ const InvoiceOcrReviewList = ({
                           value={row.unitCost}
                           onChange={(e) => onUpdateRow(row._key, { unitCost: e.target.value })}
                           placeholder="0"
-                          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          className="h-10 w-full rounded-[12px] border border-[var(--qros-line)] bg-[var(--qros-white)] px-3 font-mono text-xs font-bold text-[var(--qros-ink)] outline-none focus:border-[var(--qros-forest)]"
                         />
                       </label>
-                      <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-bold text-[var(--qros-ink)]">
                         <input
                           type="checkbox"
                           checked={Boolean(row.updateUnitCost)}
@@ -239,7 +239,7 @@ const InvoiceOcrReviewList = ({
                           onChange={(e) =>
                             onUpdateRow(row._key, { updateUnitCost: e.target.checked })
                           }
-                          className="h-3.5 w-3.5 rounded accent-indigo-600"
+                          className="h-3.5 w-3.5 rounded accent-[var(--qros-forest)]"
                         />
                         <span>{isEn ? 'Update item unit cost' : 'Cập nhật giá vốn'}</span>
                       </label>
@@ -248,7 +248,7 @@ const InvoiceOcrReviewList = ({
 
                   <div className="md:col-span-2">
                     <label className="block">
-                      <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      <span className="mb-1 block text-[11px] font-extrabold text-[var(--qros-muted)]">
                         {isEn ? 'Line Note' : 'Ghi chú dòng'}
                       </span>
                       <input
@@ -257,7 +257,7 @@ const InvoiceOcrReviewList = ({
                         value={row.note}
                         onChange={(e) => onUpdateRow(row._key, { note: e.target.value })}
                         placeholder="..."
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        className="h-10 w-full rounded-[12px] border border-[var(--qros-line)] bg-[var(--qros-white)] px-3 text-xs font-semibold text-[var(--qros-ink)] outline-none focus:border-[var(--qros-forest)]"
                       />
                     </label>
                   </div>
@@ -270,15 +270,15 @@ const InvoiceOcrReviewList = ({
     </div>
 
     {rows.length > 0 && (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3 text-xs font-semibold text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-950/30 dark:text-emerald-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/20 px-4 py-3 text-xs font-extrabold text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
         <span className="inline-flex items-center gap-1.5">
-          <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400" />
+          <CheckCircle2 size={15} />
           {isEn
             ? `${selectedCount} item(s) selected for batch stock-in`
             : `Đã chọn ${selectedCount} dòng nguyên liệu để nhập kho`}
         </span>
         {estimatedTotal > 0 && (
-          <span>
+          <span className="font-mono">
             {isEn ? 'Estimated value:' : 'Giá trị ước tính:'} {formatCurrency(estimatedTotal)}
           </span>
         )}

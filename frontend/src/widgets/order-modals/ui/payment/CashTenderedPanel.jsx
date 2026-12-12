@@ -45,20 +45,20 @@ const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashRec
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 transition-colors dark:border-slate-800 dark:bg-slate-900/60">
+    <div className="space-y-4 rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-4 shadow-sm transition-colors">
       <div className="flex items-center justify-between">
         <label
           htmlFor="cash-tendered-input"
-          className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200"
+          className="flex items-center gap-2 text-sm font-extrabold text-[var(--qros-ink)]"
         >
-          <Banknote size={18} className="text-emerald-600 dark:text-emerald-400" />
+          <Banknote size={18} className="text-[var(--qros-forest-ink)]" />
           Tiền khách đưa
         </label>
         {numericCash > 0 && (
           <button
             type="button"
             onClick={() => onChangeCashReceived('')}
-            className="text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
+            className="text-xs font-bold text-[var(--qros-muted)] transition hover:text-[var(--qros-orange)]"
           >
             Nhập lại
           </button>
@@ -74,14 +74,14 @@ const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashRec
           step="1000"
           value={cashReceived}
           onChange={(e) => onChangeCashReceived(e.target.value)}
-          placeholder={`Nhập số tiền (Mặc định: ${formatCurrency(finalAmount)})`}
-          className={`w-full rounded-2xl border bg-white px-4 py-3 font-mono text-lg font-black tracking-wide text-slate-900 shadow-sm transition-all focus:outline-none focus:ring-2 dark:bg-slate-950 dark:text-white ${
+          placeholder={`Mặc định: ${formatCurrency(finalAmount)}`}
+          className={`w-full rounded-2xl border bg-[var(--qros-cream)]/60 py-3 pl-4 pr-14 font-mono text-lg font-black tracking-wide text-[var(--qros-ink)] transition-all [appearance:textfield] placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-[var(--qros-muted)]/70 focus:outline-none focus:ring-2 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
             isInsufficient
-              ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:border-rose-600 dark:focus:ring-rose-950'
-              : 'border-slate-200/80 focus:border-emerald-500 focus:ring-emerald-200 dark:border-slate-700 dark:focus:ring-emerald-950'
+              ? 'border-[var(--qros-orange)] focus:border-[var(--qros-orange)] focus:ring-[var(--qros-orange)]/25'
+              : 'border-[var(--qros-line)] focus:border-[var(--qros-forest)] focus:ring-[var(--qros-lime)]/40'
           }`}
         />
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-black text-slate-400 dark:text-slate-500">
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black tracking-wider text-[var(--qros-muted)]">
           VND
         </span>
       </div>
@@ -92,10 +92,10 @@ const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashRec
           <button
             type="button"
             onClick={() => handleSelectDenomination(finalAmount)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
               numericCash === finalAmount
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700'
+                ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-sm'
+                : 'border border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/40'
             }`}
           >
             Đủ tiền ({formatCurrency(finalAmount)})
@@ -106,10 +106,10 @@ const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashRec
               key={amount}
               type="button"
               onClick={() => handleSelectDenomination(amount)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
                 numericCash === amount
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 dark:bg-slate-800 dark:text-emerald-400 dark:border-slate-700 dark:hover:bg-slate-700'
+                  ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-sm'
+                  : 'border border-[var(--qros-forest)]/25 bg-[var(--qros-white)] text-[var(--qros-forest-ink)] hover:bg-[var(--qros-cream)]'
               }`}
             >
               {formatCurrency(amount)}
@@ -119,13 +119,13 @@ const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashRec
 
         {/* Standard VN Currency Quick Keys */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">Thêm:</span>
+          <span className="text-[11px] font-bold text-[var(--qros-muted)]">Thêm:</span>
           {QUICK_DENOMINATIONS.map((denom) => (
             <button
               key={denom}
               type="button"
               onClick={() => handleAddDenomination(denom)}
-              className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-2.5 py-1 text-[11px] font-extrabold text-[var(--qros-ink)] transition-colors hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-forest-ink)]"
             >
               +{formatCompactCurrency(denom)}
             </button>
@@ -136,27 +136,27 @@ const CashTenderedPanel = ({ finalAmount = 0, cashReceived = '', onChangeCashRec
       {/* Change / Warning feedback */}
       {numericCash > 0 && (
         <div
-          className={`flex items-center justify-between rounded-xl px-4 py-3 transition-colors ${
+          className={`flex items-center justify-between rounded-2xl px-4 py-3 transition-colors ${
             isInsufficient
-              ? 'border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300'
-              : 'border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300'
+              ? 'border border-[var(--qros-orange)]/40 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)]'
+              : 'border border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/20 text-[var(--qros-forest-ink)]'
           }`}
         >
           <div className="flex items-center gap-2">
             {isInsufficient ? (
-              <AlertCircle size={18} className="shrink-0 text-rose-600 dark:text-rose-400" />
+              <AlertCircle size={18} className="shrink-0 text-[var(--qros-orange)]" />
             ) : (
-              <CheckCircle2 size={18} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 size={18} className="shrink-0 text-[var(--qros-forest-ink)]" />
             )}
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-xs font-extrabold uppercase tracking-wider">
               {isInsufficient ? 'Khách đưa thiếu' : 'Tiền thừa trả khách'}
             </span>
           </div>
           <span
             className={`font-mono text-base font-black ${
               isInsufficient
-                ? 'text-rose-600 dark:text-rose-400'
-                : 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-[var(--qros-orange)]'
+                : 'text-[var(--qros-forest-ink)]'
             }`}
           >
             {isInsufficient

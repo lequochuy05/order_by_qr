@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { authService } from '@entities/session';
-import { AuthRainBackground } from '@features/auth';
+import { QrosBrandLogo } from '@features/auth';
 import { formatDurationSeconds, validatePasswordPolicy } from '@shared/lib';
 import {
   Lock,
@@ -10,8 +10,8 @@ import {
   CheckCircle,
   Eye,
   EyeOff,
-  ShieldCheck,
   ArrowLeft,
+  ArrowRight,
 } from 'lucide-react';
 
 const ResetPasswordPage = () => {
@@ -73,144 +73,139 @@ const ResetPasswordPage = () => {
     }
   };
 
-  return (
-    <AuthRainBackground>
-      <div className="relative w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-2xl transition-all animate-in fade-in zoom-in duration-300 dark:border-slate-800/80 dark:bg-slate-900/90 md:p-10">
-        {!token ? (
-          <div className="text-center">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-rose-500 to-red-500 text-white shadow-lg shadow-rose-500/25">
-              <AlertCircle size={32} />
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              Link Không Hợp Lệ
-            </h1>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn sử dụng.
-            </p>
-            <div className="mt-6">
-              <Link
-                to="/forgot-password"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                Yêu cầu gửi lại link mới
-              </Link>
-            </div>
+  if (!token) {
+    return (
+      <div className="text-center">
+        <div className="mx-auto mb-3 flex h-[70px] w-[70px] items-center justify-center rounded-[18px] bg-[var(--qros-soldout-bg)] text-[var(--qros-danger-ink)] shadow-sm">
+          <AlertCircle size={34} />
+        </div>
+        <h1 className="qros-auth-title">Link không hợp lệ</h1>
+        <p className="qros-auth-script">Liên kết đã hết hạn</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-[var(--qros-muted)]">
+          Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn sử dụng.
+        </p>
+
+        <div className="mt-6">
+          <div className="qros-auth-or qros-auth-web">
+            <span>Thử lại</span>
           </div>
-        ) : success ? (
-          <div className="text-center">
-            <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25">
-              <CheckCircle size={32} />
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              Đặt Lại Thành Công!
-            </h1>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Mật khẩu mới đã được cập nhật. Bạn đang được chuyển hướng về trang đăng nhập...
-            </p>
-            <div className="mt-6">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-xs font-bold text-white shadow-md shadow-indigo-600/25 hover:from-indigo-500 hover:to-violet-500"
-              >
-                Đăng nhập ngay
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <div className="mb-8 text-center">
-              <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/25">
-                <ShieldCheck size={24} />
-              </div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                Đặt Lại Mật Khẩu
-              </h1>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Nhập mật khẩu mới cho tài khoản quản trị của bạn
-              </p>
-            </div>
-
-            {error && (
-              <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 text-xs font-semibold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
-                <AlertCircle size={18} className="shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-1.5">
-                <label className="ml-1 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Mật khẩu mới
-                </label>
-                <div className="relative">
-                  <Lock
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={18}
-                  />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-11 pr-11 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-                    placeholder="••••••••"
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="ml-1 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Xác nhận mật khẩu
-                </label>
-                <div className="relative">
-                  <Lock
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                    size={18}
-                  />
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/50 py-3 pl-11 pr-4 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-                    placeholder="••••••••"
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="animate-spin text-white" size={18} />
-                    <span className="text-white font-bold">Đang cập nhật...</span>
-                  </>
-                ) : (
-                  <span className="text-white font-bold tracking-wide">ĐẶT LẠI MẬT KHẨU</span>
-                )}
-              </button>
-            </form>
-
-            <div className="mt-8 border-t border-slate-200/80 pt-4 text-center dark:border-slate-800">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-              >
-                <ArrowLeft size={14} /> Quay lại đăng nhập
-              </Link>
-            </div>
-          </div>
-        )}
+          <div className="qros-auth-divider" />
+          <Link to="/forgot-password" className="qros-auth-alt">
+            <ArrowLeft className="qros-auth-alt-ic" size={18} />
+            <QrosBrandLogo className="qros-auth-alt-lg" />
+            <span>Yêu cầu gửi lại link mới</span>
+          </Link>
+        </div>
       </div>
-    </AuthRainBackground>
+    );
+  }
+
+  if (success) {
+    return (
+      <div className="text-center">
+        <div className="mx-auto mb-3 flex h-[70px] w-[70px] items-center justify-center rounded-[18px] bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-md">
+          <CheckCircle size={34} />
+        </div>
+        <h1 className="qros-auth-title">Đặt lại thành công!</h1>
+        <p className="qros-auth-script">Mật khẩu đã được cập nhật</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-[var(--qros-muted)]">
+          Mật khẩu mới đã được cập nhật. Bạn đang được chuyển hướng về trang đăng nhập...
+        </p>
+
+        <div className="mt-6">
+          <div className="qros-auth-or qros-auth-web">
+            <span>Sẵn sàng</span>
+          </div>
+          <div className="qros-auth-divider" />
+          <Link to="/login" className="qros-auth-btn">
+            <span>Đăng nhập ngay</span>
+            <ArrowRight className="qros-auth-web" size={20} strokeWidth={2.4} />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <QrosBrandLogo className="qros-auth-logo qros-auth-web" />
+      <h1 className="qros-auth-title">Đặt lại mật khẩu</h1>
+      <p className="qros-auth-script">Thiết lập mật khẩu mới</p>
+      <p className="qros-auth-sub">Nhập mật khẩu mới cho tài khoản quản trị của bạn</p>
+
+      {error && (
+        <div
+          id="reset-password-error"
+          role="alert"
+          className="mb-4 flex items-center gap-2.5 rounded-[12px] border border-[var(--qros-orange)]/30 bg-[var(--qros-soldout-bg)] p-3.5 text-xs font-semibold text-[var(--qros-danger-ink)]"
+        >
+          <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <div className="qros-auth-field">
+          <Lock className="qros-auth-field-icon" size={18} />
+          <input
+            id="reset-password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            aria-label="Mật khẩu mới"
+            value={password}
+            className="qros-auth-input"
+            placeholder="Mật khẩu mới"
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            className="qros-auth-eye"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
+
+        <div className="qros-auth-field mb-5">
+          <Lock className="qros-auth-field-icon" size={18} />
+          <input
+            id="reset-confirm-password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            aria-label="Xác nhận mật khẩu"
+            value={confirmPassword}
+            className="qros-auth-input"
+            placeholder="Xác nhận mật khẩu"
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+        </div>
+
+        <button type="submit" disabled={isSubmitting} className="qros-auth-btn">
+          {isSubmitting ? (
+            <>
+              <Loader2 className="animate-spin text-white" size={18} />
+              <span>Đang cập nhật...</span>
+            </>
+          ) : (
+            <>
+              <span>Đặt lại mật khẩu</span>
+              <ArrowRight className="qros-auth-web" size={20} strokeWidth={2.4} />
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="qros-auth-or qros-auth-web">
+        <span>Hoặc</span>
+      </div>
+      <div className="qros-auth-divider" />
+      <Link to="/login" className="qros-auth-alt">
+        <ArrowLeft className="qros-auth-alt-ic" size={18} />
+        <QrosBrandLogo className="qros-auth-alt-lg" />
+        <span>Quay lại đăng nhập</span>
+      </Link>
+    </div>
   );
 };
 

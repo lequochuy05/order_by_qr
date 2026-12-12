@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Loader2, Sparkles, UtensilsCrossed } from 'lucide-react';
 import {
   CheckboxCard,
   FormLabel,
@@ -11,6 +11,7 @@ import {
   TextareaField,
   TextField,
 } from '@shared/ui';
+import MenuOptionsEditor from './MenuOptionsEditor.jsx';
 
 const MenuItemModal = ({
   isOpen,
@@ -206,6 +207,7 @@ const MenuItemModal = ({
       <ModalHeader
         title={formData.id ? 'Sửa Món Ăn' : 'Thêm Món Mới'}
         subtitle="Thông tin thực đơn"
+        icon={UtensilsCrossed}
         onClose={onClose}
         disabled={isSubmitting}
       />
@@ -213,9 +215,9 @@ const MenuItemModal = ({
       <form
         id="menuForm"
         onSubmit={handleLocalSubmit}
-        className="custom-scrollbar flex-1 space-y-7 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-6 overflow-y-auto bg-[var(--qros-white)] p-6 sm:p-7"
       >
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
           <div className="space-y-5">
             <TextField
               label="Tên món ăn"
@@ -238,7 +240,7 @@ const MenuItemModal = ({
                 min="0"
                 placeholder="0"
                 suffix="VND"
-                inputClassName="font-mono font-black text-indigo-600 dark:text-indigo-400"
+                inputClassName="font-mono font-black text-[var(--qros-forest)] dark:text-[var(--qros-lime)]"
                 value={formData.price}
                 onChange={(value) => {
                   setFormData({ ...formData, price: value });
@@ -286,12 +288,12 @@ const MenuItemModal = ({
                 type="button"
                 onClick={onAiGenerate}
                 disabled={isAiGenerating || !formData.name}
-                className="flex items-center gap-1.5 rounded-xl border border-indigo-200/60 bg-indigo-50/80 px-3 py-1.5 text-[10px] font-bold text-indigo-700 transition-all hover:bg-indigo-100 hover:text-indigo-800 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-500/30 dark:bg-indigo-950/40 dark:text-indigo-300"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--qros-forest)]/25 bg-[var(--qros-cream)] px-3.5 py-1.5 text-[11px] font-extrabold text-[var(--qros-forest)] transition-all hover:border-[var(--qros-forest)]/50 hover:bg-[var(--qros-lime)]/30 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[var(--qros-lime)]"
               >
                 {isAiGenerating ? (
                   <Loader2 size={12} className="animate-spin" />
                 ) : (
-                  <Sparkles size={12} />
+                  <Sparkles size={12} className="text-[var(--qros-orange)]" />
                 )}
                 {isAiGenerating ? 'Đang tạo...' : 'AI tạo mô tả'}
               </button>
@@ -335,189 +337,16 @@ const MenuItemModal = ({
           </div>
         </div>
 
-        {/* Tùy chọn (Options) */}
-        <div className="space-y-5">
-          <div className="flex justify-between items-center px-1">
-            <h3 className="flex items-center gap-2.5 text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100">
-              <span className="w-1 h-4 bg-indigo-600 rounded-full" />
-              Tùy Chọn Mở Rộng
-              <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[9px] font-black font-mono text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                {formData.itemOptions.length}
-              </span>
-            </h3>
-            <button
-              type="button"
-              onClick={addOption}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-[10px] font-black uppercase tracking-tight text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95"
-            >
-              <Plus size={14} /> Thêm Nhóm
-            </button>
-          </div>
-
-          <div className="space-y-6">
-            {formData.itemOptions.map((opt, optIdx) => (
-              <div
-                key={optIdx}
-                className="group/option relative space-y-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 transition-all duration-300 sm:p-6 dark:border-slate-800/80 dark:bg-slate-900/60"
-              >
-                <button
-                  type="button"
-                  onClick={() => removeOption(optIdx)}
-                  title="Xóa nhóm tùy chọn"
-                  aria-label="Xóa nhóm tùy chọn"
-                  className="absolute -right-2.5 -top-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-white text-rose-500 opacity-90 shadow-md transition-all hover:bg-rose-500 hover:text-white focus:opacity-100 sm:opacity-75 group-hover/option:opacity-100 dark:border-rose-500/30 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-600 dark:hover:text-white"
-                >
-                  <Trash2 size={15} />
-                </button>
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                  <div className="md:col-span-6">
-                    <label className="mb-1.5 ml-1 block text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                      Tên nhóm tùy chọn
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Ví dụ: Kích cỡ, Topping..."
-                      className={`w-full rounded-2xl border-none bg-white px-4 py-3 text-sm font-bold text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-600 ${errors[`option_${optIdx}_name`] ? 'ring-2 ring-red-500' : ''}`}
-                      value={opt.name}
-                      onChange={(e) => updateOption(optIdx, 'name', e.target.value)}
-                    />
-                    {errors[`option_${optIdx}_name`] && (
-                      <p className="text-red-500 text-[10px] mt-1.5 flex items-center gap-1 font-bold">
-                        <AlertCircle size={10} /> {errors[`option_${optIdx}_name`]}
-                      </p>
-                    )}
-                  </div>
-                  <div className="md:col-span-3">
-                    <label className="mb-1.5 ml-1 block text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                      Bắt buộc?
-                    </label>
-                    <label className="flex h-[44px] cursor-pointer items-center justify-center rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-colors hover:border-indigo-300 hover:bg-indigo-50/30 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800">
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 cursor-pointer rounded border-slate-100 text-indigo-600 focus:ring-indigo-500/30 dark:border-slate-700"
-                        checked={opt.required ?? false}
-                        onChange={(e) => updateOption(optIdx, 'required', e.target.checked)}
-                      />
-                      <span className="ml-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                        Yêu cầu chọn
-                      </span>
-                    </label>
-                  </div>
-                  <div className="md:col-span-3">
-                    <label className="mb-1.5 ml-1 block text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                      Chọn tối đa
-                    </label>
-                    <input
-                      type="number"
-                      placeholder="Max"
-                      className={`w-full rounded-2xl border-none bg-white px-4 py-3 text-center text-sm font-bold text-slate-900 shadow-sm outline-none transition focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900 dark:text-slate-100 ${errors[`option_${optIdx}_max`] ? 'ring-2 ring-red-500' : ''}`}
-                      value={opt.maxSelection}
-                      onChange={(e) =>
-                        updateOption(optIdx, 'maxSelection', parseInt(e.target.value) || 1)
-                      }
-                    />
-                    {errors[`option_${optIdx}_max`] && (
-                      <p className="text-red-500 text-[9px] mt-1 text-center font-bold">
-                        {errors[`option_${optIdx}_max`]}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Giá trị của tùy chọn */}
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center px-1">
-                    <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                      <span className="h-0.5 w-3 bg-slate-200 dark:bg-slate-700" /> Các giá trị lựa
-                      chọn
-                    </p>
-                    {errors[`option_${optIdx}_values`] && (
-                      <p className="text-red-500 text-[10px] font-bold flex items-center gap-1">
-                        <AlertCircle size={10} /> {errors[`option_${optIdx}_values`]}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => addValue(optIdx)}
-                      className="flex items-center gap-1 text-[10px] font-black uppercase text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400"
-                    >
-                      <Plus size={14} /> Thêm giá trị
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2.5">
-                    {opt.optionValues.map((val, valIdx) => (
-                      <div key={valIdx} className="grid grid-cols-12 items-center gap-3">
-                        <div className="col-span-7">
-                          <input
-                            type="text"
-                            placeholder="Tên (Size L, Thêm đường...)"
-                            className={`w-full rounded-xl border bg-white px-4 py-3 text-xs font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-600 ${errors[`option_${optIdx}_val_${valIdx}_name`] ? 'border-red-500' : 'border-slate-200/80 dark:border-slate-800'}`}
-                            value={val.name}
-                            onChange={(e) => updateValue(optIdx, valIdx, 'name', e.target.value)}
-                          />
-                          {errors[`option_${optIdx}_val_${valIdx}_name`] && (
-                            <p className="text-red-500 text-[9px] mt-1 flex items-center gap-1 font-bold">
-                              <AlertCircle size={10} />{' '}
-                              {errors[`option_${optIdx}_val_${valIdx}_name`]}
-                            </p>
-                          )}
-                        </div>
-                        <div className="col-span-4">
-                          <div className="relative">
-                            <input
-                              type="number"
-                              placeholder="+0"
-                              className="w-full rounded-xl border border-slate-200/80 bg-white py-3 pl-3 pr-11 font-mono text-xs font-bold text-indigo-600 shadow-sm outline-none transition focus:border-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-indigo-400"
-                              value={val.extraPrice}
-                              onChange={(e) =>
-                                updateValue(
-                                  optIdx,
-                                  valIdx,
-                                  'extraPrice',
-                                  parseFloat(e.target.value) || 0,
-                                )
-                              }
-                            />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-bold text-slate-400 dark:text-slate-500">
-                              VND
-                            </span>
-                          </div>
-                          {errors[`option_${optIdx}_val_${valIdx}_extraPrice`] && (
-                            <p className="text-red-500 text-[9px] mt-1 flex items-center gap-1 font-bold">
-                              <AlertCircle size={10} />{' '}
-                              {errors[`option_${optIdx}_val_${valIdx}_extraPrice`]}
-                            </p>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeValue(optIdx, valIdx)}
-                          className="col-span-1 flex items-center justify-center text-slate-300 transition-all hover:scale-110 hover:text-red-500 dark:text-slate-600 dark:hover:text-red-300"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    ))}
-                    {opt.optionValues.length === 0 && (
-                      <p className="rounded-2xl border border-dashed border-slate-200 bg-white/40 py-4 text-center text-[10px] italic text-slate-300 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-500">
-                        Chưa có giá trị nào. Nhấn "Thêm giá trị" để bắt đầu.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-            {formData.itemOptions.length === 0 && (
-              <div className="rounded-2xl border-2 border-dashed border-slate-200/80 bg-slate-50/50 py-10 text-center dark:border-slate-800 dark:bg-slate-950/50">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  Món này chưa có tùy chọn đi kèm
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
+        <MenuOptionsEditor
+          itemOptions={formData.itemOptions}
+          errors={errors}
+          onAddOption={addOption}
+          onRemoveOption={removeOption}
+          onUpdateOption={updateOption}
+          onAddValue={addValue}
+          onRemoveValue={removeValue}
+          onUpdateValue={updateValue}
+        />
       </form>
 
       <ModalActions

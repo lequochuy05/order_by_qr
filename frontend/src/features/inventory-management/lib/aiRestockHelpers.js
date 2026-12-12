@@ -19,15 +19,15 @@ const RESTOCK_URGENCY_META = {
     vi: 'Sắp chạm ngưỡng',
     en: 'Low threshold',
     badgeClass:
-      'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300',
-    rowClass: 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900/70',
+      'border-[var(--qros-line)] bg-[var(--qros-cream)] text-[var(--qros-forest)]',
+    rowClass: 'border-[var(--qros-line)] bg-[var(--qros-white)]',
   },
   OK: {
     vi: 'Đủ dùng',
     en: 'Sufficient',
     badgeClass:
       'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
-    rowClass: 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900/70',
+    rowClass: 'border-[var(--qros-line)] bg-[var(--qros-white)]',
   },
 };
 

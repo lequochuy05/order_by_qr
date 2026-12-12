@@ -1,8 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Loader2, UtensilsCrossed } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CheckSquare,
+  LayoutGrid,
+  List,
+  Loader2,
+  Plus,
+  Search,
+  UtensilsCrossed,
+} from 'lucide-react';
 
 import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 import { useDebouncedValue } from '@shared/hooks/useDebouncedValue.js';
+import { formatNumber } from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 import { queryClient } from '@shared/api/queryClient.js';
@@ -10,10 +19,11 @@ import { queryKeys } from '@shared/api/queryKeys.js';
 import { useActiveCategoriesQuery } from '@entities/category';
 import { menuItemService, useMenuPageQuery } from '@entities/menu-item';
 
-import ManagementHeader from '@shared/ui/ManagementHeader.jsx';
-import PaginationControls from '@shared/ui/PaginationControls.jsx';
-import MenuCard from './MenuCard';
-import MenuModal from './MenuModal';
+import { PaginationControls } from '@shared/ui';
+import MenuBulkActionBar from './MenuBulkActionBar.jsx';
+import MenuCard from './MenuCard.jsx';
+import MenuListView from './MenuListView.jsx';
+import MenuModal from './MenuModal.jsx';
 
 const emptyMenuForm = {
   id: null,
@@ -56,13 +66,33 @@ const toMenuFormData = (item) => ({
   version: item.version ?? null,
 });
 
+const toMenuUpdatePayload = (detail, overrides = {}) => ({
+  name: detail.name,
+  description: detail.description?.trim() || null,
+  img: detail.img || null,
+  price: Number(detail.price),
+  categoryId: Number(detail.category?.id),
+  itemOptions: normalizeItemOptions(detail.itemOptions || []),
+  active: detail.active ?? true,
+  available: detail.available ?? true,
+  displayOrder: Number(detail.displayOrder) || 0,
+  version: detail.version ?? null,
+  ...overrides,
+});
+
 const MenuManager = () => {
   const [filterCate, setFilterCate] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [viewMode, setViewMode] = useState('grid');
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isBulkProcessing, setIsBulkProcessing] = useState(false);
+  const [undoBanner, setUndoBanner] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [detailLoadingId, setDetailLoadingId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null); // C-fix: guard against double-click delete
+  const [deletingId, setDeletingId] = useState(null);
 
   const [formData, setFormData] = useState(emptyMenuForm);
   const [initialFormData, setInitialFormData] = useState(null);
@@ -77,11 +107,9 @@ const MenuManager = () => {
   const { confirm } = useConfirmModal();
   const debouncedSearchTerm = useDebouncedValue(searchTerm);
 
-  // React Query: Cached active categories for filter dropdown & form selector
   const { data: activeCategoriesData } = useActiveCategoriesQuery();
   const categories = Array.isArray(activeCategoriesData) ? activeCategoriesData : [];
 
-  // React Query: Menu items
   const { data: pageData, isLoading: loading } = useMenuPageQuery({
     q: debouncedSearchTerm,
     page: currentPage,
@@ -89,7 +117,7 @@ const MenuManager = () => {
     categoryId: filterCate,
   });
 
-  const items = pageData?.content || [];
+  const items = useMemo(() => pageData?.content || [], [pageData]);
   const totalPages = pageData?.totalPages || 0;
   const totalElements = pageData?.totalElements || 0;
 
@@ -110,9 +138,6 @@ const MenuManager = () => {
     setIsModalOpen(false);
   };
 
-  // WebSocket
-  // WebSocket update đã được chuyển sang WebSocketInvalidator (Sprint 3D)
-
   useEffect(() => {
     setCurrentPage(0);
   }, [debouncedSearchTerm, filterCate]);
@@ -126,7 +151,6 @@ const MenuManager = () => {
     [],
   );
 
-  // SUBMIT
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -153,13 +177,10 @@ const MenuManager = () => {
       }
 
       if (selectedFile) {
-        // M-fix: pass version of the saved result so the server can guard against concurrent image overwrites.
         const uploadVersion = res.version ?? formData.version;
         try {
           await menuItemService.uploadImage(res.id || formData.id, uploadVersion, selectedFile);
         } catch (uploadError) {
-          // G-fix: keep modal open so the user can retry the upload without losing their edits.
-          // Update formData with the saved item's ID/version so a retry submit goes to update, not create.
           console.error('Error uploading menu item image:', uploadError);
           invalidateMenu();
           const savedId = res.id || formData.id;
@@ -193,15 +214,15 @@ const MenuManager = () => {
     }
   };
 
-  // DELETE
   const handleDelete = async (id, version) => {
-    if (deletingId) return; // C-fix: guard against concurrent deletes
+    if (deletingId) return;
     const confirmed = await confirm('Xóa món ăn', 'Bạn có chắc chắn muốn xóa món ăn này?');
     if (!confirmed) return;
     setDeletingId(id);
     try {
-      await menuItemService.delete(id, version); // L-fix: pass version for optimistic lock check
+      await menuItemService.delete(id, version);
       showSuccessToast('Đã xóa món ăn thành công');
+      setSelectedIds((prev) => prev.filter((sid) => sid !== id));
       invalidateMenu();
     } catch (err) {
       showErrorToast(err);
@@ -239,7 +260,6 @@ const MenuManager = () => {
     setDetailLoadingId(item.id);
     try {
       const detail = await menuItemService.getById(item.id);
-
       const data = toMenuFormData(detail);
       setFormData(data);
       setInitialFormData(data);
@@ -248,6 +268,44 @@ const MenuManager = () => {
       clearObjectPreview();
       setPreview(detail.img || '');
       setIsModalOpen(true);
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setDetailLoadingId(null);
+    }
+  };
+
+  const handleDuplicateItem = async (item) => {
+    setDetailLoadingId(item.id);
+    try {
+      const detail = await menuItemService.getById(item.id);
+      const data = {
+        ...toMenuFormData(detail),
+        id: null,
+        version: null,
+        name: `${detail.name} (Bản sao)`,
+      };
+      setFormData(data);
+      setInitialFormData(null);
+      setErrors({});
+      setSelectedFile(null);
+      clearObjectPreview();
+      setPreview(detail.img || '');
+      setIsModalOpen(true);
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setDetailLoadingId(null);
+    }
+  };
+
+  const handleToggleActive = async (item, targetActive) => {
+    setDetailLoadingId(item.id);
+    try {
+      const detail = await menuItemService.getById(item.id);
+      await menuItemService.update(item.id, toMenuUpdatePayload(detail, { active: targetActive }));
+      showSuccessToast(targetActive ? 'Đã hiện lại món trên menu' : 'Đã ẩn món khỏi menu');
+      invalidateMenu();
     } catch (err) {
       showErrorToast(err);
     } finally {
@@ -264,52 +322,331 @@ const MenuManager = () => {
     }
   };
 
+  const toggleSelectItem = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const runBulkAvailability = async (targetAvailable) => {
+    if (selectedIds.length === 0 || isBulkProcessing) return;
+    setIsBulkProcessing(true);
+    try {
+      const targets = items.filter(
+        (it) =>
+          selectedIds.includes(it.id) &&
+          it.active !== false &&
+          (it.available !== false) !== targetAvailable,
+      );
+      await Promise.all(targets.map((it) => menuItemService.toggleAvailable(it.id, it.version)));
+      invalidateMenu();
+      setSelectMode(false);
+      setSelectedIds([]);
+      setUndoBanner({
+        message: targetAvailable
+          ? `Đã mở bán lại ${targets.length} món`
+          : `Đã đánh dấu hết ${targets.length} món`,
+        revert: async () => {
+          await Promise.all(
+            targets.map(async (it) => {
+              const latest = await menuItemService.getById(it.id);
+              return menuItemService.toggleAvailable(it.id, latest.version);
+            }),
+          );
+          invalidateMenu();
+        },
+      });
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const runBulkHide = async () => {
+    if (selectedIds.length === 0 || isBulkProcessing) return;
+    setIsBulkProcessing(true);
+    try {
+      const targets = items.filter((it) => selectedIds.includes(it.id) && it.active !== false);
+      await Promise.all(
+        targets.map(async (it) => {
+          const detail = await menuItemService.getById(it.id);
+          return menuItemService.update(it.id, toMenuUpdatePayload(detail, { active: false }));
+        }),
+      );
+      invalidateMenu();
+      setSelectMode(false);
+      setSelectedIds([]);
+      setUndoBanner({
+        message: `Đã ẩn ${targets.length} món khỏi menu`,
+        revert: async () => {
+          await Promise.all(
+            targets.map(async (it) => {
+              const detail = await menuItemService.getById(it.id);
+              return menuItemService.update(it.id, toMenuUpdatePayload(detail, { active: true }));
+            }),
+          );
+          invalidateMenu();
+        },
+      });
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setIsBulkProcessing(false);
+    }
+  };
+
+  const handleUndoBulk = async () => {
+    if (!undoBanner?.revert) return;
+    try {
+      await undoBanner.revert();
+      setUndoBanner(null);
+      showSuccessToast('Đã hoàn tác thao tác');
+    } catch (err) {
+      showErrorToast(err);
+    }
+  };
+
+  const availableCount = items.filter((it) => it.active !== false && it.available !== false).length;
+  const outOfStockCount = items.filter((it) => it.active !== false && it.available === false).length;
+  const hiddenCount = items.filter((it) => it.active === false).length;
+
+  const filteredItems = useMemo(() => {
+    if (statusFilter === 'AVAILABLE') {
+      return items.filter((it) => it.active !== false && it.available !== false);
+    }
+    if (statusFilter === 'OUT_OF_STOCK') {
+      return items.filter((it) => it.active !== false && it.available === false);
+    }
+    if (statusFilter === 'HIDDEN') {
+      return items.filter((it) => it.active === false);
+    }
+    return items;
+  }, [items, statusFilter]);
+
+  const statusTabs = [
+    { id: 'ALL', label: 'Tất cả', count: items.length, dotClass: '' },
+    { id: 'AVAILABLE', label: 'Đang bán', count: availableCount, dotClass: 'bg-emerald-600' },
+    {
+      id: 'OUT_OF_STOCK',
+      label: 'Hết món',
+      count: outOfStockCount,
+      dotClass: 'bg-[var(--qros-orange)]',
+    },
+    { id: 'HIDDEN', label: 'Đang ẩn', count: hiddenCount, dotClass: 'bg-[var(--qros-muted)]' },
+  ];
+
+  const openCreateModal = () => {
+    const emptyForm = { ...emptyMenuForm, categoryId: categories[0]?.id || '' };
+    setFormData(emptyForm);
+    setInitialFormData(null);
+    setErrors({});
+    clearObjectPreview();
+    setPreview('');
+    setSelectedFile(null);
+    setIsModalOpen(true);
+  };
+
   return (
-    <div className="w-full min-w-0 space-y-4 p-0 sm:p-3 lg:p-4">
-      <ManagementHeader
-        searchPlaceholder="Tìm món ăn..."
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        showFilter={true}
-        filterValue={filterCate}
-        setFilterValue={setFilterCate}
-        filterOptions={categories}
-        onAddClick={() => {
-          const emptyForm = { ...emptyMenuForm, categoryId: categories[0]?.id || '' };
-          setFormData(emptyForm);
-          setInitialFormData(null);
-          setErrors({});
-          clearObjectPreview();
-          setPreview('');
-          setSelectedFile(null);
-          setIsModalOpen(true);
-        }}
-        addButtonText="Thêm mới"
-      />
+    <div className="w-full min-w-0 space-y-3.5 animate-fade-in-up text-[var(--qros-ink)]">
+      {/* Header Row */}
+      <section className="qros-admin-tray qros-tk-ph flex-wrap">
+        <div className="qros-tk-ph-title-group">
+          <p className="qros-tk-ph-sc">Quản lý thực đơn &amp; giá bán</p>
+          <h1>Thực đơn món ăn</h1>
+        </div>
 
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <div
+            className="hidden items-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] p-1 shadow-xs sm:inline-flex"
+            role="group"
+            aria-label="Chế độ hiển thị"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-label="Dạng lưới"
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+                viewMode === 'grid'
+                  ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)]'
+                  : 'text-[var(--qros-muted)] hover:text-[var(--qros-ink)]'
+              }`}
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-label="Dạng danh sách"
+              className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
+                viewMode === 'list'
+                  ? 'bg-[var(--qros-forest)] text-[var(--qros-lime)]'
+                  : 'text-[var(--qros-muted)] hover:text-[var(--qros-ink)]'
+              }`}
+            >
+              <List size={15} />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectMode((prev) => !prev);
+              setSelectedIds([]);
+            }}
+            className={`hidden min-h-[42px] items-center gap-1.5 rounded-full border px-4 text-xs font-extrabold transition sm:inline-flex ${
+              selectMode
+                ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-[var(--qros-lime)]'
+                : 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/40'
+            }`}
+          >
+            <CheckSquare size={14} />
+            <span>{selectMode ? 'Đang chọn' : 'Chọn nhiều'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="qros-admin-btn-pri w-full justify-center sm:w-auto"
+          >
+            <Plus size={18} strokeWidth={2.5} />
+            <span>Thêm món ăn</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Status Filter Pills */}
+      <div
+        className="flex items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="tablist"
+        aria-label="Lọc theo trạng thái món"
+      >
+        {statusTabs.map((tab) => {
+          const active = statusFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setStatusFilter(tab.id)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold transition ${
+                active
+                  ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-white shadow-xs'
+                  : 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/35'
+              }`}
+            >
+              {tab.dotClass && (
+                <span className={`h-2 w-2 rounded-full ${active ? 'bg-[var(--qros-lime)]' : tab.dotClass}`} />
+              )}
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+                  active
+                    ? 'bg-[var(--qros-lime)] text-[var(--qros-forest)]'
+                    : 'bg-[var(--qros-cream)] text-[var(--qros-muted)]'
+                }`}
+              >
+                {formatNumber(tab.count)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search + Category Horizontal Chips */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative w-full shrink-0 sm:w-64 lg:w-72">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--qros-muted)]"
+            size={16}
+          />
+          <input
+            type="text"
+            placeholder="Tìm món ăn..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] py-2.5 pl-10 pr-4 text-xs font-bold text-[var(--qros-ink)] outline-none transition placeholder:text-[var(--qros-muted)]/75 focus:border-[var(--qros-forest)] focus:ring-2 focus:ring-[var(--qros-lime)]/40 sm:text-sm"
+          />
+        </div>
+
+        <div className="qros-tk-chips min-w-0 flex-1 !py-0.5" role="tablist" aria-label="Danh mục món">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filterCate === 'ALL'}
+            onClick={() => setFilterCate('ALL')}
+            className={`qros-tk-chip !min-h-[40px] ${filterCate === 'ALL' ? 'on' : ''}`}
+          >
+            <span>Tất cả</span>
+          </button>
+          {categories.map((cat) => {
+            const active = String(filterCate) === String(cat.id);
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilterCate(String(cat.id))}
+                className={`qros-tk-chip !min-h-[40px] ${active ? 'on' : ''}`}
+              >
+                <span>{cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Content */}
       {loading ? (
-        <div className="flex justify-center p-20">
-          <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={40} />
+        <div className="qros-admin-tray flex h-64 items-center justify-center">
+          <Loader2 className="animate-spin text-[var(--qros-orange)]" size={40} />
         </div>
+      ) : filteredItems.length > 0 ? (
+        viewMode === 'list' ? (
+          <MenuListView
+            items={filteredItems}
+            selectMode={selectMode}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelectItem}
+            onEdit={handleEditItem}
+            onDuplicate={handleDuplicateItem}
+            onToggleActive={handleToggleActive}
+            onToggleAvailable={handleToggleAvailable}
+            onDelete={handleDelete}
+            detailLoadingId={detailLoadingId}
+          />
+        ) : (
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredItems.map((it) => (
+              <MenuCard
+                key={it.id}
+                item={it}
+                selectMode={selectMode}
+                selected={selectedIds.includes(it.id)}
+                onToggleSelect={toggleSelectItem}
+                onEdit={handleEditItem}
+                onDuplicate={handleDuplicateItem}
+                onToggleActive={handleToggleActive}
+                onToggleAvailable={handleToggleAvailable}
+                onDelete={() => handleDelete(it.id, it.version)}
+                isEditing={detailLoadingId === it.id}
+              />
+            ))}
+          </div>
+        )
       ) : (
-        <div className="grid min-w-0 grid-cols-1 gap-4 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {items.map((it) => (
-            <MenuCard
-              key={it.id}
-              item={it}
-              onEdit={handleEditItem}
-              onToggleAvailable={handleToggleAvailable}
-              onDelete={() => handleDelete(it.id, it.version)}
-              isEditing={detailLoadingId === it.id}
-            />
-          ))}
-        </div>
-      )}
-
-      {!loading && items.length === 0 && (
-        <div className="rounded-3xl border border-dashed border-[#1E293B]/40 bg-white/90 py-20 text-center italic text-slate-400 backdrop-blur-sm transition-colors dark:border-[#1E293B] dark:bg-[#0F172A]/90 dark:text-slate-500">
-          <UtensilsCrossed size={40} className="mx-auto mb-4 opacity-30" />
-          Không tìm thấy món ăn phù hợp hoặc chưa có dữ liệu.
+        <div className="qros-admin-tray flex flex-col items-center justify-center border-dashed py-16 text-center">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--qros-cream)] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
+            <UtensilsCrossed size={28} />
+          </div>
+          <p className="text-base font-extrabold text-[var(--qros-ink)]">
+            Không tìm thấy món ăn phù hợp hoặc chưa có dữ liệu.
+          </p>
+          <p className="mt-1 text-xs font-medium text-[var(--qros-muted)]">
+            Thử đổi từ khóa tìm kiếm, chọn danh mục khác hoặc thêm món ăn mới.
+          </p>
         </div>
       )}
 
@@ -320,6 +657,22 @@ const MenuManager = () => {
         itemLabel="món"
         loading={loading}
         onPageChange={setCurrentPage}
+      />
+
+      <MenuBulkActionBar
+        selectMode={selectMode}
+        selectedCount={selectedIds.length}
+        isBulkProcessing={isBulkProcessing}
+        onMarkOutOfStock={() => runBulkAvailability(false)}
+        onMarkAvailable={() => runBulkAvailability(true)}
+        onHideSelected={runBulkHide}
+        onCancelSelect={() => {
+          setSelectMode(false);
+          setSelectedIds([]);
+        }}
+        undoBanner={undoBanner}
+        onUndo={handleUndoBulk}
+        onDismissUndo={() => setUndoBanner(null)}
       />
 
       <MenuModal

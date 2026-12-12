@@ -1,418 +1,131 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BellRing, ChevronRight, Loader2 } from 'lucide-react';
-import { useStatusModal } from '@shared/hooks/useStatusModal.js';
-import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
-import { useAuth } from '@entities/session';
-
+import { BellRing, ChevronRight, Loader2, Plus } from 'lucide-react';
 import { orderService } from '@entities/order';
-import { isServiceRequestOverdue, useServiceRequestsQueueQuery } from '@entities/service-request';
-
+import { useAuth } from '@entities/session';
+import { useSettingsStore } from '@entities/settings';
 import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
-import { tableOrderCatalogService } from '@entities/public-menu';
-import {
-  useCreateTableMutation,
-  useUpdateTableMutation,
-  useUpdateTableStatusMutation,
-  useDeleteTableMutation,
-  useRegenerateQrMutation,
-  useMergeTablesMutation,
-  useCloseEmptySessionMutation,
-  useTableBoardQuery,
-} from '@entities/table';
-import { useSettingsStore } from '@entities/settings';
-
-import ManagementHeader from '@shared/ui/ManagementHeader.jsx';
+import { formatNumber } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
+import { showSuccessToast } from '@shared/lib/toast.js';
+import { PaginationControls } from '@shared/ui';
+import { useTableActions } from '../model/useTableActions.js';
+import { useTableBoard } from '../model/useTableBoard.js';
+import MergeTableModal from './MergeTableModal.jsx';
+import TableBoardStats from './TableBoardStats.jsx';
+import TableBoardToolbar from './TableBoardToolbar.jsx';
 import TableFormModal from './TableFormModal.jsx';
 import TableGrid from './TableGrid.jsx';
-import MergeTableModal from './MergeTableModal.jsx';
-import { ORDER_STATUSES } from '@entities/order';
-import { TABLE_STATUS, TABLE_STATUS_EN } from '@entities/table';
-import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
-import { useTranslation } from '@shared/lib/i18n';
+import TableMergeBar from './TableMergeBar.jsx';
+import TableQuickActionModal from './TableQuickActionModal.jsx';
 
 const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => {
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
   const { isEn, copy } = useTranslation('tables');
   const navigate = useNavigate();
-  const [filter, setFilter] = useState('ALL');
-
-  const tableStatusFilterOptions = React.useMemo(() => {
-    return Object.entries(TABLE_STATUS).map(([id, meta]) => ({
-      id,
-      name: isEn ? TABLE_STATUS_EN[id]?.label || meta.label : meta.label,
-    }));
-  }, [isEn]);
-
-  // Modal States
-  const [formModal, setFormModal] = useState({ open: false, data: null });
-  const [detailModal, setDetailModal] = useState({ open: false, table: null, order: null });
-  const [addItemModal, setAddItemModal] = useState({ open: false, table: null });
-  const [payModal, setPayModal] = useState({ open: false, table: null, order: null });
-  const [mergeModal, setMergeModal] = useState({ open: false, table: null });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isRegeneratingQr, setIsRegeneratingQr] = useState(false);
-  const [formErrors, setFormErrors] = useState({});
-  const [deletingId, setDeletingId] = useState(null);
-
-  const { showError } = useStatusModal();
-  const { confirm } = useConfirmModal();
-
   const { user } = useAuth();
   const settings = useSettingsStore((state) => state.settings);
   const userRole = user?.role || 'STAFF';
   const canManageTables = userRole === 'ADMIN' || userRole === 'MANAGER';
 
-  const checkPermission = () => {
-    if (!canManageTables) {
-      showError(
-        isEn
-          ? 'You do not have permission to perform this action!'
-          : 'Bạn không có quyền thực hiện chức năng này!',
-      );
-      return false;
-    }
-    return true;
-  };
+  const actions = useTableActions({
+    boardTables: [],
+    userRole,
+    canManageTables,
+    settings,
+    isEn,
+    copy,
+  });
 
-  const { data: board, isLoading: loading } = useTableBoardQuery();
-  const canSeeServiceRequests = ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'].includes(userRole);
-  const { data: openServiceRequests } = useServiceRequestsQueueQuery(
-    { status: 'OPEN', mineOnly: false, tableId: null },
-    { enabled: canSeeServiceRequests },
-  );
-  const [serviceNowMs, setServiceNowMs] = useState(() => Date.now());
-
-  // Shared 15s clock tick used by both service-request SLA indicators and all TableCard timers.
-  React.useEffect(() => {
-    const timer = window.setInterval(() => {
-      setServiceNowMs(Date.now());
-    }, 15 * 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const serviceRequestStats = React.useMemo(() => {
-    const byTable = {};
-    const list = Array.isArray(openServiceRequests) ? openServiceRequests : [];
-    let totalOverdue = 0;
-
-    list.forEach((req) => {
-      if (!req?.tableId) return;
-      const key = String(req.tableId);
-      if (!byTable[key]) {
-        byTable[key] = { openCount: 0, pendingCount: 0, hasOverdue: false };
-      }
-      byTable[key].openCount += 1;
-      if (req.status === 'PENDING') byTable[key].pendingCount += 1;
-      if (isServiceRequestOverdue(req, serviceNowMs)) {
-        byTable[key].hasOverdue = true;
-        totalOverdue += 1;
-      }
-    });
-
-    return {
-      byTable,
-      totalOpen: list.length,
-      totalOverdue,
-    };
-  }, [openServiceRequests, serviceNowMs]);
-
-  React.useEffect(() => {
-    if (loading) return undefined;
-    const timeout = window.setTimeout(() => {
-      tableOrderCatalogService.getCatalog().catch(() => {});
-    }, 800);
-    return () => window.clearTimeout(timeout);
-  }, [loading]);
-
-  const tables = React.useMemo(() => {
-    const tableData = Array.isArray(board?.tables) ? board.tables : [];
-    return [...tableData].sort((a, b) =>
-      String(a.tableNumber).localeCompare(String(b.tableNumber), undefined, { numeric: true }),
-    );
-  }, [board?.tables]);
-
-  const orders = React.useMemo(() => {
-    const activeOrders = Array.isArray(board?.activeOrders) ? board.activeOrders : [];
-    const newOrdersMap = {};
-    activeOrders.forEach((ord) => {
-      if (ord.tableId && !newOrdersMap[ord.tableId]) {
-        newOrdersMap[ord.tableId] = {
-          id: ord.id,
-          status: ord.status,
-          paymentStatus: ord.paymentStatus,
-          finalAmount: ord.finalAmount,
-          createdAt: ord.createdAt,
-          table: {
-            id: ord.tableId,
-            tableNumber: ord.tableNumber,
-          },
-        };
-      }
-    });
-    return newOrdersMap;
-  }, [board?.activeOrders]);
-
-  const createMutation = useCreateTableMutation();
-  const updateMutation = useUpdateTableMutation();
-  const updateStatusMutation = useUpdateTableStatusMutation();
-  const deleteMutation = useDeleteTableMutation();
-  const regenerateQrMutation = useRegenerateQrMutation();
-  const mergeMutation = useMergeTablesMutation();
-  const closeEmptySessionMutation = useCloseEmptySessionMutation();
-
-  // 3. Handlers
-  const handleAction = async ({ type, table, order }) => {
-    switch (type) {
-      case 'ADD_ITEM':
-        setAddItemModal({ open: true, table });
-        break;
-      case 'DETAIL': {
-        const fullOrder = order?.id ? await orderService.getCurrentOrder(table.id) : null;
-        setDetailModal({ open: true, table, order: fullOrder || null });
-        break;
-      }
-      case 'PAY':
-        if (userRole === 'STAFF') {
-          showError(
-            isEn
-              ? 'Staff is not authorized to process payment'
-              : 'Nhân viên không có quyền thực hiện thanh toán',
-          );
-          break;
-        }
-        try {
-          if (!order) {
-            showError(
-              isEn
-                ? 'No active order found for this table'
-                : 'Không tìm thấy đơn đang hoạt động của bàn này',
-            );
-            queryClient.invalidateQueries({ queryKey: queryKeys.tables.board });
-            break;
-          }
-          if (order.paymentStatus === 'PAID') {
-            showError(
-              isEn ? 'This order has already been paid' : 'Đơn hàng này đã được thanh toán',
-            );
-            break;
-          }
-          if (
-            order.status !== ORDER_STATUSES.AWAITING_PAYMENT &&
-            !settings.allowSettlementWithUnfinishedItems
-          ) {
-            showError(
-              isEn
-                ? 'Please finish preparation before payment'
-                : 'Vui lòng hoàn thành các món trước khi thanh toán',
-            );
-            break;
-          }
-          const fullOrder = await orderService.getOrderById(order.id);
-          setPayModal({ open: true, table, order: fullOrder || order });
-        } catch (error) {
-          showError(error);
-        }
-        break;
-      case 'CLOSE_EMPTY':
-        if (table?.sessionId) {
-          const confirmed = await confirm(
-            isEn ? 'Release empty table?' : 'Trả bàn trống?',
-            isEn
-              ? `Close the active session for ${table.displayName || `Table ${table.tableNumber}`} and mark it available?`
-              : `Đóng phiên hiện tại của ${table.displayName || `Bàn ${table.tableNumber}`} và chuyển bàn về trạng thái trống?`,
-          );
-          if (!confirmed) break;
-          try {
-            await closeEmptySessionMutation.mutateAsync(table.sessionId);
-            showSuccessToast(isEn ? 'Empty table released' : 'Đã trả bàn trống thành công');
-          } catch (error) {
-            showErrorToast(error);
-          }
-        }
-        break;
-      case 'MERGE':
-        setMergeModal({ open: true, table });
-        break;
-      case 'EDIT':
-        if (checkPermission()) {
-          setFormErrors({});
-          setFormModal({ open: true, data: table });
-        }
-        break;
-      case 'DELETE':
-        if (checkPermission()) handleDeleteTable(table.id);
-        break;
-      default:
-        break;
-    }
-  };
-
-  const handleSaveTable = async (data) => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    try {
-      if (data.id) {
-        const { status, initialStatus, ...tableData } = data;
-        const updatedTable = await updateMutation.mutateAsync({ id: data.id, data: tableData });
-        if (status && status !== initialStatus) {
-          await updateStatusMutation.mutateAsync({
-            id: data.id,
-            status,
-            version: updatedTable?.version ?? data.version,
-          });
-        }
-      } else {
-        await createMutation.mutateAsync(data);
-      }
-      showSuccessToast(
-        data.id
-          ? isEn
-            ? 'Table updated successfully'
-            : 'Cập nhật bàn thành công'
-          : isEn
-            ? 'Table created successfully'
-            : 'Thêm bàn thành công',
-      );
-      setFormErrors({});
-      setFormModal({ open: false, data: null });
-    } catch (e) {
-      const errorMsg = e.message || '';
-      if (e?.code === 'TABLE_NUMBER_EXISTS' || errorMsg.includes('Table number already exists')) {
-        setFormErrors({
-          tableNumber: isEn ? 'This table number already exists' : 'Số bàn này đã tồn tại',
-        });
-      } else {
-        showErrorToast(e);
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDeleteTable = async (id) => {
-    if (deletingId) return;
-    const confirmed = await confirm(copy.deleteTable, copy.deleteTableConfirm);
-    if (!confirmed) return;
-    setDeletingId(id);
-    try {
-      await deleteMutation.mutateAsync(id);
-      showSuccessToast(copy.deleteTableSuccess);
-    } catch (e) {
-      showErrorToast(e);
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
-  const handleRegenerateQr = async (id) => {
-    if (isRegeneratingQr) return null;
-    const targetTable = board?.tables?.find((t) => t.id === id);
-    if (targetTable && targetTable.status !== 'AVAILABLE') {
-      showErrorToast(
-        new Error(
-          isEn
-            ? 'Cannot regenerate QR while table is occupied or active.'
-            : 'Không thể tạo lại mã QR khi bàn đang có khách hoặc đang trong ca phục vụ.',
-        ),
-      );
-      return null;
-    }
-
-    const confirmed = await confirm(
-      copy.regenerateQr,
-      isEn
-        ? 'The old QR code for this table will no longer work. Are you sure you want to generate a new QR code?'
-        : 'Mã QR cũ của bàn này sẽ không còn dùng được. Bạn có chắc chắn muốn xóa QR cũ và tạo mã QR mới?',
-    );
-    if (!confirmed) return null;
-
-    setIsRegeneratingQr(true);
-    try {
-      const updatedTable = await regenerateQrMutation.mutateAsync(id);
-      showSuccessToast(isEn ? 'New QR code generated' : 'Đã tạo lại mã QR cho bàn');
-      setFormModal((prev) => ({ ...prev, data: updatedTable }));
-      return updatedTable;
-    } catch (e) {
-      showErrorToast(e);
-      return null;
-    } finally {
-      setIsRegeneratingQr(false);
-    }
-  };
-
-  const handleSubmitItems = async (payload) => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    try {
-      await orderService.addItemsToOrder(payload);
-      showSuccessToast(isEn ? 'Items added to table' : 'Đã thêm món vào bàn');
-      setAddItemModal({ open: false, table: null });
-      queryClient.invalidateQueries({ queryKey: queryKeys.tables.board });
-    } catch (e) {
-      showErrorToast(e);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleMergeTables = async (payload) => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    try {
-      await mergeMutation.mutateAsync(payload);
-      showSuccessToast(isEn ? 'Tables merged successfully' : 'Đã gộp bàn thành công');
-      setMergeModal({ open: false, table: null });
-      queryClient.invalidateQueries({ queryKey: queryKeys.tables.board });
-    } catch (e) {
-      showErrorToast(e);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const boardState = useTableBoard({
+    userRole,
+    isEn,
+    copy,
+    quickActionTableId: actions.quickActionTableId,
+  });
 
   return (
-    <div className="w-full min-w-0 space-y-4 p-0 sm:space-y-6 sm:p-3 lg:p-6">
-      <ManagementHeader
-        title={copy.title}
-        showFilter={true}
-        filterOptions={tableStatusFilterOptions}
-        filterValue={filter}
-        setFilterValue={setFilter}
-        filterAllLabel={copy.allStatuses}
-        onAddClick={() => {
-          if (checkPermission()) {
-            setFormErrors({});
-            setFormModal({ open: true, data: null });
-          }
-        }}
-        addButtonText={copy.addTable}
-        hideAddButton={!canManageTables}
+    <div className="w-full min-w-0 space-y-4 animate-fade-in-up">
+      <section className="qros-admin-tray qros-tk-ph">
+        <div className="qros-tk-ph-title-group">
+          <p className="qros-tk-ph-sc">{copy.floorPlanLabel}</p>
+          <h1>{copy.title}</h1>
+        </div>
+        {canManageTables && (
+          <button type="button" onClick={actions.openCreateForm} className="qros-admin-btn-pri">
+            <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
+            <span>{copy.addTable}</span>
+          </button>
+        )}
+      </section>
+
+      <TableBoardStats
+        tableStats={boardState.tableStats}
+        isEn={isEn}
+        ariaLabel={copy.title}
       />
-      <div className="mt-6 space-y-4">
-        {serviceRequestStats.totalOpen > 0 && (
+
+      <TableBoardToolbar
+        copy={copy}
+        searchQuery={boardState.searchQuery}
+        onSearchChange={(val) => {
+          boardState.setSearchQuery(val);
+          boardState.setPage(0);
+        }}
+        prioritizeAttention={boardState.prioritizeAttention}
+        onTogglePrioritizeAttention={() => {
+          boardState.setPrioritizeAttention((prev) => !prev);
+          boardState.setPage(0);
+        }}
+        areaTabs={boardState.areaTabs}
+        effectiveAreaFilter={boardState.effectiveAreaFilter}
+        onAreaChange={(nextArea) => {
+          boardState.setAreaFilter(nextArea);
+          boardState.setPage(0);
+        }}
+        filter={boardState.filter}
+        onFilterChange={(nextFilter) => {
+          boardState.setFilter(nextFilter);
+          boardState.setPage(0);
+        }}
+        tableStatusFilterOptions={boardState.tableStatusFilterOptions}
+        countsByStatus={boardState.tableStats.countsByStatus}
+        viewMode={boardState.viewMode}
+        onViewModeChange={(nextMode) => {
+          boardState.setViewMode(nextMode);
+          boardState.setPage(0);
+        }}
+        selectMode={selectMode}
+        onToggleSelectMode={() => {
+          setSelectMode((prev) => !prev);
+          setSelectedIds([]);
+        }}
+      />
+
+      <div className="space-y-4">
+        {boardState.serviceRequestStats.totalOpen > 0 && (
           <div
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-bold shadow-xs ${
-              serviceRequestStats.totalOverdue > 0
-                ? 'border-rose-300 bg-rose-50/90 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/30 dark:text-rose-200'
-                : 'border-amber-300 bg-amber-50/90 text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-200'
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-[22px] border px-4 py-3 text-xs font-bold shadow-xs ${
+              boardState.serviceRequestStats.totalOverdue > 0
+                ? 'border-[var(--qros-orange)]/40 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)]'
+                : 'border-[var(--qros-forest)]/25 bg-[var(--qros-lime)]/25 text-[var(--qros-forest-ink)]'
             }`}
           >
             <div className="flex items-center gap-2">
               <BellRing size={16} className="shrink-0 animate-bounce" />
               <span>
-                {copy.openServiceRequests}: {serviceRequestStats.totalOpen}
-                {serviceRequestStats.totalOverdue > 0
-                  ? isEn
-                    ? ` (${serviceRequestStats.totalOverdue} overdue > 5m)`
-                    : ` (${serviceRequestStats.totalOverdue} quá hạn > 5 phút)`
+                {copy.openServiceRequests}: {boardState.serviceRequestStats.totalOpen}
+                {boardState.serviceRequestStats.totalOverdue > 0
+                  ? ` (${boardState.serviceRequestStats.totalOverdue} ${copy.overdueLabel})`
                   : ''}
               </span>
             </div>
             <button
               type="button"
               onClick={() => navigate('/admin/service-requests')}
-              className="inline-flex items-center gap-1 rounded-xl bg-white/90 px-3 py-1.5 text-xs font-black text-slate-900 shadow-xs transition hover:bg-white dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--qros-forest-ink)] shadow-xs transition hover:bg-[var(--qros-cream)]"
             >
               <span>{copy.viewServiceQueue}</span>
               <ChevronRight size={14} />
@@ -420,90 +133,175 @@ const TableManager = ({ AddItemModal, OrderDetailModal, PaymentModal } = {}) => 
           </div>
         )}
 
-        {loading ? (
+        {boardState.loading ? (
           <div className="flex justify-center p-20">
-            <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={40} />
+            <Loader2 className="animate-spin text-[var(--qros-orange)]" size={40} />
           </div>
         ) : (
-          <TableGrid
-            tables={tables.filter((t) => filter === 'ALL' || t.status === filter)}
-            orders={orders}
-            nowMs={serviceNowMs}
-            onAction={handleAction}
-            userRole={userRole}
-            serviceRequestsByTable={serviceRequestStats.byTable}
-            onOpenServiceRequests={(tableId) =>
-              navigate(`/admin/service-requests?tableId=${tableId}`)
-            }
-          />
+          <>
+            {boardState.hasActiveFilter && boardState.pagination.totalItems === 0 && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={boardState.resetFilters}
+                  className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 py-1.5 text-xs font-extrabold text-[var(--qros-orange)] transition hover:border-[var(--qros-orange)]/40"
+                >
+                  {copy.clearFilter}
+                </button>
+              </div>
+            )}
+
+            <TableGrid
+              tables={boardState.pagination.items}
+              orders={boardState.orders}
+              nowMs={boardState.serviceNowMs}
+              viewMode={boardState.viewMode}
+              onAction={actions.handleAction}
+              userRole={userRole}
+              onSelectCompactTable={({ table }) => actions.setQuickActionTableId(table.id)}
+              serviceRequestsByTable={boardState.serviceRequestStats.byTable}
+              emptyMessage={copy.noTablesFound}
+              onOpenServiceRequests={(tableId) =>
+                navigate(`/admin/service-requests?tableId=${tableId}`)
+              }
+              selectMode={selectMode}
+              selectedIds={selectedIds}
+              onToggleSelect={(table) =>
+                setSelectedIds((prev) =>
+                  prev.includes(table.id) ? prev.filter((id) => id !== table.id) : [...prev, table.id],
+                )
+              }
+            />
+
+            {boardState.pagination.totalPages > 1 && (
+              <div className="flex flex-col items-center justify-between gap-2 pt-2 sm:flex-row">
+                <p className="text-xs font-bold text-[var(--qros-muted)]">
+                  {copy.showingRange}{' '}
+                  <span className="font-mono font-black text-[var(--qros-ink)]">
+                    {formatNumber(boardState.pagination.startItem)}–
+                    {formatNumber(boardState.pagination.endItem)}
+                  </span>{' '}
+                  / {formatNumber(boardState.pagination.totalItems)} {copy.tableUnit}
+                </p>
+                <PaginationControls
+                  currentPage={boardState.pagination.currentPage}
+                  totalPages={boardState.pagination.totalPages}
+                  totalElements={boardState.pagination.totalItems}
+                  itemLabel={copy.tableUnit}
+                  onPageChange={boardState.setPage}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Modals */}
+      {selectMode && (
+        <TableMergeBar
+          count={selectedIds.length}
+          onCancel={() => {
+            setSelectMode(false);
+            setSelectedIds([]);
+          }}
+          onMerge={() => {
+            const picked = boardState.tables.filter((t) => selectedIds.includes(t.id));
+            if (picked.length < 2) return;
+            actions.setMergeModal({
+              open: true,
+              table: { ...picked[0], memberTableIds: picked.map((t) => t.id) },
+            });
+            setSelectMode(false);
+            setSelectedIds([]);
+          }}
+        />
+      )}
+
       <TableFormModal
-        key={formModal.open ? formModal.data?.id || 'new' : 'form-closed'}
-        isOpen={formModal.open}
+        key={actions.formModal.open ? actions.formModal.data?.id || 'new' : 'form-closed'}
+        isOpen={actions.formModal.open}
         onClose={() => {
-          setFormErrors({});
-          setFormModal({ open: false, data: null });
+          actions.setFormErrors({});
+          actions.setFormModal({ open: false, data: null });
         }}
-        initialData={formModal.data}
-        onSubmit={handleSaveTable}
-        isSubmitting={isSubmitting}
-        serverErrors={formErrors}
-        onClearServerError={(field) => setFormErrors((current) => ({ ...current, [field]: null }))}
-        onRegenerateQr={handleRegenerateQr}
-        isRegeneratingQr={isRegeneratingQr}
+        initialData={actions.formModal.data}
+        existingAreas={boardState.existingAreas}
+        onSubmit={actions.handleSaveTable}
+        isSubmitting={actions.isSubmitting}
+        serverErrors={actions.formErrors}
+        onClearServerError={(field) =>
+          actions.setFormErrors((current) => ({ ...current, [field]: null }))
+        }
+        onRegenerateQr={(id) => actions.handleRegenerateQr(id, boardState.board?.tables)}
+        isRegeneratingQr={actions.isRegeneratingQr}
       />
+
+      <TableQuickActionModal
+        isOpen={Boolean(boardState.quickActionTable)}
+        onClose={() => actions.setQuickActionTableId(null)}
+        table={boardState.quickActionTable}
+        order={boardState.quickActionOrder}
+        nowMs={boardState.serviceNowMs}
+        userRole={userRole}
+        serviceRequestSummary={boardState.quickActionServiceSummary}
+        onAction={actions.handleAction}
+        onOpenServiceRequests={(tableId) => navigate(`/admin/service-requests?tableId=${tableId}`)}
+      />
+
       <AddItemModal
-        key={addItemModal.open ? addItemModal.table?.id || 'new' : 'add-item-closed'}
-        isOpen={addItemModal.open}
-        onClose={() => setAddItemModal({ open: false, table: null })}
-        table={addItemModal.table}
-        onSubmit={handleSubmitItems}
-        isSubmitting={isSubmitting}
+        key={actions.addItemModal.open ? actions.addItemModal.table?.id || 'new' : 'add-item-closed'}
+        isOpen={actions.addItemModal.open}
+        onClose={() => actions.setAddItemModal({ open: false, table: null })}
+        table={actions.addItemModal.table}
+        onSubmit={actions.handleSubmitItems}
+        isSubmitting={actions.isSubmitting}
       />
 
       <OrderDetailModal
         key={
-          detailModal.open
-            ? detailModal.order?.id || detailModal.table?.id || 'new'
+          actions.detailModal.open
+            ? actions.detailModal.order?.id || actions.detailModal.table?.id || 'new'
             : 'detail-closed'
         }
-        isOpen={detailModal.open}
-        onClose={() => setDetailModal({ open: false, table: null, order: null })}
-        table={detailModal.table}
-        order={detailModal.order}
+        isOpen={actions.detailModal.open}
+        onClose={() => actions.setDetailModal({ open: false, table: null, order: null })}
+        table={actions.detailModal.table}
+        order={actions.detailModal.order}
         onOrderUpdate={async ({ reloadOrder = true } = {}) => {
-          if (reloadOrder && detailModal.table?.id) {
-            const res = await orderService.getCurrentOrder(detailModal.table.id, { force: true });
-            setDetailModal((prev) => ({ ...prev, order: res }));
+          if (reloadOrder && actions.detailModal.table?.id) {
+            const res = await orderService.getCurrentOrder(actions.detailModal.table.id, {
+              force: true,
+            });
+            actions.setDetailModal((prev) => ({ ...prev, order: res }));
           }
           await queryClient.invalidateQueries({ queryKey: queryKeys.tables.board });
         }}
       />
 
       <PaymentModal
-        key={payModal.open ? payModal.order?.id || payModal.table?.id || 'new' : 'pay-closed'}
-        isOpen={payModal.open}
-        onClose={() => setPayModal({ open: false, table: null, order: null })}
-        table={payModal.table}
-        order={payModal.order}
+        key={
+          actions.payModal.open
+            ? actions.payModal.order?.id || actions.payModal.table?.id || 'new'
+            : 'pay-closed'
+        }
+        isOpen={actions.payModal.open}
+        onClose={() => actions.setPayModal({ open: false, table: null, order: null })}
+        table={actions.payModal.table}
+        order={actions.payModal.order}
         currentUser={user}
         onPaymentSuccess={() => {
-          showSuccessToast(isEn ? 'Payment successful' : 'Thanh toán thành công');
+          showSuccessToast(copy.paymentSuccess);
           queryClient.invalidateQueries({ queryKey: queryKeys.tables.board });
         }}
       />
 
       <MergeTableModal
-        key={mergeModal.open ? mergeModal.table?.id || 'new' : 'merge-closed'}
-        isOpen={mergeModal.open}
-        onClose={() => setMergeModal({ open: false, table: null })}
-        tables={tables}
-        initialTable={mergeModal.table}
-        onSubmit={handleMergeTables}
-        isSubmitting={isSubmitting}
+        key={actions.mergeModal.open ? actions.mergeModal.table?.id || 'new' : 'merge-closed'}
+        isOpen={actions.mergeModal.open}
+        onClose={() => actions.setMergeModal({ open: false, table: null })}
+        tables={boardState.tables}
+        initialTable={actions.mergeModal.table}
+        onSubmit={actions.handleMergeTables}
+        isSubmitting={actions.isSubmitting}
       />
     </div>
   );

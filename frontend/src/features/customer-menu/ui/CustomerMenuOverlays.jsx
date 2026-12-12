@@ -62,7 +62,7 @@ export default function CustomerMenuOverlays({
         handleSubmitOrder={submission.handleSubmitOrder}
       />
       <ItemOptionsModal
-        key={customerCart.selectedItemForOptions?.id || 'closed'}
+        key={customerCart.selectedItemForOptions?.id || 'item-options-closed'}
         item={customerCart.selectedItemForOptions}
         isOpen={Boolean(customerCart.selectedItemForOptions)}
         onClose={() => customerCart.setSelectedItemForOptions(null)}
@@ -104,7 +104,7 @@ export default function CustomerMenuOverlays({
         restaurantSettings={restaurantSettings}
       />
       <OrderSuccessOverlay
-        key={orderSuccessInfo ? 'open' : 'closed'}
+        key={orderSuccessInfo ? 'order-success-open' : 'order-success-closed'}
         isOpen={Boolean(orderSuccessInfo)}
         message={orderSuccessInfo?.message}
         imageUrl={orderSuccessInfo?.imageUrl}

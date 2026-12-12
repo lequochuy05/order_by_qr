@@ -22,28 +22,11 @@ export const useWebSocket = (topic, onMessage, options = {}) => {
 
     service.connect();
 
-    const doSubscribe = () => {
-      if (subscriptionRef.current) {
-        try {
-          subscriptionRef.current.unsubscribe();
-        } catch {
-          // Socket may already be closed during reconnect
-        }
+    subscriptionRef.current = service.subscribe(topic, (msg) => {
+      if (onMessageRef.current) {
+        onMessageRef.current(msg);
       }
-      subscriptionRef.current = service.subscribe(topic, (msg) => {
-        if (onMessageRef.current) {
-          onMessageRef.current(msg);
-        }
-      });
-    };
-
-    const removeConnectListener = service.addConnectListener((connected) => {
-      if (connected) doSubscribe();
     });
-
-    if (service.isConnected()) {
-      doSubscribe();
-    }
 
     return () => {
       if (subscriptionRef.current) {
@@ -54,7 +37,6 @@ export const useWebSocket = (topic, onMessage, options = {}) => {
         }
         subscriptionRef.current = null;
       }
-      removeConnectListener();
     };
   }, [service, topic]); // Cập nhật khi topic hoặc WebSocket service đổi
 

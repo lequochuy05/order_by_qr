@@ -4,20 +4,23 @@ const AdminFooter = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="flex min-h-14 w-full min-w-0 flex-col items-center justify-between border-t border-[#1E293B]/20 bg-white/80 backdrop-blur-md px-4 sm:px-8 py-3 text-xs text-slate-500 transition-colors md:flex-row dark:border-[#1E293B] dark:bg-[#0F172A]/80 dark:text-slate-400">
+    <footer className="flex min-h-14 w-full min-w-0 flex-col items-center justify-between border-t border-[var(--qros-line)] bg-[var(--qros-white)]/85 px-4 py-3 text-xs text-[var(--qros-muted)] backdrop-blur-sm transition-colors sm:px-8 md:flex-row">
       <div className="flex items-center gap-1.5 font-medium">
         <span>© {currentYear}</span>
-        <span className="font-extrabold text-slate-800 dark:text-slate-200">QROS</span>
-        <span className="text-slate-400 dark:text-slate-600">•</span>
-        <span>Hệ thống Quản lý Nhà hàng & Gọi món QR</span>
-      </div>
-      <div className="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
-        <span className="inline-flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          Hệ thống ổn định
+        <span className="qros-admin-head text-sm text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
+          QROS
         </span>
-        <span>•</span>
-        <span className="font-mono font-semibold">v2.1</span>
+        <span className="opacity-50">•</span>
+        <span>Hệ thống Gọi món bằng QR</span>
+      </div>
+      <div className="flex items-center gap-2 text-[11px] text-[var(--qros-muted)]">
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <span className="h-2 w-2 rounded-full bg-[var(--qros-forest)] dark:bg-[var(--qros-lime)]" />
+          liên hệ:{' '}
+          <a href="mailto: wuchuy05.dev@gmail.com" className="hover:underline">
+            support@qros.com
+          </a>
+        </span>
       </div>
     </footer>
   );

@@ -29,7 +29,7 @@ import useRestaurantWeather from '@features/customer-menu/model/useRestaurantWea
 import useSubmitCustomerOrder from '@features/customer-menu/model/useSubmitCustomerOrder.js';
 import useTableServiceRequest from '@features/customer-menu/model/useTableServiceRequest.js';
 import OrderingUnavailableBanner from '@features/customer-menu/ui/OrderingUnavailableBanner.jsx';
-import { useAdminPreferences } from '@shared/hooks/useAdminPreferences.js';
+import { useAdminPreferences, readAdminPreferences } from '@shared/hooks/useAdminPreferences.js';
 import { useStatusModal } from '@shared/hooks/useStatusModal.js';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
 import { useTranslation } from '@shared/lib/i18n';
@@ -74,6 +74,14 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
     const timer = window.setInterval(() => setPromoClock(Date.now()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    return () => {
+      document.documentElement.classList.toggle('dark', Boolean(readAdminPreferences().darkMode));
+    };
+  }, [isDarkMode]);
 
   const {
     data: menuData,
@@ -295,7 +303,7 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
   return (
     <div className={isDarkMode ? 'dark' : ''}>
       <div className="qros-menu relative flex h-dvh min-h-dvh justify-center overflow-hidden bg-[#EFE8D5] dark:bg-[#08170E]">
-        <div className="qros-menu-surface-canvas safe-left safe-right relative z-10 flex h-dvh min-h-0 w-full max-w-[430px] md:max-w-[390px] flex-col overflow-hidden bg-[#FBF5E6] shadow-2xl">
+        <div className="qros-menu-surface-canvas safe-left safe-right relative z-10 flex h-dvh min-h-0 w-full max-w-[430px] md:max-w-[390px] flex-col overflow-hidden bg-[var(--qros-cream)] shadow-2xl">
           <PullToRefresh
             className="flex-1"
             contentClassName="qros-menu-no-scrollbar"
@@ -303,10 +311,10 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
             disabled={isAnyOverlayOpen}
           >
             {/* Inner wrapper expands to full scrollable content height; single FoodPatternBackground at z-[1] sits cleanly above both cream surface and white recommendation band (z-0), below content (z-[2]) */}
-            <div className="qros-menu-surface-canvas relative min-h-full bg-[#FBF5E6] pb-[calc(8.5rem+var(--safe-area-inset-bottom))]">
+            <div className="qros-menu-surface-canvas relative min-h-full bg-[var(--qros-cream)] pb-[calc(8.5rem+var(--safe-area-inset-bottom))]">
               <FoodPatternBackground
                 className="z-[1]"
-                strokeColor={isDarkMode ? 'rgba(228, 227, 196, 0.14)' : '#E4E3C4'}
+                strokeColor={isDarkMode ? 'rgba(195, 214, 47, 0.12)' : 'rgba(23, 72, 42, 0.12)'}
               />
 
               <div>
@@ -330,7 +338,7 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
                 />
 
                 {currentOrder && (
-                  <div className="sticky top-0 z-40 border-b border-[#E8DFC8] bg-[#FBF5E6]/95 px-[16px] py-2 backdrop-blur-md dark:border-[#28563A] dark:bg-[#0D2416]/95">
+                  <div className="sticky top-0 z-40 border-b border-[var(--qros-line)] bg-[var(--qros-cream)]/95 px-[16px] py-2 backdrop-blur-md dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)]/95">
                     <CurrentOrderBanner
                       order={currentOrder}
                       activePromotion={activePromotion}

@@ -19,6 +19,7 @@ public class DiningTableMapper {
                 table.getTableCode(),
                 table.getStatus(),
                 table.getCapacity(),
+                table.getArea(),
                 table.getQrCodeUrl(),
                 table.getCreatedAt(),
                 table.getUpdatedAt(),

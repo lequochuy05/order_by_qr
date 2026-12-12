@@ -10,17 +10,15 @@ const EditDeleteActions = ({
   editLabel = 'Sửa',
   className = '',
 }) => (
-  <div
-    className={`mt-auto flex gap-2 border-t border-slate-100/80 pt-3.5 dark:border-slate-800/80 ${className}`}
-  >
+  <div className={`mt-auto flex items-center gap-2 border-t border-[var(--qros-line)] pt-3.5 ${className}`}>
     <button
       type="button"
       onClick={onEdit}
       disabled={editing || deleting}
-      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-50 py-2.5 text-xs font-bold text-indigo-600 transition-all hover:bg-indigo-600 hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60 dark:bg-indigo-950/40 dark:text-indigo-400 dark:hover:bg-indigo-600 dark:hover:text-white"
+      className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/75 px-3.5 text-xs font-extrabold text-[var(--qros-forest)] transition-all hover:border-[var(--qros-forest)] hover:bg-[var(--qros-forest)] hover:text-[var(--qros-lime)] active:scale-95 disabled:cursor-wait disabled:opacity-60 dark:text-[var(--qros-lime)]"
     >
-      {editing ? <Loader2 size={15} className="animate-spin" /> : <Pencil size={15} />}
-      {editLabel}
+      {editing ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={14} />}
+      <span>{editLabel}</span>
     </button>
     <button
       type="button"
@@ -28,13 +26,13 @@ const EditDeleteActions = ({
       disabled={editing || deleting || deleteDisabled}
       title={deleteTitle || undefined}
       aria-label={deleteTitle || 'Xóa'}
-      className={`flex w-11 items-center justify-center rounded-xl py-2.5 transition-all ${
+      className={`inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border transition-all ${
         deleteDisabled
-          ? 'cursor-not-allowed bg-slate-100 text-slate-400 opacity-70 dark:bg-slate-800/70 dark:text-slate-500'
-          : 'bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-600 dark:hover:text-white'
+          ? 'cursor-not-allowed border-[var(--qros-line)] bg-[var(--qros-cream)]/50 text-[var(--qros-muted)]/45'
+          : 'border-[var(--qros-orange)]/25 bg-[var(--qros-orange)]/10 text-[var(--qros-orange)] hover:bg-[var(--qros-orange)] hover:text-white active:scale-95 disabled:cursor-wait disabled:opacity-60'
       }`}
     >
-      {deleting ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+      {deleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
     </button>
   </div>
 );

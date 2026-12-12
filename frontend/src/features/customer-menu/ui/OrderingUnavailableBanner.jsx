@@ -20,7 +20,7 @@ const OrderingUnavailableBanner = ({ maintenanceMode, invalidQr = false, tableIn
       role="alert"
       className={`mx-4 mt-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-bold ${
         isCritical
-          ? 'border-[#C4471A]/35 bg-[#FDECEA] text-[#9A2E0D] dark:border-[#C4471A]/50 dark:bg-[#3A1610] dark:text-[#FFD6CB]'
+          ? 'border-[var(--qros-orange)]/35 bg-[var(--qros-soldout-bg)] text-[#9A2E0D] dark:border-[var(--qros-orange)]/50 dark:bg-[#3A1610] dark:text-[#FFD6CB]'
           : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
       }`}
     >

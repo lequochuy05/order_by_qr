@@ -19,17 +19,17 @@ const InvoiceOcrUploadSection = ({
   onScanInvoice,
 }) => (
   <>
-    <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/60 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/65 p-4 lg:grid-cols-12">
       <div className="flex flex-col justify-between gap-3 lg:col-span-7">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs">
             <Sparkles size={18} />
           </div>
           <div>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <p className="text-sm font-extrabold text-[var(--qros-ink)]">
               {isEn ? '1. Select or Capture Receipt Image' : '1. Chọn hoặc chụp ảnh hóa đơn'}
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-[var(--qros-muted)]">
               {isEn
                 ? 'Supports JPEG, PNG, WebP up to 5 MB. Clear lighting improves quantity & price accuracy.'
                 : 'Hỗ trợ JPEG, PNG, WebP tối đa 5 MB. Ảnh rõ chữ giúp nhận diện số lượng & đơn giá chính xác hơn.'}
@@ -42,7 +42,7 @@ const InvoiceOcrUploadSection = ({
             type="button"
             onClick={onPickUpload}
             disabled={busy}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-forest)] transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[var(--qros-lime)]"
           >
             <Upload size={15} />
             {isEn ? 'Upload Photo' : 'Tải ảnh lên'}
@@ -52,7 +52,7 @@ const InvoiceOcrUploadSection = ({
             type="button"
             onClick={onPickCamera}
             disabled={busy}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-forest)] transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[var(--qros-lime)]"
           >
             <Camera size={15} />
             {isEn ? 'Take Photo' : 'Chụp ảnh'}
@@ -62,7 +62,7 @@ const InvoiceOcrUploadSection = ({
             type="button"
             onClick={onScanInvoice}
             disabled={!selectedFile || busy}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--qros-orange)] px-4 text-xs font-extrabold text-white shadow-xs transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {scanning ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
             {scanning
@@ -76,7 +76,7 @@ const InvoiceOcrUploadSection = ({
         </div>
 
         {selectedFile && (
-          <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+          <p className="truncate text-xs font-semibold text-[var(--qros-ink)]">
             {selectedFile.name} ({formatFileSize(selectedFile.size)})
           </p>
         )}
@@ -87,12 +87,12 @@ const InvoiceOcrUploadSection = ({
           <img
             src={previewUrl}
             alt={isEn ? 'Invoice preview' : 'Xem trước hóa đơn'}
-            className="max-h-40 w-full rounded-xl border border-slate-200 object-contain bg-white dark:border-slate-700 dark:bg-slate-950"
+            className="max-h-40 w-full rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-white)] object-contain"
           />
         ) : (
-          <div className="flex h-32 w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300/80 text-slate-400 dark:border-slate-700 dark:text-slate-500">
+          <div className="flex h-32 w-full flex-col items-center justify-center gap-1.5 rounded-[16px] border-2 border-dashed border-[var(--qros-line)] bg-[var(--qros-white)]/60 text-[var(--qros-muted)]">
             <ImagePlus size={24} />
-            <span className="text-xs font-medium">
+            <span className="text-xs font-semibold">
               {isEn ? 'No invoice photo selected' : 'Chưa có ảnh hóa đơn'}
             </span>
           </div>
@@ -103,7 +103,7 @@ const InvoiceOcrUploadSection = ({
     {scanError && (
       <div
         role="alert"
-        className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-300"
+        className="flex items-start gap-2.5 rounded-[18px] border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/10 px-4 py-3 text-xs font-bold text-[var(--qros-orange)]"
       >
         <AlertTriangle size={16} className="mt-0.5 shrink-0" />
         <span>{scanError}</span>
@@ -111,31 +111,31 @@ const InvoiceOcrUploadSection = ({
     )}
 
     {ocrResult && (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 px-4 py-3 text-xs dark:border-indigo-500/25 dark:bg-indigo-950/35">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[var(--qros-forest)]/25 bg-[var(--qros-cream)] px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--qros-forest)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-lime)]">
             {ocrResult.aiGenerated ? 'Gemini Vision' : isEn ? 'Local Fallback' : 'Dự phòng'}
           </span>
           {ocrResult.invoiceDate && (
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
+            <span className="font-semibold text-[var(--qros-ink)]">
               {isEn ? 'Date:' : 'Ngày:'}{' '}
               {formatDate(ocrResult.invoiceDate) || ocrResult.invoiceDate}
             </span>
           )}
           {ocrResult.totalAmount != null && Number(ocrResult.totalAmount) > 0 && (
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
+            <span className="font-semibold text-[var(--qros-ink)]">
               {isEn ? 'Invoice Total:' : 'Tổng HĐ:'} {formatCurrency(ocrResult.totalAmount)}
             </span>
           )}
         </div>
-        <span className="font-semibold text-indigo-700 dark:text-indigo-300">
+        <span className="font-extrabold text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
           {rowsCount} {isEn ? 'line(s)' : 'dòng hàng'}
         </span>
       </div>
     )}
 
     {warnings.length > 0 && (
-      <div className="space-y-1 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-300">
+      <div className="space-y-1 rounded-[18px] border border-amber-400/50 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
         {warnings.map((warning, idx) => (
           <div key={idx} className="flex items-start gap-2">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />

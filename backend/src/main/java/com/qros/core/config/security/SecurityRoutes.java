@@ -85,6 +85,7 @@ public final class SecurityRoutes {
     public static final String[] OPERATION_GET = {
         ApiRoutes.ORDERS + "/active",
         ApiRoutes.ORDERS + "/active-takeaway",
+        ApiRoutes.ORDERS + "/takeaway-today-summary",
         ApiRoutes.ORDERS + "/table-board",
         ApiRoutes.ORDERS + "/table/*/current",
         ApiRoutes.ORDERS + "/table/*/preview",

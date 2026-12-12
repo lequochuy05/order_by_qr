@@ -3,8 +3,7 @@ import { X } from 'lucide-react';
 import { PAYMENT_METHODS } from '@entities/payment';
 import { formatOrderCode, formatOrderSource } from '@shared/lib';
 import usePaymentModal from '../model/usePaymentModal.js';
-import { ErrorBoundary } from '@shared/ui';
-import SharedModal from '@shared/ui/SharedModal.jsx';
+import { ErrorBoundary, SharedModal } from '@shared/ui';
 import PaymentActions from './payment/PaymentActions.jsx';
 import PaymentMethodTabs from './payment/PaymentMethodTabs.jsx';
 import PaymentSummary from './payment/PaymentSummary.jsx';
@@ -25,29 +24,29 @@ const PaymentModalContent = (props) => {
     <SharedModal
       isOpen={isOpen}
       onClose={onClose}
-      className="max-w-lg !overflow-hidden !p-0"
+      className="max-w-lg !max-h-[92dvh] !w-[calc(100vw-1rem)] !overflow-hidden !rounded-[28px] !p-0 sm:!max-h-[90vh] sm:!w-full"
       ariaLabel={`Thanh toán ${orderTitle}`}
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4 transition-colors dark:border-slate-800 dark:bg-slate-950/60">
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--qros-line)] bg-[var(--qros-cream)] px-4 py-3 transition-colors sm:px-6 sm:py-4">
+        <div className="min-w-0">
+          <h3 className="truncate font-['Anton'] text-lg tracking-wide text-[var(--qros-ink)] sm:text-xl">
             Thanh toán hóa đơn
           </h3>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 truncate text-[11px] font-bold uppercase tracking-wider text-[var(--qros-muted)]">
             {orderTitle} {orderCode ? `• ${orderCode}` : ''}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full p-2 transition-colors hover:bg-slate-200 dark:hover:bg-slate-800"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] transition hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)] active:scale-95"
           aria-label="Đóng"
         >
-          <X size={20} className="text-slate-500 dark:text-slate-300" />
+          <X size={18} />
         </button>
       </div>
 
-      <div className="flex-1 space-y-6 overflow-y-auto p-6">
+      <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto bg-[var(--qros-cream)]/60 p-4 sm:space-y-5 sm:p-6">
         <PaymentMethodTabs
           paymentMethod={payment.paymentMethod}
           payosStatus={payment.payosStatus}

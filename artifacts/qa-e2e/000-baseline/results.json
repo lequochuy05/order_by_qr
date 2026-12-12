@@ -1,0 +1,160 @@
+{
+  "executedAt": "2026-12-07T04:14:25.168Z",
+  "baseUrl": "http://localhost:5173",
+  "apiBaseUrl": "http://localhost:8080",
+  "tableDiscovered": "TB-B02",
+  "cases": {
+    "TC-000-001": {
+      "status": "PASS",
+      "viewport": "390x844",
+      "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-001-scr05-menu.png",
+      "observations": {
+        "tableRendered": true,
+        "menuHeadingVisible": true,
+        "dishActionButtonCount": 25,
+        "langSwitcherControlsFound": [
+          {
+            "tag": "BUTTON",
+            "text": "VI",
+            "ariaLabel": "Chuyển ngôn ngữ VI/EN"
+          }
+        ],
+        "switchedToEnglish": true,
+        "switchedBackToVi": true,
+        "pageErrors": [],
+        "httpErrors": []
+      },
+      "summary": "SCR-05 renders table, menu items, and VI/EN toggle that switches UI cleanly VI <-> EN."
+    },
+    "TC-000-002": {
+      "status": "PASS",
+      "viewport": "390x844",
+      "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-002-invalid-qr.png",
+      "observations": {
+        "enabledAddButtonCountOnLoad": 0,
+        "hasNoticeOnLoad": true,
+        "orderSubmitBlockedWithErrorModal": false,
+        "httpErrors": []
+      },
+      "summary": "Tampered QR blocks ordering upfront and displays staff-contact/invalid-QR notice."
+    },
+    "TC-000-003": {
+      "status": "PASS",
+      "viewport": "390x844",
+      "screenshot": [
+        "artifacts/qa-e2e/000-baseline/tc-000-003-offline.png",
+        "artifacts/qa-e2e/000-baseline/tc-000-003-404.png",
+        "artifacts/qa-e2e/000-baseline/tc-000-003-500.png"
+      ],
+      "observations": {
+        "checks": [
+          {
+            "screen": "SCR-08",
+            "route": "/offline",
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-003-offline.png",
+            "hasContent": true,
+            "retryOrHomeActions": 2,
+            "textSnippet": "THÔNG BÁO OFFLINE Không có kết nối Thiết bị chưa kết nối được đến máy chủ. Vui lòng kiểm tra mạng và thử lại. Thử lại Về trang chủ"
+          },
+          {
+            "screen": "SCR-07",
+            "route": "/qa-khong-ton-tai-404",
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-003-404.png",
+            "hasContent": true,
+            "retryOrHomeActions": 1,
+            "textSnippet": "THÔNG BÁO 404 Không tìm thấy trang Đường dẫn này không tồn tại hoặc đã được thay đổi. Về trang chủ Quay lại"
+          },
+          {
+            "screen": "SCR-09",
+            "route": "/error/500",
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-003-500.png",
+            "hasContent": true,
+            "retryOrHomeActions": 2,
+            "textSnippet": "THÔNG BÁO 500 Hệ thống đang gặp sự cố Đã có lỗi ngoài dự kiến. Vui lòng thử lại sau ít phút. Thử lại Về trang chủ"
+          }
+        ],
+        "pageErrors": []
+      },
+      "summary": "SCR-08 (/offline), SCR-07 (404), and SCR-09 (/error/500) all render friendly UI with retry/home actions and 0 crashes."
+    },
+    "TC-000-004": {
+      "status": "PASS",
+      "viewport": "1440x900",
+      "screenshot": [
+        "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-chef.png",
+        "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-staff.png",
+        "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-cashier.png",
+        "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-manager.png"
+      ],
+      "observations": {
+        "roleChecks": [
+          {
+            "role": "CHEF",
+            "loginHttpStatus": 200,
+            "expectedPath": "/admin/kitchen",
+            "actualPath": "/admin/kitchen",
+            "matched": true,
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-chef.png"
+          },
+          {
+            "role": "STAFF",
+            "loginHttpStatus": 200,
+            "expectedPath": "/admin/tables",
+            "actualPath": "/admin/tables",
+            "matched": true,
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-staff.png"
+          },
+          {
+            "role": "CASHIER",
+            "loginHttpStatus": 200,
+            "expectedPath": "/admin/tables",
+            "actualPath": "/admin/tables",
+            "matched": true,
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-cashier.png"
+          },
+          {
+            "role": "MANAGER",
+            "loginHttpStatus": 200,
+            "expectedPath": "/admin/dashboard",
+            "actualPath": "/admin/dashboard",
+            "matched": true,
+            "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-004-redirect-manager.png"
+          }
+        ]
+      },
+      "summary": "All 4 staff roles authenticated cleanly and redirected to their exact role-specific landing pages."
+    },
+    "TC-000-015": {
+      "status": "PASS",
+      "viewport": "390x844",
+      "screenshot": [
+        "artifacts/qa-e2e/000-baseline/tc-000-015-options-modal.png",
+        "artifacts/qa-e2e/000-baseline/tc-000-015-cart-note.png"
+      ],
+      "observations": {
+        "dishLabel": "Chọn tùy chọn Trà Đào Cam Sả Thanh Nhiệt",
+        "modalVisible": true,
+        "selectedOption": "Trân Châu Hoàng Kim · +8.000",
+        "priceBefore": "39.000 VND",
+        "priceAfter": "47.000 VND",
+        "priceChanged": true,
+        "noteInputCountInOptionsModal": 0,
+        "noteSavedInCartModal": true
+      },
+      "summary": "Options modal opened, selected 'Trân Châu Hoàng Kim · +8.000', subtotal updated (39.000 VND -> 47.000 VND), and flavor note saved in cart modal."
+    },
+    "TC-000-017": {
+      "status": "PASS",
+      "viewport": "390x844",
+      "screenshot": "artifacts/qa-e2e/000-baseline/tc-000-017-search-empty.png",
+      "observations": {
+        "searchInputsRemaining": 0,
+        "emptyChipFound": true,
+        "emptyStateVisible": true,
+        "clearFilterButtonsAfterFilter": 1,
+        "dishesRestoredAfterClear": 25
+      },
+      "summary": "Empty category filter displays Empty State + Clear Filters button (without search bar), and clicking Clear Filters restores 25 dish controls."
+    }
+  }
+}

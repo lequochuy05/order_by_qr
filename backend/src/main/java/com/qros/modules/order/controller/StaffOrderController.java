@@ -5,6 +5,7 @@ import com.qros.modules.order.dto.request.OrderStatusUpdateRequest;
 import com.qros.modules.order.dto.request.StaffCreateOrderRequest;
 import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
+import com.qros.modules.order.dto.response.TakeawayTodaySummaryResponse;
 import com.qros.modules.order.service.OrderService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
@@ -76,6 +77,12 @@ public class StaffOrderController {
     @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<List<OrderResponse>> getActiveTakeawayOrders() {
         return ApiResponse.success(orderService.getActiveTakeawayOrders());
+    }
+
+    @GetMapping("/takeaway-today-summary")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
+    public ApiResponse<TakeawayTodaySummaryResponse> getTakeawayTodaySummary() {
+        return ApiResponse.success(orderService.getTakeawayTodaySummary());
     }
 
     @PatchMapping("/{orderId}/status")

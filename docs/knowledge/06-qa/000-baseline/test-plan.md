@@ -4,7 +4,7 @@
 > **Kế thừa từ:** `01-po/` · `02-design/PROTOTYPE_SCREEN_MAP.md` · `03-ba/` (`PRD_BY_USER_STAGE.md`, `USER_STORIES.md`) · `04-tech/SYSTEM_DESIGN.md` · `05-specs/CONSTITUTION.md`
 > **Đi kèm:** [qa-tasks.md](./qa-tasks.md) · [test-data.md](./test-data.md) · [test-cases.md](./test-cases.md) · [test-report.md](./test-report.md)
 
-> ✅ **GATE 1 — ĐÃ DUYỆT** bởi **Lê Quốc Huy** (`2026-12-06`). Toàn bộ `OQ-01..17` đã được quyết định (mục 7).
+> ✅ **GATE 1 — ĐÃ DUYỆT** bởi **Lê Quốc Huy** (`2026-12-06`; đồng bộ chốt **`OQ-01, 02, 05, 06, 08, 09, 14` → `A`** bởi **Nguyễn Thị Thanh Thảo (PO)**, **Lê Thị Mỹ Duyên (BA)** & **Đào Duy Nhật (QA)** ngày `2026-12-12`, mục 7).
 
 ## 1. Vì sao có thư mục `000-baseline`
 
@@ -14,7 +14,7 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 
 | Hạng mục | Nội dung |
 |---|---|
-| **Trong phạm vi** | 36 User Story (`US-001` → `US-036`), 104 Acceptance Criteria, 28 màn hình (`SCR-01` → `SCR-28`), 38 Business Rule (`BR-01` → `BR-38`), 6 vai trò (`PER-01` → `PER-06`). |
+| **Trong phạm vi** | 36 User Story (`US-001` → `US-036`), 108 Acceptance Criteria, 28 màn hình (`SCR-01` → `SCR-28`), 38 Business Rule (`BR-01` → `BR-38`), 6 vai trò (`PER-01` → `PER-06`). |
 | **Ngoài phạm vi** | Kiểm thử tải/hiệu năng quy mô lớn, pentest chuyên sâu, thiết bị iOS thật, gọi trực tiếp dịch vụ bên thứ ba thật (PayOS, Gemini, Brevo, Twilio, Cloudinary). |
 | **Nguyên tắc** | Test case sinh từ AC của BA; điều AC không nói → `Open Questions` (mục 7), **không** bịa. |
 
@@ -35,7 +35,7 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 2. **Xác thực & phân quyền & gói cước:** `US-002`, `US-003`, `US-004`, `US-036`.
 3. **Chống trùng đơn & tồn kho:** `US-007`, `US-011`.
 4. **Ghi chú dị ứng:** `US-032`.
-5. Còn lại theo `P0` → `P1`. (Hiện: 57 TC `P0`, 47 TC `P1`.)
+5. Còn lại theo `P0` → `P1` → `P2`. (Sau rà soát `2026-12-12`: `48` TC `P0`, `38` TC `P1`, `22` TC `P2` — tổng `108` TC.)
 
 ## 5. Môi trường, Công cụ, Entry/Exit
 
@@ -61,20 +61,20 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 
 | ID | Liên quan | Câu hỏi / Kịch bản đề xuất | Vì sao cần | Quyết định (A/B/C) · Người · Ngày |
 |---|---|---|---|---|
-| `OQ-01` | `US-002` AC2, `BR-03` | Ngưỡng đăng nhập sai bao nhiêu lần thì khóa, khóa bao lâu? | AC chỉ ghi "vượt ngưỡng", không có biên để assert. | B — Giữ làm test kỹ thuật (5 lần sai → khóa 15 phút, đã ghi vào `test-data.md`) · Lê Quốc Huy · 2026-12-06 |
-| `OQ-02` | `US-003` AC3, `BR-02` | Thế nào là bấm "Gửi lại OTP" "quá nhanh" (bao nhiêu giây)? | AC chỉ nói "quá nhanh". | B — Giữ làm test kỹ thuật (cooldown 60 giây, tối đa 5 lần sai, đã ghi vào `test-data.md`) · Lê Quốc Huy · 2026-12-06 |
+| `OQ-01` | `US-002` AC2, `BR-03` | Ngưỡng đăng nhập sai bao nhiêu lần thì khóa, khóa bao lâu? | AC chỉ ghi "vượt ngưỡng", không có biên để assert. | ✅ **A — Đã đưa vào AC (`US-002` AC2 & `BR-03`: 5 lần sai trong 15 phút → khóa 15 phút)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 *(kế thừa từ B 2026-12-06)* |
+| `OQ-02` | `US-003` AC3, `BR-02` | Thế nào là bấm "Gửi lại OTP" "quá nhanh" (bao nhiêu giây)? | AC chỉ nói "quá nhanh". | ✅ **A — Đã đưa vào AC (`US-003` AC3 & `BR-02`: cooldown 60s, tối đa 3 lần gửi lại/5 phút, sai tối đa 5 lần)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 *(kế thừa từ B 2026-12-06)* |
 | `OQ-03` | `US-002` AC3 | Nhân viên gọi **trực tiếp thao tác** của Manager/Admin (không qua giao diện) phải bị từ chối? | AC chỉ nêu chuyển hướng giao diện; quyền ở backend chưa có AC. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
 | `OQ-04` | `US-001` AC2 | Mã QR bị sửa **một ký tự**, hoặc mã của bàn khác: cần phân biệt thông báo không? | AC nói "không hợp lệ" chung chung. | C — Bỏ (giữ thông báo chung "không hợp lệ" tránh lộ mã bàn) · Lê Quốc Huy · 2026-12-06 |
-| `OQ-05` | `US-007` | Gửi đơn **hai lần song song** cùng một khóa chống trùng: kết quả mong đợi chính xác? | Rủi ro `P0` (trùng đơn, trừ kho hai lần). | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
-| `OQ-06` | `US-018`, `BR-18` | Webhook thanh toán **gửi lặp** cùng giao dịch; webhook **sai chữ ký**: kết quả mong đợi? | Rủi ro tiền; AC chưa nêu. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
+| `OQ-05` | `US-007` | Gửi đơn **hai lần song song** cùng một khóa chống trùng: kết quả mong đợi chính xác? | Rủi ro `P0` (trùng đơn, trừ kho hai lần). | ✅ **A — Đã đưa vào AC (`US-007` AC2: tạo đúng 1 đợt, giữ kho 1 lần, trả cùng kết quả)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 *(kế thừa từ B 2026-12-06)* |
+| `OQ-06` | `US-018`, `BR-18` | Webhook thanh toán **gửi lặp** cùng giao dịch; webhook **sai chữ ký**: kết quả mong đợi? | Rủi ro tiền; AC chưa nêu. | ✅ **A — Đã đưa vào AC (`US-018` AC4 & `TC-000-107`: webhook lặp idempotent, sai chữ ký từ chối)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 |
 | `OQ-07` | `US-017` | Tiền khách đưa **bằng đúng** số phải thu và **thiếu 1 đồng**: biên của tiền mặt. | Biên chưa nêu rõ trong AC mình đã trích. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
-| `OQ-08` | `US-016`, `BR-17` | Hai thu ngân dùng **lượt voucher cuối cùng** cùng lúc. | Đồng thời; AC chưa nêu. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
-| `OQ-09` | `US-011`, `BR-11` | Hai đơn cùng đặt món chỉ đủ nguyên liệu **cho một phần**. | Đồng thời; AC chưa nêu. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
+| `OQ-08` | `US-016`, `BR-17` | Hai thu ngân dùng **lượt voucher cuối cùng** cùng lúc. | Đồng thời; AC chưa nêu. | ✅ **A — Đã đưa vào AC (`US-016` AC2 & `TC-000-060`)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 |
+| `OQ-09` | `US-011`, `BR-11` | Hai đơn cùng đặt món chỉ đủ nguyên liệu **cho một phần**. | Đồng thời; AC chưa nêu. | ✅ **A — Đã đưa vào AC (`US-011` AC4 & `TC-000-106`)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 |
 | `OQ-10` | `US-007` | Đơn **đã hoàn tất/đã hủy** có được chuyển trạng thái tiếp không? | Trạng thái cuối. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
 | `OQ-11` | `US-014`, `US-017` | Gộp bàn rồi **thanh toán**: một hóa đơn duy nhất, bàn phụ được giải phóng? | Luồng xuyên 2 US. | B — Giữ làm test kỹ thuật (tích hợp/E2E xuyên luồng) · Lê Quốc Huy · 2026-12-06 |
 | `OQ-12` | `US-032`, `BR-34` | Ghi chú của khách chứa **câu lệnh cố điều khiển AI**: kết quả mong đợi? | Chống prompt injection. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
 | `OQ-13` | `US-006`, `BR-08` | Dịch vụ AI **lỗi / trả sai định dạng**: giao diện hiển thị gì? | Phương án dự phòng. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
-| `OQ-14` | `US-036`, `BR-37` | Gói Free **gọi trực tiếp** chức năng Pro (không qua giao diện) phải bị chặn? | Lớp bảo vệ thứ hai. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
+| `OQ-14` | `US-036`, `BR-37` | Gói Free **gọi trực tiếp** chức năng Pro (không qua giao diện) phải bị chặn? | Lớp bảo vệ thứ hai. | ✅ **A — Đã đưa vào AC (`US-036` AC3 & `TC-000-108`)** · Lê Thị Mỹ Duyên (BA) & Đào Duy Nhật (QA) · 2026-12-12 |
 | `OQ-15` | `US-001` | Khách đặt món qua QR **ngoài giờ mở cửa / qua ca đêm**: kết quả mong đợi? | README ghi có kiểm tra giờ mở cửa nhưng mình chưa thấy AC tương ứng. | B — Giữ làm test kỹ thuật · Lê Quốc Huy · 2026-12-06 |
 | `OQ-16` | `US-017` | Hóa đơn in có tên món/ghi chú chứa **ký tự HTML/script**: hiển thị thế nào? | README ghi có chống XSS khi in; chưa có AC. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
 | `OQ-17` | Môi trường | Repo có PayOS sandbox dùng được cho kiểm thử không? | Quyết định mock hay sandbox. | Mock webhook (không phụ thuộc PayOS sandbox thật) · Lê Quốc Huy · 2026-12-06 |
@@ -85,7 +85,7 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 
 | # | Phát hiện | Nơi lệch |
 |---|---|---|
-| D-01 | Số test CI: README ghi **364** backend / **160** frontend; `KNOWLEDGE_HUB.md` (Sync Changelog 2026-12-02) ghi **418** / **187**; `reports/QA_TEST_RESULTS.md` ghi **318** / **144** (đã gắn nhãn mốc lịch sử). | README ↔ Hub ↔ reports |
+| D-01 | Test-count snapshots có phạm vi/ngày khác nhau: `KNOWLEDGE_HUB.md` ghi **418** backend / **187** frontend (Sync Changelog 2026-12-02); bộ audit hiện hành ghi **197** frontend tests trong baseline khi chạy và **31 frontend / 13 backend** targeted payment/session tests ở kiểm tra bổ sung. Cần rerun CI trước khi coi các con số là đồng thời/cùng phạm vi. | Hub ↔ `reports/frontend-refactor-audit/01_EXECUTIVE_SUMMARY.md` |
 | D-02 | Schema: README ghi **27 migration (`V1`→`V1.26`), 35 bảng**; Hub ghi **`V1`–`V1.28`, 37 bảng**. | README ↔ Hub |
 | D-03 | Số module backend: README ghi **15**; `AGENTS.md` và Hub ghi **16** (có `subscription`). | README ↔ AGENTS |
 | D-04 | `US-024` nêu "Cấu hình Hệ thống **8 tab**" còn README ghi "**7 tab**". | `USER_STORIES.md` ↔ README |
@@ -99,7 +99,8 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 | **GATE 1** | Test plan (file này) + các `OQ-xx` | ✅ Đã duyệt | Lê Quốc Huy | 2026-12-06 | Đã chốt toàn bộ `OQ-01..17` |
 | **GATE 2** | `test-data.md` | ✅ Đã duyệt | Lê Quốc Huy | 2026-12-06 | Đã chốt ngưỡng `TD-INV-02` (ngưỡng=5, tồn=3) và ngưỡng auth/OTP |
 | **GATE 3** | `test-cases.md` (104 TC; đóng vai người dùng thật để xét) | ✅ Đã duyệt (Đợt 1 — 37/57 TC `P0`) | Lê Quốc Huy | 2026-12-06 | Phương án 1: 4 cụm rủi ro cao nhất (`US-001..003`, `005`, `007`, `011`, `016..018`, `032`, `036`); 67 TC còn lại giữ `Draft` cho đợt 2 |
-| **GATE 4** | `test-report.md` (sau khi chạy) | ✅ Đã duyệt (Run #3 — Đạt Đợt 1) | Lê Quốc Huy | 2026-12-07 | Run #3 sau `Spec 013`: `37/37` TC `P0` `Approved` `PASS`, đóng `BUG-001..003` `Verified` (`0` bug mở); `67` TC `Draft` đợt 2 |
+| **GATE 4** | `test-report.md` (sau khi chạy) | ✅ Đã duyệt (Run #3 — Đạt Đợt 1) | Lê Quốc Huy (Tech) · Đào Duy Nhật (QA) | 2026-12-07 | Run #3 sau `Spec 013`: `37/37` TC `P0` `Approved` `PASS`, đóng `BUG-001..003` `Verified` (`0` bug mở); `67` TC `Draft` đợt 2 |
+| **Rà soát đồng bộ QA, Gate 3 & Gate 4 (Run #4)** | Chốt `OQ` (`B→A`), `BR-02/03`, đổi ưu tiên `P0/P1/P2` (`48/38/22`), duyệt lại `7` TC (`005/011/022/059/060/068/104`), Playwright `TC-000-059` & đính kèm log CI | ✅ **Đã duyệt** | Nguyễn Thị Thanh Thảo (PO) · Lê Thị Mỹ Duyên (BA) · Lê Quốc Huy & Đào Duy Nhật (Gate 3/4) | 2026-12-12 | Xác nhận `Đạt` Đợt 1 (`37/37 PASS` kèm log CI `426` BE + `214` FE & ảnh E2E); giữ `71` TC Đợt 2 (`11` `P0` + `38` `P1` + `22` `P2`) ở trạng thái `Draft` |
 
 ## 10. Ví dụ AI làm sai và người đã sửa (dùng khi bảo vệ)
 

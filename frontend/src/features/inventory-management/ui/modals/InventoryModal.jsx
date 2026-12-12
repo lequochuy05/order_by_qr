@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Boxes } from 'lucide-react';
 
 import { getInventoryUnitOptions } from '@features/inventory-management/lib/inventoryFormat.js';
 import {
@@ -48,6 +49,7 @@ const InventoryModal = ({
       <ModalHeader
         title={item?.id ? 'Sửa nguyên liệu' : 'Thêm nguyên liệu'}
         subtitle="Thông tin & định mức tồn kho"
+        icon={Boxes}
         onClose={onClose}
         disabled={isSubmitting}
       />
@@ -55,7 +57,7 @@ const InventoryModal = ({
       <form
         id="inventoryForm"
         onSubmit={onSubmit}
-        className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-white)] p-6 sm:p-7"
       >
         <TextField
           label="Tên nguyên liệu"
@@ -110,6 +112,7 @@ const InventoryModal = ({
         />
 
         <CheckboxCard
+          tone="green"
           checked={form.active}
           onChange={(checked) => updateField('active', checked)}
           label="Đang sử dụng"

@@ -92,25 +92,25 @@ So với các giải pháp quen thuộc (*POS phần cứng đắt đỏ, phần
 ### 2.1 Giải quyết bài toán đa thiết bị & chống *AI Slop*
 Khi một sản phẩm chạy trên cả điện thoại thực khách, máy tính bảng phục vụ, màn hình bếp lớn và máy tính quản lý, việc thiết kế rời rạc hoặc để AI tự vẽ tự do rất dễ tạo ra **AI Slop** (màu sắc thiếu nhất quán, dày đặc chữ, quên các trạng thái lỗi/rỗng/mất mạng).
 
-Nhóm chuẩn hóa **QROS Master Design System (*Evondev Signature Edition*)** theo **4 nguyên tắc**:
+Nhóm chuẩn hóa **QROS Design System v4.0 (*Lyly Edition*)** theo **4 nguyên tắc**:
 1. **Khoảng thở & Phân cấp rõ ràng:** Đọc lướt nắm ngay thông tin chính nhờ cỡ chữ có cấp bậc và nhãn trạng thái.
-2. **Sạch, hiện đại & có chủ đích:** Nền trung tính làm nổi bật **ảnh món ăn thật** và **cảnh báo vận hành**, khóa chặt mọi khoảng cách và bo góc theo quy chuẩn thay vì trang trí cảm tính.
+2. **Ấm áp, đặc trưng ẩm thực & chống AI Slop:** Nền kem ấm (`#FBF5E6`) làm nổi bật **hình ảnh món ăn thật** và **cảnh báo vận hành**, khóa chặt mọi khoảng cách, vùng chạm (`>= 44px`), CTA (`52px`) và bo góc (`12/20/28/999px`) theo quy chuẩn.
 3. **Thích ứng theo vai trò (Role-Adaptive):** Cùng một nhận diện nhưng tối ưu riêng cách cầm và thao tác cho từng vị trí.
-4. **Sáng / Tối hài hòa:** Chế độ tối được thiết kế theo tầng độ sâu nền đêm dịu mắt cho ca tối và khu vực bếp, đảm bảo dễ đọc ở mọi môi trường ánh sáng.
+4. **Sáng / Tối hài hòa (*Dark Forest*):** Chế độ tối dùng bảng nền rừng đêm (`#102016` / `#162A1D`) kết hợp `--qros-forest-ink` (`#C3D62F`) dịu mắt cho ca tối và khu vực bếp, đảm bảo dễ đọc ở mọi môi trường ánh sáng.
 
 ### 2.2 Ngôn ngữ thị giác thống nhất
-- **Màu thương hiệu:** Tông xanh tím hiện đại (**Electric Indigo → Royal Violet**) vừa tinh tế cho công cụ làm việc nhiều giờ, vừa không xung đột với màu đồ ăn hay màu cảnh báo.
-- **5 Màu trạng thái gắn trực tiếp vào nghiệp vụ nhà hàng:**
+- **Bảng màu 8 token QROS:** **Xanh Rừng (`#17482A`)**, **Cam Lửa (`#C4471A`)**, **Chanh Vàng (`#C3D62F`)**, **Kem Ấm (`#FBF5E6`)**, **Trắng (`#FFFFFF`)**, **Mực Đậm (`#1C2A1B`)**, **Viền Kem (`#E8DFC8`)**, **Chữ Phụ (`#55624F`)** cùng họa tiết nền ẩm thực opacity 12%.
+- **Màu trạng thái gắn trực tiếp vào nghiệp vụ nhà hàng:**
 
 | Nhóm màu | Ý nghĩa vận hành | Ứng dụng trên giao diện |
 |---|---|---|
-| **Xanh ngọc (Success)** | Sẵn sàng / Hoàn tất | Bàn trống, món đã xong, hóa đơn đã thanh toán |
+| **Xanh Rừng / Chanh (`--qros-forest`, `--qros-lime`)** | Sẵn sàng / Hoàn tất | Bàn trống, món đã xong, hóa đơn đã thanh toán |
 | **Vàng hổ phách (Warning)** | Đang chờ / Lưu ý | Bàn chờ thanh toán, món đang xử lý, tồn kho thấp |
-| **Đỏ hồng (Danger)** | Khẩn cấp / Hủy / Lỗi | Món quá giờ bếp, cảnh báo dị ứng, hết hàng, lỗi nhập liệu |
+| **Cam Lửa (`--qros-orange`, `--qros-soldout-bg`)** | CTA / Khẩn cấp / Hết món | Nút chính 52px, món quá giờ bếp, cảnh báo dị ứng, hết hàng, lỗi nhập liệu |
 | **Xanh dương (Info)** | Trực tuyến / Phân loại | Đơn mang về (Takeaway), thanh toán VietQR |
-| **Xanh tím (Brand / AI)** | Thông minh / Nâng cao | Trợ lý AI, tóm tắt điều hành, nhãn gói Pro |
+| **Xanh Rừng + Chanh (Brand / AI)** | Thông minh / Nâng cao | Trợ lý AI, tóm tắt điều hành, nhãn gói Pro |
 
-- **Chữ viết & Hình khối:** Font **Be Vietnam Pro** hiển thị dấu tiếng Việt sắc nét ở mọi cỡ chữ; riêng **giá tiền, tiền thối và số liệu báo cáo** dùng chữ số thẳng cột để không bị nhảy lệch; bo góc mềm mại tăng dần theo cấp bậc thẻ và chừa sẵn vùng an toàn cho màn hình tai thỏ di động.
+- **Hệ 3 font chữ viết:** **Anton** cho tiêu đề lớn & số KPI, **Lobster** cho điểm nhấn cảm xúc & chip lọc, **Montserrat** cho nội dung & bảng số thẳng cột (`tabular-nums`) không bị nhảy lệch; bo góc `12/20/28/999px` và chừa sẵn vùng an toàn cho màn hình tai thỏ di động.
 
 ### 2.3 Trải nghiệm thích ứng 6 vai trò & 5 Trạng thái bắt buộc
 - **Khách hàng (Mobile 1 tay):** Ảnh món lớn, ngăn kéo chọn topping & giỏ hàng thuận ngón cái, theo dõi món live, gọi nhân viên & AI gọn nhẹ.

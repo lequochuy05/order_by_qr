@@ -1,16 +1,6 @@
-/**
- * Normalizes Vietnamese/Unicode text for accent-insensitive menu keyword matching.
- * @param {string} value
- * @returns {string}
- */
-export function normalizeSearchText(value) {
-  return String(value || '')
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd');
-}
+import { normalizeSearchText } from '@shared/lib';
+
+export { normalizeSearchText };
 
 /**
  * Filters menu items by selected category and optional keyword query (matching name or category).

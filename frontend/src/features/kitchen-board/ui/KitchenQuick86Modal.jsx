@@ -188,19 +188,19 @@ const KitchenQuick86Modal = ({
         onClose={onClose}
         badge={
           outOfStockCount > 0 ? (
-            <span className="shrink-0 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-black text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+            <span className="shrink-0 rounded-full border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/15 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-orange)]">
               {outOfStockCount} {isEn ? 'out of stock' : 'đang tạm hết'}
             </span>
           ) : null
         }
       />
 
-      <div className="space-y-3 border-b border-slate-200/80 bg-slate-50/70 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900/60 sm:px-7">
+      <div className="space-y-3 border-b border-[var(--qros-line)] bg-[var(--qros-cream)]/75 px-5 py-3.5 sm:px-7">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               size={16}
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[var(--qros-muted)]"
             />
             <input
               type="text"
@@ -209,7 +209,7 @@ const KitchenQuick86Modal = ({
               placeholder={
                 isEn ? 'Search dish or category...' : 'Tìm theo tên món hoặc danh mục...'
               }
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-9 text-sm font-medium text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="w-full rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] py-2 pr-4 pl-9 text-sm font-semibold text-[var(--qros-ink)] outline-none transition placeholder:text-[var(--qros-muted)]/75 focus:border-[var(--qros-forest)] focus:ring-2 focus:ring-[var(--qros-lime)]/40"
             />
           </div>
 
@@ -217,7 +217,7 @@ const KitchenQuick86Modal = ({
             type="button"
             onClick={() => loadCatalog()}
             disabled={loading}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 py-2 text-xs font-extrabold text-[var(--qros-forest)] transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] disabled:opacity-50 dark:text-[var(--qros-lime)]"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             {isEn ? 'Reload' : 'Tải lại'}
@@ -230,12 +230,12 @@ const KitchenQuick86Modal = ({
               key={tab.id}
               type="button"
               onClick={() => setFilterMode(tab.id)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
                 filterMode === tab.id
                   ? tab.id === 'OUT_OF_STOCK'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-indigo-600 text-white shadow-xs'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                    ? 'bg-[var(--qros-orange)] text-white shadow-xs'
+                    : 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs'
+                  : 'border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] hover:border-[var(--qros-forest)]/35 hover:text-[var(--qros-ink)]'
               }`}
             >
               {tab.label}
@@ -244,34 +244,34 @@ const KitchenQuick86Modal = ({
         </div>
       </div>
 
-      <div className="max-h-[54vh] flex-1 overflow-y-auto px-5 py-4 sm:px-7">
+      <div className="max-h-[54vh] flex-1 overflow-y-auto bg-[var(--qros-white)] px-5 py-4 sm:px-7">
         {loading ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-slate-400">
-            <Loader2 size={32} className="animate-spin text-indigo-600 dark:text-indigo-400" />
+          <div className="flex min-h-48 flex-col items-center justify-center gap-3 text-[var(--qros-muted)]">
+            <Loader2 size={32} className="animate-spin text-[var(--qros-orange)]" />
             <p className="text-sm font-semibold">
               {isEn ? 'Loading menu catalog...' : 'Đang tải danh sách món ăn & combo...'}
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center dark:border-rose-500/30 dark:bg-rose-950/20">
-            <p className="text-sm font-bold text-rose-700 dark:text-rose-300">{error}</p>
+          <div className="rounded-[20px] border border-[var(--qros-orange)]/35 bg-[var(--qros-orange)]/10 p-5 text-center">
+            <p className="text-sm font-bold text-[var(--qros-orange)]">{error}</p>
             <button
               type="button"
               onClick={() => loadCatalog()}
-              className="mt-3 rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-rose-500"
+              className="mt-3 rounded-full bg-[var(--qros-orange)] px-4 py-1.5 text-xs font-extrabold text-white transition hover:brightness-110"
             >
               {isEn ? 'Retry' : 'Thử lại'}
             </button>
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center dark:border-slate-800 dark:bg-slate-900/40">
-            <UtensilsCrossed size={28} className="mb-2 text-slate-400" />
-            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+          <div className="flex min-h-48 flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--qros-line)] bg-[var(--qros-cream)]/60 p-6 text-center">
+            <UtensilsCrossed size={28} className="mb-2 text-[var(--qros-muted)]" />
+            <p className="text-sm font-extrabold text-[var(--qros-ink)]">
               {isEn ? 'No matching dishes found.' : 'Không tìm thấy món phù hợp.'}
             </p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {filteredItems.map((entry) => {
               const targetKey = getAvailabilityTargetKey(entry);
               const isToggling = Boolean(targetKey && togglingAvailabilityKeys.has(targetKey));
@@ -279,28 +279,28 @@ const KitchenQuick86Modal = ({
               return (
                 <div
                   key={entry.key}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition ${
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-[20px] border px-4 py-3 transition ${
                     entry.isAvailable
-                      ? 'border-slate-200/80 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/70'
-                      : 'border-rose-200 bg-rose-50/70 dark:border-rose-500/30 dark:bg-rose-950/20'
+                      ? 'border-[var(--qros-line)] bg-[var(--qros-cream)]/45 hover:border-[var(--qros-forest)]/35'
+                      : 'border-[var(--qros-orange)]/45 bg-[var(--qros-orange)]/[0.06]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                      <span className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
                         {entry.category}
                       </span>
                       {!entry.isAvailable && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-black uppercase text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--qros-orange)]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[var(--qros-orange)]">
                           <Ban size={11} />
                           {formatStatus('available', false, language).label}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 truncate text-sm font-black text-slate-800 dark:text-slate-100">
+                    <p className="mt-1 truncate text-sm font-extrabold text-[var(--qros-ink)]">
                       {entry.itemName}
                     </p>
-                    <p className="text-xs font-mono font-semibold text-slate-400">
+                    <p className="font-mono text-xs font-bold text-[var(--qros-muted)]">
                       {formatCurrency(entry.price)}
                     </p>
                   </div>
@@ -320,7 +320,7 @@ const KitchenQuick86Modal = ({
                             isAvailable: entry.isAvailable,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-3.5 py-2 text-xs font-extrabold text-[var(--qros-forest)] transition hover:bg-[var(--qros-cream)] dark:text-[var(--qros-lime)]"
                         title={isEn ? 'View recipe & stock' : 'Xem công thức & định lượng'}
                       >
                         <BookOpen size={14} />
@@ -332,10 +332,10 @@ const KitchenQuick86Modal = ({
                       type="button"
                       onClick={() => handleToggleItem(entry)}
                       disabled={isToggling}
-                      className={`inline-flex min-w-32 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${
+                      className={`inline-flex min-w-32 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${
                         entry.isAvailable
-                          ? 'bg-rose-600 text-white shadow-xs hover:bg-rose-500'
-                          : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-500'
+                          ? 'bg-[var(--qros-orange)] text-white shadow-xs hover:brightness-110'
+                          : 'bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs hover:brightness-110'
                       }`}
                     >
                       {isToggling ? (
@@ -361,16 +361,16 @@ const KitchenQuick86Modal = ({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
-        <p className="text-xs text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--qros-line)] bg-[var(--qros-cream)]/75 px-6 py-3.5">
+        <p className="text-xs font-medium text-[var(--qros-muted)]">
           {isEn
-            ? 'Changes sync immediately to QR menus and staff POS.'
+            ? 'Changes sync immediately to QR menus and staff screens.'
             : 'Thay đổi có hiệu lực tức thì trên thực đơn QR của khách và màn hình phục vụ.'}
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-xl border border-slate-200 bg-white px-5 py-2 text-sm font-bold text-slate-700 shadow-xs transition hover:bg-slate-100 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-5 py-2 text-xs font-extrabold text-[var(--qros-ink)] shadow-xs transition hover:bg-[var(--qros-cream)] active:scale-95"
         >
           {isEn ? 'Close' : 'Đóng'}
         </button>

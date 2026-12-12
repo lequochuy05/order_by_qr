@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { QrosBrandLogo } from '@shared/ui';
 import { LogIn, QrCode, ScanLine } from 'lucide-react';
 
 const LandingPage = () => (
@@ -21,20 +22,7 @@ const LandingPage = () => (
       {/* Top Bar */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <svg className="h-10 w-10 shrink-0" viewBox="0 0 64 64" role="img" aria-label="QROS">
-            <rect width="64" height="64" rx="18" fill="#B8321F" />
-            <circle cx="29" cy="29" r="17" fill="none" stroke="#FBF5E6" strokeWidth="8" />
-            <rect x="22" y="22" width="7" height="7" rx="2" fill="#FBF5E6" />
-            <rect x="31" y="22" width="7" height="7" rx="2" fill="#FBF5E6" />
-            <rect x="22" y="31" width="7" height="7" rx="2" fill="#FBF5E6" />
-            <rect x="31" y="31" width="7" height="7" rx="2" fill="#FFC23C" />
-            <path
-              d="M41 37l12 12M36 42l12 12"
-              stroke="#FFC23C"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-          </svg>
+          <QrosBrandLogo className="h-10 w-10" />
           <span
             className="text-2xl tracking-[0.04em] text-[var(--qros-cream)]"
             style={{ fontFamily: 'var(--qros-font-head)' }}
@@ -56,7 +44,7 @@ const LandingPage = () => (
       {/* Main Hero QR Prompt */}
       <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
         <div className="qros-login-card relative mb-8 flex h-44 w-44 items-center justify-center border-2 border-[var(--qros-line)] bg-[var(--qros-cream)] p-4">
-          <QrCode className="text-[var(--qros-forest)]" size={116} strokeWidth={1.75} />
+          <QrCode className="text-[var(--qros-forest-ink)]" size={116} strokeWidth={1.75} />
           <div className="absolute -top-3 -right-3 flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-[var(--qros-orange)] text-white shadow-lg ring-4 ring-[var(--qros-lime)]/40">
             <ScanLine size={24} />
           </div>

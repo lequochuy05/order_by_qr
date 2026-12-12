@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import FormError from '@shared/ui/FormError.jsx';
+import FormError from '../FormError.jsx';
 import FormLabel from './FormLabel.jsx';
 import {
   FORM_CONTROL_CLASS,
@@ -27,7 +27,7 @@ const SelectField = ({
     {label && <FormLabel required={required}>{label}</FormLabel>}
     <span className="group relative block">
       {icon && (
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-500 dark:text-slate-500">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--qros-muted)] transition-colors group-focus-within:text-[var(--qros-orange)]">
           {createElement(icon, { size: 18 })}
         </span>
       )}
@@ -53,7 +53,7 @@ const SelectField = ({
       </select>
       <ChevronDown
         size={17}
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-500 dark:text-slate-500"
+        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[var(--qros-muted)] transition-colors group-focus-within:text-[var(--qros-orange)]"
       />
     </span>
     <FormError message={error} />

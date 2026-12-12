@@ -32,42 +32,42 @@ const StockModal = ({ action, form, setForm, onClose, onSubmit, isSubmitting = f
       <form
         id="stockAdjustForm"
         onSubmit={onSubmit}
-        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-white)] p-6 sm:p-7"
       >
-        <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/90 to-violet-50/70 p-4 dark:border-indigo-500/25 dark:from-indigo-950/50 dark:to-violet-950/30">
+        <div className="rounded-[20px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/75 p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-xs ring-1 ring-indigo-500/15 dark:bg-slate-900 dark:text-indigo-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs">
                 <Package size={17} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600/80 dark:text-indigo-400">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
                   Nguyên liệu
                 </p>
-                <p className="truncate text-sm font-black text-slate-900 dark:text-white">
+                <p className="truncate text-sm font-extrabold text-[var(--qros-ink)]">
                   {action.item.name}
                 </p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
                 Hiện có
               </p>
-              <p className="font-mono text-sm font-black text-indigo-600 dark:text-indigo-400">
+              <p className="font-mono text-sm font-black text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
                 {formatNumber(currentQty)} {action.item.unit}
               </p>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-indigo-200/60 pt-2.5 text-xs dark:border-indigo-500/20">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">
+          <div className="mt-3 flex items-center justify-between border-t border-[var(--qros-line)] pt-2.5 text-xs">
+            <span className="font-semibold text-[var(--qros-muted)]">
               {isStockIn ? 'Dự kiến sau nhập' : 'Chênh lệch kiểm kê'}
             </span>
             <span
               className={`font-mono font-black ${
                 !isStockIn && delta < 0
-                  ? 'text-rose-600 dark:text-rose-400'
-                  : 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-[var(--qros-orange)]'
+                  : 'text-[var(--qros-forest)] dark:text-[var(--qros-lime)]'
               }`}
             >
               {isStockIn

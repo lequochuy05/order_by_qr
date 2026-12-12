@@ -9,16 +9,21 @@ import {
   TextField,
 } from '@shared/ui';
 import { TABLE_STATUS, TABLE_STATUSES } from '@entities/table';
+import { useTranslation } from '@shared/lib/i18n';
 
 const TABLE_STATUS_OPTIONS = Object.entries(TABLE_STATUS).map(([value, meta]) => ({
   value,
   label: meta.label,
 }));
 
+const DEFAULT_AREA_PRESETS_VI = ['Tầng 1', 'Tầng 2', 'Sân vườn', 'VIP'];
+const DEFAULT_AREA_PRESETS_EN = ['Floor 1', 'Floor 2', 'Garden', 'VIP'];
+
 const TableFormModal = ({
   isOpen,
   onClose,
   initialData,
+  existingAreas = [],
   onSubmit,
   isSubmitting,
   serverErrors = {},
@@ -26,15 +31,22 @@ const TableFormModal = ({
   onRegenerateQr,
   isRegeneratingQr,
 }) => {
+  const { isEn, copy } = useTranslation('tables');
   const [formData, setFormData] = useState(
-    initialData || {
-      id: null,
-      tableNumber: '',
-      capacity: 4,
-      status: TABLE_STATUSES.AVAILABLE,
-      initialStatus: TABLE_STATUSES.AVAILABLE,
-      qrCodeUrl: '',
-    },
+    initialData
+      ? {
+          ...initialData,
+          area: initialData.area || '',
+        }
+      : {
+          id: null,
+          tableNumber: '',
+          capacity: 4,
+          area: '',
+          status: TABLE_STATUSES.AVAILABLE,
+          initialStatus: TABLE_STATUSES.AVAILABLE,
+          qrCodeUrl: '',
+        },
   );
   const [errors, setErrors] = useState({});
   const initialStatus = initialData?.status ?? TABLE_STATUSES.AVAILABLE;
@@ -42,12 +54,19 @@ const TableFormModal = ({
   const fieldErrors = {
     tableNumber: errors.tableNumber || serverErrors.tableNumber,
     capacity: errors.capacity || serverErrors.capacity,
+    area: errors.area || serverErrors.area,
   };
+
+  const areaSuggestions = React.useMemo(() => {
+    const base = isEn ? DEFAULT_AREA_PRESETS_EN : DEFAULT_AREA_PRESETS_VI;
+    return Array.from(new Set([...(existingAreas || []), ...base])).filter(Boolean);
+  }, [existingAreas, isEn]);
 
   const isChanged = React.useMemo(() => {
     if (!initialData) return true;
     if (formData.tableNumber !== initialData.tableNumber) return true;
     if (formData.capacity !== initialData.capacity) return true;
+    if ((formData.area || '') !== (initialData.area || '')) return true;
     if (formData.status !== initialData.status) return true;
     return false;
   }, [formData, initialData]);
@@ -86,7 +105,7 @@ const TableFormModal = ({
       isOpen={isOpen}
       onClose={onClose}
       closeOnBackdrop={false}
-      className="max-w-md !p-0"
+      className="max-w-md !rounded-[28px] !p-0"
       ariaLabel={formData.id ? 'Cập nhật bàn' : 'Thêm bàn'}
     >
       <ModalHeader
@@ -99,7 +118,7 @@ const TableFormModal = ({
       <form
         id="tableForm"
         onSubmit={handleSave}
-        className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-cream)]/60 p-5 sm:p-7"
       >
         <TextField
           label="Số bàn"
@@ -121,7 +140,7 @@ const TableFormModal = ({
             required
             type="number"
             min="1"
-            inputClassName="text-indigo-600 dark:text-indigo-400 font-mono"
+            inputClassName="text-[var(--qros-forest-ink)] font-mono"
             value={formData.capacity}
             onChange={(value) => {
               setFormData({ ...formData, capacity: parseInt(value) || 0 });
@@ -140,19 +159,61 @@ const TableFormModal = ({
           )}
         </div>
 
+        <div className="space-y-2">
+          <TextField
+            label={copy.area}
+            value={formData.area}
+            onChange={(value) => {
+              setFormData({ ...formData, area: value });
+              if (errors.area) setErrors({ ...errors, area: null });
+              onClearServerError?.('area');
+            }}
+            error={fieldErrors.area}
+            placeholder={copy.areaPlaceholder}
+            maxLength={50}
+          />
+          <div className="flex flex-wrap items-center gap-1.5 px-1">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
+              {copy.areaSuggestions}:
+            </span>
+            {areaSuggestions.map((areaName) => {
+              const selected = (formData.area || '').trim() === areaName;
+              return (
+                <button
+                  key={areaName}
+                  type="button"
+                  onClick={() =>
+                    setFormData({
+                      ...formData,
+                      area: selected ? '' : areaName,
+                    })
+                  }
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition ${
+                    selected
+                      ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-[var(--qros-lime)]'
+                      : 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)]'
+                  }`}
+                >
+                  {areaName}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {formData.qrCodeUrl && (
-          <div className="relative group mt-2">
+          <div className="group relative mt-2">
             <FormLabel>QR Code của bàn</FormLabel>
-            <div className="flex flex-col items-center justify-center space-y-3 rounded-2xl border-2 border-dashed border-slate-200/80 bg-slate-50/50 p-6 transition-all group-hover:border-indigo-200 group-hover:bg-indigo-50/20 dark:border-slate-800 dark:bg-slate-950/50 dark:group-hover:border-indigo-500/40 dark:group-hover:bg-indigo-500/10">
+            <div className="flex flex-col items-center justify-center space-y-3 rounded-[22px] border-2 border-dashed border-[var(--qros-forest)]/25 bg-[var(--qros-white)] p-5 transition-all group-hover:border-[var(--qros-forest)]/50">
               <button
                 type="button"
                 onClick={() => setIsQrPreviewOpen(true)}
-                className="cursor-zoom-in rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition-transform duration-300 ease-out hover:z-10 hover:scale-125 hover:shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                className="cursor-zoom-in rounded-2xl border border-[var(--qros-line)] bg-white p-3 shadow-sm transition-transform duration-300 ease-out hover:z-10 hover:scale-110 hover:shadow-xl"
               >
-                <img src={formData.qrCodeUrl} alt="QR" className="w-32 h-32 object-contain" />
+                <img src={formData.qrCodeUrl} alt="QR" className="h-32 w-32 object-contain" />
               </button>
-              <div className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[10px] font-black uppercase tracking-tighter text-slate-400 shadow-sm dark:bg-slate-900 dark:text-slate-500">
-                <QrCode size={14} className="text-indigo-600 dark:text-indigo-400" />
+              <div className="flex items-center gap-2 rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-forest-ink)]">
+                <QrCode size={14} className="text-[var(--qros-orange)]" />
                 <span>Quét để đặt món</span>
               </div>
               {formData.id && (
@@ -163,7 +224,7 @@ const TableFormModal = ({
                     disabled={
                       isRegeneratingQr || (formData.status && formData.status !== 'AVAILABLE')
                     }
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none dark:disabled:from-slate-700 dark:disabled:to-slate-700 dark:disabled:text-slate-400"
+                    className="qros-admin-btn-pri inline-flex items-center gap-2 !min-h-[44px] !rounded-full !px-5 !text-xs active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                     title={
                       formData.status && formData.status !== 'AVAILABLE'
                         ? 'Chỉ có thể đổi mã QR khi bàn đang ở trạng thái Trống'
@@ -178,7 +239,7 @@ const TableFormModal = ({
                     <span>{isRegeneratingQr ? 'Đang tạo...' : 'Tạo lại QR'}</span>
                   </button>
                   {formData.status && formData.status !== 'AVAILABLE' && (
-                    <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 text-center px-2">
+                    <span className="px-2 text-center text-[11px] font-semibold text-[var(--qros-orange)]">
                       * Không thể đổi mã QR khi bàn đang có khách hoặc chưa kết thúc phiên
                     </span>
                   )}
@@ -208,7 +269,7 @@ const TableFormModal = ({
           <img
             src={formData.qrCodeUrl}
             alt="QR"
-            className="max-h-[82vh] w-full rounded-2xl bg-white p-5 object-contain shadow-2xl dark:bg-slate-900"
+            className="max-h-[82vh] w-full rounded-[24px] bg-white p-5 object-contain shadow-2xl"
           />
         </SharedModal>
       )}

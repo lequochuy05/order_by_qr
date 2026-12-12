@@ -33,19 +33,14 @@
   background:
     radial-gradient(
       circle at 30% 24%,
-      rgba(255, 255, 255, 0.95),
-      rgba(255, 255, 255, 0.16) 19%,
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0.14) 19%,
       transparent 28%
     ),
-    linear-gradient(
-      145deg,
-      var(--color-brand-primary-hover) 0%,
-      var(--color-brand-primary) 48%,
-      var(--color-brand-secondary) 100%
-    );
+    linear-gradient(145deg, #c4471a 0%, #e55d29 55%, #17482a 100%);
   box-shadow:
-    0 14px 34px rgba(99, 102, 241, 0.38),
-    0 6px 18px rgba(139, 92, 246, 0.28);
+    0 12px 28px rgba(196, 71, 26, 0.34),
+    0 4px 12px rgba(23, 72, 42, 0.22);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease,
@@ -56,8 +51,8 @@
   filter: saturate(1.08);
   transform: translateY(-2px) scale(1.02);
   box-shadow:
-    0 18px 42px rgba(99, 102, 241, 0.44),
-    0 8px 22px rgba(139, 92, 246, 0.32);
+    0 16px 36px rgba(196, 71, 26, 0.42),
+    0 6px 18px rgba(23, 72, 42, 0.28);
 }
 
 .ai-chat-launcher:active,
@@ -72,10 +67,10 @@
   border-radius: inherit;
   background: conic-gradient(
     from 180deg,
-    rgba(99, 102, 241, 0),
-    rgba(99, 102, 241, 0.4),
-    rgba(139, 92, 246, 0.45),
-    rgba(99, 102, 241, 0)
+    rgba(196, 71, 26, 0),
+    rgba(196, 71, 26, 0.42),
+    rgba(195, 214, 47, 0.4),
+    rgba(196, 71, 26, 0)
   );
   filter: blur(3px);
   opacity: 0.85;
@@ -104,15 +99,15 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--qros-cream);
 }
 
 .ai-chat-launcher-status span {
   width: 9px;
   height: 9px;
   border-radius: inherit;
-  background: var(--color-emerald-500);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  background: var(--qros-lime);
+  box-shadow: 0 0 0 3px rgba(195, 214, 47, 0.3);
   animation: ai-chat-status-pulse 1.6s ease-in-out infinite;
 }
 

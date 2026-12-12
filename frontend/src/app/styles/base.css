@@ -1,0 +1,171 @@
+@utility safe-top {
+  padding-top: var(--safe-area-inset-top);
+}
+
+@utility safe-right {
+  padding-right: var(--safe-area-inset-right);
+}
+
+@utility safe-bottom {
+  padding-bottom: var(--safe-area-inset-bottom);
+}
+
+@utility safe-left {
+  padding-left: var(--safe-area-inset-left);
+}
+
+@utility bg-brand-primary {
+  background-color: var(--brand-primary);
+}
+
+@utility text-brand-primary {
+  color: var(--brand-primary);
+}
+
+@utility bg-brand-secondary {
+  background-color: var(--brand-secondary);
+}
+
+@utility text-brand-secondary {
+  color: var(--brand-secondary);
+}
+
+@utility bg-brand-surface {
+  background-color: var(--brand-surface);
+}
+
+@utility border-brand-border {
+  border-color: var(--border-color);
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s infinite;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-body);
+}
+
+.admin-content,
+.admin-content > *,
+.admin-content .grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-content .recharts-responsive-container {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+}
+
+.admin-content img,
+.admin-content canvas,
+.admin-content svg {
+  max-width: 100%;
+}
+
+/* ===== QROS Scrollbar ===== */
+
+/* Webkit (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 72, 42, 0.25);
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 72, 42, 0.42);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 72, 42, 0.25) transparent;
+}
+
+/* Utility to hide scrollbars */
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Smooth scroll */
+.overflow-x-auto,
+.overflow-y-auto,
+.overflow-auto {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(195, 214, 47, 0.25);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(195, 214, 47, 0.42);
+}
+
+.dark * {
+  scrollbar-color: rgba(195, 214, 47, 0.25) transparent;
+}
+
+/* Dark theme browser autofill & focus background reset */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active,
+.dark textarea:-webkit-autofill,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus,
+.dark select:-webkit-autofill,
+.dark select:-webkit-autofill:hover,
+.dark select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5efe0 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #162a1d inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #f5efe0;
+}
+
+.dark .qros-auth-page input:-webkit-autofill,
+.dark .qros-auth-page input:-webkit-autofill:hover,
+.dark .qros-auth-page input:-webkit-autofill:focus,
+.dark .qros-auth-page input:-webkit-autofill:active {
+  -webkit-text-fill-color: #1c2a1b !important;
+  -webkit-box-shadow: 0 0 0px 1000px #fbf5e6 inset !important;
+  caret-color: #1c2a1b;
+}

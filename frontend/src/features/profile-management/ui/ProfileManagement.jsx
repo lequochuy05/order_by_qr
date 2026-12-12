@@ -253,24 +253,29 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[420px] items-center justify-center text-indigo-600 dark:text-indigo-400">
+      <div className="qros-admin-tray flex min-h-[420px] items-center justify-center text-[var(--qros-orange)]">
         <Loader2 className="animate-spin" size={36} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-0 sm:p-3 lg:p-6 animate-in fade-in duration-500">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-0 sm:p-2 animate-in fade-in duration-500">
+      <section className="qros-admin-tray qros-tk-ph">
+        <div className="qros-tk-ph-title-group">
+          <p className="qros-tk-ph-sc">Hồ sơ tài khoản</p>
+          <h1>Thông tin cá nhân &amp; Bảo mật</h1>
+        </div>
+      </section>
+
       {isForceChange && (
-        <div className="flex items-start gap-3.5 rounded-3xl border border-amber-200/80 bg-amber-50/90 p-5 text-amber-900 shadow-sm dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400">
+        <div className="flex items-start gap-3.5 rounded-[24px] border border-amber-200 bg-amber-50 p-5 text-amber-900 shadow-xs">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
             <AlertTriangle size={20} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-amber-900 dark:text-amber-100">
-              Yêu cầu đổi mật khẩu bảo mật
-            </h3>
-            <p className="text-sm font-medium text-amber-800/90 dark:text-amber-300/90">
+            <h3 className="text-base font-bold text-amber-900">Yêu cầu đổi mật khẩu bảo mật</h3>
+            <p className="text-sm font-medium text-amber-800/90">
               Tài khoản của bạn vừa được cấp mới hoặc đặt lại mật khẩu. Vui lòng đổi sang mật khẩu
               mới trước khi tiếp tục thao tác trên hệ thống.
             </p>
