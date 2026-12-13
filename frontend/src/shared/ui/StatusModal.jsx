@@ -24,7 +24,7 @@ const StatusModal = ({ isOpen, onClose, type = 'success', title, message }) => {
           type="button"
           onClick={onClose}
           aria-label="Đóng"
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] transition-all hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)] active:scale-95"
+          className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-muted)] transition-all hover:border-[var(--qros-forest)]/40 hover:text-[var(--qros-ink)] active:scale-95"
         >
           <X size={16} />
         </button>

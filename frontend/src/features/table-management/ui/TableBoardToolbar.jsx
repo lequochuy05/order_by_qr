@@ -1,6 +1,6 @@
 import { Grid3x3, LayoutGrid, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { formatNumber } from '@shared/lib';
-import { FilterDropdown } from '@shared/ui';
+import { FilterChip, FilterChipGroup, FilterDropdown, SegmentedTabs } from '@shared/ui';
 import { AREA_FILTERS } from '../lib/tableBoardFilters.js';
 
 const TableBoardToolbar = ({
@@ -75,49 +75,28 @@ const TableBoardToolbar = ({
     </div>
 
     <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-      <div className="qros-tk-chips min-w-0 flex-1 !py-1" role="tablist" aria-label={copy.title}>
-        {[{ id: 'ALL', name: copy.allStatuses }, ...tableStatusFilterOptions].map((option) => {
-          const active = filter === option.id;
-          const count = countsByStatus[option.id] ?? 0;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onFilterChange(option.id)}
-              className={`qros-tk-chip ${active ? 'on' : ''}`}
-            >
-              <span>{option.name}</span>
-              <em>{formatNumber(count)}</em>
-            </button>
-          );
-        })}
-      </div>
+      <FilterChipGroup className="flex-1 !py-1" ariaLabel={copy.title}>
+        {[{ id: 'ALL', name: copy.allStatuses }, ...tableStatusFilterOptions].map((option) => (
+          <FilterChip
+            key={option.id}
+            active={filter === option.id}
+            label={option.name}
+            count={formatNumber(countsByStatus[option.id] ?? 0)}
+            onClick={() => onFilterChange(option.id)}
+          />
+        ))}
+      </FilterChipGroup>
 
       <div className="flex shrink-0 items-center justify-end">
-        <div className="qros-admin-seg inline-flex !p-1" role="group" aria-label="View mode">
-          <button
-            type="button"
-            onClick={() => onViewModeChange('detail')}
-            className={`inline-flex items-center gap-1.5 !px-3.5 !py-1.5 !text-xs ${
-              viewMode === 'detail' ? 'on' : ''
-            }`}
-          >
-            <LayoutGrid size={14} />
-            <span>{copy.detailView}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onViewModeChange('compact')}
-            className={`inline-flex items-center gap-1.5 !px-3.5 !py-1.5 !text-xs ${
-              viewMode === 'compact' ? 'on' : ''
-            }`}
-          >
-            <Grid3x3 size={14} />
-            <span>{copy.compactView}</span>
-          </button>
-        </div>
+        <SegmentedTabs
+          ariaLabel="View mode"
+          value={viewMode}
+          onChange={onViewModeChange}
+          options={[
+            { id: 'detail', label: copy.detailView, icon: LayoutGrid },
+            { id: 'compact', label: copy.compactView, icon: Grid3x3 },
+          ]}
+        />
       </div>
     </div>
   </>

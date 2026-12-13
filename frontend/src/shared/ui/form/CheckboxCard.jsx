@@ -1,9 +1,13 @@
+const FOREST_TONE = {
+  cardActive: 'border-[var(--qros-forest)]/35 bg-[var(--qros-cream)]',
+  trackActive: 'bg-[var(--qros-forest)] shadow-xs',
+  focusRing: 'peer-focus-visible:ring-[var(--qros-lime)]/40',
+};
+
 const TONE_STYLES = {
-  indigo: {
-    cardActive: 'border-[var(--qros-forest)]/35 bg-[var(--qros-cream)]',
-    trackActive: 'bg-[var(--qros-forest)] shadow-xs',
-    focusRing: 'peer-focus-visible:ring-[var(--qros-lime)]/40',
-  },
+  forest: FOREST_TONE,
+  indigo: FOREST_TONE,
+  primary: FOREST_TONE,
   orange: {
     cardActive: 'border-[var(--qros-orange)]/40 bg-[var(--qros-orange)]/10',
     trackActive: 'bg-[var(--qros-orange)] shadow-xs',
@@ -26,12 +30,12 @@ const CheckboxCard = ({
   onChange,
   label,
   description,
-  tone = 'indigo',
+  tone = 'forest',
   disabled = false,
   className = '',
 }) => {
   const isChecked = Boolean(checked);
-  const styles = TONE_STYLES[tone] || TONE_STYLES.indigo;
+  const styles = TONE_STYLES[tone] || TONE_STYLES.forest;
 
   return (
     <label

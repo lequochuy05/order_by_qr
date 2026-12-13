@@ -408,7 +408,7 @@ const RevenueStats = () => {
                     Kỳ này
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[var(--qros-muted)]">
-                    <span className="inline-block w-4 border-t-2 border-dashed border-[#525252]" />
+                    <span className="inline-block w-4 border-t-2 border-dashed border-[var(--qros-chart-neutral)]" />
                     Kỳ trước
                   </span>
                 </div>
@@ -445,10 +445,15 @@ const RevenueStats = () => {
                     <Line
                       type="monotone"
                       dataKey="prevRevenue"
-                      stroke="#525252"
+                      stroke={QROS_CHART_THEME.neutralStroke}
                       strokeWidth={2}
                       strokeDasharray="4 4"
-                      dot={{ r: 3.5, fill: '#ffffff', stroke: '#525252', strokeWidth: 2 }}
+                      dot={{
+                        r: 3.5,
+                        fill: QROS_CHART_THEME.dotStroke,
+                        stroke: QROS_CHART_THEME.neutralStroke,
+                        strokeWidth: 2,
+                      }}
                       activeDot={{ r: 5 }}
                     />
                   </ComposedChart>

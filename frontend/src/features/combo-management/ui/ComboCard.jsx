@@ -27,10 +27,10 @@ const stripServingFromTitle = (name = '') =>
     .trim();
 
 const getServingBadgeTone = (count, isActive) => {
-  if (!isActive) return 'bg-[#cfd1ce] text-[#2e322f]';
-  if (count <= 2) return 'bg-[#b7d633] text-[#17482a]';
-  if (count <= 4) return 'bg-[#17482a] text-[#d5f050]';
-  return 'bg-[#c84b21] text-white';
+  if (!isActive) return 'bg-[var(--qros-surface-muted)] text-[var(--qros-muted)]';
+  if (count <= 2) return 'bg-[var(--qros-lime)] text-[var(--qros-forest)]';
+  if (count <= 4) return 'bg-[var(--qros-forest)] text-[var(--qros-lime)]';
+  return 'bg-[var(--qros-orange)] text-[var(--qros-on-dark)]';
 };
 
 const ComboCard = ({
@@ -85,7 +85,7 @@ const ComboCard = ({
     retailTotal > 0 && savings > 0 ? Math.round((savings / retailTotal) * 100) : 0;
 
   const statusMeta = !isActive
-    ? { label: 'TẠM NGƯNG', className: 'bg-[#e7e2d3] text-[#494a44]' }
+    ? { label: 'TẠM NGƯNG', className: 'bg-[var(--qros-surface-muted)] text-[var(--qros-muted)]' }
     : isOutOfStock
       ? { label: 'HẾT HÀNG', className: 'bg-[var(--qros-orange)] text-white' }
       : { label: 'ĐANG BÁN', className: 'bg-[var(--qros-lime)] text-[var(--qros-forest)]' };
@@ -272,7 +272,7 @@ const ComboCard = ({
 
       {/* Out-of-stock reason bar */}
       {isOutOfStock && (
-        <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-[#fdece7] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-2 rounded-2xl bg-[var(--qros-soldout-bg)] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-semibold text-[var(--qros-ink)]">
             {missingItemNames.length > 0 ? (
               <>

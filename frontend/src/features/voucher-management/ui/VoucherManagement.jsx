@@ -253,7 +253,7 @@ const VoucherManager = () => {
 
       {/* Attention Banner */}
       {attentionVouchers.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[20px] bg-[#fdece7] px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[20px] bg-[var(--qros-soldout-bg)] px-4 py-2.5">
           <p className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[var(--qros-ink)]">
             <AlertTriangle size={15} className="shrink-0 text-[var(--qros-orange)]" />
             <span className="truncate">

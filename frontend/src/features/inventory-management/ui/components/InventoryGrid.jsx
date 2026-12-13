@@ -12,14 +12,14 @@ const computeFillPercent = (item) => {
 const getBarToneClass = (item) => {
   if (item.active === false) return 'bg-[var(--qros-muted)]/45';
   if (item.outOfStock) return 'bg-[var(--qros-orange)]';
-  if (item.lowStock) return 'bg-[#b7d633]';
+  if (item.lowStock) return 'bg-[var(--qros-lime)]';
   return 'bg-[var(--qros-forest)]';
 };
 
 const getRowBgClass = (item) => {
   if (item.active === false) return 'bg-[var(--qros-cream)]/45 opacity-75';
-  if (item.outOfStock) return 'bg-[#fdece7]/65';
-  if (item.lowStock) return 'bg-[#fbf5dd]/75';
+  if (item.outOfStock) return 'bg-[var(--qros-soldout-bg)]/65';
+  if (item.lowStock) return 'bg-[var(--qros-warning-bg)]/75';
   return 'bg-[var(--qros-white)]';
 };
 

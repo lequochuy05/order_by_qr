@@ -32,7 +32,7 @@ const OrderSuccessOverlay = ({
       role="dialog"
       aria-modal="true"
       aria-label="Đặt món thành công"
-      className="fixed inset-0 z-[70] flex justify-center bg-[#102016]/90"
+      className="fixed inset-0 z-[70] flex justify-center bg-[var(--qros-forest-deep)]/90"
     >
       <div className="qros-menu qros-menu-no-scrollbar relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col justify-between overflow-y-auto !bg-[var(--qros-forest)] text-white shadow-2xl">
         <FoodPatternBackground strokeColor="rgba(228, 227, 196, 0.16)" className="z-0" />
@@ -61,7 +61,7 @@ const OrderSuccessOverlay = ({
           </p>
 
           {/* Dish photo circle: 280px total diameter, outer lime 11px, inner cream 16px */}
-          <div className="qros-menu-success-photo mt-[24px] flex h-[280px] w-[280px] max-[370px]:h-[248px] max-[370px]:w-[248px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[11px] border-[var(--qros-lime)] bg-[#FBF5E6] p-[16px]">
+          <div className="qros-menu-success-photo mt-[24px] flex h-[280px] w-[280px] max-[370px]:h-[248px] max-[370px]:w-[248px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[11px] border-[var(--qros-lime)] bg-[var(--qros-cream-fixed)] p-[16px]">
             {imageUrl && !imgFailed ? (
               <img
                 src={imageUrl}
@@ -70,7 +70,7 @@ const OrderSuccessOverlay = ({
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#E4E3C4]/45 text-[var(--qros-forest)]">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[var(--qros-skeleton-bg)]/45 text-[var(--qros-forest)]">
                 <UtensilsCrossed size={64} strokeWidth={1.8} />
               </div>
             )}

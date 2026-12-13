@@ -202,12 +202,13 @@ Toàn bộ tài liệu sản phẩm và kỹ thuật được quản lý tập t
 - **Tầng 6 — QA (`06-qa/`):** [test-plan.md](docs/knowledge/06-qa/000-baseline/test-plan.md), [test-cases.md](docs/knowledge/06-qa/000-baseline/test-cases.md), [test-report.md](docs/knowledge/06-qa/000-baseline/test-report.md) · Skill: `qa-test-design`
 
 ### Tài liệu Phát hành, Hướng dẫn & Tổng kết (`Agile 6-Week Deliverables`)
-- [RELEASE_NOTES.md](RELEASE_NOTES.md) — Ghi chú phát hành `v1.0.0`, `v1.1.0`, `v1.2.0-rc` & known issues
+- [RELEASE_NOTES.md](RELEASE_NOTES.md) — Ghi chú phát hành `v1.0.0`, `v1.1.0`, `v1.2.0` & known issues
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Hướng dẫn sử dụng sản phẩm cho 6 vai trò (`PER-01..06`)
-- [docs/PR_AND_CODE_REVIEW_RECORDS.md](docs/PR_AND_CODE_REVIEW_RECORDS.md) — Lịch sử Pull Requests (`#2`–`#20`) & hồ sơ code review
+- [docs/PR_AND_CODE_REVIEW_RECORDS.md](docs/PR_AND_CODE_REVIEW_RECORDS.md) — Lịch sử Pull Requests (`#2`–`#22`) & hồ sơ code review
 - [docs/UAT_RESULTS.md](docs/UAT_RESULTS.md) — Biên bản kiểm thử chấp nhận người dùng (`UAT`)
 - [docs/PRODUCT_VALUE_ASSESSMENT.md](docs/PRODUCT_VALUE_ASSESSMENT.md) — Đánh giá giá trị sản phẩm (*Outcome vs. Output*)
 - [docs/TEAM_RETROSPECTIVE.md](docs/TEAM_RETROSPECTIVE.md) — Tổng kết nhóm (*What went well / didn't go well / Action items*)
+- [reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md](reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md) — Báo cáo hợp nhất Design System & Figma (`13/12/2026`)
 
 ### Báo cáo audit hiện hành (`reports/frontend-refactor-audit/`)
 Bộ báo cáo audit frontend mới nhất được duy trì tại [reports/frontend-refactor-audit/](reports/frontend-refactor-audit/), gồm:

@@ -70,15 +70,30 @@
   color: var(--qros-muted);
 }
 
+.qros-tk-chip:hover:not(:disabled):not(.on) {
+  border-color: var(--qros-forest);
+  background: var(--qros-cream);
+}
+
+.qros-tk-chip:focus-visible {
+  outline: 3px solid var(--qros-lime);
+  outline-offset: 2px;
+}
+
+.qros-tk-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .qros-tk-chip.on {
   background: var(--qros-orange);
   border-color: var(--qros-orange);
-  color: #ffffff;
+  color: var(--qros-on-dark);
 }
 
 .qros-tk-chip.on em {
   background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  color: var(--qros-on-dark);
 }
 
 .qros-tk-grid {
@@ -240,7 +255,7 @@
 
 .qros-tk-btn-out:hover {
   background: var(--qros-forest);
-  color: #ffffff;
+  color: var(--qros-on-dark);
 }
 
 .dark .qros-tk-btn-out {
@@ -365,6 +380,22 @@
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.qros-tbl-legend-chip:hover:not(:disabled) {
+  border-color: var(--qros-forest);
+  background: var(--qros-cream);
+}
+.qros-tbl-legend-chip:focus-visible {
+  outline: 3px solid var(--qros-lime);
+  outline-offset: 2px;
+}
+.qros-tbl-legend-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .qros-tbl-legend-chip em {
   font-style: normal;
@@ -456,6 +487,24 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
+}
+.qros-tbl-tool:hover:not(:disabled):not(.on) {
+  border-color: var(--qros-forest);
+  background: var(--qros-cream);
+}
+.qros-tbl-tool:focus-visible,
+.qros-tbl-seg button:focus-visible {
+  outline: 3px solid var(--qros-lime);
+  outline-offset: 2px;
+}
+.qros-tbl-tool:disabled,
+.qros-tbl-seg button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .qros-tbl-tool.on {
   border-color: var(--qros-orange);
@@ -464,6 +513,7 @@
 }
 .qros-tbl-seg { display: inline-flex; flex: none; gap: 4px; padding: 3px; border-radius: 999px; background: var(--qros-cream); border: 1px solid var(--qros-line); }
 .qros-tbl-seg button { min-height: 38px; border-color: transparent; background: transparent; }
+.qros-tbl-seg button:hover:not(:disabled):not(.on) { color: var(--qros-ink); background: color-mix(in srgb, var(--qros-white) 70%, transparent); }
 .qros-tbl-seg button.on { background: var(--qros-forest); color: var(--qros-lime); }
 .qros-tbl-areas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--qros-line); }
 .qros-tbl-areas::-webkit-scrollbar { display: none; }
@@ -481,7 +531,11 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
 }
+.qros-tbl-area:hover:not(:disabled):not(.on) { color: var(--qros-ink); }
+.qros-tbl-area:focus-visible { outline: 3px solid var(--qros-lime); outline-offset: -2px; }
+.qros-tbl-area:disabled { opacity: 0.45; cursor: not-allowed; }
 .qros-tbl-area em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
 .qros-tbl-area.on { border-bottom-color: var(--qros-orange); color: var(--qros-ink); }
 
@@ -628,7 +682,7 @@
 .qros-tbl-mergebar-go:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Quick action drawer: portaled side panel on desktop, full bottom sheet above nav on mobile */
-.qros-tbl-drawer-layer { position: fixed; inset: 0; z-index: 125; pointer-events: none; }
+.qros-tbl-drawer-layer { position: fixed; inset: 0; z-index: var(--qros-z-drawer); pointer-events: none; }
 .qros-tbl-drawer-scrim { display: none; }
 .qros-tbl-drawer {
   position: absolute;
@@ -726,7 +780,7 @@
 /* ===== Kitchen Display System (qros-kds-) ===== */
 .qros-kds {
   --kds-bg: var(--qros-forest);
-  --kds-text: #ffffff;
+  --kds-text: var(--qros-on-dark);
   --kds-text-sub: rgba(255, 255, 255, 0.85);
   --kds-panel: rgba(255, 255, 255, 0.1);
   --kds-panel-border: rgba(255, 255, 255, 0.2);
@@ -1312,12 +1366,12 @@
 @media (min-width: 640px) { .qros-kds-batch-actions { flex-direction: row; } }
 
 /* Assistant & Allergy right drawer (portaled) */
-.qros-kds-drawer-layer { position: fixed; inset: 0; z-index: 125; display: flex; justify-content: flex-end; }
+.qros-kds-drawer-layer { position: fixed; inset: 0; z-index: var(--qros-z-drawer); display: flex; justify-content: flex-end; }
 .qros-kds-drawer-scrim {
   position: absolute;
   inset: 0;
   border: 0;
-  background: rgba(23, 72, 42, 0.55);
+  background: var(--qros-backdrop);
   backdrop-filter: blur(2px);
 }
 .qros-kds-drawer {

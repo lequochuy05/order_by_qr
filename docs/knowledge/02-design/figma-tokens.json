@@ -14,68 +14,103 @@
       "body": {
         "value": "Montserrat",
         "type": "fontFamilies",
-        "description": "Thân bài (400-500), tên món (600-700) và giá tiền tabular (800)"
+        "description": "Thân bài (400-600), tên món (700), nhãn & nút phụ (800), giá tiền tabular (800-900)"
       }
     },
     "borderRadius": {
-      "input": {
+      "sm": {
         "value": "12px",
         "type": "borderRadius",
-        "description": "Ô nhập liệu, hộp chọn, ô ghi chú"
+        "description": "Ô nhập liệu, hộp chọn, nút burger/search (cũng dùng tên radius/input)"
       },
-      "card": {
+      "md": {
+        "value": "16px",
+        "type": "borderRadius",
+        "description": "Thẻ vừa, bottom nav button, compact tile (Tailwind rounded-2xl)"
+      },
+      "card-compact": {
+        "value": "18px",
+        "type": "borderRadius",
+        "description": "CheckboxCard, thanh thông tin khách hàng, nút gọi nhân viên"
+      },
+      "lg": {
         "value": "20px",
         "type": "borderRadius",
-        "description": "Thẻ món ăn, thẻ combo, thẻ KPI, toast"
+        "description": "Thẻ món ăn, thẻ combo, thẻ KPI, toast, bảng BOM (cũng dùng tên radius/card)"
       },
-      "tray": {
+      "xl": {
+        "value": "24px",
+        "type": "borderRadius",
+        "description": "EmptyState, DataTable elevated, panel vừa (Tailwind rounded-3xl)"
+      },
+      "2xl": {
         "value": "28px",
         "type": "borderRadius",
-        "description": "Khay nội dung, modal, bottom sheet, khung bảng chính"
+        "description": "Khay nội dung, modal, bottom sheet, khung bảng chính (cũng dùng tên radius/tray)"
       },
       "pill": {
         "value": "999px",
         "type": "borderRadius",
-        "description": "Nút viên thuốc, nhãn lọc, badge trạng thái"
+        "description": "Nút viên thuốc, chip lọc, SegmentedTabs, StatusBadge"
       }
     },
     "spacing": {
-      "xs": {
-        "value": "8px",
-        "type": "spacing"
-      },
-      "sm": {
-        "value": "12px",
-        "type": "spacing"
-      },
-      "md": {
-        "value": "16px",
-        "type": "spacing"
-      },
-      "lg": {
-        "value": "24px",
-        "type": "spacing"
-      },
-      "xl": {
-        "value": "32px",
-        "type": "spacing"
-      },
-      "2xl": {
-        "value": "48px",
-        "type": "spacing"
-      }
+      "xs": { "value": "8px", "type": "spacing" },
+      "sm": { "value": "12px", "type": "spacing" },
+      "md": { "value": "16px", "type": "spacing" },
+      "lg": { "value": "24px", "type": "spacing" },
+      "xl": { "value": "32px", "type": "spacing" },
+      "2xl": { "value": "48px", "type": "spacing" }
     },
     "sizing": {
       "touch-target-min": {
         "value": "44px",
         "type": "sizing",
-        "description": "Vùng chạm tối thiểu cho mọi nút tương tác"
+        "description": "Vùng chạm tối thiểu cho mọi nút tương tác & nút đóng Modal"
       },
       "button-primary-height": {
         "value": "52px",
         "type": "sizing",
-        "description": "Chiều cao chuẩn nút CTA chính"
+        "description": "Chiều cao chuẩn nút CTA chính (.qros-admin-btn-pri)"
       }
+    },
+    "borderWidth": {
+      "thin": { "value": "1px", "type": "borderWidth" },
+      "control": { "value": "1.5px", "type": "borderWidth" },
+      "strong": { "value": "2px", "type": "borderWidth" },
+      "focus-ring": { "value": "3px", "type": "borderWidth" }
+    },
+    "zIndex": {
+      "base": { "value": "1", "type": "other" },
+      "raised": { "value": "10", "type": "other" },
+      "sticky": { "value": "20", "type": "other" },
+      "header": { "value": "30", "type": "other" },
+      "sidebar": { "value": "40", "type": "other" },
+      "modal": { "value": "50", "type": "other" },
+      "overlay": { "value": "70", "type": "other" },
+      "drawer": { "value": "125", "type": "other" }
+    },
+    "breakpoints": {
+      "xs": { "value": "420px", "type": "dimension" },
+      "sm": { "value": "640px", "type": "dimension" },
+      "md": { "value": "768px", "type": "dimension" },
+      "admin-mobile": { "value": "860px", "type": "dimension" },
+      "lg": { "value": "1024px", "type": "dimension" },
+      "xl": { "value": "1200px", "type": "dimension" }
+    },
+    "iconSizes": {
+      "sm": { "value": "16px", "type": "sizing" },
+      "md": { "value": "18px", "type": "sizing" },
+      "lg": { "value": "24px", "type": "sizing" },
+      "xl": { "value": "40px", "type": "sizing" }
+    },
+    "motionDurations": {
+      "fast": { "value": "150ms", "type": "duration" },
+      "pop": { "value": "250ms", "type": "duration" },
+      "bump": { "value": "300ms", "type": "duration" },
+      "stagger": { "value": "350ms", "type": "duration" },
+      "fade": { "value": "400ms", "type": "duration" },
+      "shimmer": { "value": "1400ms", "type": "duration" }
     },
     "typography": {
       "hero-title": {
@@ -83,19 +118,41 @@
           "fontFamily": "Anton",
           "fontWeight": "400",
           "fontSize": "48",
-          "lineHeight": "52",
-          "letterSpacing": "2%",
+          "lineHeight": "54",
+          "letterSpacing": "1%",
           "textCase": "uppercase"
         },
         "type": "typography"
+      },
+      "kpi-metric": {
+        "value": {
+          "fontFamily": "Anton",
+          "fontWeight": "400",
+          "fontSize": "34",
+          "lineHeight": "120%",
+          "letterSpacing": "2%"
+        },
+        "type": "typography",
+        "description": "Khớp .qros-admin-kpi-num (admin-shell.css:384)"
       },
       "section-title": {
         "value": {
           "fontFamily": "Anton",
           "fontWeight": "400",
-          "fontSize": "36",
-          "lineHeight": "40",
-          "letterSpacing": "2%",
+          "fontSize": "32",
+          "lineHeight": "38",
+          "letterSpacing": "1%",
+          "textCase": "uppercase"
+        },
+        "type": "typography"
+      },
+      "page-title": {
+        "value": {
+          "fontFamily": "Anton",
+          "fontWeight": "400",
+          "fontSize": "28",
+          "lineHeight": "34",
+          "letterSpacing": "1%",
           "textCase": "uppercase"
         },
         "type": "typography"
@@ -104,8 +161,8 @@
         "value": {
           "fontFamily": "Lobster",
           "fontWeight": "400",
-          "fontSize": "28",
-          "lineHeight": "32",
+          "fontSize": "24",
+          "lineHeight": "30",
           "letterSpacing": "0%"
         },
         "type": "typography"
@@ -114,19 +171,30 @@
         "value": {
           "fontFamily": "Anton",
           "fontWeight": "400",
-          "fontSize": "18",
+          "fontSize": "17",
           "lineHeight": "22",
-          "letterSpacing": "4%",
+          "letterSpacing": "6%",
           "textCase": "uppercase"
+        },
+        "type": "typography",
+        "description": "Khớp .qros-admin-btn-pri (admin-shell.css:109-113)"
+      },
+      "button-secondary": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "800",
+          "fontSize": "13",
+          "lineHeight": "18",
+          "letterSpacing": "0%"
         },
         "type": "typography"
       },
       "card-title": {
         "value": {
           "fontFamily": "Montserrat",
-          "fontWeight": "600",
-          "fontSize": "15",
-          "lineHeight": "19",
+          "fontWeight": "700",
+          "fontSize": "16",
+          "lineHeight": "24",
           "letterSpacing": "0%"
         },
         "type": "typography"
@@ -141,13 +209,64 @@
         },
         "type": "typography"
       },
+      "body-semibold": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "600",
+          "fontSize": "14",
+          "lineHeight": "20",
+          "letterSpacing": "0%"
+        },
+        "type": "typography"
+      },
+      "body-black": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "900",
+          "fontSize": "14",
+          "lineHeight": "20",
+          "letterSpacing": "0%"
+        },
+        "type": "typography"
+      },
+      "toast-text": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "700",
+          "fontSize": "13",
+          "lineHeight": "18",
+          "letterSpacing": "0%"
+        },
+        "type": "typography"
+      },
       "caption": {
         "value": {
           "fontFamily": "Montserrat",
-          "fontWeight": "500",
+          "fontWeight": "400",
           "fontSize": "12",
-          "lineHeight": "16",
+          "lineHeight": "18",
           "letterSpacing": "0%"
+        },
+        "type": "typography"
+      },
+      "body-description": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "500",
+          "fontSize": "11",
+          "lineHeight": "137.5%",
+          "letterSpacing": "0%"
+        },
+        "type": "typography"
+      },
+      "form-label": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "800",
+          "fontSize": "11",
+          "lineHeight": "14",
+          "letterSpacing": "14%",
+          "textCase": "uppercase"
         },
         "type": "typography"
       },
@@ -155,8 +274,8 @@
         "value": {
           "fontFamily": "Montserrat",
           "fontWeight": "800",
-          "fontSize": "18",
-          "lineHeight": "22",
+          "fontSize": "20",
+          "lineHeight": "26",
           "letterSpacing": "0%"
         },
         "type": "typography",
@@ -166,9 +285,9 @@
         "value": {
           "fontFamily": "Montserrat",
           "fontWeight": "800",
-          "fontSize": "11",
+          "fontSize": "10",
           "lineHeight": "14",
-          "letterSpacing": "10%",
+          "letterSpacing": "14%",
           "textCase": "uppercase"
         },
         "type": "typography"
@@ -178,71 +297,34 @@
   "light": {
     "color": {
       "brand": {
-        "forest": {
-          "value": "#17482A",
-          "type": "color",
-          "description": "Xanh Rừng — nền đậm, nút phụ, sidebar, banner"
-        },
-        "forest-ink": {
-          "value": "#17482A",
-          "type": "color",
-          "description": "Chữ & icon xanh trên nền sáng"
-        },
-        "orange": {
-          "value": "#C4471A",
-          "type": "color",
-          "description": "Cam Đỏ — nút CTA chính, giá giảm, lỗi"
-        },
-        "lime": {
-          "value": "#C3D62F",
-          "type": "color",
-          "description": "Xanh Chanh — điểm nhấn, số bàn, nút + Thêm"
-        },
-        "cream": {
-          "value": "#FBF5E6",
-          "type": "color",
-          "description": "Kem — nền trang, nền ô nhập liệu"
-        },
-        "white": {
-          "value": "#FFFFFF",
-          "type": "color",
-          "description": "Trắng — nền thẻ món, khay nội dung, hộp thoại"
-        },
-        "ink": {
-          "value": "#1C2A1B",
-          "type": "color",
-          "description": "Mực Rêu — chữ chính"
-        },
-        "line": {
-          "value": "#E8DFC8",
-          "type": "color",
-          "description": "Viền Kem — đường kẻ, viền thẻ & ô nhập"
-        },
-        "muted": {
-          "value": "#55624F",
-          "type": "color",
-          "description": "Chữ Phụ — mô tả, chú thích"
-        },
-        "soldout-bg": {
-          "value": "#FDECEA",
-          "type": "color",
-          "description": "Nền nhẹ cho badge hết món & cảnh báo lỗi"
-        },
-        "pattern": {
-          "value": "rgba(23, 72, 42, 0.12)",
-          "type": "color",
-          "description": "Họa tiết đồ ăn nét mảnh 12% trên nền kem"
-        }
+        "forest": { "value": "#17482A", "type": "color", "description": "Xanh Rừng — nền đậm, nút phụ, sidebar, banner" },
+        "forest-hover": { "value": "#0F3720", "type": "color", "description": "Xanh Rừng hover / nhấn sâu trên bề mặt tối" },
+        "forest-deep": { "value": "#102016", "type": "color", "description": "Xanh Rừng sâu bất biến cho tooltip & overlay" },
+        "forest-ink": { "value": "#17482A", "type": "color", "description": "Chữ & icon xanh trên nền sáng" },
+        "orange": { "value": "#C4471A", "type": "color", "description": "Cam Đỏ — nút CTA chính, giá giảm, lỗi" },
+        "orange-hover": { "value": "#A83A14", "type": "color", "description": "Cam Đỏ hover semantic (--brand-secondary-hover)" },
+        "lime": { "value": "#C3D62F", "type": "color", "description": "Xanh Chanh — điểm nhấn, số bàn, nút + Thêm" },
+        "cream": { "value": "#FBF5E6", "type": "color", "description": "Kem — nền trang, nền ô nhập liệu" },
+        "cream-fixed": { "value": "#FBF5E6", "type": "color", "description": "Kem bất biến cho khung logo trên nền tối" },
+        "cream-hover": { "value": "#F5EEDB", "type": "color", "description": "Kem hover cho thẻ (--bg-card-hover)" },
+        "backdrop-page": { "value": "#EFE8D5", "type": "color", "description": "Nền khung ngoài Customer Menu desktop" },
+        "surface-muted": { "value": "#E7E2D3", "type": "color", "description": "Nền badge/stub trạng thái tạm ngưng" },
+        "warning-bg": { "value": "#FBF5DD", "type": "color", "description": "Nền cảnh báo sắp hết kho nhẹ" },
+        "white": { "value": "#FFFFFF", "type": "color", "description": "Trắng — nền thẻ món, khay nội dung, hộp thoại" },
+        "on-dark": { "value": "#FFFFFF", "type": "color", "description": "Chữ trắng trên nền Forest / Orange" },
+        "ink": { "value": "#1C2A1B", "type": "color", "description": "Mực Rêu — chữ chính" },
+        "line": { "value": "#E8DFC8", "type": "color", "description": "Viền Kem — đường kẻ, viền thẻ & ô nhập" },
+        "muted": { "value": "#55624F", "type": "color", "description": "Chữ Phụ — mô tả, chú thích" },
+        "soldout-bg": { "value": "#FDECEA", "type": "color", "description": "Nền nhẹ cho badge hết món & cảnh báo lỗi" },
+        "danger-ink": { "value": "#9A2E0D", "type": "color", "description": "AA+ on #FDECEA (6.63:1)" },
+        "skeleton-bg": { "value": "#E4E3C4", "type": "color", "description": "Nền skeleton & placeholder ảnh" },
+        "backdrop": { "value": "rgba(23, 72, 42, 0.55)", "type": "color", "description": "Lớp phủ modal/drawer" },
+        "pattern": { "value": "rgba(23, 72, 42, 0.12)", "type": "color", "description": "Họa tiết đồ ăn nét mảnh 12% trên nền kem" }
       },
       "chart": {
-        "primary": {
-          "value": "#17482A",
-          "type": "color"
-        },
-        "accent": {
-          "value": "#C4471A",
-          "type": "color"
-        },
+        "primary": { "value": "#17482A", "type": "color" },
+        "accent": { "value": "#C4471A", "type": "color" },
+        "neutral": { "value": "#55624F", "type": "color" },
         "series": {
           "value": [
             "#17482A",
@@ -258,171 +340,102 @@
         }
       },
       "semantic": {
-        "success": {
-          "value": "#047857",
-          "type": "color"
-        },
-        "success-bg": {
-          "value": "#ECFDF5",
-          "type": "color"
-        },
-        "success-border": {
-          "value": "#A7F3D0",
-          "type": "color"
-        },
-        "warning": {
-          "value": "#B45309",
-          "type": "color"
-        },
-        "warning-bg": {
-          "value": "#FFFBEB",
-          "type": "color"
-        },
-        "warning-border": {
-          "value": "#FDE68A",
-          "type": "color"
-        },
-        "danger": {
-          "value": "#9A2E0D",
-          "type": "color",
-          "description": "AA+ on #FDECEA (6.63:1)"
-        },
-        "danger-bg": {
-          "value": "#FDECEA",
-          "type": "color"
-        },
-        "danger-border": {
-          "value": "#F5C2B8",
-          "type": "color"
-        },
-        "info": {
-          "value": "#1D4ED8",
-          "type": "color"
-        },
-        "info-bg": {
-          "value": "#EFF6FF",
-          "type": "color"
-        },
-        "info-border": {
-          "value": "#BFDBFE",
-          "type": "color"
-        },
-        "brand": {
-          "value": "#17482A",
-          "type": "color"
-        },
-        "brand-bg": {
-          "value": "#FBF5E6",
-          "type": "color"
-        },
-        "brand-border": {
-          "value": "#E8DFC8",
-          "type": "color"
-        }
+        "success": { "value": "#15803D", "type": "color" },
+        "success-bg": { "value": "#ECFDF5", "type": "color" },
+        "success-border": { "value": "#A7F3D0", "type": "color" },
+        "warning": { "value": "#B45309", "type": "color" },
+        "warning-bg": { "value": "#FFFBEB", "type": "color" },
+        "warning-border": { "value": "#FDE68A", "type": "color" },
+        "danger": { "value": "#9A2E0D", "type": "color", "description": "AA+ on #FDECEA (6.63:1)" },
+        "danger-bg": { "value": "#FDECEA", "type": "color" },
+        "danger-border": { "value": "#F5C2B8", "type": "color" },
+        "info": { "value": "#1D4ED8", "type": "color" },
+        "info-bg": { "value": "#EFF6FF", "type": "color" },
+        "info-border": { "value": "#BFDBFE", "type": "color" },
+        "online": { "value": "#22C55E", "type": "color" },
+        "offline": { "value": "#B91C1C", "type": "color" },
+        "offline-bg": { "value": "#FEE2E2", "type": "color" },
+        "offline-dot": { "value": "#DC2626", "type": "color" }
       }
+    },
+    "shadow": {
+      "sm": { "value": "0 4px 14px rgba(23, 72, 42, 0.05)", "type": "boxShadow" },
+      "card": { "value": "0 2px 12px rgba(28, 42, 27, 0.06)", "type": "boxShadow" },
+      "floating": { "value": "0 12px 28px rgba(23, 72, 42, 0.12)", "type": "boxShadow" },
+      "toast": { "value": "0 14px 32px rgba(23, 72, 42, 0.14)", "type": "boxShadow" },
+      "cta": { "value": "0 8px 20px rgba(196, 71, 26, 0.35)", "type": "boxShadow" },
+      "modal": { "value": "0 24px 60px rgba(23, 72, 42, 0.22)", "type": "boxShadow" },
+      "offline": { "value": "0 12px 28px rgba(196, 71, 26, 0.28)", "type": "boxShadow" },
+      "sheet": { "value": "0 -12px 40px rgba(23, 72, 42, 0.28)", "type": "boxShadow" }
     }
   },
   "dark": {
     "color": {
       "brand": {
-        "forest": {
-          "value": "#17482A",
-          "type": "color",
-          "description": "Giữ nguyên nền Xanh Rừng đậm cho header, sidebar & thẻ combo"
-        },
-        "forest-ink": {
-          "value": "#C3D62F",
-          "type": "color",
-          "description": "Chữ & icon Xanh Chanh trên bề mặt tối đảm bảo tương phản AA"
-        },
-        "orange": {
-          "value": "#C4471A",
-          "type": "color"
-        },
-        "lime": {
-          "value": "#C3D62F",
-          "type": "color"
-        },
-        "cream": {
-          "value": "#102016",
-          "type": "color",
-          "description": "Dark Forest Canvas"
-        },
-        "white": {
-          "value": "#162A1D",
-          "type": "color",
-          "description": "Dark Forest Card Surface"
-        },
-        "ink": {
-          "value": "#F5EFE0",
-          "type": "color",
-          "description": "Warm Cream Ink"
-        },
-        "line": {
-          "value": "#274432",
-          "type": "color",
-          "description": "Dark Forest Border"
-        },
-        "muted": {
-          "value": "#A6B9A8",
-          "type": "color",
-          "description": "Muted Sage Text"
-        },
-        "soldout-bg": {
-          "value": "#3B1C1A",
-          "type": "color"
-        },
-        "pattern": {
-          "value": "rgba(195, 214, 47, 0.14)",
-          "type": "color",
-          "description": "Họa tiết đồ ăn nét mảnh Xanh Chanh dịu trên nền Dark Forest"
-        }
+        "forest": { "value": "#17482A", "type": "color", "description": "Giữ nguyên nền Xanh Rừng đậm cho header, sidebar & thẻ combo" },
+        "forest-ink": { "value": "#C3D62F", "type": "color", "description": "Chữ & icon Xanh Chanh trên bề mặt tối đảm bảo tương phản AA" },
+        "orange": { "value": "#E86B3B", "type": "color", "description": "Cam Sáng trên nền tối (--brand-secondary dark)" },
+        "orange-hover": { "value": "#F28257", "type": "color" },
+        "lime": { "value": "#C3D62F", "type": "color" },
+        "lime-hover": { "value": "#D4E64A", "type": "color" },
+        "cream": { "value": "#102016", "type": "color", "description": "Dark Forest Canvas" },
+        "cream-hover": { "value": "#1E3828", "type": "color", "description": "Dark Card Hover (--bg-card-hover)" },
+        "backdrop-page": { "value": "#08170E", "type": "color" },
+        "surface-muted": { "value": "#22382A", "type": "color" },
+        "warning-bg": { "value": "#3D3112", "type": "color" },
+        "white": { "value": "#162A1D", "type": "color", "description": "Dark Forest Card Surface" },
+        "on-dark": { "value": "#FFFFFF", "type": "color" },
+        "ink": { "value": "#F5EFE0", "type": "color", "description": "Warm Cream Ink" },
+        "line": { "value": "#274432", "type": "color", "description": "Dark Forest Border" },
+        "muted": { "value": "#A6B9A8", "type": "color", "description": "Muted Sage Text Secondary" },
+        "muted-subtle": { "value": "#7F9682", "type": "color", "description": "Muted Sage Text Subtle" },
+        "soldout-bg": { "value": "#3B1C1A", "type": "color" },
+        "danger-ink": { "value": "#F87171", "type": "color" },
+        "skeleton-bg": { "value": "#243D2D", "type": "color" },
+        "backdrop": { "value": "rgba(8, 23, 14, 0.72)", "type": "color" },
+        "pattern": { "value": "rgba(195, 214, 47, 0.14)", "type": "color", "description": "Họa tiết đồ ăn nét mảnh Xanh Chanh dịu trên nền Dark Forest" }
       },
       "chart": {
-        "primary": {
-          "value": "#C3D62F",
-          "type": "color"
-        },
-        "accent": {
-          "value": "#E86B3B",
-          "type": "color"
+        "primary": { "value": "#C3D62F", "type": "color" },
+        "accent": { "value": "#E86B3B", "type": "color" },
+        "neutral": { "value": "#A6B9A8", "type": "color" },
+        "series": {
+          "value": [
+            "#C3D62F",
+            "#E86B3B",
+            "#84CC16",
+            "#F59E0B",
+            "#34D399",
+            "#FBBF24",
+            "#A3E635",
+            "#FB923C"
+          ],
+          "type": "other"
         }
       },
       "semantic": {
-        "success": {
-          "value": "#34D399",
-          "type": "color"
-        },
-        "success-bg": {
-          "value": "#064E3B",
-          "type": "color"
-        },
-        "warning": {
-          "value": "#FBBF24",
-          "type": "color"
-        },
-        "warning-bg": {
-          "value": "#78350F",
-          "type": "color"
-        },
-        "danger": {
-          "value": "#F87171",
-          "type": "color"
-        },
-        "danger-bg": {
-          "value": "#3B1C1A",
-          "type": "color"
-        },
-        "info": {
-          "value": "#93C5FD",
-          "type": "color",
-          "description": "AA+ on #1E3A8A (5.74:1)"
-        },
-        "info-bg": {
-          "value": "#1E3A8A",
-          "type": "color"
-        }
+        "success": { "value": "#34D399", "type": "color" },
+        "success-bg": { "value": "#064E3B", "type": "color" },
+        "warning": { "value": "#FBBF24", "type": "color" },
+        "warning-bg": { "value": "#451A03", "type": "color" },
+        "danger": { "value": "#F87171", "type": "color" },
+        "danger-bg": { "value": "#3B1C1A", "type": "color" },
+        "info": { "value": "#60A5FA", "type": "color" },
+        "info-bg": { "value": "#1E3A8A", "type": "color" },
+        "online": { "value": "#4ADE80", "type": "color" },
+        "offline": { "value": "#FCA5A5", "type": "color" },
+        "offline-bg": { "value": "#451414", "type": "color" },
+        "offline-dot": { "value": "#F87171", "type": "color" }
       }
+    },
+    "shadow": {
+      "sm": { "value": "0 4px 14px rgba(0, 0, 0, 0.25)", "type": "boxShadow" },
+      "card": { "value": "0 2px 12px rgba(0, 0, 0, 0.30)", "type": "boxShadow" },
+      "floating": { "value": "0 12px 28px rgba(0, 0, 0, 0.35)", "type": "boxShadow" },
+      "toast": { "value": "0 14px 32px rgba(0, 0, 0, 0.35)", "type": "boxShadow" },
+      "modal": { "value": "0 24px 60px rgba(0, 0, 0, 0.45)", "type": "boxShadow" },
+      "offline": { "value": "0 12px 28px rgba(0, 0, 0, 0.40)", "type": "boxShadow" },
+      "sheet": { "value": "0 -12px 40px rgba(0, 0, 0, 0.45)", "type": "boxShadow" }
     }
   },
   "$themes": [],

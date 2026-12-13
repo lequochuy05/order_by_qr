@@ -60,7 +60,7 @@ const ChatMessages = ({
           </div>
 
           {!isAssistant && (
-            <div className="mt-0.5 flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#E4E3C4] text-[var(--qros-forest)]">
+            <div className="mt-0.5 flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[var(--qros-skeleton-bg)] text-[var(--qros-forest)]">
               <User size={16} />
             </div>
           )}

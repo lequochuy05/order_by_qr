@@ -4,11 +4,12 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ---
 
-## Release Candidate `v1.2.0-rc` *(Nhánh `refactor/frontend` · Tháng 12/2026)*
+## Release `v1.2.0` *(Tag `v1.2.0` · `master` `7e42c16` · Cập nhật `2026-12-13`)*
 
-> **Trạng thái:** Đã hoàn thiện phát triển và xác minh nội bộ (Backend + Frontend + Playwright); đang chờ hoàn tất xử lý backlog nhỏ (`BUG-AG-007`, `BD-01..05`) và hợp nhất về nhánh `master` để đồng bộ bản deployed.
+> **Trạng thái:** Đã hợp nhất vào nhánh `master` qua PR `#22` (`7e42c16`, gắn tag `v1.2.0`) cùng đợt hợp nhất **Design System Consolidation (`2026-12-13`)**; giữ nguyên danh sách Known Issues (`BUG-AG-007`, `BUG-AG-005`, `BD-01..05`) theo kế hoạch chốt phạm vi hiện tại.
 
 ### Tính năng mới & Cải tiến nổi bật
+- **Design System Consolidation (`2026-12-13`):** Hợp nhất xuyên suốt `tokens.css`, `chartTheme.js`, `figma-tokens.json`, tài nguyên Figma (`QROS Primitives`/`Semantic`/`Layout`, `26` màn Customer + `24` màn Admin) và shared UI primitives (`DataTable`, `FilterChip`, `SegmentedTabs`, `StatusBadge`, `CheckboxCard` tone `forest`, `StatusModal` 44px close, `SaveButton` `size` prop) kèm unit test `designSystem.test.js`.
 - **Sơ đồ bàn mở rộng theo khu vực (`Spec 015`, `V1.29`):** Phân khu/tầng (`tables.area`), tìm kiếm không dấu, ghim ưu tiên bàn cần xử lý, chế độ **Sơ đồ gọn** + quick-action modal và phân trang `24/48` trên `/admin/tables` (`SCR-11`).
 - **Tính ưu đãi nối tiếp (`Spec 014`):** Khuyến mãi tự động tính trước trên tạm tính; mã giảm giá (voucher) kiểm tra đơn tối thiểu và tính mức giảm trên phần tiền còn lại sau khuyến mãi (`subtotal` khi không có khuyến mãi), đồng bộ cả Frontend tự thanh toán và Backend pricing/settlement.
 - **Bảo mật QR & Cải tiến `SCR-05` (`Spec 013`):** Kiểm tra chữ ký HMAC (`?sig=` & `qrValid`) ngay từ khi tải phiên bàn để chặn đặt món giả mạo; khôi phục bộ chọn ngôn ngữ `VI/EN` (xếp gọn dưới nút Dark Mode); tự động join phiên bàn đang mở khi nhân viên hoặc người cùng bàn đặt món hộ; sửa chuẩn hóa `queryKeys.tableSession.detail` cho đồng bộ realtime.

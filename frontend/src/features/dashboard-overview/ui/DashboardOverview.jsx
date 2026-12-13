@@ -109,10 +109,10 @@ const DashboardOverview = () => {
         >
           <path
             d="M0 0h200C150 20 120 60 90 110 70 70 40 40 0 30z"
-            fill="#0F3720"
+            fill="var(--qros-forest-hover)"
             opacity=".55"
           />
-          <path d="M0 70C60 60 120 30 190 6" stroke="#C3D62F" strokeWidth="4" strokeLinecap="round" />
+          <path d="M0 70C60 60 120 30 190 6" stroke="var(--qros-lime)" strokeWidth="4" strokeLinecap="round" />
         </svg>
         <svg
           className="pointer-events-none absolute right-0 bottom-0 w-[240px]"
@@ -122,12 +122,12 @@ const DashboardOverview = () => {
         >
           <path
             d="M240 110H60c40-10 90-40 130-90 20 20 40 30 50 40z"
-            fill="#0F3720"
+            fill="var(--qros-forest-hover)"
             opacity=".55"
           />
           <path
             d="M40 106C120 100 190 70 240 30"
-            stroke="#C3D62F"
+            stroke="var(--qros-lime)"
             strokeWidth="4"
             strokeLinecap="round"
           />

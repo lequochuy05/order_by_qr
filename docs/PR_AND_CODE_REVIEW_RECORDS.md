@@ -2,7 +2,7 @@
 
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
 > **Repository:** `https://github.com/lequochuy05/order-by-qr`  
-> **Nhánh triển khai chính:** `master` (nhánh phát triển hiện tại: `refactor/frontend`)
+> **Nhánh triển khai chính:** `master` (đã hợp nhất `refactor/frontend` tại PR `#22` · tag `v1.2.0`)
 
 ---
 
@@ -30,11 +30,12 @@ Tổng hợp các Pull Request đã kiểm tra và hợp nhất vào nhánh chí
 | `#17` | `bcbcb87` | `2026-11-28` | `lequochuy05/upgrade-pro-package` | **Mốc tag `v1.1.0`** — Hệ thống gói dịch vụ Free/Pro & nâng cấp qua VietQR (`Spec 008`) | Merged |
 | `#18` | `d8805d8` | `2026-11-29` | `lequochuy05/master` | Đồng bộ nhánh `master` với bản nâng cấp & sửa lỗi bảo mật | Merged |
 | `#19` | `98a3529` | `2026-11-29` | `lequochuy05/refactor/architecture-improvements` | Đồng bộ các bản vá hardening & chuẩn hóa kiến trúc lên `master` | Merged |
-| `#20` | `f3a1ca8` | `2026-12-07` | `lequochuy05/Suafrontend` | Hợp nhất giao diện Customer Menu & AI Assistant v2→v1, i18n, unit tests | Merged vào `refactor/frontend` |
-| *Pending PR* | `HEAD (refactor/frontend)` | *Chờ merge* | `refactor/frontend` → `master` | Tổng hợp `Spec 013`–`015`, Design System v4.0, Sơ đồ bàn phân khu (`V1.29`), Sửa lỗi Batch `A1..A4` & `C1..C3`, đồng bộ QA & tài liệu | **Cần mở PR & merge về `master` trước deploy** |
+| `#20` | `f3a1ca8` | `2026-12-07` | `lequochuy05/Suafrontend` | Hợp nhất giao diện Customer Menu & AI Assistant v2→v1, i18n, unit tests | Merged |
+| `#22` | `7e42c16` | `2026-12-13` | `lequochuy05/refactor/frontend` | **Mốc tag `v1.2.0`** — Tổng hợp `Spec 013`–`015`, Design System v4.0, Sơ đồ bàn phân khu (`V1.29`), Sửa lỗi Batch `A1..A4` & `C1..C3`, đồng bộ QA Run #4 & tài liệu | Merged |
+| *Post-`v1.2.0`* | *Working tree (`master`)* | `2026-12-13` | `master` | Design System Consolidation (`5.1–5.4`, Figma tokens/components, shared UI primitives, CSS tokens) & đồng bộ tài liệu báo cáo | Ready for commit |
 
-### Thống kê đóng góp Git (`git shortlog -sn` trong nhóm 10 thành viên)
-- `lequochuy05` / `Lê Quốc Huy` / `LE QUOC HUY` (**Lê Quốc Huy**): **253** commits (Backend architecture, Security, PayOS, SDD Specs, QA & Frontend integration)
+### Thống kê đóng góp Git (`git shortlog -sn master` trong nhóm 10 thành viên)
+- `lequochuy05` / `Lê Quốc Huy` / `LE QUOC HUY` (**Lê Quốc Huy**): **257** commits (Backend architecture, Security, PayOS, SDD Specs, QA & Frontend integration)
 - `BaoDoan205` (**Đoàn Nguyên Bảo**): **10** commits (Frontend & tích hợp tính năng)
 - `Lưu Ly` (**Huỳnh Lưu Ly**): **1** commit trực tiếp + duyệt đồng bộ Design System v4.0 (`SCR-11`, `DESIGN_SYSTEM.md`, CSS modules & Frontend refactor clusters 1–5)
 - Các thành viên khác trong nhóm (`Nguyễn Thị Thanh Thảo`, `Lê Thị Mỹ Duyên`, `Trần Thu Phương`, `Nguyễn Thị Linh Chi`, `Nguyễn Tấn Duy`, `Đào Duy Nhật`, `Phan Hữu Khôi Nguyên`): tham gia đóng góp ở các mảng tài liệu, phân tích nghiệp vụ, thiết kế, kiểm thử, nội dung thuyết trình và không phát sinh commit riêng trên lịch sử Git trực tiếp.
@@ -63,4 +64,5 @@ Ngoài các lần review theo từng Spec SDD (`docs/knowledge/05-specs/004..015
 | **Baseline Refactor Audit** | [reports/frontend-refactor-audit/](../reports/frontend-refactor-audit/01_EXECUTIVE_SUMMARY.md) | Rà soát 10 chiều về kiến trúc FSD, trạng thái API/WebSocket, responsive, và lập danh sách `BUG-FE-001..027`. |
 | **Independent Verification & Remediation Plan** | `reports/antigravity-review/09_AUDIT_COMPLETION_REPORT.md` | Xác minh độc lập toàn bộ 31 Bug IDs (27 unique issues): xác nhận 13 issues thật (gồm `BUG-AG-001..004`), phân tách False Positive và ghi nhận `BD-01..05`. |
 | **Implementation Batches `A1`–`A4`** | `reports/antigravity-implementation/BATCH_A1..A4_*` | Sửa và nghiệm thu từng cụm: signed QR & customer menu (`A1`), Category/CallStaff/Auth (`A2`), Light/Dark theme isolation (`A3`), Shared Modals/OfflineIndicator/Tables 6-viewport (`A4`). |
-| **Group C Live Verification & `C1`–`C3`** | `reports/group-c-verification/08_GROUP_C_COMPLETION_REPORT.md`, `C3_VERIFICATION_REPORT.md` | Kiểm chứng thanh toán tiền mặt + idempotency, WebSocket 5 vai trò + reconnect, sửa tràn toolbar KDS ở `360×800` (`C3 ACCEPTED`, `214/214` FE tests pass); ghi nhận các điểm còn theo dõi (`BUG-AG-005`, `BUG-AG-007`, `BD-01..05`). |
+| **Group C Live Verification & `C1`–`C3`** | `reports/group-c-verification/08_GROUP_C_COMPLETION_REPORT.md`, `C3_VERIFICATION_REPORT.md` | Kiểm chứng thanh toán tiền mặt + idempotency, WebSocket 5 vai trò + reconnect, sửa tràn toolbar KDS ở `360×800` (`C3 ACCEPTED`); ghi nhận các điểm còn theo dõi (`BUG-AG-005`, `BUG-AG-007`, `BD-01..05`). |
+| **Design System Consolidation (`5.1–5.4`)** | [reports/design-system/](../reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md) | Hợp nhất CSS `tokens.css`, `chartTheme.js`, `figma-tokens.json`, Figma (`26` màn Customer + `24` màn Admin) và shared UI primitives (`DataTable`, `FilterChip`, `SegmentedTabs`, `StatusBadge`). |

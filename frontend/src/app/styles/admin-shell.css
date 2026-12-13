@@ -27,7 +27,7 @@
   font-size: 13px !important;
   font-weight: 700 !important;
   padding: 12px 16px !important;
-  box-shadow: 0 14px 32px rgba(23, 72, 42, 0.14) !important;
+  box-shadow: var(--qros-shadow-toast) !important;
 }
 
 .qros-toast--error {
@@ -40,12 +40,12 @@
 }
 
 .dark .qros-toast {
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
+  box-shadow: var(--qros-shadow-toast) !important;
 }
 
 .dark .qros-toast--error {
   border-color: rgba(196, 71, 26, 0.55) !important;
-  background: #1f1714 !important;
+  background: var(--qros-toast-error-bg-dark) !important;
 }
 
 .qros-admin-head {
@@ -105,13 +105,13 @@
   border-radius: 999px;
   border: 0;
   background: var(--qros-orange);
-  color: #ffffff;
+  color: var(--qros-on-dark);
   font-family: var(--qros-font-head);
   font-weight: 400;
   font-size: 17px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  box-shadow: 0 8px 20px rgba(196, 71, 26, 0.35);
+  box-shadow: var(--qros-shadow-cta);
   cursor: pointer;
   transition:
     filter 0.15s,
@@ -132,7 +132,7 @@
 /* Sidebar */
 .qros-admin-sidebar {
   background: var(--qros-forest);
-  color: #ffffff;
+  color: var(--qros-on-dark);
   border-radius: 0 28px 28px 0;
 }
 
@@ -153,7 +153,7 @@
   padding: 0 14px;
   margin-bottom: 2px;
   border-radius: 999px;
-  color: #ffffff;
+  color: var(--qros-on-dark);
   text-decoration: none;
   font-weight: 500;
   font-size: 13px;
@@ -246,12 +246,12 @@
 }
 
 .qros-admin-pill--offline {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--qros-status-offline-bg);
+  color: var(--qros-status-offline-ink);
 }
 
 .qros-admin-pill--offline::before {
-  background: #dc2626;
+  background: var(--qros-status-offline-dot);
 }
 
 .qros-admin-user {
@@ -301,7 +301,7 @@
   position: relative;
   overflow: hidden;
   background: var(--qros-forest);
-  color: #ffffff;
+  color: var(--qros-on-dark);
   border-radius: 28px;
   padding: 32px 40px;
   min-height: 200px;
@@ -353,13 +353,13 @@
 
 .qros-admin-kpi:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(23, 72, 42, 0.1);
+  box-shadow: var(--qros-shadow-floating);
 }
 
 .qros-admin-kpi--hot {
   background: var(--qros-forest);
   border-color: var(--qros-forest);
-  color: #ffffff;
+  color: var(--qros-on-dark);
 }
 
 .qros-admin-kpi--hot .qros-admin-lbl {
@@ -367,12 +367,12 @@
 }
 
 .qros-admin-kpi--hot .qros-admin-kpi-num {
-  color: #ffffff;
+  color: var(--qros-on-dark);
 }
 
 .qros-admin-kpi--hot .qros-admin-kpi-foot {
   border-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  color: var(--qros-on-dark);
 }
 
 .qros-admin-kpi--hot .qros-admin-tag {
@@ -480,6 +480,10 @@
 }
 
 .qros-admin-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: 0;
   background: none;
   border-radius: 999px;
@@ -494,9 +498,24 @@
     color 0.15s;
 }
 
+.qros-admin-seg button:hover:not(:disabled):not(.on) {
+  color: var(--qros-ink);
+  background: color-mix(in srgb, var(--qros-white) 70%, transparent);
+}
+
+.qros-admin-seg button:focus-visible {
+  outline: 3px solid var(--qros-lime);
+  outline-offset: 2px;
+}
+
+.qros-admin-seg button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .qros-admin-seg button.on {
   background: var(--qros-forest);
-  color: #ffffff;
+  color: var(--qros-on-dark);
   font-weight: 800;
 }
 
@@ -600,7 +619,7 @@
   transition: width 0.5s ease;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1199px) {
   .qros-admin-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

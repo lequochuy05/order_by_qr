@@ -2,11 +2,11 @@ import './customerMenu.css';
 import FoodPatternBackground from './FoodPatternBackground.jsx';
 
 const SkeletonBlock = ({ className = '', style }) => (
-  <div className={`skeleton-shimmer rounded-xl bg-[#E4E3C4]/60 ${className}`} style={style} />
+  <div className={`skeleton-shimmer rounded-xl bg-[var(--qros-skeleton-bg)]/60 ${className}`} style={style} />
 );
 
 const CustomerMenuSkeleton = () => (
-  <div className="qros-menu relative flex h-dvh min-h-dvh justify-center overflow-hidden bg-[#EFE8D5]">
+  <div className="qros-menu relative flex h-dvh min-h-dvh justify-center overflow-hidden bg-[var(--qros-backdrop-page)]">
     <div className="safe-left safe-right relative flex h-dvh w-full max-w-[430px] md:max-w-[390px] flex-col overflow-y-auto bg-[var(--qros-cream)] shadow-2xl">
       <FoodPatternBackground strokeColor="rgba(23, 72, 42, 0.12)" />
 

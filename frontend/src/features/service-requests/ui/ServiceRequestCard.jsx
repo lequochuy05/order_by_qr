@@ -84,14 +84,14 @@ const ServiceRequestCard = ({
     overdue || hasAllergyNote
       ? 'border-l-[5px] border-l-[var(--qros-orange)]'
       : nearOverdue
-        ? 'border-l-[5px] border-l-[#b7d633]'
+        ? 'border-l-[5px] border-l-[var(--qros-lime)]'
         : isPending || isClaimed
           ? 'border-l-[5px] border-l-[var(--qros-forest)]'
           : 'border-l-[5px] border-l-[var(--qros-line)]';
 
   const iconToneClass =
     overdue || request.reason === 'REQUEST_BILL'
-      ? 'bg-[#fdece7] text-[var(--qros-orange)]'
+      ? 'bg-[var(--qros-soldout-bg)] text-[var(--qros-orange)]'
       : 'bg-[var(--qros-cream)] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]';
 
   const waitHeading = overdue

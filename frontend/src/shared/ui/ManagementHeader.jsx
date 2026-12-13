@@ -1,5 +1,6 @@
 import { Filter, Plus, Search } from 'lucide-react';
 import { useTranslation } from '@shared/lib/i18n';
+import FilterChip, { FilterChipGroup } from './FilterChip.jsx';
 import FilterDropdown from './FilterDropdown.jsx';
 
 const ManagementHeader = ({
@@ -94,24 +95,17 @@ const ManagementHeader = ({
 
       {/* 4. Dải chip lọc ngang (khi ít lựa chọn) */}
       {useChips && (
-        <div className="qros-tk-chips min-w-0 !py-1" role="tablist" aria-label={resolvedFilterAll}>
-          {normalizedFilterOptions.map((option) => {
-            const active = filterValue === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilterValue?.(option.id)}
-                className={`qros-tk-chip ${active ? 'on' : ''}`}
-              >
-                <span>{option.label}</span>
-                {option.count != null && <em>{option.count}</em>}
-              </button>
-            );
-          })}
-        </div>
+        <FilterChipGroup className="!py-1" ariaLabel={resolvedFilterAll}>
+          {normalizedFilterOptions.map((option) => (
+            <FilterChip
+              key={option.id}
+              active={filterValue === option.id}
+              label={option.label}
+              count={option.count}
+              onClick={() => setFilterValue?.(option.id)}
+            />
+          ))}
+        </FilterChipGroup>
       )}
     </div>
   );

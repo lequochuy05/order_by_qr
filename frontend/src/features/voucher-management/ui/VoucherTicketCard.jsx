@@ -35,7 +35,7 @@ const VoucherTicketCard = ({
   const relativeDays = getRelativeDaysText(voucher.validTo);
 
   const stubClass = isMuted
-    ? 'bg-[#e6e0cf] text-[#494a44]'
+    ? 'bg-[var(--qros-surface-muted)] text-[var(--qros-muted)]'
     : isPercent
       ? 'bg-[var(--qros-orange)] text-white'
       : 'bg-[var(--qros-forest)] text-[var(--qros-lime)]';

@@ -1,5 +1,6 @@
 import { BellRing, Droplets, MessageSquarePlus, ReceiptText, RefreshCw, UserCheck, X } from 'lucide-react';
 import { formatNumber } from '@shared/lib';
+import { FilterChip, FilterChipGroup } from '@shared/ui';
 
 const ServiceRequestFilters = ({
   copy,
@@ -58,24 +59,18 @@ const ServiceRequestFilters = ({
   return (
     <div className="min-w-0 space-y-2.5 sm:rounded-[22px] sm:border sm:border-[var(--qros-line)] sm:bg-[var(--qros-white)] sm:p-4 sm:shadow-[0_4px_14px_rgba(23,72,42,0.04)]">
       {/* Row 1: Status chips */}
-      <div className="qros-tk-chips min-w-0 !py-0.5" role="tablist" aria-label={copy.title}>
-        {statusTabs.map((tab) => {
-          const isActive = statusFilter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => onSelectStatus(tab.id)}
-              className={`qros-tk-chip !min-h-[38px] ${isActive ? 'on' : ''}`}
-            >
-              <span>{tab.label}</span>
-              {typeof tab.count === 'number' && <em>{formatNumber(tab.count)}</em>}
-            </button>
-          );
-        })}
-      </div>
+      <FilterChipGroup className="!py-0.5" ariaLabel={copy.title}>
+        {statusTabs.map((tab) => (
+          <FilterChip
+            key={tab.id}
+            size="sm"
+            active={statusFilter === tab.id}
+            label={tab.label}
+            count={typeof tab.count === 'number' ? formatNumber(tab.count) : undefined}
+            onClick={() => onSelectStatus(tab.id)}
+          />
+        ))}
+      </FilterChipGroup>
 
       {/* Row 2: Desktop type pills (left) + Mine Only & Refresh (right, both mobile & desktop) */}
       <div className="flex flex-wrap items-center justify-between gap-2 sm:border-t sm:border-[var(--qros-line)]/50 sm:pt-2.5">
@@ -83,27 +78,18 @@ const ServiceRequestFilters = ({
           <span className="mr-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
             {isEn ? 'TYPE' : 'LOẠI'}
           </span>
-          {reasonTabs.map((tab) => {
-            const active = reasonFilter === tab.id;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onSelectReason(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-                  active
-                    ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-white shadow-xs'
-                    : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/45 text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/35'
-                }`}
-              >
-                {Icon && <Icon size={13} className={active ? 'text-[var(--qros-lime)]' : ''} />}
-                <span>
-                  {tab.label} · {formatNumber(tab.count)}
-                </span>
-              </button>
-            );
-          })}
+          {reasonTabs.map((tab) => (
+            <FilterChip
+              key={tab.id}
+              variant="pill"
+              role="button"
+              active={reasonFilter === tab.id}
+              icon={tab.icon}
+              label={tab.label}
+              count={formatNumber(tab.count)}
+              onClick={() => onSelectReason(tab.id)}
+            />
+          ))}
         </div>
 
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2">

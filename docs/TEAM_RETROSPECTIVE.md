@@ -61,8 +61,8 @@ Dự án đi từ những commit khởi tạo tính năng đơn lẻ sang giai �
 
 | # | Hành động cụ thể | Người phụ trách | Thời hạn / Mốc | Trạng thái |
 |---|---|---|---|---|
-| **AI-01** | Sửa dứt điểm `BUG-AG-007` (`ServiceRequestCard` cancel no-op) & tối ưu `BUG-AG-005` (duplicate STOMP subscribe) | `[Dev Frontend]` | Trước khi merge `master` | ⏳ Cần làm |
-| **AI-02** | Chốt **5 Business Decisions (`BD-01..05`)** với BA/PO (đặc biệt quyền xem chi tiết Takeaway cho `STAFF`) | `[PO / BA]` | Trước ngày bảo vệ | ⏳ Cần làm |
-| **AI-03** | Hoàn thành khảo sát thực địa thực tế để khép lại `VAL-01..04` *(hiện tại Discovery dựa trên baseline và quan sát, validation đang thực hiện)* & ký xác nhận `UAT_RESULTS.md` | `[Cả nhóm]` | Giai đoạn pilot / Trước hoặc sau bảo vệ | 🔄 Đang thực hiện |
-| **AI-04** | Chạy full `npm run check` (`mvn verify` + `npm test/lint/build`), mở PR merge `refactor/frontend → master` và kiểm tra trực tiếp 2 link deployed (`wqros.vercel.app`, `order-by-qr.onrender.com`) | `[Lê Quốc Huy]` | Trước ngày bảo vệ | ⏳ Cần làm |
+| **AI-01** | Sửa dứt điểm `BUG-AG-007` (`ServiceRequestCard` cancel no-op) & tối ưu `BUG-AG-005` (duplicate STOMP subscribe) | `[Dev Frontend]` | Giai đoạn sau chốt `v1.2.0` | ⏸️ Tạm hoãn *(theo quyết định giữ nguyên phạm vi bug)* |
+| **AI-02** | Chốt **5 Business Decisions (`BD-01..05`)** với BA/PO (đặc biệt quyền xem chi tiết Takeaway cho `STAFF`) | `[PO / BA]` | Giai đoạn sau chốt `v1.2.0` | ⏸️ Tạm hoãn *(giữ nguyên phạm vi hiện tại)* |
+| **AI-03** | Hoàn thành khảo sát thực địa thực tế để khép lại `VAL-01..04` *(hiện tại Discovery dựa trên baseline và quan sát, validation đang thực hiện)* & đo thực địa `PRODUCT_VALUE_ASSESSMENT.md` | `[Cả nhóm]` | Giai đoạn pilot / Sau chốt tài liệu | 🔄 Đang thực hiện |
+| **AI-04** | Merge `refactor/frontend` → `master` (`PR #22`, tag `v1.2.0`), hợp nhất Design System `13/12`, chạy full `npm run check` & giữ Git sạch | `[Lê Quốc Huy]` | `2026-12-13` | ✅ Đã hoàn tất *(sẵn sàng đẩy remote & verify deployed)* |
 | **AI-05** | Sau môn học (Đợt 2): hoàn tất `20` TC `P0` + `47` TC `P1` trong `06-qa/000-baseline/` và test live PayOS sandbox | `[QA / Dev]` | Giai đoạn sau MVP | 📋 Backlog |

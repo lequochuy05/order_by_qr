@@ -1,12 +1,12 @@
 export const QROS_CHART_COLORS = [
-  '#17482A', // Forest
-  '#C4471A', // Orange
-  '#C3D62F', // Lime
-  '#E07A3A', // Warm Amber
-  '#2E6F46', // Deep Moss
-  '#D9A726', // Golden Saffron
-  '#6B8E23', // Olive
-  '#8C3414', // Terracotta
+  'var(--qros-chart-series-1)', // Forest (Dark: Lime)
+  'var(--qros-chart-series-2)', // Orange (Dark: Warm Coral)
+  'var(--qros-chart-series-3)', // Lime
+  'var(--qros-chart-series-4)', // Warm Amber
+  'var(--qros-chart-series-5)', // Deep Moss (Dark: Emerald)
+  'var(--qros-chart-series-6)', // Golden Saffron
+  'var(--qros-chart-series-7)', // Olive
+  'var(--qros-chart-series-8)', // Terracotta
 ];
 
 export const QROS_CHART_THEME = {
@@ -37,6 +37,8 @@ export const QROS_CHART_THEME = {
     color: 'var(--qros-ink)',
   },
   cursorFill: 'rgba(195, 214, 47, 0.08)',
+  axisColor: 'var(--qros-muted)',
+  neutralStroke: 'var(--qros-chart-neutral)',
   primary: 'var(--qros-chart-primary)',
   accent: 'var(--qros-chart-accent)',
   lime: 'var(--qros-lime)',

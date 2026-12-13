@@ -13,10 +13,10 @@ import {
   formatRole,
   getBusinessToday,
   normalizeSearchText,
+  QROS_CHART_COLORS,
 } from '@shared/lib';
 
 const EMPTY_LIST = [];
-const DONUT_COLORS = ['#17482a', '#d95326', '#c3d62f', '#bfa87a', '#4f7a5a', '#e08b4f'];
 
 const DATE_PRESETS = [
   { id: '7days', label: '7 ngày' },
@@ -143,7 +143,7 @@ const StaffStats = () => {
     return rows.map((r, idx) => ({
       ...r,
       percent: Math.round((r.value / total) * 100),
-      color: DONUT_COLORS[idx % DONUT_COLORS.length],
+      color: QROS_CHART_COLORS[idx % QROS_CHART_COLORS.length],
     }));
   }, [filteredEmployees]);
 

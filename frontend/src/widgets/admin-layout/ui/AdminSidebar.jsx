@@ -148,7 +148,7 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
                       )}
 
                       {!isOpen && (
-                        <div className="pointer-events-none absolute left-16 z-50 rounded-xl border border-white/15 bg-[#0f3720] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
+                        <div className="pointer-events-none absolute left-16 z-50 rounded-xl border border-white/15 bg-[var(--qros-forest-deep)] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
                           {itemLabel}
                         </div>
                       )}
@@ -191,7 +191,7 @@ const AdminSidebar = ({ isOpen, isCompactViewport = false }) => {
                       )}
 
                       {!isOpen && (
-                        <div className="pointer-events-none absolute left-16 z-50 rounded-xl border border-white/15 bg-[#0f3720] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
+                        <div className="pointer-events-none absolute left-16 z-50 rounded-xl border border-white/15 bg-[var(--qros-forest-deep)] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
                           {itemLabel}
                         </div>
                       )}

@@ -52,7 +52,7 @@ const PromoBanner = ({ promotion }) => {
         </p>
       </div>
 
-      <div className="flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-[var(--qros-orange)] bg-[#FBF5E6]">
+      <div className="flex h-[104px] w-[104px] shrink-0 items-center justify-center rounded-full border-[3px] border-dashed border-[var(--qros-orange)] bg-[var(--qros-cream-fixed)]">
         <span className="qros-menu-condensed text-[36px] leading-none text-[var(--qros-orange)]">
           -{formatPercent(promotion.discountPercent)}
         </span>

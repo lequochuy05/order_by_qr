@@ -81,7 +81,7 @@ const InventoryManagement = () => {
   const filterPills = [
     { id: 'ALL', label: 'Tất cả tồn kho', mobileLabel: 'Tất cả', count: totalItems, dotClass: '' },
     { id: 'HEALTHY', label: 'Đủ hàng', count: sufficientCount, dotClass: 'bg-[var(--qros-forest)]' },
-    { id: 'LOW', label: 'Sắp hết', count: lowCount, dotClass: 'bg-[#b7d633]' },
+    { id: 'LOW', label: 'Sắp hết', count: lowCount, dotClass: 'bg-[var(--qros-lime)]' },
     { id: 'OUT', label: 'Hết hàng', count: outCount, dotClass: 'bg-[var(--qros-orange)]' },
     { id: 'INACTIVE', label: 'Tạm ngưng', count: inactiveCount, dotClass: 'bg-[var(--qros-muted)]' },
   ];

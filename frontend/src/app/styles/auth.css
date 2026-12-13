@@ -310,7 +310,7 @@
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .qros-auth-page {
     display: flex;
     flex-direction: column;

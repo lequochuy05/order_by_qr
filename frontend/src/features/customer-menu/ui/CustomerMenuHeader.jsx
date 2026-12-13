@@ -54,7 +54,7 @@ const CustomerMenuHeader = ({
       {/* Top row: Logo (x16 y21, 66x66), Greeting + Name (x91), Language + Dark Mode + Call Staff */}
       <div className="relative z-10 flex items-start justify-between gap-[8px] pl-[16px] pr-[24px]">
         <div className="flex min-w-0 flex-1 items-center gap-[9px]">
-          <div className="flex h-[66px] w-[66px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border-[3px] border-[var(--qros-lime)] bg-[#FBF5E6] p-[3px]">
+          <div className="flex h-[66px] w-[66px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border-[3px] border-[var(--qros-lime)] bg-[var(--qros-cream-fixed)] p-[3px]">
             <img
               src={qrosLogo}
               alt={restaurantSettings?.restaurantName || 'QROS'}
@@ -149,8 +149,8 @@ const CustomerMenuHeader = ({
           <div className="min-w-0">
             {loadingWeather ? (
               <div className="space-y-1.5">
-                <div className="h-[13px] w-12 animate-pulse rounded bg-[#E4E3C4]" />
-                <div className="h-[11px] w-20 animate-pulse rounded bg-[#E4E3C4]" />
+                <div className="h-[13px] w-12 animate-pulse rounded bg-[var(--qros-skeleton-bg)]" />
+                <div className="h-[11px] w-20 animate-pulse rounded bg-[var(--qros-skeleton-bg)]" />
               </div>
             ) : weatherParts ? (
               <>
@@ -177,7 +177,7 @@ const CustomerMenuHeader = ({
         <div className="qros-menu-status-pill flex shrink-0 items-center gap-[6px] rounded-full bg-[var(--qros-white)] px-[11px] py-[7px] text-[var(--qros-ink)] shadow-[0_1px_2px_rgba(23,72,42,0.06)]">
           <span
             className={`h-[8px] w-[8px] rounded-full ${
-              wsConnected ? 'bg-[#22C55E]' : 'bg-rose-500'
+              wsConnected ? 'bg-[var(--qros-status-online)]' : 'bg-rose-500'
             }`}
             aria-hidden="true"
           />

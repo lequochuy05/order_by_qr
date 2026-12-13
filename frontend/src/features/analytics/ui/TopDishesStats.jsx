@@ -11,13 +11,12 @@ import {
   formatCurrency,
   formatNumber,
   getBusinessToday,
+  QROS_CHART_COLORS,
 } from '@shared/lib';
 import TopDishesTableSection from './TopDishesTableSection.jsx';
 
 const ITEMS_PER_PAGE = 10;
 const EMPTY_LIST = [];
-
-const DONUT_COLORS = ['#17482a', '#d95326', '#c3d62f', '#bfa87a', '#4f7a5a', '#e08b4f'];
 
 const DATE_PRESETS = [
   { id: '7days', label: '7 ngày' },
@@ -114,7 +113,7 @@ const TopDishesStats = () => {
     return entries.map((e, idx) => ({
       ...e,
       percent: Math.round((e.value / totalVal) * 100),
-      color: DONUT_COLORS[idx % DONUT_COLORS.length],
+      color: QROS_CHART_COLORS[idx % QROS_CHART_COLORS.length],
     }));
   }, [dishes, sortBy]);
 

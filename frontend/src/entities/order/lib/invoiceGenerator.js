@@ -115,8 +115,9 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
         })
         .join('');
 
+      /* Standalone printable HTML keeps inline hexes aligned to QROS canonical tokens (--qros-danger-ink) */
       const noteHtml = it.notes
-        ? `<div style="font-size: 11px; color: #ef4444; font-style: italic; margin-left: 8px;">* Ghi chú: ${escapeHtml(it.notes)}</div>`
+        ? `<div style="font-size: 11px; color: #9A2E0D; font-style: italic; margin-left: 8px;">* Ghi chú: ${escapeHtml(it.notes)}</div>`
         : '';
 
       return `
@@ -274,7 +275,8 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
     </div>
 
     <div class="no-print" style="position: fixed; bottom: 20px; left: 0; right: 0; text-align: center;">
-        <button onclick="window.print()" style="background: #f97316; color: white; border: none; padding: 12px 24px; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);">
+        <!-- Inline print CTA aligned to QROS canonical --qros-orange -->
+        <button onclick="window.print()" style="background: #C4471A; color: white; border: none; padding: 12px 24px; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(196, 71, 26, 0.3);">
           🖨️ IN HÓA ĐƠN
         </button>
     </div>

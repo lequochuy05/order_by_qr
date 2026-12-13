@@ -36,7 +36,7 @@
     position: relative;
     overflow: hidden;
     background: var(--qros-forest);
-    color: #ffffff;
+    color: var(--qros-on-dark);
     padding: calc(20px + var(--safe-area-inset-top)) 20px 60px;
   }
 
@@ -185,8 +185,8 @@
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 72' preserveAspectRatio='none'%3E%3Cpath fill='%23162a1d' d='M0 0H4C14 0 15.2 6.2 16.8 14A39 39 0 0 0 93.2 14C94.8 6.2 96 0 106 0H110V72H0Z'/%3E%3C/svg%3E")
         center/110px 100% no-repeat,
-      linear-gradient(#162a1d, #162a1d) left center / calc(50% - 54px) 100% no-repeat,
-      linear-gradient(#162a1d, #162a1d) right center / calc(50% - 54px) 100% no-repeat;
+      linear-gradient(var(--qros-white), var(--qros-white)) left center / calc(50% - 54px) 100% no-repeat,
+      linear-gradient(var(--qros-white), var(--qros-white)) right center / calc(50% - 54px) 100% no-repeat;
   }
 
   .qros-mobile-bn--flat {
@@ -248,7 +248,7 @@
     height: 10px;
     border-radius: 50%;
     background: var(--qros-orange);
-    border: 2px solid #ffffff;
+    border: 2px solid var(--qros-on-dark);
   }
 
   .qros-mobile-bn button.on .qros-bn-dot {
@@ -262,7 +262,7 @@
     transform: translateY(-22px);
     border-radius: 50%;
     background: var(--qros-orange);
-    color: #ffffff;
+    color: var(--qros-on-dark);
     box-shadow: 0 10px 22px rgba(196, 71, 26, 0.4);
   }
 
@@ -290,9 +290,9 @@
     gap: 16px;
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: var(--qros-z-modal);
     background: var(--qros-forest);
-    color: #ffffff;
+    color: var(--qros-on-dark);
     text-align: center;
     padding: 24px;
   }

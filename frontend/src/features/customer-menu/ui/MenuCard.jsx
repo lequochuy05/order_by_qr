@@ -40,7 +40,7 @@ const MenuCard = ({
 
   const renderThumbnail = (heightClass, radiusClass) => (
     <div
-      className={`relative w-full shrink-0 overflow-hidden bg-[#E4E3C4]/35 ${heightClass} ${radiusClass}`}
+      className={`relative w-full shrink-0 overflow-hidden bg-[var(--qros-skeleton-bg)]/35 ${heightClass} ${radiusClass}`}
     >
       {item.img && !imgFailed ? (
         <img

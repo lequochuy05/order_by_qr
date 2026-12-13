@@ -155,10 +155,10 @@ body,
 .dark select:-webkit-autofill,
 .dark select:-webkit-autofill:hover,
 .dark select:-webkit-autofill:focus {
-  -webkit-text-fill-color: #f5efe0 !important;
-  -webkit-box-shadow: 0 0 0px 1000px #162a1d inset !important;
+  -webkit-text-fill-color: var(--qros-ink) !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--qros-white) inset !important;
   transition: background-color 5000s ease-in-out 0s;
-  caret-color: #f5efe0;
+  caret-color: var(--qros-ink);
 }
 
 .dark .qros-auth-page input:-webkit-autofill,

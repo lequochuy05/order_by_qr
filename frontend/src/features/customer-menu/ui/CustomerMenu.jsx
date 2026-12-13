@@ -302,7 +302,7 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
 
   return (
     <div className={isDarkMode ? 'dark' : ''}>
-      <div className="qros-menu relative flex h-dvh min-h-dvh justify-center overflow-hidden bg-[#EFE8D5] dark:bg-[#08170E]">
+      <div className="qros-menu relative flex h-dvh min-h-dvh justify-center overflow-hidden bg-[var(--qros-backdrop-page)]">
         <div className="qros-menu-surface-canvas safe-left safe-right relative z-10 flex h-dvh min-h-0 w-full max-w-[430px] md:max-w-[390px] flex-col overflow-hidden bg-[var(--qros-cream)] shadow-2xl">
           <PullToRefresh
             className="flex-1"

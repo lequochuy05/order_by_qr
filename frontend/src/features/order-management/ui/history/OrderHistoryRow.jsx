@@ -3,6 +3,7 @@ import { Eye, Printer, RotateCw, ShoppingBag } from 'lucide-react';
 import { getOrderFinalAmount, getOrderStatusMeta, ORDER_STATUSES } from '@entities/order';
 import { formatCurrency, formatOrderCode, formatOrderSource, formatTime } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
+import { StatusBadge } from '@shared/ui';
 
 const getOrderItemsSummary = (order, isEn = false) => {
   const items = order?.orderItems || order?.items || [];
@@ -17,17 +18,11 @@ const getOrderItemsSummary = (order, isEn = false) => {
   return { firstName, remaining };
 };
 
-const getStatusPillClass = (status) => {
-  if (status === ORDER_STATUSES.COMPLETED) {
-    return 'bg-[var(--qros-lime)] text-[var(--qros-forest)] border-transparent';
-  }
-  if (status === ORDER_STATUSES.AWAITING_PAYMENT) {
-    return 'bg-[var(--qros-orange)] text-white border-transparent';
-  }
-  if (status === ORDER_STATUSES.CANCELLED) {
-    return 'bg-[var(--qros-cream)] text-[var(--qros-muted)] border-[var(--qros-line)]';
-  }
-  return 'bg-[var(--qros-white)] text-[var(--qros-forest)] border-[var(--qros-forest)]/45';
+const getStatusTone = (status) => {
+  if (status === ORDER_STATUSES.COMPLETED) return 'solid-accent';
+  if (status === ORDER_STATUSES.AWAITING_PAYMENT) return 'solid-warning';
+  if (status === ORDER_STATUSES.CANCELLED) return 'neutral';
+  return 'brand';
 };
 
 export function OrderHistoryMobileCard({ order, onSelect }) {
@@ -103,13 +98,9 @@ export function OrderHistoryMobileCard({ order, onSelect }) {
           )}
         </p>
 
-        <span
-          className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${getStatusPillClass(
-            order.status,
-          )}`}
-        >
+        <StatusBadge tone={getStatusTone(order.status)} size="sm" className="shrink-0">
           {statusMeta.label}
-        </span>
+        </StatusBadge>
       </div>
     </button>
   );
@@ -179,13 +170,9 @@ function OrderHistoryRow({ order, isReconciling, onSelect, onPrint, onReconcile 
         {formatCurrency(getOrderFinalAmount(order))}
       </td>
       <td className="px-4 py-3.5">
-        <span
-          className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-extrabold ${getStatusPillClass(
-            order.status,
-          )}`}
-        >
+        <StatusBadge tone={getStatusTone(order.status)} size="md">
           {statusMeta.label}
-        </span>
+        </StatusBadge>
       </td>
       <td className="px-5 py-3.5 text-right">
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
