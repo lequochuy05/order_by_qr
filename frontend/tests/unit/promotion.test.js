@@ -47,9 +47,9 @@ test('sortDaysOfWeek and isEveryDayPromotion normalize weekly schedules', () => 
 });
 
 test('resolvePromotionStatus evaluates active flag, day of week, and time window', () => {
-  // 2026-11-20 is a FRIDAY
-  const fridayNoon = new Date(2026, 10, 20, 12, 30, 0);
-  const fridayEvening = new Date(2026, 10, 20, 20, 0, 0);
+  // 2026-11-20 is a FRIDAY in Asia/Ho_Chi_Minh (+07:00)
+  const fridayNoon = new Date('2026-11-20T12:30:00+07:00');
+  const fridayEvening = new Date('2026-11-20T20:00:00+07:00');
 
   assert.equal(getCurrentDayOfWeek(fridayNoon), 'FRIDAY');
 
