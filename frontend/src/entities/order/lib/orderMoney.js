@@ -7,8 +7,7 @@ export const getOrderDiscountAmount = (order) => order?.discountAmount ?? 0;
 export const getOrderServiceChargePercent = (order) =>
   Number(order?.serviceChargePercent ?? 0) || 0;
 
-export const getOrderServiceChargeAmount = (order) =>
-  Number(order?.serviceChargeAmount ?? 0) || 0;
+export const getOrderServiceChargeAmount = (order) => Number(order?.serviceChargeAmount ?? 0) || 0;
 
 export const getOrderTaxPercent = (order) => Number(order?.taxPercent ?? 0) || 0;
 
@@ -46,4 +45,5 @@ export const calculateTaxAndServiceCharge = (subtotalAmount, discountAmount, set
 export const isBillableOrderItem = (item) =>
   Boolean(item) && item.status !== ORDER_ITEM_STATUSES.CANCELLED;
 
-export const getBillableOrderItems = (order) => (order?.orderItems || []).filter(isBillableOrderItem);
+export const getBillableOrderItems = (order) =>
+  (order?.orderItems || []).filter(isBillableOrderItem);

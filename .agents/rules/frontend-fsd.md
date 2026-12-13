@@ -39,7 +39,7 @@ app  ->  pages  ->  widgets  ->  features  ->  entities  ->  shared
 
 ## 4. UI Tokens & i18n
 
-- **Design Tokens & Light/Dark:** Dùng semantic theme tokens trong `frontend/src/app/styles/index.css` (`@theme`, `:root`, `.dark`) hỗ trợ đầy đủ Light/Dark đạt tương phản WCAG AA; **không hardcode mã màu hex** trong component. Ưu tiên tái sử dụng component & style chuẩn trong `@shared/ui` (kiểm tra tự động một phần qua `frontend/tests/unit/designSystem.test.js`).
+- **Design Tokens & Light/Dark:** Dùng semantic theme tokens trong `frontend/src/app/styles/tokens.css` (`@theme`, `:root`, `.dark`, được import qua `frontend/src/app/styles/index.css`) hỗ trợ đầy đủ Light/Dark đạt tương phản WCAG AA; **không hardcode mã màu hex** trong component. Ưu tiên tái sử dụng component & style chuẩn trong `@shared/ui` (kiểm tra tự động một phần qua `frontend/tests/unit/designSystem.test.js`).
 - **Song ngữ i18n (`VI`/`EN`):** Mọi chuỗi hiển thị mới cho người dùng bắt buộc đi qua hook `useTranslation` từ `@shared/lib/i18n` và cập nhật đồng bộ đủ cả 2 từ điển `frontend/src/shared/lib/i18n/locales/vi.js` và `frontend/src/shared/lib/i18n/locales/en.js`.
 
 ## 5. Kiểm chứng Bắt buộc trước khi Hoàn tất

@@ -1,19 +1,17 @@
 import { createElement } from 'react';
 import { AlertTriangle, Search, ShieldAlert, SlidersHorizontal, StickyNote } from 'lucide-react';
+import { formatTime } from '@shared/lib';
 import { useTranslation } from '@shared/lib/i18n';
+import { FilterDropdown } from '@shared/ui';
 
 const FilterButton = ({ active, onClick, label, icon }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all active:scale-95 ${
-      active
-        ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25'
-        : 'border border-slate-200/80 bg-slate-50/80 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
-    }`}
+    className={`qros-tk-chip !min-h-[40px] !px-4 !text-[15px] ${active ? 'on' : ''}`}
   >
-    {icon && createElement(icon, { size: 14 })}
-    {label}
+    {icon && createElement(icon, { size: 15 })}
+    <span>{label}</span>
   </button>
 );
 
@@ -30,74 +28,77 @@ const KitchenFilters = ({
   const { isEn } = useTranslation('kitchen');
 
   return (
-  <section className="mt-5 rounded-3xl border border-brand-border bg-white/90 p-4 shadow-sm backdrop-blur-sm dark:bg-slate-900/90">
-    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-      <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-        <label className="relative block flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+    <section className="qros-admin-tray relative z-20 space-y-3 !p-3 sm:!px-4 sm:!py-3.5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label className="relative block min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--qros-muted)]"
+            size={16}
+          />
           <input
             type="search"
             value={searchTerm}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder={isEn ? 'Search table, dish, order code or note...' : 'Tìm theo bàn, món, mã đơn hoặc ghi chú...'}
-            className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/80 py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700/80 dark:bg-slate-950/80 dark:focus:bg-slate-900 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
+            placeholder={
+              isEn
+                ? 'Search table, dish, order code or note...'
+                : 'Tìm theo bàn, món, mã đơn hoặc ghi chú...'
+            }
+            className="w-full rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 py-2.5 pl-10 pr-4 text-xs font-bold text-[var(--qros-ink)] outline-none transition placeholder:text-[var(--qros-muted)]/75 focus:border-[var(--qros-forest)] focus:bg-[var(--qros-white)] focus:ring-2 focus:ring-[var(--qros-lime)]/40 sm:text-sm"
           />
         </label>
-        <label className="relative block sm:w-56">
-          <SlidersHorizontal
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-            size={17}
-          />
-          <select
-            value={categoryFilter}
-            onChange={(event) => onCategoryChange(event.target.value)}
-            className="w-full appearance-none rounded-2xl border border-slate-200/80 bg-slate-50/80 py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700/80 dark:bg-slate-950/80 dark:focus:bg-slate-900 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/20"
-          >
-            <option value="ALL">{isEn ? 'All categories' : 'Tất cả danh mục'}</option>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FilterDropdown
+          options={[
+            { id: 'ALL', label: isEn ? 'All categories' : 'Tất cả danh mục' },
+            ...categories.map((category) => ({ id: category, label: category })),
+          ]}
+          value={categoryFilter}
+          allValue="ALL"
+          icon={SlidersHorizontal}
+          ariaLabel={isEn ? 'Dish category' : 'Danh mục món'}
+          fullWidth
+          className="sm:w-64 sm:shrink-0"
+          onChange={onCategoryChange}
+        />
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <FilterButton
-          active={attentionFilter === 'ALL'}
-          onClick={() => onAttentionChange('ALL')}
-          label={isEn ? 'All' : 'Tất cả'}
-        />
-        <FilterButton
-          active={attentionFilter === 'OVERDUE'}
-          onClick={() => onAttentionChange('OVERDUE')}
-          label={isEn ? 'Overdue' : 'Quá hạn'}
-          icon={AlertTriangle}
-        />
-        <FilterButton
-          active={attentionFilter === 'NOTES'}
-          onClick={() => onAttentionChange('NOTES')}
-          label={isEn ? 'Has notes' : 'Có ghi chú'}
-          icon={StickyNote}
-        />
-        <FilterButton
-          active={attentionFilter === 'ALLERGEN'}
-          onClick={() => onAttentionChange('ALLERGEN')}
-          label={isEn ? 'Allergy' : 'Dị ứng'}
-          icon={ShieldAlert}
-        />
-        <span className="ml-1 font-mono text-xs text-slate-400">
+
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div className="qros-tk-chips !py-0.5">
+          <FilterButton
+            active={attentionFilter === 'ALL'}
+            onClick={() => onAttentionChange('ALL')}
+            label={isEn ? 'All' : 'Tất cả'}
+          />
+          <FilterButton
+            active={attentionFilter === 'OVERDUE'}
+            onClick={() => onAttentionChange('OVERDUE')}
+            label={isEn ? 'Overdue' : 'Quá hạn'}
+            icon={AlertTriangle}
+          />
+          <FilterButton
+            active={attentionFilter === 'NOTES'}
+            onClick={() => onAttentionChange('NOTES')}
+            label={isEn ? 'Has notes' : 'Có ghi chú'}
+            icon={StickyNote}
+          />
+          <FilterButton
+            active={attentionFilter === 'ALLERGEN'}
+            onClick={() => onAttentionChange('ALLERGEN')}
+            label={isEn ? 'Allergy' : 'Dị ứng'}
+            icon={ShieldAlert}
+          />
+        </div>
+
+        <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-3 py-1.5 font-mono text-[11px] font-bold text-[var(--qros-muted)]">
           {lastUpdatedAt
-            ? `${isEn ? 'Updated at ' : 'Cập nhật lúc '}${lastUpdatedAt.toLocaleTimeString(isEn ? 'en-US' : 'vi-VN', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}`
-            : (isEn ? 'Syncing...' : 'Đang đồng bộ...')}
+            ? `${isEn ? 'Updated at ' : 'Cập nhật lúc '}${formatTime(lastUpdatedAt)}`
+            : isEn
+              ? 'Syncing...'
+              : 'Đang đồng bộ...'}
         </span>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
 };
 
 export default KitchenFilters;

@@ -50,6 +50,17 @@ export const queryKeys = {
     board: ['tables', 'board'],
   },
 
+  tableSession: {
+    all: ['tableSession'],
+    byTable: (tableCode) => ['tableSession', tableCode],
+    detail: (tableCode, sessionToken, sig) => [
+      'tableSession',
+      tableCode,
+      sessionToken || 'anonymous',
+      sig || '',
+    ],
+  },
+
   serviceRequests: {
     all: ['service-requests'],
     queue: (filters = {}) => ['service-requests', 'queue', filters],
@@ -65,6 +76,7 @@ export const queryKeys = {
     all: ['orders'],
     active: ['orders', 'active'],
     activeTakeaway: ['orders', 'active-takeaway'],
+    takeawayTodaySummary: ['orders', 'takeaway-today-summary'],
     kitchen: ['orders', 'kitchen'],
     history: (filters = null) =>
       filters && Object.keys(filters).length > 0

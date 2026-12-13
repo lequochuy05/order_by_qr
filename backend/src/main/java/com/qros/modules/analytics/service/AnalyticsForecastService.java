@@ -56,7 +56,11 @@ public class AnalyticsForecastService {
 
         // Add history points (đã xong, không bao gồm hôm nay)
         for (DailyRevenuePoint point : series) {
-            result.add(new RevenueForecastResponse(point.date(), BigDecimal.valueOf(point.revenue()), null, false));
+            result.add(new RevenueForecastResponse(
+                    point.date(),
+                    com.qros.shared.constants.NumericDefaults.safeMoney(BigDecimal.valueOf(point.revenue())),
+                    null,
+                    false));
         }
 
         // Check if we can use Holt-Winters
@@ -74,12 +78,15 @@ public class AnalyticsForecastService {
                 double rawForecast = state.level() + state.trend() * (m + 1) + state.seasonality()[index];
                 double clampedForecast = Math.max(0, rawForecast);
 
-                BigDecimal forecastRevenue = BigDecimal.valueOf(clampedForecast).setScale(0, RoundingMode.HALF_UP);
+                BigDecimal forecastRevenue = BigDecimal.valueOf(clampedForecast)
+                        .setScale(0, RoundingMode.HALF_UP)
+                        .setScale(2, RoundingMode.HALF_UP);
                 result.add(new RevenueForecastResponse(forecastDate, null, forecastRevenue, true));
             }
         } else {
             // Fallback to Simple Moving Average
-            BigDecimal averageRevenue = calculateAverageRevenue(actualRevenueMap);
+            BigDecimal averageRevenue =
+                    com.qros.shared.constants.NumericDefaults.safeMoney(calculateAverageRevenue(actualRevenueMap));
             for (int m = 0; m < FORECAST_DAYS; m++) {
                 result.add(new RevenueForecastResponse(today.plusDays(m), null, averageRevenue, true));
             }

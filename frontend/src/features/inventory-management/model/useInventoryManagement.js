@@ -1,9 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import {
-  buildStockInPreset,
-  findLiveInventoryTarget,
-} from '../lib/aiRestockHelpers.js';
+import { buildStockInPreset, findLiveInventoryTarget } from '../lib/aiRestockHelpers.js';
 import useInventoryData from './useInventoryData.js';
 import useInventoryItemForm from './useInventoryItemForm.js';
 import useRecipeEditor from './useRecipeEditor.js';

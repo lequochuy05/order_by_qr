@@ -168,7 +168,9 @@ class CustomerSelfCheckoutServiceTest {
 
     @Test
     void syncSelfCheckoutStatusReturnsPaidTransactionForMatchingTableAfterSessionClose() {
-        Order order = Order.builder().id(55L).build();
+        com.qros.modules.table.model.TableSession session =
+                com.qros.modules.table.model.TableSession.builder().id(300L).build();
+        Order order = Order.builder().id(55L).tableSession(session).build();
         PaymentTransaction tx = PaymentTransaction.builder()
                 .id(77L)
                 .order(order)
@@ -189,9 +191,9 @@ class CustomerSelfCheckoutServiceTest {
                 null,
                 null);
 
+        when(orderSettlementService.requireSelfCheckoutSessionId("T01", "revoked-token"))
+                .thenReturn(300L);
         when(persistenceService.loadForGatewayOperation(77L)).thenReturn(tx);
-        when(orderSettlementService.verifySelfCheckoutSessionAccess(order, "T01", "revoked-token"))
-                .thenReturn(true);
         when(paymentService.syncPaymentStatus(77L)).thenReturn(response);
 
         PaymentTransactionResponse result = selfCheckoutService.syncSelfCheckoutStatus("T01", 77L, "revoked-token");
@@ -201,23 +203,8 @@ class CustomerSelfCheckoutServiceTest {
     }
 
     @Test
-    void syncSelfCheckoutStatusRejectsForgedTokenOnPaidTransaction() {
-        Order order = Order.builder().id(55L).build();
-        PaymentTransaction tx = PaymentTransaction.builder()
-                .id(77L)
-                .order(order)
-                .status(PaymentTransactionStatus.PAID)
-                .build();
-
-        when(persistenceService.loadForGatewayOperation(77L)).thenReturn(tx);
-        when(orderSettlementService.verifySelfCheckoutSessionAccess(order, "T01", "attacker-token"))
-                .thenReturn(false);
-        when(settingsService.getSettingsEntity())
-                .thenReturn(SystemSettings.builder()
-                        .customerSelfCheckoutEnabled(true)
-                        .onlinePaymentEnabled(true)
-                        .build());
-        when(orderSettlementService.requireActiveSessionOrder("T01", "attacker-token"))
+    void syncSelfCheckoutStatusAuthenticatesSessionBeforeLoadingTransactionToPreventOracle() {
+        when(orderSettlementService.requireSelfCheckoutSessionId("T01", "attacker-token"))
                 .thenThrow(new BusinessException(ErrorCode.TABLE_SESSION_INVALID));
 
         assertThatThrownBy(() -> selfCheckoutService.syncSelfCheckoutStatus("T01", 77L, "attacker-token"))
@@ -225,6 +212,29 @@ class CustomerSelfCheckoutServiceTest {
                         BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.TABLE_SESSION_INVALID));
 
-        verifyNoInteractions(paymentService);
+        verifyNoInteractions(persistenceService, settingsService, paymentService);
+    }
+
+    @Test
+    void syncSelfCheckoutStatusRejectsCrossSessionTransactionId() {
+        com.qros.modules.table.model.TableSession otherSession =
+                com.qros.modules.table.model.TableSession.builder().id(400L).build();
+        Order otherOrder = Order.builder().id(88L).tableSession(otherSession).build();
+        PaymentTransaction otherTx = PaymentTransaction.builder()
+                .id(77L)
+                .order(otherOrder)
+                .status(PaymentTransactionStatus.PAID)
+                .build();
+
+        when(orderSettlementService.requireSelfCheckoutSessionId("T01", "valid-token"))
+                .thenReturn(300L);
+        when(persistenceService.loadForGatewayOperation(77L)).thenReturn(otherTx);
+
+        assertThatThrownBy(() -> selfCheckoutService.syncSelfCheckoutStatus("T01", 77L, "valid-token"))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND));
+
+        verifyNoInteractions(settingsService, paymentService);
     }
 }

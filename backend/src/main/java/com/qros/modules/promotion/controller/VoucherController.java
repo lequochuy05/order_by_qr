@@ -7,13 +7,15 @@ import com.qros.modules.promotion.service.VoucherCheckoutService;
 import com.qros.modules.promotion.service.VoucherService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Direction;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,11 +39,11 @@ public class VoucherController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('MANAGER','STAFF','CHEF')")
-    public ApiResponse<Page<VoucherResponse>> list(
+    public ApiResponse<PageResponse<VoucherResponse>> list(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String status,
-            Pageable pageable) {
-        return ApiResponse.success(voucherService.searchForManagement(q, status, pageable));
+            @PageableDefault(size = 24, sort = "id", direction = Direction.DESC) Pageable pageable) {
+        return ApiResponse.success(PageResponse.from(voucherService.searchForManagement(q, status, pageable)));
     }
 
     @GetMapping("/{id}")

@@ -1,5 +1,11 @@
 package com.qros.modules.payment.dto.response;
 
+import com.qros.modules.order.model.enums.OrderItemStatus;
+import com.qros.modules.order.model.enums.OrderItemType;
+import com.qros.modules.order.model.enums.OrderStatus;
+import com.qros.modules.order.model.enums.OrderType;
+import com.qros.modules.order.model.enums.PaymentStatus;
+import com.qros.shared.constants.NumericDefaults;
 import com.qros.shared.enums.PaymentMethod;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -8,7 +14,7 @@ import java.util.List;
 
 public record PaymentOrderResponse(
         Long id,
-        String status,
+        OrderStatus status,
         String voucherCode,
         BigDecimal subtotalAmount,
         BigDecimal discountAmount,
@@ -19,8 +25,8 @@ public record PaymentOrderResponse(
         BigDecimal finalAmount,
         BigDecimal paidAmount,
         LocalDate businessDate,
-        String orderType,
-        String paymentStatus,
+        OrderType orderType,
+        PaymentStatus paymentStatus,
         PaymentMethod paymentMethod,
         String paidByName,
         LocalDateTime paymentTime,
@@ -30,15 +36,15 @@ public record PaymentOrderResponse(
 
     public PaymentOrderResponse(
             Long id,
-            String status,
+            OrderStatus status,
             String voucherCode,
             BigDecimal subtotalAmount,
             BigDecimal discountAmount,
             BigDecimal finalAmount,
             BigDecimal paidAmount,
             LocalDate businessDate,
-            String orderType,
-            String paymentStatus,
+            OrderType orderType,
+            PaymentStatus paymentStatus,
             PaymentMethod paymentMethod,
             String paidByName,
             LocalDateTime paymentTime,
@@ -51,10 +57,10 @@ public record PaymentOrderResponse(
                 voucherCode,
                 subtotalAmount,
                 discountAmount,
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
+                NumericDefaults.ZERO_MONEY,
+                NumericDefaults.ZERO_MONEY,
+                NumericDefaults.ZERO_MONEY,
+                NumericDefaults.ZERO_MONEY,
                 finalAmount,
                 paidAmount,
                 businessDate,
@@ -76,13 +82,13 @@ public record PaymentOrderResponse(
             MenuItemSummary menuItem,
             ComboSummary combo,
             String itemNameSnapshot,
-            String itemType,
+            OrderItemType itemType,
             BigDecimal unitPrice,
             int quantity,
             BigDecimal lineTotal,
             String notes,
             boolean prepared,
-            String status,
+            OrderItemStatus status,
             List<ItemOption> options,
             LocalDateTime createdAt,
             LocalDateTime updatedAt) {}

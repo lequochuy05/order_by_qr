@@ -78,8 +78,10 @@ public class UserService {
         if (req.status() == null || req.status() == UserStatus.ACTIVE) {
             assertUserPlanLimit();
         }
-        String email = req.email().trim().toLowerCase();
-        String phone = StringUtils.hasText(req.phone()) ? req.phone().trim() : null;
+        String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
+        String phone = StringUtils.hasText(req.phone())
+                ? com.qros.shared.validation.PhoneUtils.normalizeVnPhone(req.phone())
+                : null;
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new BusinessException(ErrorCode.EMAIL_EXISTS);
         }
@@ -110,7 +112,7 @@ public class UserService {
         }
         SubscriptionEntitlementPort port = entitlementPortProvider.getIfAvailable();
         if (port != null) {
-            port.assertUserLimitNotExceeded(userRepository.countByStatus(UserStatus.ACTIVE));
+            port.assertUserLimitNotExceeded(() -> userRepository.countByStatus(UserStatus.ACTIVE));
         }
     }
 
@@ -143,10 +145,16 @@ public class UserService {
             }
         }
 
-        String email = req.email().trim().toLowerCase();
-        String phone = StringUtils.hasText(req.phone()) ? req.phone().trim() : null;
+        String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
+        String phone = StringUtils.hasText(req.phone())
+                ? com.qros.shared.validation.PhoneUtils.normalizeVnPhone(req.phone())
+                : null;
         UserRole nextRole = req.role() != null ? req.role() : u.getRole();
         UserStatus nextStatus = req.status() != null ? req.status() : u.getStatus();
+
+        if (u.getStatus() != UserStatus.ACTIVE && nextStatus == UserStatus.ACTIVE) {
+            assertUserPlanLimit();
+        }
 
         boolean removingActiveAdmin = isActiveAdmin(u) && !isActiveAdmin(nextRole, nextStatus);
         boolean removingActiveManager = isActiveManager(u) && !isActiveManager(nextRole, nextStatus);

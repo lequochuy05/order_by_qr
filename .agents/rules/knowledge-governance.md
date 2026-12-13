@@ -14,6 +14,7 @@ Toàn bộ tri thức sản phẩm và kỹ thuật của dự án **QROS** đư
   - `docs/knowledge/02-design/` — Thuần **ngôn ngữ UI/UX & Design Tokens** (`DESIGN_SYSTEM.md`, `figma-tokens.json`, `PROTOTYPE_SCREEN_MAP.md`, tài nguyên Figma). Không lẫn tên file `.jsx`, bảng SQL hay chi tiết backend.
   - `docs/knowledge/03-ba/` — Thuần **ngôn ngữ nghiệp vụ, quy tắc & kiểm thử** (`PRD_BY_USER_STAGE.md`, `USER_STORIES.md`). Không quyết định kiến trúc, REST endpoint, tên bảng SQL hay tên component code (thuộc Tầng 4).
   - `docs/knowledge/04-tech/` — **Kiến trúc kỹ thuật** (`SYSTEM_DESIGN.md`), ánh xạ `US/BR/SCR` xuống Module, API, WebSocket, DB Schema và CI/CD.
+  - `docs/knowledge/06-qa/<NNN-feature>/` — **Ngôn ngữ kiểm thử** (`test-plan.md`, `qa-tasks.md`, `test-data.md`, `test-cases.md`, `test-report.md`). Test case viết ở mức hành vi người dùng theo Given/When/Then của BA; chi tiết kỹ thuật chỉ nằm ở mục *Automation Mapping* cuối `test-cases.md`. Không chứa bí mật thật.
   - `docs/knowledge/05-specs/` — Hiến pháp kỹ thuật (`CONSTITUTION.md`) và lịch sử thực thi theo tính năng (áp dụng phương pháp Spec-Driven Development, lấy cảm hứng từ Spec Kit). Các file trong `05-specs/` chỉ là lịch sử thực thi (`Draft → In Progress → Implemented → Archived`), **không phải** bản sao thứ hai của `03-ba/` hay `04-tech/`.
 
 ## 2. Quy tắc liên kết bắt buộc giữa các khâu (Mandatory Input Gates)
@@ -22,7 +23,8 @@ Không vai trò nào được phép làm việc độc lập mà bỏ qua nguồ
 2. **BA PRD Skill** (`ba-prd`) **BẮT BUỘC** đọc cả `docs/knowledge/01-po/` **VÀ** `docs/knowledge/02-design/` (`DESIGN_SYSTEM.md` + `PROTOTYPE_SCREEN_MAP.md`) trước khi phân tích yêu cầu.
 3. **BA User Story Skill** (`ba-user-story`) **BẮT BUỘC** đọc `01-po/` + `02-design/PROTOTYPE_SCREEN_MAP.md` + `03-ba/PRD_BY_USER_STAGE.md`.
 4. **System Design / SE Skill** (`se-system-design`) **BẮT BUỘC** đọc `01-po/` + `02-design/` + `03-ba/` trước khi thiết kế kỹ thuật hoặc sinh code.
-5. **SDD Coding & Sync Skill** (`sdd-coding-sync`) **BẮT BUỘC** khai báo rõ nhánh ngay đầu phiên:
+5. **QA Skill** (`qa-test-design`) **BẮT BUỘC** đọc `01-po/` + `02-design/PROTOTYPE_SCREEN_MAP.md` + `03-ba/` (`PRD_BY_USER_STAGE.md`, `USER_STORIES.md`) + `04-tech/SYSTEM_DESIGN.md` trước khi lập plan/viết test case; mọi test case truy vết về `US-*`/`BR-*`/`SCR-*` và phải qua **4 cổng người duyệt** trước khi chạy chính thức.
+6. **SDD Coding & Sync Skill** (`sdd-coding-sync`) **BẮT BUỘC** khai báo rõ nhánh ngay đầu phiên:
    - **Nhánh A (Tính năng mới / đụng vùng nhạy cảm):** Bắt buộc có `US/BR` tối thiểu ở `03-ba/` (và `SCR` nếu có UI) trước khi vào `specify`. Thay đổi đụng **auth, thanh toán/webhook, phân quyền RBAC, kho/locking hoặc idempotency** không được đi đường nhẹ; khi phân vân mặc định chọn Nhánh A.
    - **Nhánh B (Fast Track):** Chỉ áp dụng cho bugfix nhỏ/style/refactor nội bộ không đổi API, DB, `BR-*`, `SCR-*` và không đụng vùng nhạy cảm.
    - **Nhánh C (Brownfield Baseline / Sync-Back):** Áp dụng Just-in-Time cho tính năng đã có code sẵn (*chạm đến module nào thì dựng module đó*), ghi rõ là *Baseline Spec dựng ngược từ code*.
@@ -41,3 +43,4 @@ Mọi tài liệu mới hoặc chỉnh sửa phải duy trì chuỗi truy vết 
 - Design Screen: `SCR-01` .. `SCR-28` (mở rộng tiếp `SCR-xx` trong `02-design/PROTOTYPE_SCREEN_MAP.md`)
 - Business Rule: `BR-01` .. `BR-38` (mở rộng tiếp `BR-xx`)
 - User Story: `US-001` .. `US-036` (mở rộng tiếp `US-xxx`)
+- Test Case: `TC-<NNN>-xxx` (`NNN` = mã thư mục `06-qa/<NNN-feature>/`, vd. `TC-000-001`) · Bug: `BUG-xxx` · QA Task: `QT-xx` · Open Question: `OQ-xx`

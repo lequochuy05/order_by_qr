@@ -18,6 +18,7 @@ import com.qros.modules.promotion.service.VoucherCheckoutService;
 import com.qros.modules.settings.model.SystemSettings;
 import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.modules.table.service.TableSessionService;
+import com.qros.shared.constants.NumericDefaults;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.time.AppTime;
@@ -111,22 +112,22 @@ public class OrderPricingService {
 
         BigDecimal serviceChargeAmount = serviceChargePercent.compareTo(BigDecimal.ZERO) > 0
                 ? taxableBase.multiply(serviceChargePercent).divide(ONE_HUNDRED, 2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO;
+                : NumericDefaults.ZERO_MONEY;
         BigDecimal taxBase = taxableBase.add(serviceChargeAmount);
         BigDecimal taxAmount = taxPercent.compareTo(BigDecimal.ZERO) > 0
                 ? taxBase.multiply(taxPercent).divide(ONE_HUNDRED, 2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO;
+                : NumericDefaults.ZERO_MONEY;
         BigDecimal finalAmount = taxBase.add(taxAmount);
 
         return new PriceBreakdown(
-                safeSubtotal,
-                safeDiscount,
-                taxableBase,
+                NumericDefaults.safeMoney(safeSubtotal),
+                NumericDefaults.safeMoney(safeDiscount),
+                NumericDefaults.safeMoney(taxableBase),
                 serviceChargePercent,
-                serviceChargeAmount,
+                NumericDefaults.safeMoney(serviceChargeAmount),
                 taxPercent,
-                taxAmount,
-                finalAmount);
+                NumericDefaults.safeMoney(taxAmount),
+                NumericDefaults.safeMoney(finalAmount));
     }
 
     public BigDecimal calculatePromotionDiscount(BigDecimal subtotal) {
@@ -166,6 +167,12 @@ public class OrderPricingService {
         return liveDiscount.max(snapshotDiscount).min(safeSubtotal);
     }
 
+    public BigDecimal calculateVoucherBaseAmount(BigDecimal subtotal, BigDecimal promotionDiscount) {
+        BigDecimal safeSubtotal = safe(subtotal);
+        BigDecimal safePromotionDiscount = safe(promotionDiscount).min(safeSubtotal);
+        return safeSubtotal.subtract(safePromotionDiscount).max(BigDecimal.ZERO);
+    }
+
     public void recalculateOrderTotals(Order order) {
         order.getOrderItems().forEach(this::recalculateLineTotal);
 
@@ -174,7 +181,8 @@ public class OrderPricingService {
         BigDecimal voucherDiscount = BigDecimal.ZERO;
 
         if (order.getVoucherCode() != null && !order.getVoucherCode().isBlank()) {
-            DiscountResult preview = voucherCheckoutService.previewVoucher(order.getVoucherCode(), subtotal);
+            BigDecimal voucherBase = calculateVoucherBaseAmount(subtotal, promotionDiscount);
+            DiscountResult preview = voucherCheckoutService.previewVoucher(order.getVoucherCode(), voucherBase);
             voucherDiscount = safe(preview.appliedDiscountAmount());
         }
 
@@ -189,7 +197,8 @@ public class OrderPricingService {
 
         BigDecimal subtotal = calculateSubtotal(order);
         BigDecimal promotionDiscount = resolveOrderPromotionDiscount(order, subtotal);
-        VoucherPaymentResult voucherResult = voucherCheckoutService.resolveForPayment(voucherCode.trim(), subtotal);
+        BigDecimal voucherBase = calculateVoucherBaseAmount(subtotal, promotionDiscount);
+        VoucherPaymentResult voucherResult = voucherCheckoutService.resolveForPayment(voucherCode.trim(), voucherBase);
         BigDecimal totalDiscount = promotionDiscount
                 .add(safe(voucherResult.appliedDiscountAmount()))
                 .min(subtotal);
@@ -210,7 +219,7 @@ public class OrderPricingService {
         order.setFinalAmount(breakdown.finalAmount());
 
         if (order.getPaidAmount() == null) {
-            order.setPaidAmount(BigDecimal.ZERO);
+            order.setPaidAmount(NumericDefaults.ZERO_MONEY);
         }
 
         if (order.getBusinessDate() == null) {
@@ -260,7 +269,8 @@ public class OrderPricingService {
         BigDecimal subtotal = subtotalItems.add(subtotalCombos);
 
         BigDecimal discountPromotion = calculatePromotionDiscount(subtotal);
-        DiscountResult discountResult = voucherCheckoutService.previewVoucher(voucherCode, subtotal);
+        BigDecimal voucherBase = calculateVoucherBaseAmount(subtotal, discountPromotion);
+        DiscountResult discountResult = voucherCheckoutService.previewVoucher(voucherCode, voucherBase);
         BigDecimal voucherDiscount = safe(discountResult.appliedDiscountAmount());
         BigDecimal totalDiscount = discountPromotion.add(voucherDiscount).min(subtotal);
         PriceBreakdown breakdown = calculatePriceBreakdown(subtotal, totalDiscount);
@@ -271,8 +281,8 @@ public class OrderPricingService {
                 : (voucherCode != null && !voucherCode.isBlank() ? "Voucher is invalid or expired" : "");
 
         return new OrderPreviewResponse(
-                subtotalItems,
-                subtotalCombos,
+                NumericDefaults.safeMoney(subtotalItems),
+                NumericDefaults.safeMoney(subtotalCombos),
                 breakdown.subtotalAmount(),
                 breakdown.discountAmount(),
                 breakdown.serviceChargePercent(),
@@ -282,7 +292,7 @@ public class OrderPricingService {
                 breakdown.finalAmount(),
                 isVoucherValid,
                 voucherMessage,
-                discountPromotion);
+                NumericDefaults.safeMoney(discountPromotion));
     }
 
     private void validateOrderContent(List<OrderItemRequest> items, List<OrderComboRequest> combos) {

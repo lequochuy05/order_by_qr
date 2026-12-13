@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useSubmitOrderMutation } from '@entities/order';
 import { queryClient } from '@shared/api/queryClient.js';
+import { queryKeys } from '@shared/api/queryKeys.js';
 import { createIdempotencyKey } from '@shared/lib/idempotency.js';
 
 const PENDING_ORDER_REQUEST_KEY = 'qros:pending-order-request';
@@ -32,7 +33,9 @@ const requestFingerprint = (payload) => JSON.stringify(payload);
 
 const loadPendingRequestId = (fingerprint) => {
   try {
-    const pending = JSON.parse(globalThis.sessionStorage?.getItem(PENDING_ORDER_REQUEST_KEY) || 'null');
+    const pending = JSON.parse(
+      globalThis.sessionStorage?.getItem(PENDING_ORDER_REQUEST_KEY) || 'null',
+    );
     return pending?.fingerprint === fingerprint ? pending.clientRequestId : null;
   } catch {
     return null;
@@ -60,6 +63,7 @@ const clearPendingRequest = () => {
 
 const useSubmitCustomerOrder = ({
   tableCode,
+  sig,
   sessionData,
   cart,
   orderingUnavailable,
@@ -120,7 +124,7 @@ const useSubmitCustomerOrder = ({
       pendingRequestRef.current = null;
       clearPendingRequest();
       queryClient.setQueryData(
-        ['tableSession', tableCode, activeSessionToken],
+        queryKeys.tableSession.detail(tableCode, activeSessionToken, sig),
         (previousSessionData) => ({
           ...(previousSessionData || sessionData || {}),
           currentOrder: createdOrder,
@@ -170,6 +174,7 @@ const useSubmitCustomerOrder = ({
     setPaymentInProgress,
     showError,
     showSuccess,
+    sig,
     submitOrderMutation,
     tableCode,
   ]);

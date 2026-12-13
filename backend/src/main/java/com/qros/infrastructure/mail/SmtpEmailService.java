@@ -60,8 +60,8 @@ public class SmtpEmailService implements EmailService {
                 appProperties.getFrontend().getBaseUrl(), "app.frontend.base-url not configured");
 
         String resetLink = baseUrl + "/reset-password?token=" + token;
-        String subject = "Reset password";
         AppProperties.Email email = appProperties.getEmail();
+        String subject = "[" + email.getBrandName() + "] Yêu cầu đặt lại mật khẩu";
         String htmlContent = ResetPasswordTemplateBuilder.build(resetLink, email.getBrandName(), email.getCopyright());
 
         sendHtmlEmail(toEmail, subject, htmlContent);

@@ -13,7 +13,21 @@ const Providers = ({ children }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Toaster position="top-right" reverseOrder={false} />
+        <Toaster
+          position="top-right"
+          reverseOrder={false}
+          toastOptions={{
+            className: 'qros-toast',
+            success: {
+              className: 'qros-toast qros-toast--success',
+              iconTheme: { primary: '#17482a', secondary: '#c3d62f' },
+            },
+            error: {
+              className: 'qros-toast qros-toast--error',
+              iconTheme: { primary: '#c4471a', secondary: '#ffffff' },
+            },
+          }}
+        />
         <BrowserRouter>
           <WebSocketInvalidator />
           {children}

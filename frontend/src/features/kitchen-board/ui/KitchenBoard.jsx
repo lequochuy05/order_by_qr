@@ -2,11 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import { useAuth } from '@entities/session';
-import {
-  PLAN_FEATURES,
-  UpgradeProModal,
-  useSubscription,
-} from '@entities/subscription';
+import { PLAN_FEATURES, UpgradeProModal, useSubscription } from '@entities/subscription';
 import { ErrorBoundary } from '@shared/ui';
 import { AiNoteTriageCard } from '@entities/ai';
 import { showBrowserNotification } from '@shared/lib/browserNotification.js';
@@ -60,9 +56,7 @@ const KitchenBoardContent = () => {
         const matchesCombo = target.comboId && current.comboId === target.comboId;
         const matchesMenu =
           !target.comboId && target.menuItemId && current.menuItemId === target.menuItemId;
-        return matchesCombo || matchesMenu
-          ? { ...current, isAvailable: nextAvailable }
-          : current;
+        return matchesCombo || matchesMenu ? { ...current, isAvailable: nextAvailable } : current;
       });
     }
     return nextAvailable;
@@ -106,23 +100,28 @@ const KitchenBoardContent = () => {
   }, [filters.summary.overdue, isEn, overdueMinutes, settings.kitchenOverdueNotificationEnabled]);
 
   return (
-    <div className="w-full min-w-0 space-y-6 text-slate-900 dark:text-slate-100">
-      <section className="overflow-hidden rounded-3xl border border-brand-border bg-white/90 px-5 py-6 shadow-sm backdrop-blur-sm dark:bg-slate-900/90 dark:text-slate-100 sm:px-7">
-        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-end">
-          <KitchenToolbar
-            wakeLock={notifications.wakeLock}
-            soundEnabled={notifications.preferences.notificationSound}
-            onToggleSound={notifications.toggleSound}
-            refreshing={kitchen.refreshing}
-            onRefresh={() => kitchen.fetchKitchenOrders()}
-            onOpenQuick86={() => setIsQuick86Open(true)}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            batchCount={batchCount}
-          />
+    <div className="w-full min-w-0 space-y-4 animate-fade-in-up text-[var(--qros-ink)]">
+      {/* Page Header Tray */}
+      <section className="qros-admin-tray qros-tk-ph flex-wrap">
+        <div className="qros-tk-ph-title-group">
+          <p className="qros-tk-ph-sc">{copy.subtitle}</p>
+          <h1>{copy.title}</h1>
         </div>
-        <KitchenSummaryCards summary={filters.summary} overdueMinutes={overdueMinutes} />
+        <KitchenToolbar
+          wakeLock={notifications.wakeLock}
+          soundEnabled={notifications.preferences.notificationSound}
+          onToggleSound={notifications.toggleSound}
+          refreshing={kitchen.refreshing}
+          onRefresh={() => kitchen.fetchKitchenOrders()}
+          onOpenQuick86={() => setIsQuick86Open(true)}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          batchCount={batchCount}
+        />
       </section>
+
+      {/* KPI Strip */}
+      <KitchenSummaryCards summary={filters.summary} overdueMinutes={overdueMinutes} />
 
       {['ADMIN', 'MANAGER', 'CHEF'].includes(user?.role) && (
         <div className="space-y-4">
@@ -147,8 +146,8 @@ const KitchenBoardContent = () => {
       />
 
       {kitchen.loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={42} />
+        <div className="qros-admin-tray flex h-64 items-center justify-center">
+          <Loader2 className="animate-spin text-[var(--qros-orange)]" size={42} />
         </div>
       ) : viewMode === 'batch' ? (
         <BatchCookingView

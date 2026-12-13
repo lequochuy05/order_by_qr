@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Package } from 'lucide-react';
 import {
   CheckboxCard,
   FormError,
@@ -10,7 +10,7 @@ import {
   TextareaField,
   TextField,
 } from '@shared/ui';
-import { fmtVND } from '@shared/lib/formatters.js';
+import { formatCurrency } from '@shared/lib';
 
 const ComboModal = ({
   isOpen,
@@ -76,7 +76,7 @@ const ComboModal = ({
     }
 
     if (!Number.isFinite(price) || price < 1000) {
-      newErrors.price = 'Giá combo phải tối thiểu 1.000đ';
+      newErrors.price = 'Giá combo phải tối thiểu 1.000 VND';
     }
     if (Number(formData.displayOrder) < 0) {
       newErrors.displayOrder = 'Thứ tự hiển thị không được âm';
@@ -146,13 +146,14 @@ const ComboModal = ({
       <ModalHeader
         title={initialData?.id ? 'Chỉnh Sửa Combo' : 'Tạo Combo Mới'}
         subtitle="Tiết kiệm hơn cho khách hàng"
+        icon={Package}
         onClose={onClose}
       />
 
       <form
         id="comboForm"
         onSubmit={handleFormSubmit}
-        className="custom-scrollbar flex-1 space-y-6 overflow-y-auto p-6 sm:p-8"
+        className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-white)] p-6 sm:p-7"
       >
         <TextField
           label="Tên Combo"
@@ -177,29 +178,31 @@ const ComboModal = ({
         />
 
         <div>
-          <div className="flex justify-between items-center mb-2 px-1">
+          <div className="mb-2 flex items-center justify-between px-1">
             <FormLabel required className="!mb-0">
               Thành phần Combo
             </FormLabel>
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+            <span className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
               Chọn các món lẻ
             </span>
           </div>
 
           <div
-            className={`overflow-hidden rounded-2xl border-2 divide-y divide-slate-100 transition-all dark:divide-slate-800 ${
+            className={`divide-y divide-[var(--qros-line)] overflow-hidden rounded-[20px] border-2 transition-all ${
               errors.items
-                ? 'border-rose-500 bg-rose-50/10 dark:bg-rose-500/10'
-                : 'border-slate-200/80 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-950/40'
+                ? 'border-[var(--qros-orange)] bg-[var(--qros-orange)]/5'
+                : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/40'
             }`}
           >
-            <div className="max-h-60 overflow-y-auto custom-scrollbar">
+            <div className="custom-scrollbar max-h-60 overflow-y-auto divide-y divide-[var(--qros-line)]/70">
               {menuItems.map((m) => {
                 const selected = formData.items.find((i) => Number(i.menuItemId) === Number(m.id));
                 return (
                   <div
                     key={m.id}
-                    className={`flex items-center justify-between p-3.5 transition-colors ${selected ? 'bg-indigo-50/60 dark:bg-indigo-950/30' : 'hover:bg-white dark:hover:bg-slate-900'}`}
+                    className={`flex items-center justify-between p-3.5 transition-colors ${
+                      selected ? 'bg-[var(--qros-cream)]' : 'hover:bg-[var(--qros-white)]'
+                    }`}
                   >
                     <label className="group flex flex-1 cursor-pointer items-center gap-3">
                       <input
@@ -212,20 +215,24 @@ const ComboModal = ({
                         aria-hidden="true"
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all ${
                           selected
-                            ? 'border-indigo-600 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xs'
-                            : 'border-slate-300 bg-white group-hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900'
+                            ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-[var(--qros-lime)] shadow-xs'
+                            : 'border-[var(--qros-line)] bg-[var(--qros-white)] group-hover:border-[var(--qros-forest)]'
                         }`}
                       >
                         {selected && <Check size={12} strokeWidth={3} />}
                       </span>
                       <div>
                         <p
-                          className={`text-sm font-bold transition-colors ${selected ? 'text-slate-800 dark:text-slate-100' : 'text-slate-600 group-hover:text-slate-800 dark:text-slate-400 dark:group-hover:text-slate-200'}`}
+                          className={`text-sm font-bold transition-colors ${
+                            selected
+                              ? 'text-[var(--qros-ink)]'
+                              : 'text-[var(--qros-muted)] group-hover:text-[var(--qros-ink)]'
+                          }`}
                         >
                           {m.name}
                         </p>
-                        <p className="font-mono text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                          {fmtVND(m.price)}
+                        <p className="font-mono text-[11px] font-semibold text-[var(--qros-muted)]">
+                          {formatCurrency(m.price)}
                         </p>
                       </div>
                     </label>
@@ -234,13 +241,11 @@ const ComboModal = ({
                         <input
                           type="number"
                           min="1"
-                          className="w-14 rounded-xl border border-indigo-200 bg-white px-2 py-2 text-center font-mono text-xs font-black text-indigo-600 shadow-xs outline-none focus:border-indigo-500 dark:border-indigo-500/30 dark:bg-slate-900 dark:text-indigo-400"
+                          className="w-16 rounded-full border border-[var(--qros-forest)]/30 bg-[var(--qros-white)] px-2.5 py-1.5 text-center font-mono text-xs font-black text-[var(--qros-forest)] shadow-xs outline-none focus:border-[var(--qros-forest)] dark:text-[var(--qros-lime)]"
                           value={selected.quantity}
                           onChange={(e) => handleUpdateQty(m.id, e.target.value)}
                         />
-                        <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">
-                          món
-                        </span>
+                        <span className="text-[11px] font-bold text-[var(--qros-muted)]">món</span>
                       </div>
                     )}
                   </div>
@@ -257,8 +262,8 @@ const ComboModal = ({
             required
             type="number"
             min="1000"
-            suffix="VNĐ"
-            inputClassName="font-mono font-black text-indigo-600 dark:text-indigo-400"
+            suffix="VND"
+            inputClassName="font-mono font-black text-[var(--qros-forest)] dark:text-[var(--qros-lime)]"
             value={formData.price}
             onChange={(value) => {
               setFormData({ ...formData, price: parseInt(value, 10) || 0 });

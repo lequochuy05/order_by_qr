@@ -1,15 +1,36 @@
-import React from 'react';
-import { ShoppingBasket, X, Sparkles, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { Loader2, Minus, Plus, UtensilsCrossed, X } from 'lucide-react';
 import { calculateTaxAndServiceCharge } from '@entities/order';
-import SharedModal from '@shared/ui/SharedModal.jsx';
+import { formatCurrency, formatOrderSource, formatPercent, formatStatus } from '@shared/lib';
+import { SharedModal } from '@shared/ui';
+import OrderPriceBreakdown from './OrderPriceBreakdown.jsx';
+
+const CartItemThumbnail = ({ src, alt }) => {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[var(--qros-cream)]">
+      {src && !failed ? (
+        <img
+          src={src}
+          alt={alt}
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <UtensilsCrossed size={22} className="text-[var(--qros-muted)]/60" />
+      )}
+    </div>
+  );
+};
 
 const CartModal = ({
   isOpen,
   onClose,
   cart,
+  tableNumber = null,
   activePromotion = null,
   restaurantSettings = null,
-  fmtVND,
   handleUpdateCartItemQty,
   handleUpdateCartComboQty,
   handleUpdateNote,
@@ -25,9 +46,13 @@ const CartModal = ({
 }) => {
   if (!isOpen) return null;
 
+  const itemEntries = Object.entries(cart.items || {});
+  const comboEntries = Object.entries(cart.combos || {});
+  const isEmpty = itemEntries.length === 0 && comboEntries.length === 0;
+
   const hasUnavailableCartEntry =
-    Object.values(cart.items || {}).some((item) => item?.available === false) ||
-    Object.values(cart.combos || {}).some((combo) => combo?.available === false);
+    itemEntries.some(([, item]) => item?.available === false) ||
+    comboEntries.some(([, combo]) => combo?.available === false);
   const subtotal = calculateTotal();
   const promotionPercent = Number(activePromotion?.discountPercent || 0);
   const promotionDiscount =
@@ -36,6 +61,7 @@ const CartModal = ({
   const finalTotal = charges.finalAmount;
   const showBreakdown =
     promotionDiscount > 0 || charges.serviceChargeAmount > 0 || charges.taxAmount > 0;
+  const tableLabel = formatOrderSource(tableNumber);
 
   return (
     <SharedModal
@@ -44,268 +70,281 @@ const CartModal = ({
       placement="bottom"
       closeOnBackdrop
       ariaLabel="Giỏ hàng của bạn"
-      className="!max-h-[85vh] !max-w-md !p-6"
+      backdropClassName="bg-[var(--qros-forest)]/55 backdrop-blur-[8px] !p-0 transition-opacity"
+      className="qros-menu !max-h-[calc(100dvh-84px)] sm:!max-h-[calc(100dvh-142px)] !w-full !max-w-[430px] md:!max-w-[390px] !rounded-t-[28px] !rounded-b-none !border-0 !bg-[var(--qros-cream)] !p-0 !ring-0 !shadow-[0_-12px_40px_rgba(23,72,42,0.28)] dark:!bg-[var(--qros-cream)]"
     >
-      {/* Header Modal */}
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-base font-black flex items-center gap-2.5 text-slate-900 dark:text-white transition-colors">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-md shadow-indigo-500/25">
-            <ShoppingBasket size={18} />
+      {/* Header sheet: GIỎ HÀNG CỦA BẠN + Bàn 01 + Nút × tròn 44 */}
+      <div className="shrink-0 px-[16px] pt-[22px] pb-[14px]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="qros-menu-condensed text-[36px] min-[380px]:text-[42px] uppercase leading-[1.02] text-[var(--qros-forest)] dark:text-[var(--qros-ink)]">
+              GIỎ HÀNG CỦA BẠN
+            </h3>
+            <p className="qros-menu-lobster mt-[2px] text-[28px] leading-[1.12] text-[var(--qros-orange)]">
+              {tableLabel}
+            </p>
           </div>
-          Giỏ hàng của bạn
-        </h3>
-        <button
-          onClick={onClose}
-          className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors active:scale-95"
-        >
-          <X size={18} />
-        </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng"
+            className="flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--qros-line)] bg-white text-[var(--qros-forest)] shadow-xs transition-transform active:scale-95 dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)] dark:text-[var(--qros-ink)]"
+          >
+            <X size={20} strokeWidth={2.2} />
+          </button>
+        </div>
       </div>
 
-      {/* Danh sách món ăn */}
-      <div className="flex-1 overflow-y-auto pr-2 space-y-4 custom-scrollbar">
-        {/* Render món lẻ trong giỏ */}
-        {Object.entries(cart.items || {}).map(([id, item], index) => (
-          <div
-            key={id}
-            className="border-b border-slate-100 dark:border-slate-800/80 pb-4 transition-colors animate-stagger-fade"
-            style={{ animationDelay: `${index * 30}ms` }}
-          >
-            <div className="flex justify-between items-start text-sm text-slate-900 dark:text-white transition-colors">
-              <div className="flex flex-col flex-1 pr-3">
-                <span className="font-bold">
-                  {item.name} <span className="text-indigo-600 dark:text-indigo-400 font-mono ml-1">x{item.qty}</span>
-                  {item.available === false && (
-                    <span className="ml-2 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-                      Tạm hết món
-                    </span>
-                  )}
-                </span>
-                {item.selectedOptionObjs?.length > 0 && (
-                  <span className="text-xs text-slate-400 dark:text-slate-500 font-medium mt-0.5 leading-tight pr-4">
-                    ({item.selectedOptionObjs.map((o) => o.valueName).join(', ')})
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-col items-end shrink-0">
-                <span className="font-black font-mono text-slate-900 dark:text-white">
-                  {fmtVND(item.qty * item.price)}
-                </span>
-                <div className="flex items-center gap-2.5 mt-2 bg-slate-100 dark:bg-slate-800 rounded-full px-2 py-0.5 border border-slate-200/60 dark:border-slate-700/60 transition-colors">
+      {/* Scrollable body: Cart items + Cross-sell */}
+      <div className="qros-menu-no-scrollbar flex-1 overflow-y-auto px-[16px] pt-[4px] pb-[12px]">
+        {isEmpty ? (
+          <div className="rounded-[22px] border border-[var(--qros-line)] bg-white p-8 text-center dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]">
+            <p className="text-[14px] font-semibold text-[var(--qros-muted)]">
+              Giỏ hàng của bạn đang trống.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-[12px]">
+            {itemEntries.map(([id, item]) => (
+              <div
+                key={id}
+                className="rounded-[22px] border border-[var(--qros-line)]/70 bg-white p-[16px] shadow-[0_2px_10px_rgba(23,72,42,0.04)] dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]"
+              >
+                <div className="flex items-start gap-[12px]">
+                  <CartItemThumbnail src={item.img} alt={item.name} />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="text-[16px] font-semibold leading-[1.25] text-[var(--qros-ink)]">
+                        {item.name}
+                      </p>
+                      {item.available === false && (
+                        <span className="rounded-full bg-[var(--qros-soldout-bg)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--qros-danger-ink)]">
+                          {formatStatus('available', false).label}
+                        </span>
+                      )}
+                    </div>
+
+                    {item.selectedOptionObjs?.length > 0 && (
+                      <p className="mt-[2px] text-[12px] font-medium leading-[1.3] text-[var(--qros-muted)]">
+                        ({item.selectedOptionObjs.map((o) => o.valueName).join(', ')})
+                      </p>
+                    )}
+
+                    <p className="mt-[5px] text-[22px] font-extrabold tabular-nums leading-none text-[var(--qros-forest-ink)]">
+                      {formatCurrency(item.qty * item.price)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Quantity stepper right-aligned: compact 36px circles with 44x44 tap hitbox */}
+                <div className="mt-[8px] flex items-center justify-end gap-[10px]">
                   <button
+                    type="button"
                     onClick={() => handleUpdateCartItemQty(id, item.qty - 1)}
-                    className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold px-1 transition-colors"
+                    aria-label={`Giảm số lượng ${item.name}`}
+                    className="relative flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full border border-[var(--qros-line)] bg-white text-[var(--qros-forest)] transition-transform active:scale-95 before:absolute before:-inset-[4px] before:content-[''] dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)] dark:text-[var(--qros-ink)]"
                   >
-                    -
+                    <Minus size={15} strokeWidth={2.4} />
                   </button>
-                  <span className="text-xs font-bold font-mono text-slate-900 dark:text-white w-3 text-center">
+                  <span className="min-w-[18px] text-center text-[17px] font-bold leading-none text-[var(--qros-ink)]">
                     {item.qty}
                   </span>
                   <button
+                    type="button"
                     onClick={() => handleUpdateCartItemQty(id, item.qty + 1)}
-                    className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold px-1 transition-colors"
+                    aria-label={`Tăng số lượng ${item.name}`}
+                    className="relative flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full bg-[var(--qros-forest)] text-white transition-transform active:scale-95 before:absolute before:-inset-[4px] before:content-[''] dark:bg-[var(--qros-lime)] dark:text-[var(--qros-forest)]"
                   >
-                    +
+                    <Plus size={15} strokeWidth={2.4} />
                   </button>
                 </div>
-              </div>
-            </div>
-            <input
-              type="text"
-              maxLength={255}
-              placeholder="Ghi chú thêm (cay, ít đá...)"
-              value={item.note || ''}
-              onChange={(e) => handleUpdateNote(id, e.target.value, false)}
-              className="mt-2 w-full p-2.5 bg-slate-50 dark:bg-slate-800/60 dark:text-white dark:placeholder-slate-500 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 border border-slate-200/80 dark:border-slate-700 transition-colors"
-            />
-          </div>
-        ))}
 
-        {/* Render Combo trong giỏ */}
-        {Object.entries(cart.combos || {}).map(([id, combo]) => (
-          <div
-            key={id}
-            className="mb-2 border border-indigo-200/60 dark:border-indigo-800/40 pb-3 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 rounded-2xl transition-colors"
-          >
-            <div className="flex justify-between items-start font-bold text-sm text-indigo-950 dark:text-indigo-200 transition-colors">
-              <div className="flex flex-wrap items-center gap-1.5 pr-3">
-                <span>
-                  Combo {combo.name}{' '}
-                  <span className="text-indigo-600 dark:text-indigo-400 font-mono ml-1">x{combo.qty}</span>
-                </span>
-                {combo.available === false && (
-                  <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
-                    Tạm hết
-                  </span>
-                )}
+                {/* Note input: height 46, radius 14, 1px border */}
+                <input
+                  type="text"
+                  maxLength={255}
+                  placeholder="Ghi chú thêm (cay, ít đá...)"
+                  value={item.note || ''}
+                  onChange={(e) => handleUpdateNote(id, e.target.value, false)}
+                  className="mt-[12px] h-[46px] w-full rounded-[12px] border border-[var(--qros-line)] bg-white px-[14px] text-[13px] font-medium text-[var(--qros-ink)] placeholder:text-[var(--qros-muted)]/65 outline-none transition-colors focus:border-[var(--qros-forest)] dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)] dark:text-[var(--qros-ink)] dark:placeholder:text-[var(--qros-muted)]/60 dark:focus:border-[var(--qros-lime)]"
+                />
               </div>
-              <div className="flex flex-col items-end shrink-0">
-                <span className="font-black font-mono">{fmtVND(combo.qty * combo.price)}</span>
+            ))}
+
+            {comboEntries.map(([id, combo]) => (
+              <div
+                key={id}
+                className="rounded-[22px] border border-[var(--qros-line)]/70 bg-white p-[16px] shadow-[0_2px_10px_rgba(23,72,42,0.04)] dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]"
+              >
+                <div className="flex items-start gap-[12px]">
+                  <CartItemThumbnail src={combo.img} alt={combo.name} />
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-[var(--qros-lime)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--qros-forest)]">
+                        Combo
+                      </span>
+                      <p className="text-[16px] font-semibold leading-[1.25] text-[var(--qros-ink)]">
+                        {combo.name}
+                      </p>
+                      {combo.available === false && (
+                        <span className="rounded-full bg-[var(--qros-soldout-bg)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--qros-danger-ink)]">
+                          {formatStatus('available', false).label}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-[6px] text-[22px] font-extrabold tabular-nums leading-none text-[var(--qros-forest-ink)]">
+                      {formatCurrency(combo.qty * combo.price)}
+                    </p>
+                  </div>
+                </div>
+
                 {handleUpdateCartComboQty && (
-                  <div className="flex items-center gap-2.5 mt-2 bg-white dark:bg-slate-800 rounded-full px-2 py-0.5 border border-indigo-200/70 dark:border-indigo-700/60 transition-colors">
+                  <div className="mt-[8px] flex items-center justify-end gap-[10px]">
                     <button
                       type="button"
                       onClick={() => handleUpdateCartComboQty(id, combo.qty - 1)}
-                      className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold px-1 transition-colors"
                       aria-label={`Giảm số lượng Combo ${combo.name}`}
+                      className="relative flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full border border-[var(--qros-line)] bg-white text-[var(--qros-forest)] transition-transform active:scale-95 before:absolute before:-inset-[4px] before:content-[''] dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)] dark:text-[var(--qros-ink)]"
                     >
-                      -
+                      <Minus size={15} strokeWidth={2.4} />
                     </button>
-                    <span className="text-xs font-bold font-mono text-slate-900 dark:text-white w-3 text-center">
+                    <span className="min-w-[18px] text-center text-[17px] font-bold leading-none text-[var(--qros-ink)]">
                       {combo.qty}
                     </span>
                     <button
                       type="button"
                       disabled={combo.available === false}
                       onClick={() => handleUpdateCartComboQty(id, combo.qty + 1)}
-                      className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-bold px-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       aria-label={`Tăng số lượng Combo ${combo.name}`}
+                      className="relative flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full bg-[var(--qros-forest)] text-white transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 before:absolute before:-inset-[4px] before:content-[''] dark:bg-[var(--qros-lime)] dark:text-[var(--qros-forest)]"
                     >
-                      +
+                      <Plus size={15} strokeWidth={2.4} />
                     </button>
                   </div>
                 )}
-              </div>
-            </div>
-            <input
-              type="text"
-              maxLength={255}
-              placeholder="Ghi chú cho combo..."
-              value={combo.note || ''}
-              onChange={(e) => handleUpdateNote(id, e.target.value, true)}
-              className="mt-2 w-full p-2.5 bg-white dark:bg-slate-900 dark:text-white dark:placeholder-slate-500 rounded-xl text-xs outline-none border border-slate-200/80 dark:border-slate-700 shadow-sm transition-colors focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-            />
-          </div>
-        ))}
-      </div>
 
-      {/* Gợi ý mua thêm (Cross-sell) */}
-      {crossSellItems?.length > 0 && (
-        <div className="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 transition-colors">
-          <div className="flex justify-between items-center mb-3">
-            <h4 className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1.5 transition-colors">
-              <Sparkles size={14} className="fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400" /> Thêm vào cho đủ vị?
-            </h4>
-            <button
-              onClick={() => setCrossSellItems([])}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-            >
-              <X size={15} />
-            </button>
-          </div>
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-2">
-            {crossSellItems.map((item) => {
-              const hasOptions = item.itemOptions?.length > 0;
-              const available = item.available !== false;
-
-              return (
-                <div
-                  key={item.id}
-                  className="min-w-[130px] bg-slate-50/80 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 hover:border-indigo-300 transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 leading-tight mb-1.5 line-clamp-2 h-8">
-                      {item.name}
-                    </p>
-                    <p className="mb-2 text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                      {fmtVND(item.price)}
-                    </p>
-                  </div>
-                  <button
-                    disabled={!available}
-                    onClick={() =>
-                      handleAddToCart(item, getCartItemQty(item) + 1, false, hasOptions)
-                    }
-                    className="w-full py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold rounded-xl shadow-sm active:scale-95 transition-all disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500"
-                  >
-                    {!available ? 'Hết hàng' : hasOptions ? 'Tùy chọn' : '+ Thêm'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Tổng tiền và Submit */}
-      <div className="safe-bottom mt-5 border-t border-slate-200/80 pt-4 transition-colors dark:border-slate-800/80">
-        {showBreakdown ? (
-          <div className="mb-4 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Tạm tính</span>
-              <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
-                {fmtVND(subtotal)}
-              </span>
-            </div>
-            {promotionDiscount > 0 && (
-              <div className="flex items-center justify-between gap-2 text-xs text-indigo-600 dark:text-indigo-400">
-                <span className="truncate font-semibold">
-                  Khuyến mãi ({activePromotion.name} -{activePromotion.discountPercent}%)
-                </span>
-                <span className="shrink-0 font-mono font-bold">-{fmtVND(promotionDiscount)}</span>
+                <input
+                  type="text"
+                  maxLength={255}
+                  placeholder="Ghi chú cho combo..."
+                  value={combo.note || ''}
+                  onChange={(e) => handleUpdateNote(id, e.target.value, true)}
+                  className="mt-[12px] h-[46px] w-full rounded-[12px] border border-[var(--qros-line)] bg-white px-[14px] text-[13px] font-medium text-[var(--qros-ink)] placeholder:text-[var(--qros-muted)]/65 outline-none transition-colors focus:border-[var(--qros-forest)] dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)] dark:text-[var(--qros-ink)] dark:placeholder:text-[var(--qros-muted)]/60 dark:focus:border-[var(--qros-lime)]"
+                />
               </div>
-            )}
-            {charges.serviceChargeAmount > 0 && (
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Phí dịch vụ ({charges.serviceChargePercent}%)</span>
-                <span className="shrink-0 font-mono font-semibold text-slate-700 dark:text-slate-200">
-                  +{fmtVND(charges.serviceChargeAmount)}
-                </span>
-              </div>
-            )}
-            {charges.taxAmount > 0 && (
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>Thuế VAT ({charges.taxPercent}%)</span>
-                <span className="shrink-0 font-mono font-semibold text-slate-700 dark:text-slate-200">
-                  +{fmtVND(charges.taxAmount)}
-                </span>
-              </div>
-            )}
-            <div className="flex items-center justify-between border-t border-dashed border-slate-200/80 pt-2 dark:border-slate-800">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Tổng dự kiến
-              </span>
-              <span className="font-mono text-2xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
-                {fmtVND(finalTotal)}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="mb-4 flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              Tổng cộng
-            </span>
-            <span className="font-mono text-2xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">
-              {fmtVND(subtotal)}
-            </span>
+            ))}
           </div>
         )}
+
+        {/* Cross-sell: THÊM VÀO CHO ĐỦ VỊ? */}
+        {crossSellItems?.length > 0 && (
+          <div className="mt-[22px]">
+            <div className="mb-[12px] flex items-center justify-between gap-2">
+              <h4 className="text-[20px] font-semibold uppercase leading-tight text-[var(--qros-forest)] dark:text-[var(--qros-ink)]">
+                THÊM VÀO CHO ĐỦ VỊ?
+              </h4>
+              <button
+                type="button"
+                onClick={() => setCrossSellItems([])}
+                aria-label="Ẩn gợi ý thêm món"
+                className="relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-full text-[var(--qros-muted)] transition-colors hover:bg-white/70 before:absolute before:-inset-[8px] before:content-[''] dark:text-[var(--qros-muted)]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="qros-menu-no-scrollbar flex items-stretch gap-[12px] overflow-x-auto pb-1">
+              {crossSellItems.map((item) => {
+                const hasOptions = item.itemOptions?.length > 0;
+                const available = item.available !== false;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="flex min-h-[118px] w-[calc((100%-12px)/2)] min-w-[152px] max-w-[168px] shrink-0 flex-col justify-between rounded-[20px] border border-[var(--qros-line)]/60 bg-white p-[12px] dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]"
+                  >
+                    <div>
+                      <p className="line-clamp-2 min-h-[34px] text-[14px] font-semibold leading-[17px] text-[var(--qros-ink)]">
+                        {item.name}
+                      </p>
+                      <p className="mt-[6px] text-[15px] font-bold leading-none text-[var(--qros-forest-ink)]">
+                        {formatCurrency(item.price)}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!available}
+                      onClick={() =>
+                        handleAddToCart(item, getCartItemQty(item) + 1, false, hasOptions)
+                      }
+                      className="relative mt-[10px] flex h-[32px] w-full cursor-pointer items-center justify-center rounded-full bg-[var(--qros-lime)] text-[13px] font-bold text-[var(--qros-forest)] transition-transform active:scale-95 disabled:cursor-not-allowed disabled:bg-[var(--qros-soldout-bg)] disabled:text-[var(--qros-danger-ink)] before:absolute before:-inset-y-[6px] before:inset-x-0 before:content-['']"
+                    >
+                      {!available
+                        ? formatStatus('available', false).label
+                        : hasOptions
+                          ? 'Tùy chọn'
+                          : '+ Thêm'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Summary & Confirm Button */}
+      <div
+        className="shrink-0 bg-[var(--qros-cream)] px-[16px] pt-[10px] dark:bg-[var(--qros-cream)]"
+        style={{ paddingBottom: 'calc(18px + var(--safe-area-inset-bottom))' }}
+      >
+        <OrderPriceBreakdown
+          variant="cart"
+          showBreakdown={showBreakdown}
+          subtotalAmount={subtotal}
+          promotionDiscountAmount={promotionDiscount}
+          promotionLabel={
+            activePromotion
+              ? `${activePromotion.name} -${formatPercent(activePromotion.discountPercent)}`
+              : ''
+          }
+          serviceChargePercent={charges.serviceChargePercent}
+          serviceChargeAmount={charges.serviceChargeAmount}
+          taxPercent={charges.taxPercent}
+          taxAmount={charges.taxAmount}
+          finalAmount={finalTotal}
+          subtotalLabel="Tạm tính"
+          totalLabel={showBreakdown ? 'TỔNG DỰ KIẾN' : 'TỔNG CỘNG'}
+        />
+
         <button
-          disabled={isSubmitting || orderingBlocked || hasUnavailableCartEntry}
+          type="button"
+          disabled={isSubmitting || orderingBlocked || hasUnavailableCartEntry || isEmpty}
           onClick={handleSubmitOrder}
-          className={`w-full py-4 rounded-2xl font-bold shadow-lg transition-all duration-300 flex items-center justify-center gap-2 tracking-wide active:scale-[0.98]
-            ${
-              isSubmitting || orderingBlocked || hasUnavailableCartEntry
-                ? 'bg-slate-300 dark:bg-slate-800 cursor-not-allowed text-slate-500 shadow-none'
-                : 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-indigo-600/25'
-            }`}
+          className="qros-menu-condensed mt-[14px] flex h-[52px] min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qros-orange)] text-[20px] uppercase tracking-[0.03em] text-white transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--qros-line)] disabled:text-[var(--qros-muted)]"
         >
           {isSubmitting && <Loader2 className="animate-spin" size={18} />}
           {orderingBlocked
             ? 'BÀN ĐANG THANH TOÁN'
             : hasUnavailableCartEntry
-              ? 'CÓ MÓN ĐÃ HẾT HÀNG'
+              ? 'CÓ MÓN ĐÃ HẾT'
               : isSubmitting
                 ? 'ĐANG XỬ LÝ...'
                 : 'XÁC NHẬN ĐẶT MÓN'}
         </button>
+
         {hasUnavailableCartEntry && !orderingBlocked && (
-          <p className="mt-2 text-center text-xs font-semibold text-rose-600">
-            Vui lòng bỏ món hoặc combo đã hết hàng khỏi giỏ trước khi đặt.
+          <p className="mt-2 text-center text-[12px] font-semibold text-[var(--qros-orange)]">
+            Vui lòng bỏ món hoặc combo đã hết khỏi giỏ trước khi đặt.
           </p>
         )}
         {orderingBlocked && orderingBlockMessage && (
-          <p className="mt-2 text-center text-xs font-semibold text-rose-600">
+          <p className="mt-2 text-center text-[12px] font-semibold text-[var(--qros-orange)]">
             {orderingBlockMessage}
           </p>
         )}

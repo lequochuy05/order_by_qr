@@ -147,7 +147,8 @@ test('ISSUE-027, ISSUE-064, ISSUE-071, ISSUE-077: auth, WebSocket, combo min pri
   assert.match(authService, /\/auth\/forgot-password-email',\s*\{\s*email\s*\}/);
 
   const profileMgmt = readSrc('../../src/features/profile-management/ui/ProfileManagement.jsx');
-  assert.match(profileMgmt, /\/\^\(84\|0\)\[0-9\]\{9\}\$\//);
+  assert.match(profileMgmt, /isValidVnPhone/);
+  assert.match(profileMgmt, /normalizeVnPhone/);
 
   const comboModal = readSrc('../../src/features/combo-management/ui/ComboModal.jsx');
   assert.match(comboModal, /price < 1000/);

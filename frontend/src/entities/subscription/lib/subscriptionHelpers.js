@@ -1,3 +1,5 @@
+import { parseBusinessDate } from '@shared/lib';
+
 export const PLAN_TIERS = {
   FREE: 'FREE',
   PRO: 'PRO',
@@ -32,10 +34,9 @@ export const hasPlanFeature = (subscription, feature) => {
 };
 
 export const getRemainingDays = (expiresAt, nowMs = Date.now()) => {
-  if (!expiresAt) return null;
-  const expiryMs = new Date(expiresAt).getTime();
-  if (!Number.isFinite(expiryMs)) return null;
-  const diffMs = expiryMs - nowMs;
+  const expiryDate = parseBusinessDate(expiresAt);
+  if (!expiryDate) return null;
+  const diffMs = expiryDate.getTime() - nowMs;
   if (diffMs <= 0) return 0;
   return Math.ceil(diffMs / (24 * 60 * 60 * 1000));
 };
@@ -72,12 +73,14 @@ export const getFeaturePaywallCopy = (feature, language = 'vi') => {
       return {
         title: isEn ? 'Unlock AI Operations Suite (Pro)' : 'Mở khóa Bộ trợ lý AI Vận hành (Pro)',
         description: isEn
-          ? 'Automate shift executive summaries, smart restock forecasts, Gemini Vision invoice stock-in, AI BOM costing suggestions, allergy triage, and combo/promotion suggestions.'
-          : 'Mở khóa AI Tóm tắt ca điều hành, Dự báo nhập kho BOM, Quét hóa đơn nhập kho bằng Gemini Vision, AI Gợi ý định mức & Giá vốn, Cảnh báo dị ứng và Đề xuất Combo/Khuyến mãi.',
+          ? 'Automate shift executive summaries, smart restock forecasts, Gemini Vision invoice stock-in, AI recipe costing suggestions, allergy triage, and combo/promotion suggestions.'
+          : 'Mở khóa AI Tóm tắt ca điều hành, Dự báo nhập kho thông minh, Quét hóa đơn nhập kho bằng Gemini Vision, AI Gợi ý định mức & Giá vốn, Cảnh báo dị ứng và Đề xuất Combo/Khuyến mãi.',
       };
     case PLAN_FEATURES.UNLIMITED_RESOURCES:
       return {
-        title: isEn ? 'Unlock Unlimited Tables & Staff (Pro)' : 'Mở không giới hạn Bàn & Nhân sự (Pro)',
+        title: isEn
+          ? 'Unlock Unlimited Tables & Staff (Pro)'
+          : 'Mở không giới hạn Bàn & Nhân sự (Pro)',
         description: isEn
           ? 'You have reached the Free plan capacity limit. Upgrade to Pro for unlimited dining tables and internal staff accounts.'
           : 'Quán đã chạm hạn mức của gói Miễn phí. Nâng cấp lên Pro để tạo không giới hạn số lượng bàn ăn và tài khoản nhân sự.',

@@ -7,10 +7,14 @@ import com.qros.modules.subscription.dto.response.SubscriptionResponse;
 import com.qros.modules.subscription.service.SubscriptionService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort.Direction;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.lang.NonNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,8 +44,9 @@ public class SubscriptionController {
 
     @GetMapping("/invoices")
     @PreAuthorize("hasRole('MANAGER')")
-    public ApiResponse<List<SubscriptionInvoiceResponse>> listInvoices() {
-        return ApiResponse.success(subscriptionService.listInvoices());
+    public ApiResponse<PageResponse<SubscriptionInvoiceResponse>> listInvoices(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Direction.DESC) Pageable pageable) {
+        return ApiResponse.success(PageResponse.from(subscriptionService.listInvoices(pageable)));
     }
 
     @PostMapping("/trial")

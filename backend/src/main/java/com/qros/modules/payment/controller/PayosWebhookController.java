@@ -41,7 +41,10 @@ public class PayosWebhookController {
     public ResponseEntity<WebhookResponse> handlePayosWebhook(@RequestBody Webhook webhook) {
         try {
             PaymentWebhookResult result = payosGateway.verifyWebhook(webhook);
-            if (result != null && tryHandleSubscriptionWebhook(result)) {
+            if (result == null) {
+                return ResponseEntity.ok(WebhookResponse.ok());
+            }
+            if (tryHandleSubscriptionWebhook(result)) {
                 return ResponseEntity.ok(WebhookResponse.ok());
             }
             paymentService.confirmPaymentFromWebhook(result);

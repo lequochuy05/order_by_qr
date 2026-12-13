@@ -8,6 +8,7 @@ import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.NoteSafetyAnalyzer;
 import com.qros.modules.inventory.model.InventoryItem;
 import com.qros.modules.menu.model.MenuItem;
+import com.qros.shared.format.DisplayFormatters;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -25,8 +26,8 @@ final class RecipeFoodCostAnalyzer {
 
     private static final BigDecimal TARGET_FOOD_COST_RATIO = new BigDecimal("0.35");
     private static final BigDecimal ROUNDING_UNIT = new BigDecimal("1000");
-    private static final double WARNING_THRESHOLD_PERCENT = 35.0;
-    private static final double CRITICAL_THRESHOLD_PERCENT = 45.0;
+    private static final BigDecimal WARNING_THRESHOLD_PERCENT = new BigDecimal("35.0");
+    private static final BigDecimal CRITICAL_THRESHOLD_PERCENT = new BigDecimal("45.0");
     private static final int MAX_INVENTORY_CONTEXT = 60;
 
     private RecipeFoodCostAnalyzer() {}
@@ -56,11 +57,8 @@ final class RecipeFoodCostAnalyzer {
         totalCost = totalCost.setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal grossProfit = safePrice.subtract(totalCost).setScale(2, RoundingMode.HALF_UP);
-        Double foodCostPercent = safePrice.compareTo(BigDecimal.ZERO) > 0
-                ? totalCost
-                        .multiply(BigDecimal.valueOf(100))
-                        .divide(safePrice, 1, RoundingMode.HALF_UP)
-                        .doubleValue()
+        BigDecimal foodCostPercent = safePrice.compareTo(BigDecimal.ZERO) > 0
+                ? totalCost.multiply(BigDecimal.valueOf(100)).divide(safePrice, 1, RoundingMode.HALF_UP)
                 : null;
 
         BigDecimal recommendedMinPrice = totalCost.compareTo(BigDecimal.ZERO) > 0
@@ -135,35 +133,37 @@ final class RecipeFoodCostAnalyzer {
             return warnings;
         }
         if (focus.missingUnitCostCount() > 0) {
+            String zeroCurrency = DisplayFormatters.formatCurrency(BigDecimal.ZERO);
             warnings.add(
                     isEnglish(language)
-                            ? "%d ingredient(s) have unit cost 0; update unit prices in Inventory to prevent distorted margins."
-                                    .formatted(focus.missingUnitCostCount())
-                            : "%d nguyên liệu chưa khai báo đơn giá nhập (0đ); cần cập nhật để tránh sai lệch biên lợi nhuận."
-                                    .formatted(focus.missingUnitCostCount()));
+                            ? "%d ingredient(s) have unit cost %s; update unit prices in Inventory to prevent distorted margins."
+                                    .formatted(focus.missingUnitCostCount(), zeroCurrency)
+                            : "%d nguyên liệu chưa khai báo đơn giá nhập (%s); cần cập nhật để tránh sai lệch biên lợi nhuận."
+                                    .formatted(focus.missingUnitCostCount(), zeroCurrency));
         }
-        if (focus.foodCostPercent() != null && focus.foodCostPercent() > CRITICAL_THRESHOLD_PERCENT) {
+        if (focus.foodCostPercent() != null && focus.foodCostPercent().compareTo(CRITICAL_THRESHOLD_PERCENT) > 0) {
+            String foodCostText = DisplayFormatters.formatPercent(focus.foodCostPercent());
             warnings.add(
                     isEnglish(language)
-                            ? "Food cost ratio is %.1f%% (>45%% critical threshold), squeezing gross profit."
-                                    .formatted(focus.foodCostPercent())
-                            : "Tỷ lệ giá vốn %.1f%% vượt ngưỡng rủi ro (>45%%), biên lợi nhuận gộp bị thu hẹp."
-                                    .formatted(focus.foodCostPercent()));
-        } else if (focus.foodCostPercent() != null && focus.foodCostPercent() > WARNING_THRESHOLD_PERCENT) {
+                            ? "Food cost ratio is %s (>45%% critical threshold), squeezing gross profit."
+                                    .formatted(foodCostText)
+                            : "Tỷ lệ giá vốn %s vượt ngưỡng rủi ro (>45%%), biên lợi nhuận gộp bị thu hẹp."
+                                    .formatted(foodCostText));
+        } else if (focus.foodCostPercent() != null
+                && focus.foodCostPercent().compareTo(WARNING_THRESHOLD_PERCENT) > 0) {
+            String foodCostText = DisplayFormatters.formatPercent(focus.foodCostPercent());
             warnings.add(
                     isEnglish(language)
-                            ? "Food cost ratio is %.1f%% (above 35%% target).".formatted(focus.foodCostPercent())
-                            : "Tỷ lệ giá vốn %.1f%% đang cao hơn mức mục tiêu 35%%."
-                                    .formatted(focus.foodCostPercent()));
+                            ? "Food cost ratio is %s (above 35%% target).".formatted(foodCostText)
+                            : "Tỷ lệ giá vốn %s đang cao hơn mức mục tiêu 35%%.".formatted(foodCostText));
         } else if (warnings.isEmpty()) {
+            String foodCostText = DisplayFormatters.formatPercent(
+                    focus.foodCostPercent() != null ? focus.foodCostPercent() : BigDecimal.ZERO);
             warnings.add(
                     isEnglish(language)
-                            ? "Food cost is healthy at %.1f%% vs selling price %s."
-                                    .formatted(
-                                            focus.foodCostPercent() != null ? focus.foodCostPercent() : 0.0,
-                                            sellingPrice.toPlainString())
-                            : "Tỷ lệ giá vốn đang ở mức an toàn (%.1f%%)."
-                                    .formatted(focus.foodCostPercent() != null ? focus.foodCostPercent() : 0.0));
+                            ? "Food cost is healthy at %s vs selling price %s."
+                                    .formatted(foodCostText, DisplayFormatters.formatCurrency(sellingPrice))
+                            : "Tỷ lệ giá vốn đang ở mức an toàn (%s).".formatted(foodCostText));
         }
         return warnings;
     }
@@ -174,7 +174,7 @@ final class RecipeFoodCostAnalyzer {
         FoodCostAnalysis focus = !"NO_RECIPE".equals(target.marginStatus()) ? target : current;
         if (focus.recommendedMinPrice().compareTo(sellingPrice) > 0
                 && focus.totalFoodCost().compareTo(BigDecimal.ZERO) > 0) {
-            String recPrice = "%,.0fđ".formatted(focus.recommendedMinPrice()).replace(",", ".");
+            String recPrice = DisplayFormatters.formatCurrency(focus.recommendedMinPrice());
             advice.add(
                     isEnglish(language)
                             ? "Consider raising menu price to at least %s to keep food cost <= 35%%."
@@ -264,14 +264,14 @@ final class RecipeFoodCostAnalyzer {
                 inv.getId(), inv.getName(), inv.getUnit(), normalizedQty, unitCost, lineCost, reason);
     }
 
-    private static String resolveMarginStatus(int missingUnitCostCount, Double foodCostPercent) {
+    private static String resolveMarginStatus(int missingUnitCostCount, BigDecimal foodCostPercent) {
         if (missingUnitCostCount > 0) {
             return "MISSING_COST";
         }
-        if (foodCostPercent != null && foodCostPercent > CRITICAL_THRESHOLD_PERCENT) {
+        if (foodCostPercent != null && foodCostPercent.compareTo(CRITICAL_THRESHOLD_PERCENT) > 0) {
             return "CRITICAL";
         }
-        if (foodCostPercent != null && foodCostPercent > WARNING_THRESHOLD_PERCENT) {
+        if (foodCostPercent != null && foodCostPercent.compareTo(WARNING_THRESHOLD_PERCENT) > 0) {
             return "WARNING";
         }
         return "HEALTHY";
@@ -281,7 +281,7 @@ final class RecipeFoodCostAnalyzer {
         if (unit == null) {
             return BigDecimal.ONE.setScale(3, RoundingMode.HALF_UP);
         }
-        String normalized = unit.trim().toLowerCase();
+        String normalized = unit.trim().toLowerCase(java.util.Locale.ROOT);
         if ("g".equals(normalized) || "gr".equals(normalized) || "gram".equals(normalized) || "ml".equals(normalized)) {
             return new BigDecimal("100.000");
         }

@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,8 +12,9 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
-import { fmtVND } from '@shared/lib/formatters.js';
-import { PayosCountdown } from '@entities/payment';
+import { formatCurrency, formatPaymentMethod, formatPercent } from '@shared/lib';
+import { PAYMENT_METHODS, PayosCountdown } from '@entities/payment';
+import OrderPriceBreakdown from './OrderPriceBreakdown.jsx';
 
 const SelfCheckoutPanel = ({
   order,
@@ -48,33 +48,34 @@ const SelfCheckoutPanel = ({
   const isLockedWithActiveQr = payosStatus === 'waiting' || payosStatus === 'success';
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-[14px]">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
           disabled={payosStatus === 'waiting' || payosLoading}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 transition hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-200"
+          className="relative inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 text-[13px] font-bold text-[var(--qros-forest)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 before:absolute before:-inset-y-[4px] before:-inset-x-[6px] before:content-[''] dark:text-[var(--qros-lime)]"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={15} />
           Xem lại danh sách món
         </button>
-        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-          Tự thanh toán VietQR
+
+        <span className="rounded-full bg-[var(--qros-forest)] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--qros-lime)]">
+          {formatPaymentMethod(PAYMENT_METHODS.PAYOS)}
         </span>
       </div>
 
       {/* Voucher box */}
       {payosStatus !== 'success' && (
-        <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 dark:border-slate-800/80 dark:bg-slate-900/60">
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="space-y-2 rounded-[18px] border border-[var(--qros-line)] bg-white p-[14px] dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)]">
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--qros-muted)]">
             Mã giảm giá (Voucher)
           </label>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Tag
                 size={15}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--qros-muted)]"
               />
               <input
                 type="text"
@@ -82,14 +83,14 @@ const SelfCheckoutPanel = ({
                 placeholder="NHẬP MÃ GIẢM GIÁ"
                 value={voucherCode}
                 onChange={(e) => handleVoucherInputChange(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-slate-200/80 bg-white py-2.5 pl-9 pr-8 text-xs font-bold uppercase text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700/80 dark:bg-slate-950 dark:text-slate-100"
+                className="h-[44px] w-full rounded-[12px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/50 pl-9 pr-8 text-[12px] font-bold uppercase text-[var(--qros-ink)] outline-none transition placeholder:text-[var(--qros-muted)]/60 focus:border-[var(--qros-forest)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)] dark:text-[var(--qros-ink)] dark:focus:border-[var(--qros-lime)]"
               />
               {voucherCode && !isLockedWithActiveQr && (
                 <button
                   type="button"
                   onClick={handleClearVoucher}
                   aria-label="Xóa mã giảm giá"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--qros-muted)] hover:text-[var(--qros-ink)] before:absolute before:-inset-[10px] before:content-[''] dark:text-[var(--qros-muted)]"
                 >
                   <X size={14} />
                 </button>
@@ -99,102 +100,62 @@ const SelfCheckoutPanel = ({
               type="button"
               onClick={handleApplyVoucher}
               disabled={isLockedWithActiveQr || voucherLoading || !voucherCode.trim()}
-              className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 text-xs font-bold text-white shadow-md shadow-indigo-600/20 transition hover:from-indigo-500 hover:to-violet-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-[44px] shrink-0 cursor-pointer rounded-[12px] bg-[var(--qros-orange)] px-4 text-[12px] font-bold text-white transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {voucherLoading ? <Loader2 size={15} className="animate-spin" /> : 'Áp dụng'}
             </button>
           </div>
-          {voucherError && (
-            <p className="text-xs font-semibold text-rose-500">{voucherError}</p>
-          )}
+          {voucherError && <p className="text-[12px] font-semibold text-[var(--qros-orange)]">{voucherError}</p>}
           {voucherRequiresApply && !voucherError && (
-            <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+            <p className="text-[12px] font-semibold text-[var(--qros-orange)]">
               Vui lòng bấm &quot;Áp dụng&quot; để kiểm tra mã giảm giá.
             </p>
           )}
           {appliedVoucher?.applicable && !voucherRequiresApply && (
-            <p className="flex items-center gap-1.5 font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <p className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--qros-forest-ink)]">
               <CheckCircle2 size={13} /> Đã áp dụng {appliedVoucher.code}: -
-              {fmtVND(summary.voucherDiscountAmount || appliedVoucher.appliedDiscountAmount)}
+              {formatCurrency(
+                summary.voucherDiscountAmount || appliedVoucher.appliedDiscountAmount,
+              )}
             </p>
           )}
         </div>
       )}
 
-      {/* Bill breakdown */}
-      <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 text-xs dark:border-slate-800/80 dark:bg-slate-950/60">
-        <div className="flex justify-between text-slate-500 dark:text-slate-400">
-          <span>Tạm tính:</span>
-          <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
-            {fmtVND(summary.subtotalAmount)}
-          </span>
-        </div>
-        {summary.promotionDiscountAmount > 0 && (
-          <div className="flex justify-between gap-2 text-indigo-600 dark:text-indigo-400">
-            <span className="truncate font-semibold">
-              Khuyến mãi{' '}
-              {summary.promotionName
-                ? `(${summary.promotionName}${summary.promotionPercent ? ` -${summary.promotionPercent}%` : ''})`
-                : 'tự động'}
-              :
-            </span>
-            <span className="shrink-0 font-mono font-bold">
-              -{fmtVND(summary.promotionDiscountAmount)}
-            </span>
-          </div>
-        )}
-        {summary.voucherDiscountAmount > 0 && (
-          <div className="flex justify-between gap-2 text-emerald-600 dark:text-emerald-400">
-            <span className="truncate font-semibold">
-              Giảm giá voucher
-              {appliedVoucher?.code
-                ? ` (${appliedVoucher.code})`
-                : order?.voucherCode
-                  ? ` (${order.voucherCode})`
-                  : ''}
-              :
-            </span>
-            <span className="shrink-0 font-mono font-bold">
-              -{fmtVND(summary.voucherDiscountAmount)}
-            </span>
-          </div>
-        )}
-        {summary.serviceChargeAmount > 0 && (
-          <div className="flex justify-between gap-2 text-slate-500 dark:text-slate-400">
-            <span>
-              Phí dịch vụ
-              {summary.serviceChargePercent > 0 ? ` (${summary.serviceChargePercent}%)` : ''}:
-            </span>
-            <span className="shrink-0 font-mono font-bold text-slate-700 dark:text-slate-200">
-              +{fmtVND(summary.serviceChargeAmount)}
-            </span>
-          </div>
-        )}
-        {summary.taxAmount > 0 && (
-          <div className="flex justify-between gap-2 text-slate-500 dark:text-slate-400">
-            <span>
-              Thuế VAT{summary.taxPercent > 0 ? ` (${summary.taxPercent}%)` : ''}:
-            </span>
-            <span className="shrink-0 font-mono font-bold text-slate-700 dark:text-slate-200">
-              +{fmtVND(summary.taxAmount)}
-            </span>
-          </div>
-        )}
-        <div className="flex items-center justify-between border-t border-dashed border-slate-200/80 pt-2.5 dark:border-slate-800">
-          <span className="font-bold text-slate-800 dark:text-slate-100">Cần thanh toán:</span>
-          <span className="font-mono text-xl font-black text-indigo-600 dark:text-indigo-400">
-            {fmtVND(summary.finalAmount)}
-          </span>
-        </div>
-      </div>
+      <OrderPriceBreakdown
+        variant="card"
+        showBreakdown
+        subtotalLabel="Tạm tính"
+        subtotalAmount={summary.subtotalAmount}
+        promotionDiscountAmount={summary.promotionDiscountAmount}
+        promotionLabel={`Khuyến mãi ${
+          summary.promotionName
+            ? `(${summary.promotionName}${summary.promotionPercent ? ` -${formatPercent(summary.promotionPercent)}` : ''})`
+            : 'tự động'
+        }`}
+        voucherDiscountAmount={summary.voucherDiscountAmount}
+        voucherLabel={`Voucher${
+          appliedVoucher?.code
+            ? ` (${appliedVoucher.code})`
+            : order?.voucherCode
+              ? ` (${order.voucherCode})`
+              : ''
+        }`}
+        serviceChargePercent={summary.serviceChargePercent}
+        serviceChargeAmount={summary.serviceChargeAmount}
+        taxPercent={summary.taxPercent}
+        taxAmount={summary.taxAmount}
+        totalLabel="Cần thanh toán"
+        finalAmount={summary.finalAmount}
+      />
 
       {/* Kitchen unfinished warning if applicable */}
       {(unfinishedItems || !canCreateQr) && (
-        <div className="flex items-start gap-2 rounded-2xl border border-amber-200/70 bg-amber-50/80 p-3.5 text-xs font-semibold text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="flex items-start gap-2 rounded-[16px] border border-[var(--qros-orange)]/30 bg-[var(--qros-soldout-bg)] p-3.5 text-[12px] font-semibold text-[var(--qros-danger-ink)]">
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <span>
-            Bếp vẫn còn món đang chế biến. Bạn có thể thanh toán hoặc yêu cầu tính tiền ngay khi
-            các món hoàn tất.
+            Bếp vẫn còn món đang chế biến. Bạn có thể thanh toán hoặc yêu cầu tính tiền ngay khi các
+            món hoàn tất.
           </span>
         </div>
       )}
@@ -206,31 +167,31 @@ const SelfCheckoutPanel = ({
             type="button"
             onClick={handleCreateQr}
             disabled={payosLoading || !canCreateQr || voucherRequiresApply}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none dark:disabled:bg-slate-800"
+            className="qros-menu-condensed flex h-[52px] min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--qros-forest)] text-[19px] uppercase tracking-[0.03em] text-white transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--qros-line)] disabled:text-[var(--qros-muted)]"
           >
             {payosLoading ? <Loader2 size={18} className="animate-spin" /> : <QrCode size={18} />}
-            {summary.finalAmount === 0 ? 'Xác nhận thanh toán 0đ' : 'Tạo mã VietQR thanh toán'}
+            {summary.finalAmount === 0 ? 'Xác nhận thanh toán 0 VND' : 'Tạo mã VietQR thanh toán'}
           </button>
           {payosError && (
-            <p className="text-center text-xs font-semibold text-rose-500">{payosError}</p>
+            <p className="text-center text-[12px] font-semibold text-[var(--qros-orange)]">{payosError}</p>
           )}
         </div>
       )}
 
       {(payosStatus === 'waiting' || payosStatus === 'expired') && payosData && (
-        <div className="relative space-y-3 overflow-hidden rounded-2xl border-2 border-dashed border-indigo-200/80 bg-slate-50/60 p-5 text-center dark:border-indigo-500/30 dark:bg-slate-950/60">
+        <div className="relative space-y-3 overflow-hidden rounded-[22px] border-[2px] border-dashed border-[var(--qros-orange)] bg-white p-5 text-center dark:bg-[var(--qros-white)]">
           {payosStatus === 'expired' && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/90 p-4 backdrop-blur-[2px] dark:bg-slate-950/90">
-              <XCircle size={32} className="mb-2 text-rose-500" />
-              <p className="text-sm font-bold text-rose-600">Mã VietQR đã hết hạn</p>
-              <p className="mb-4 mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[var(--qros-cream)]/95 p-4 backdrop-blur-[2px] dark:bg-[var(--qros-cream)]/95">
+              <XCircle size={32} className="mb-2 text-[var(--qros-orange)]" />
+              <p className="text-[14px] font-bold text-[var(--qros-orange)]">Mã VietQR đã hết hạn</p>
+              <p className="mb-4 mt-1 text-[12px] text-[var(--qros-muted)]">
                 Vui lòng tạo mã mới để tiếp tục thanh toán
               </p>
               <button
                 type="button"
                 onClick={handleCreateQr}
                 disabled={payosLoading}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-95"
+                className="inline-flex h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[var(--qros-orange)] px-5 text-[13px] font-bold text-white transition-transform active:scale-95"
               >
                 {payosLoading ? (
                   <Loader2 size={15} className="animate-spin" />
@@ -243,31 +204,31 @@ const SelfCheckoutPanel = ({
           )}
 
           <div className="flex justify-center">
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm dark:border-slate-700">
+            <div className="rounded-[18px] border border-[var(--qros-line)] bg-white p-3 shadow-xs">
               <QRCodeSVG value={payosData.qrCode} size={196} level="H" includeMargin />
             </div>
           </div>
 
-          <div className="mx-auto max-w-xs space-y-1.5 rounded-2xl border border-indigo-100 bg-white/90 px-4 py-2.5 shadow-xs dark:border-indigo-500/20 dark:bg-slate-900/90">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-500 dark:text-slate-400">
+          <div className="mx-auto max-w-xs space-y-1.5 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-cream)] px-4 py-2.5 dark:border-[var(--qros-line)] dark:bg-[var(--qros-cream)]">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="font-semibold text-[var(--qros-muted)]">
                 Số tiền thanh toán:
               </span>
-              <span className="font-mono text-base font-black text-indigo-600 dark:text-indigo-400">
-                {fmtVND(summary.finalAmount)}
+              <span className="text-[16px] font-bold text-[var(--qros-forest-ink)]">
+                {formatCurrency(summary.finalAmount)}
               </span>
             </div>
             {summary.discountAmount > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5 border-t border-dashed border-slate-200/80 pt-1.5 text-[11px] font-bold text-emerald-600 dark:border-slate-800 dark:text-emerald-400">
-                <span>Đã giảm -{fmtVND(summary.discountAmount)}</span>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 border-t border-dashed border-[var(--qros-line)] pt-1.5 text-[11px] font-bold text-[var(--qros-forest)] dark:border-[var(--qros-line)] dark:text-[var(--qros-lime)]">
+                <span>Đã giảm -{formatCurrency(summary.discountAmount)}</span>
                 {summary.promotionDiscountAmount > 0 && (
-                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-                    KM -{fmtVND(summary.promotionDiscountAmount)}
+                  <span className="rounded-full bg-[var(--qros-soldout-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--qros-danger-ink)]">
+                    Khuyến mãi -{formatCurrency(summary.promotionDiscountAmount)}
                   </span>
                 )}
                 {summary.voucherDiscountAmount > 0 && (
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                    Voucher -{fmtVND(summary.voucherDiscountAmount)}
+                  <span className="rounded-full bg-[var(--qros-lime)] px-2 py-0.5 text-[10px] font-bold text-[var(--qros-forest)]">
+                    Voucher -{formatCurrency(summary.voucherDiscountAmount)}
                   </span>
                 )}
               </div>
@@ -282,7 +243,7 @@ const SelfCheckoutPanel = ({
             />
           </div>
 
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <p className="text-[12px] font-semibold text-[var(--qros-muted)]">
             Mở ứng dụng ngân hàng và quét mã VietQR để hoàn tất thanh toán.
           </p>
 
@@ -290,7 +251,7 @@ const SelfCheckoutPanel = ({
             type="button"
             onClick={handleCancelQr}
             disabled={payosLoading}
-            className="mx-auto inline-flex items-center gap-1 text-xs font-bold text-rose-500 transition hover:text-rose-700 disabled:opacity-50"
+            className="relative mx-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-[12px] font-bold text-[var(--qros-orange)] transition hover:opacity-80 disabled:opacity-50 before:absolute before:-inset-[6px] before:content-['']"
           >
             <XCircle size={14} /> Hủy mã / Đổi voucher
           </button>
@@ -298,15 +259,12 @@ const SelfCheckoutPanel = ({
       )}
 
       {payosStatus === 'success' && (
-        <div className="space-y-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 py-6 text-center dark:border-emerald-800/40 dark:bg-emerald-950/30">
-          <CheckCircle2
-            size={40}
-            className="mx-auto text-emerald-600 dark:text-emerald-400"
-          />
-          <h4 className="text-base font-black text-emerald-700 dark:text-emerald-300">
+        <div className="space-y-2 rounded-[20px] border border-[var(--qros-forest)]/30 bg-white py-6 text-center dark:border-[var(--qros-lime)]/40 dark:bg-[var(--qros-white)]">
+          <CheckCircle2 size={40} className="mx-auto text-[var(--qros-forest-ink)]" />
+          <h4 className="text-[16px] font-bold text-[var(--qros-forest-ink)]">
             Thanh toán thành công!
           </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-[12px] text-[var(--qros-muted)]">
             Cảm ơn quý khách đã sử dụng dịch vụ.
           </p>
         </div>
@@ -318,7 +276,7 @@ const SelfCheckoutPanel = ({
           type="button"
           onClick={onRequestStaffPayment}
           disabled={requestingStaff || (unfinishedItems && !canCreateQr)}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-600 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--qros-line)] bg-white text-[13px] font-bold text-[var(--qros-forest)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[var(--qros-line)] dark:bg-[var(--qros-white)] dark:text-[var(--qros-ink)]"
         >
           {requestingStaff ? (
             <Loader2 size={15} className="animate-spin" />

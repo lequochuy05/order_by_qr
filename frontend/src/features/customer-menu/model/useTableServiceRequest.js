@@ -48,9 +48,7 @@ const useTableServiceRequest = ({
   );
   const recentClosedRequests = useMemo(
     () =>
-      requests
-        .filter((req) => req.status === 'RESOLVED' || req.status === 'CANCELLED')
-        .slice(0, 3),
+      requests.filter((req) => req.status === 'RESOLVED' || req.status === 'CANCELLED').slice(0, 3),
     [requests],
   );
 
@@ -205,7 +203,15 @@ const useTableServiceRequest = ({
         setCancellingId(null);
       }
     },
-    [cancelMutation, cancellingId, clearSessionToken, sessionToken, showError, showSuccess, tableCode],
+    [
+      cancelMutation,
+      cancellingId,
+      clearSessionToken,
+      sessionToken,
+      showError,
+      showSuccess,
+      tableCode,
+    ],
   );
 
   return {

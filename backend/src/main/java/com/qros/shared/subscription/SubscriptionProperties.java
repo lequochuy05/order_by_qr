@@ -11,8 +11,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class SubscriptionProperties {
 
     private boolean enforcementEnabled = true;
-    private BigDecimal monthlyPriceVnd = BigDecimal.valueOf(2_000);
-    private BigDecimal yearlyPriceVnd = BigDecimal.valueOf(5_000);
+    private BigDecimal monthlyPriceVnd = BigDecimal.valueOf(49_000);
+    private BigDecimal yearlyPriceVnd = BigDecimal.valueOf(599_000);
     private int trialDays = 14;
     private int freeMaxTables = 10;
     private int freeMaxUsers = 5;

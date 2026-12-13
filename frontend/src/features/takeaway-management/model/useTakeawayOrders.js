@@ -9,3 +9,11 @@ export const useTakeawayOrders = (options = {}) =>
     refetchInterval: 15_000,
     ...options,
   });
+
+export const useTakeawayTodaySummary = (options = {}) =>
+  useQuery({
+    queryKey: queryKeys.orders.takeawayTodaySummary,
+    queryFn: () => takeawayService.getTodaySummary(),
+    refetchInterval: 15_000,
+    ...options,
+  });

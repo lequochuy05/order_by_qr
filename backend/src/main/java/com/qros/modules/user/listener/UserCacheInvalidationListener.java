@@ -34,6 +34,6 @@ public class UserCacheInvalidationListener {
         if (email == null || email.isBlank()) {
             return;
         }
-        CacheHelper.evict(cacheManager, CacheNames.USER_AUTH, email.trim().toLowerCase());
+        CacheHelper.evict(cacheManager, CacheNames.USER_AUTH, email.trim().toLowerCase(java.util.Locale.ROOT));
     }
 }

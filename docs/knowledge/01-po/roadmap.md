@@ -56,7 +56,7 @@ QROS phát triển theo hướng tiếp cận tăng trưởng giá trị từng 
   - *Cho nhân viên & quản lý:* Tự động soạn mô tả món ăn hấp dẫn, gợi ý combo bán kèm và hỏi đáp nhanh thông tin vận hành.
   - *Cho chủ quán:* Dự báo doanh thu và nhu cầu nguyên liệu cho các ngày tiếp theo.
 - **Tự thanh toán linh hoạt & Báo cáo chuyên sâu:** Cho phép chủ quán chủ động bật/tắt chế độ khách tự thanh toán VietQR tại bàn; hoàn thiện báo cáo doanh thu, món bán chạy và hiệu suất nhân sự.
-- **Nâng tầm trải nghiệm & Đa nền tảng:** Chuẩn hóa toàn bộ hệ thống thiết kế (*Design System*, ánh sáng/tối dễ chịu cho ca làm dài), hỗ trợ **song ngữ Việt – Anh**, cảnh báo ngoại tuyến mượt mà và mở rộng đóng gói sang ứng dụng di động cho nhân sự.
+- **Nâng tầm trải nghiệm, Đa nền tảng & Thương mại hóa SaaS (`F6.8`):** Chuẩn hóa toàn bộ hệ thống thiết kế (*Design System*, ánh sáng/tối dễ chịu cho ca làm dài), hỗ trợ **song ngữ Việt – Anh**, cảnh báo ngoại tuyến mượt mà, đóng gói ứng dụng di động cho nhân sự, và vận hành mô hình gói **Free / Pro** *(dùng thử Pro 14 ngày, nâng cấp qua VietQR, kiểm soát hạn mức bàn/nhân sự & mở khóa bộ tính năng AI nâng cao)*.
 
 ### Phase 4: Enterprise Scale & Ecosystem Expansion *(Tháng 7 – 12 — Định hướng tương lai)*
 *Mục tiêu:* Mở rộng từ điểm bán đơn lẻ sang phục vụ chuỗi nhà hàng nhiều chi nhánh.
@@ -74,7 +74,7 @@ Trước khi đưa từng giai đoạn vào vận hành thực tế tại nhà h
 
 | Tiêu chuẩn nghiệm thu | Mục tiêu sản phẩm | Cách kiểm chứng |
 |---|---|---|
-| **Tốc độ gọi món tại bàn** | Khách quét QR tới khi gửi xong đơn **< 90 giây** | Kiểm thử thực địa (Usability Test) với thực khách mới |
+| **Tốc độ gọi món tại bàn** | Thời gian từ lúc thực khách quét QR tới khi gửi xong đơn vào bếp **< 90 giây** *(khớp tiêu chuẩn PTJR)* | Kiểm thử thực địa (Usability Test) với thực khách mới |
 | **Độ trễ đồng bộ Bàn – Bếp** | Đơn hiển thị tại bếp và trạng thái bàn cập nhật **< 1 giây** | Kiểm thử tải giờ cao điểm mô phỏng 30–50 bàn đồng thời |
 | **Độ chính xác vận hành** | **0%** đơn bị trùng lặp hay lệch tổng tiền khi gộp bàn / nhiều người bấm cùng lúc | Kịch bản kiểm thử đồng thời & nghiệm thu nghiệp vụ |
 | **An toàn phân quyền & Tài chính** | **100%** thao tác vượt quyền bị chặn; 2FA chủ quán hoạt động chặt chẽ | Kiểm thử phân quyền đủ 6 vai trò |

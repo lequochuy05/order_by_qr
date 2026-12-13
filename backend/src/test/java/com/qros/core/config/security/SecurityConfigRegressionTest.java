@@ -165,6 +165,28 @@ class SecurityConfigRegressionTest {
                         ".requestMatchers(HttpMethod.GET, STAFF_SERVICE_REQUEST_GET)\n                        .hasAnyRole(\"MANAGER\", \"STAFF\")");
     }
 
+    @Test
+    void activeTakeawayIsExplicitlyDeclaredAndWebMvcConfigUsesApiRoutesPrefix() throws Exception {
+        Path securityRoutesPath = Files.walk(Path.of("src/main/java"))
+                .filter(path -> path.getFileName().toString().equals("SecurityRoutes.java"))
+                .findFirst()
+                .orElseThrow();
+        String securityRoutesSource = Files.readString(securityRoutesPath);
+        String operationGetBlock = securityRoutesSource.substring(
+                securityRoutesSource.indexOf("public static final String[] OPERATION_GET"),
+                securityRoutesSource.indexOf("public static final String[] INVENTORY_READ_GET"));
+        assertThat(operationGetBlock)
+                .contains("ApiRoutes.ORDERS + \"/active-takeaway\"")
+                .doesNotContain("ApiRoutes.ORDERS + \"/*\"");
+
+        Path webMvcConfigPath = Files.walk(Path.of("src/main/java"))
+                .filter(path -> path.getFileName().toString().equals("WebMvcConfig.java"))
+                .findFirst()
+                .orElseThrow();
+        String webMvcSource = Files.readString(webMvcConfigPath);
+        assertThat(webMvcSource).contains("ApiRoutes.PREFIX + \"/**\"").doesNotContain("\"/api/v1/**\"");
+    }
+
     private String readController(Path mainSource, String filename) throws Exception {
         Path controllerPath = Files.walk(mainSource)
                 .filter(path -> path.getFileName().toString().equals(filename))

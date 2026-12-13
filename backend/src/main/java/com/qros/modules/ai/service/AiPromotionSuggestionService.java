@@ -18,12 +18,12 @@ import com.qros.modules.analytics.dto.projection.HourlyTrafficProjection;
 import com.qros.modules.analytics.service.AnalyticsLookupService;
 import com.qros.modules.promotion.service.PromotionLookupService;
 import com.qros.modules.settings.service.SystemSettingsService;
+import com.qros.shared.format.DisplayFormatters;
 import com.qros.shared.time.AppTime;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,7 +51,6 @@ public class AiPromotionSuggestionService {
     private static final int MAX_SUGGESTIONS = 3;
     private static final double MIN_PROMO_DISCOUNT = 5.0;
     private static final double MAX_PROMO_DISCOUNT = 40.0;
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     private final MerchandisingContextProvider merchandisingContextProvider;
     private final AiChatGateway aiChatGateway;
@@ -169,7 +168,9 @@ public class AiPromotionSuggestionService {
         }
 
         double rawDiscount = promoNode.path("discountPercent").asDouble(15.0);
-        double discountPercent = Math.round(Math.max(MIN_PROMO_DISCOUNT, Math.min(MAX_PROMO_DISCOUNT, rawDiscount)));
+        java.math.BigDecimal discountPercent = java.math.BigDecimal.valueOf(
+                        Math.round(Math.max(MIN_PROMO_DISCOUNT, Math.min(MAX_PROMO_DISCOUNT, rawDiscount))))
+                .setScale(1, java.math.RoundingMode.HALF_UP);
 
         List<String> validDays = parseValidDays(promoNode.path("daysOfWeek"));
         String name = truncate(
@@ -195,8 +196,8 @@ public class AiPromotionSuggestionService {
         return new PromotionProposal(
                 name,
                 discountPercent,
-                startTime.format(TIME_FORMATTER),
-                endTime.format(TIME_FORMATTER),
+                DisplayFormatters.formatTime(startTime),
+                DisplayFormatters.formatTime(endTime),
                 validDays,
                 rationale,
                 impact);
@@ -214,11 +215,11 @@ public class AiPromotionSuggestionService {
 
         List<PromotionProposal> proposals = new ArrayList<>();
         if (quietSlot.start().isBefore(quietSlot.end())) {
-            String startFmt = quietSlot.start().format(TIME_FORMATTER);
-            String endFmt = quietSlot.end().format(TIME_FORMATTER);
+            String startFmt = DisplayFormatters.formatTime(quietSlot.start());
+            String endFmt = DisplayFormatters.formatTime(quietSlot.end());
             proposals.add(new PromotionProposal(
                     isEnglish(language) ? "Happy Hour Off-Peak Boost" : "Giờ Vàng Thấp Điểm",
-                    15.0,
+                    java.math.BigDecimal.valueOf(15.0).setScale(1, java.math.RoundingMode.HALF_UP),
                     startFmt,
                     endFmt,
                     List.of(),
@@ -237,9 +238,9 @@ public class AiPromotionSuggestionService {
         if (weekdayStart.isBefore(weekdayEnd)) {
             proposals.add(new PromotionProposal(
                     isEnglish(language) ? "Mid-Week Opening Saver" : "Ưu Đãi Đầu Tuần Dịu Nhẹ",
-                    10.0,
-                    weekdayStart.format(TIME_FORMATTER),
-                    weekdayEnd.format(TIME_FORMATTER),
+                    java.math.BigDecimal.valueOf(10.0).setScale(1, java.math.RoundingMode.HALF_UP),
+                    DisplayFormatters.formatTime(weekdayStart),
+                    DisplayFormatters.formatTime(weekdayEnd),
                     slowestDays,
                     isEnglish(language)
                             ? "Targets slower weekdays (%s) during opening hours."
@@ -324,7 +325,7 @@ public class AiPromotionSuggestionService {
             trimmed = "0" + trimmed;
         }
         try {
-            return LocalTime.parse(trimmed, TIME_FORMATTER);
+            return LocalTime.parse(trimmed, DisplayFormatters.TIME_FORMATTER);
         } catch (DateTimeParseException ex) {
             return null;
         }

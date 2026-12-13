@@ -8,8 +8,10 @@ const { requestFn: getSettings, clearCache: clearSettingsCache } = createCachedR
   () => api.get('/settings'),
   SETTINGS_CACHE_MS,
 );
-const { requestFn: getPublicSettings, clearCache: clearPublicSettingsCache } =
-  createCachedRequest(() => api.get('/public/settings'), PUBLIC_SETTINGS_CACHE_MS);
+const { requestFn: getPublicSettings, clearCache: clearPublicSettingsCache } = createCachedRequest(
+  () => api.get('/public/settings'),
+  PUBLIC_SETTINGS_CACHE_MS,
+);
 
 const clearSettingsCaches = () => {
   clearSettingsCache();

@@ -10,10 +10,9 @@ import com.qros.modules.order.service.OrderLookupService;
 import com.qros.modules.table.model.DiningTable;
 import com.qros.modules.table.model.enums.TableStatus;
 import com.qros.modules.table.service.TableLookupService;
+import com.qros.shared.format.DisplayFormatters;
 import com.qros.shared.time.AppTime;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -30,7 +29,6 @@ public class StaffContextProvider {
 
     private static final int ACTIVE_ITEM_LIMIT = 20;
     private static final int RECENT_ORDER_LIMIT = 8;
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final OrderLookupService orderLookupService;
     private final KitchenService kitchenService;
@@ -223,11 +221,7 @@ public class StaffContextProvider {
     }
 
     private String formatDateTime(LocalDateTime dateTime) {
-        return dateTime != null ? dateTime.format(DATE_TIME_FORMATTER) : "không rõ";
-    }
-
-    private String formatMoney(BigDecimal value) {
-        return com.qros.modules.ai.support.AiJsonExtractor.formatVndMoney(value);
+        return dateTime != null ? DisplayFormatters.formatDateTime(dateTime) : "không rõ";
     }
 
     private String orderStatusLabel(OrderStatus status) {

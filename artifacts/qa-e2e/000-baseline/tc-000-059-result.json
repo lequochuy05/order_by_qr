@@ -1,0 +1,26 @@
+{
+  "tcId": "TC-000-059",
+  "executedAt": "2026-12-12T10:45:29.307Z",
+  "status": "PASS",
+  "subtotal": 278000,
+  "promotionDiscount": 27800,
+  "postPromoBase": 250200,
+  "voucherCode": "CUCKIT (98%)",
+  "voucherDiscount": 245196,
+  "serviceChargeAmount": 0,
+  "taxAmount": 0,
+  "finalAmount": 5004,
+  "checks": {
+    "previewHttp200": true,
+    "voucherValid": true,
+    "sequentialPromoMatches": true,
+    "voucherCalculatedOnPostPromoBase": true,
+    "cashTabShowsBreakdown": true,
+    "vietqrTabShowsBreakdown": true,
+    "zeroPageErrors": true
+  },
+  "screenshots": [
+    "artifacts/qa-e2e/000-baseline/tc-000-059-cash-tab.png",
+    "artifacts/qa-e2e/000-baseline/tc-000-059-vietqr-tab.png"
+  ]
+}

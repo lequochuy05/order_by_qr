@@ -22,9 +22,23 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
                     + "if value == ARGV[1] then redis.call('DEL', KEYS[1]); return 1 else return 0 end",
             Long.class);
 
+    private static final DefaultRedisScript<Long> CONSUME_OR_REVOKE_SCRIPT = new DefaultRedisScript<>(
+            "local value = redis.call('GET', KEYS[1]); "
+                    + "if not value then return 0 end; "
+                    + "if value == ARGV[1] then redis.call('DEL', KEYS[1]); return 1 end; "
+                    + "redis.call('DEL', KEYS[1]); return -1",
+            Long.class);
+
     private static final DefaultRedisScript<Long> CONSUME_SESSION_SCRIPT = new DefaultRedisScript<>(
             "local value = redis.call('GET', KEYS[1]); "
                     + "if value == ARGV[1] then redis.call('DEL', KEYS[1]); redis.call('SREM', KEYS[2], KEYS[1]); return 1 else return 0 end",
+            Long.class);
+
+    private static final DefaultRedisScript<Long> CONSUME_SESSION_OR_REVOKE_SCRIPT = new DefaultRedisScript<>(
+            "local value = redis.call('GET', KEYS[1]); "
+                    + "if not value then return 0 end; "
+                    + "if value == ARGV[1] then redis.call('DEL', KEYS[1]); redis.call('SREM', KEYS[2], KEYS[1]); return 1 end; "
+                    + "redis.call('DEL', KEYS[1]); redis.call('SREM', KEYS[2], KEYS[1]); return -1",
             Long.class);
 
     private final StringRedisTemplate redisTemplate;
@@ -60,6 +74,16 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
         try {
             Long consumed = redisTemplate.execute(CONSUME_SCRIPT, List.of(key), expectedValue);
             return Long.valueOf(1L).equals(consumed);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Refresh token store is unavailable", e);
+        }
+    }
+
+    @Override
+    public ConsumeResult consumeOrRevokeOnReuse(@NonNull String key, @NonNull String expectedValue) {
+        try {
+            Long code = redisTemplate.execute(CONSUME_OR_REVOKE_SCRIPT, List.of(key), expectedValue);
+            return toConsumeResult(code);
         } catch (RuntimeException e) {
             throw new IllegalStateException("Refresh token store is unavailable", e);
         }
@@ -106,6 +130,28 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
         } catch (RuntimeException e) {
             throw new IllegalStateException("Refresh token store is unavailable", e);
         }
+    }
+
+    @Override
+    public ConsumeResult consumeSessionOrRevokeOnReuse(
+            @NonNull String userIndexKey, @NonNull String sessionKey, @NonNull String expectedValue) {
+        try {
+            Long code = redisTemplate.execute(
+                    CONSUME_SESSION_OR_REVOKE_SCRIPT, List.of(sessionKey, userIndexKey), expectedValue);
+            return toConsumeResult(code);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Refresh token store is unavailable", e);
+        }
+    }
+
+    private static ConsumeResult toConsumeResult(Long code) {
+        if (Long.valueOf(1L).equals(code)) {
+            return ConsumeResult.CONSUMED;
+        }
+        if (Long.valueOf(-1L).equals(code)) {
+            return ConsumeResult.REUSED;
+        }
+        return ConsumeResult.NOT_FOUND;
     }
 
     @Override

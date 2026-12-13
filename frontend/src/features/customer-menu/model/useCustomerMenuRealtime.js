@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import { useWebSocket } from '@shared/hooks/useWebSocket.js';
 import { publicWsService } from '@shared/lib/websocket.js';
 
-const useCustomerMenuRealtime = ({ tableCode, sessionToken }) => {
+const TABLE_UPDATE_COALESCE_MS = 250;
+
+const useCustomerMenuRealtime = ({ tableCode, sessionToken, sig }) => {
   const [wsConnected, setWsConnected] = useState(() => publicWsService.isConnected());
+  const refreshTimerRef = useRef(null);
 
   // H2 fix: Connect unconditionally so wsConnected is accurate for ALL customers,
   // not just those who already have a sessionToken. Without this, 100% of new
@@ -15,34 +18,58 @@ const useCustomerMenuRealtime = ({ tableCode, sessionToken }) => {
     publicWsService.connect();
   }, []);
 
+  useEffect(
+    () => () => {
+      if (refreshTimerRef.current) {
+        window.clearTimeout(refreshTimerRef.current);
+        refreshTimerRef.current = null;
+      }
+    },
+    [],
+  );
+
   useWebSocket(
-    sessionToken ? '/topic/tables' : null,
+    tableCode ? '/topic/tables' : null,
     (message) => {
       if (message?.event === 'SERVICE_REQUEST_UPDATED') {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.serviceRequests.customer(tableCode),
-        });
+        if (sessionToken) {
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.serviceRequests.customer(tableCode),
+          });
+        }
         return;
       }
 
-      if (
-        message !== 'UPDATED' &&
-        message?.event !== 'UPDATED' &&
-        message?.event !== 'PAYMENT_SUCCESS'
-      ) {
+      const isPaymentSuccess = message?.event === 'PAYMENT_SUCCESS';
+      const isUpdated = message === 'UPDATED' || message?.event === 'UPDATED';
+      if (!isPaymentSuccess && !isUpdated) {
         return;
       }
 
-      const queryKey = ['tableSession', tableCode, sessionToken];
-      const queryState = queryClient.getQueryState(queryKey);
-      const recentlyUpdated =
-        queryState?.dataUpdatedAt && Date.now() - queryState.dataUpdatedAt < 1000;
+      const queryKey = queryKeys.tableSession.detail(tableCode, sessionToken, sig);
+      const invalidateSession = () => {
+        queryClient.invalidateQueries({ queryKey, exact: true });
+        if (sessionToken) {
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.serviceRequests.customer(tableCode),
+          });
+        }
+      };
 
-      if (queryState?.fetchStatus === 'fetching' || recentlyUpdated) return;
-      queryClient.invalidateQueries({ queryKey, exact: true });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.serviceRequests.customer(tableCode),
-      });
+      if (isPaymentSuccess) {
+        if (refreshTimerRef.current) {
+          window.clearTimeout(refreshTimerRef.current);
+          refreshTimerRef.current = null;
+        }
+        invalidateSession();
+        return;
+      }
+
+      if (refreshTimerRef.current) return;
+      refreshTimerRef.current = window.setTimeout(() => {
+        refreshTimerRef.current = null;
+        invalidateSession();
+      }, TABLE_UPDATE_COALESCE_MS);
     },
     { scope: 'public' },
   );
@@ -54,7 +81,7 @@ const useCustomerMenuRealtime = ({ tableCode, sessionToken }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.menu.customer });
       if (tableCode && sessionToken) {
         queryClient.invalidateQueries({
-          queryKey: ['tableSession', tableCode, sessionToken],
+          queryKey: queryKeys.tableSession.detail(tableCode, sessionToken, sig),
           exact: true,
         });
       }

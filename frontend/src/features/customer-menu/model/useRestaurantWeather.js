@@ -3,12 +3,8 @@ import { fetchWeather } from '../api/openMeteoApi.js';
 import { formatWeather } from '../lib/weather.js';
 
 const getCoords = () => ({
-  lat: import.meta.env.VITE_RESTAURANT_LAT
-    ? Number(import.meta.env.VITE_RESTAURANT_LAT)
-    : null,
-  lon: import.meta.env.VITE_RESTAURANT_LON
-    ? Number(import.meta.env.VITE_RESTAURANT_LON)
-    : null,
+  lat: import.meta.env.VITE_RESTAURANT_LAT ? Number(import.meta.env.VITE_RESTAURANT_LAT) : null,
+  lon: import.meta.env.VITE_RESTAURANT_LON ? Number(import.meta.env.VITE_RESTAURANT_LON) : null,
 });
 
 /**

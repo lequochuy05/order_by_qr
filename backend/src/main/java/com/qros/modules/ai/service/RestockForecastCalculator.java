@@ -8,6 +8,7 @@ import com.qros.modules.analytics.dto.projection.MenuItemDemandProjection;
 import com.qros.modules.analytics.dto.projection.TopSellingItemProjection;
 import com.qros.modules.inventory.model.InventoryItem;
 import com.qros.modules.inventory.model.RecipeItem;
+import com.qros.shared.format.DisplayFormatters;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -245,20 +246,13 @@ final class RestockForecastCalculator {
                 .limit(2)
                 .toList();
         for (RestockItemProposal item : urgent) {
+            String qtyStr = DisplayFormatters.formatNumber(item.suggestedRestockQty());
             if (isEnglish(language)) {
                 recs.add("Restock %s: suggested +%s %s to cover %d-day BOM demand."
-                        .formatted(
-                                item.name(),
-                                item.suggestedRestockQty().stripTrailingZeros().toPlainString(),
-                                item.unit(),
-                                forecastDays));
+                        .formatted(item.name(), qtyStr, item.unit(), forecastDays));
             } else {
                 recs.add("Ưu tiên nhập %s: đề xuất +%s %s để đáp ứng định mức %d ngày."
-                        .formatted(
-                                item.name(),
-                                item.suggestedRestockQty().stripTrailingZeros().toPlainString(),
-                                item.unit(),
-                                forecastDays));
+                        .formatted(item.name(), qtyStr, item.unit(), forecastDays));
             }
         }
         if (recs.isEmpty()) {
@@ -278,18 +272,18 @@ final class RestockForecastCalculator {
             BigDecimal threshold,
             String unit,
             String language) {
-        String availStr = available.stripTrailingZeros().toPlainString();
-        String projStr = projectedUsage.stripTrailingZeros().toPlainString();
+        String availStr = DisplayFormatters.formatNumber(available);
+        String projStr = DisplayFormatters.formatNumber(projectedUsage);
+        String thresholdStr = DisplayFormatters.formatNumber(threshold);
+        String daysStr = DisplayFormatters.formatNumber(daysUntilStockout, 1);
         if (isEnglish(language)) {
             return switch (urgency) {
                 case "CRITICAL" ->
                     available.compareTo(BigDecimal.ZERO) <= 0
                             ? "Out of stock (0 %s available)".formatted(unit)
-                            : "Covers only ~%s days vs forecast %s %s".formatted(daysUntilStockout, projStr, unit);
+                            : "Covers only ~%s days vs forecast %s %s".formatted(daysStr, projStr, unit);
                 case "HIGH" -> "Available %s %s < BOM forecast %s %s".formatted(availStr, unit, projStr, unit);
-                case "MEDIUM" ->
-                    "At or below low-stock threshold (%s %s)"
-                            .formatted(threshold.stripTrailingZeros().toPlainString(), unit);
+                case "MEDIUM" -> "At or below low-stock threshold (%s %s)".formatted(thresholdStr, unit);
                 default -> "Sufficient for forecast demand (%s %s available)".formatted(availStr, unit);
             };
         }
@@ -297,11 +291,9 @@ final class RestockForecastCalculator {
             case "CRITICAL" ->
                 available.compareTo(BigDecimal.ZERO) <= 0
                         ? "Đã hết hàng khả dụng (0 %s)".formatted(unit)
-                        : "Chỉ đủ dùng khoảng %s ngày (dự báo cần %s %s)".formatted(daysUntilStockout, projStr, unit);
+                        : "Chỉ đủ dùng khoảng %s ngày (dự báo cần %s %s)".formatted(daysStr, projStr, unit);
             case "HIGH" -> "Tồn %s %s thấp hơn dự báo tiêu thụ %s %s".formatted(availStr, unit, projStr, unit);
-            case "MEDIUM" ->
-                "Chạm hoặc dưới ngưỡng cảnh báo (%s %s)"
-                        .formatted(threshold.stripTrailingZeros().toPlainString(), unit);
+            case "MEDIUM" -> "Chạm hoặc dưới ngưỡng cảnh báo (%s %s)".formatted(thresholdStr, unit);
             default -> "Đủ đáp ứng dự báo (%s %s khả dụng)".formatted(availStr, unit);
         };
     }

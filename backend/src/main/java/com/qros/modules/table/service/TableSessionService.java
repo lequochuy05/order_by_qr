@@ -135,11 +135,18 @@ public class TableSessionService {
 
     @Transactional(readOnly = true)
     public TableSessionStateResponse getPublicState(@NonNull String tableCode) {
+        return getPublicState(tableCode, null);
+    }
+
+    public TableSessionStateResponse getPublicState(@NonNull String tableCode, String signature) {
         DiningTable table = tableRepository
                 .findByTableCode(tableCode)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
 
         boolean tableActive = table.getStatus() != TableStatus.INACTIVE;
+        boolean qrValid =
+                tableQrSecurityService == null || tableQrSecurityService.isSignatureValid(tableCode, signature);
+        boolean canStartSession = tableActive && qrValid;
         TableSession session = membershipRepository
                 .findActiveOpenMembershipByTableId(table.getId(), TableSessionStatus.OPEN)
                 .map(TableSessionTable::getSession)
@@ -151,8 +158,8 @@ public class TableSessionService {
                 table.getTableNumber(),
                 table.getStatus().name(),
                 session != null,
-                tableActive,
-                tableActive && session != null,
+                canStartSession,
+                canStartSession && session != null,
                 session != null ? session.getId() : null,
                 session != null && session.getTable() != null
                         ? session.getTable().getId()
@@ -162,7 +169,8 @@ public class TableSessionService {
                 displayName(memberTables),
                 session != null ? session.getGuestCount() : null,
                 totalCapacity(memberTables),
-                memberTables.size() > 1);
+                memberTables.size() > 1,
+                qrValid);
     }
 
     @Transactional
@@ -293,6 +301,22 @@ public class TableSessionService {
         String tokenHash = TableSessionTokenSupport.hashToken(sessionToken);
         return tokenRepository.existsBySession_IdAndTokenHash(sessionId, tokenHash)
                 && membershipRepository.existsAnyBySessionIdAndTableCode(sessionId, tableCode);
+    }
+
+    @Transactional(readOnly = true)
+    public Long requireSessionIdForTableToken(@NonNull String tableCode, @NonNull String sessionToken) {
+        if (sessionToken.isBlank() || tableCode.isBlank()) {
+            throw new BusinessException(ErrorCode.TABLE_SESSION_INVALID);
+        }
+        String tokenHash = TableSessionTokenSupport.hashToken(sessionToken);
+        TableSessionToken token = tokenRepository
+                .findFirstByTokenHash(tokenHash)
+                .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_SESSION_INVALID));
+        Long sessionId = token.getSession() != null ? token.getSession().getId() : null;
+        if (sessionId == null || !membershipRepository.existsAnyBySessionIdAndTableCode(sessionId, tableCode)) {
+            throw new BusinessException(ErrorCode.TABLE_SESSION_INVALID);
+        }
+        return sessionId;
     }
 
     @Transactional(readOnly = true)

@@ -24,9 +24,9 @@ test('computeInsightsDateRange handles today, 7d, and 30d presets across month b
 });
 
 test('formatDeltaPercent formats positive, negative, and null values cleanly', () => {
-  assert.equal(formatDeltaPercent(18.54), '+18.5%');
-  assert.equal(formatDeltaPercent(-12.3), '-12.3%');
-  assert.equal(formatDeltaPercent(0), '+0%');
+  assert.equal(formatDeltaPercent(18.54), '+18,5%');
+  assert.equal(formatDeltaPercent(-12.3), '-12,3%');
+  assert.equal(formatDeltaPercent(0), '0%');
   assert.equal(formatDeltaPercent(null), null);
 });
 

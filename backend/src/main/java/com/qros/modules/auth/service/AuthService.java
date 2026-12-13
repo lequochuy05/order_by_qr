@@ -76,7 +76,7 @@ public class AuthService {
      * @return The result of the login attempt, including user info and access token (or 2FA ticket)
      */
     public LoginResult login(@NonNull LoginRequest req) {
-        String email = req.email().trim().toLowerCase();
+        String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
 
         try {
             accountLockoutService.checkLocked(email);

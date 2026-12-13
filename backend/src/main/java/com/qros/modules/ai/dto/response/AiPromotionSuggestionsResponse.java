@@ -1,5 +1,6 @@
 package com.qros.modules.ai.dto.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,7 +17,7 @@ public record AiPromotionSuggestionsResponse(
 
     public record PromotionProposal(
             String name,
-            double discountPercent,
+            BigDecimal discountPercent,
             String startTime,
             String endTime,
             List<String> daysOfWeek,

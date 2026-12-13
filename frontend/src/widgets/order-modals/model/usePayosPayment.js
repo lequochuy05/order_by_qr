@@ -25,6 +25,12 @@ import { showBrowserNotification } from '@shared/lib/browserNotification.js';
 import { buildErrorMessage } from '@shared/lib/errorMessages.js';
 import { playNotificationSound } from '@shared/lib/notificationSound.js';
 import { showErrorToast } from '@shared/lib/toast.js';
+import {
+  formatItemCount,
+  formatOrderCode,
+  formatOrderSource,
+  formatPaymentMethod,
+} from '@shared/lib';
 import { useSettingsStore } from '@entities/settings';
 import useCashPayment from './useCashPayment.js';
 
@@ -83,7 +89,11 @@ const usePayosPayment = ({
   useEffect(() => {
     if (paymentMethod === PAYMENT_METHODS.CASH && !cashPaymentEnabled && onlinePaymentEnabled) {
       setPaymentMethod(PAYMENT_METHODS.PAYOS);
-    } else if (paymentMethod === PAYMENT_METHODS.PAYOS && !onlinePaymentEnabled && cashPaymentEnabled) {
+    } else if (
+      paymentMethod === PAYMENT_METHODS.PAYOS &&
+      !onlinePaymentEnabled &&
+      cashPaymentEnabled
+    ) {
       setPaymentMethod(PAYMENT_METHODS.CASH);
     }
   }, [cashPaymentEnabled, onlinePaymentEnabled, paymentMethod]);
@@ -113,9 +123,7 @@ const usePayosPayment = ({
           preview.previewData?.serviceChargeAmount ??
           getOrderServiceChargeAmount(order),
         taxPercent:
-          latestOrder?.taxPercent ??
-          preview.previewData?.taxPercent ??
-          getOrderTaxPercent(order),
+          latestOrder?.taxPercent ?? preview.previewData?.taxPercent ?? getOrderTaxPercent(order),
         taxAmount:
           latestOrder?.taxAmount ??
           payosData?.taxAmount ??
@@ -185,9 +193,13 @@ const usePayosPayment = ({
       setPayosStatus('success');
       setPaymentMethod(PAYMENT_METHODS.PAYOS);
       if (settings.paymentNotificationEnabled !== false) {
+        const sourceLabel = formatOrderSource(
+          table?.displayName || table?.tableNumber ? table : order,
+        );
+        const orderCode = formatOrderCode(order, { fallback: '' });
         playNotificationSound();
         showBrowserNotification('Thanh toán thành công', {
-          body: `Đơn bàn ${table?.tableNumber || ''} đã được PayOS xác nhận.`,
+          body: `${sourceLabel}${orderCode ? ` (${orderCode})` : ''} đã được ${formatPaymentMethod(PAYMENT_METHODS.PAYOS)} xác nhận.`,
           tag: `payment-${order?.id}`,
         });
       }
@@ -196,7 +208,7 @@ const usePayosPayment = ({
         PAYOS_PRINT_DELAY_MS,
       );
     },
-    [finishPayment, order?.id, settings.paymentNotificationEnabled, table?.tableNumber],
+    [finishPayment, order, settings.paymentNotificationEnabled, table],
   );
 
   const handlePayosExpired = useCallback(() => {
@@ -239,16 +251,18 @@ const usePayosPayment = ({
     );
     let confirmUnfinishedItems = false;
     if (unfinished.length > 0) {
-      const targetLabel =
-        table?.displayName || (table?.tableNumber ? `Bàn ${table.tableNumber}` : 'Đơn mang về');
+      const targetLabel = formatOrderSource(
+        table?.displayName || table?.tableNumber ? table : order,
+      );
       const unfinishedNames = unfinished
         .map((i) => i.itemNameSnapshot || i.menuItem?.name || 'Món')
         .slice(0, 3)
         .join(', ');
-      const suffix = unfinished.length > 3 ? ` và ${unfinished.length - 3} món khác` : '';
+      const suffix =
+        unfinished.length > 3 ? ` và ${formatItemCount(unfinished.length - 3)} khác` : '';
       const proceed = await confirm(
         'Bếp vẫn đang chế biến!',
-        `${targetLabel} còn ${unfinished.length} món chưa hoàn thành (${unfinishedNames}${suffix}).\n\nBạn có chắc chắn muốn tạo mã thanh toán trước không?`,
+        `${targetLabel} còn ${formatItemCount(unfinished.length)} chưa hoàn thành (${unfinishedNames}${suffix}).\n\nBạn có chắc chắn muốn tạo mã thanh toán trước không?`,
       );
       if (!proceed) return;
       confirmUnfinishedItems = true;
@@ -268,10 +282,17 @@ const usePayosPayment = ({
         handlePaymentSuccess({
           ...order,
           id: data.orderId ?? order.id,
-          subtotalAmount: data.subtotalAmount ?? preview.amounts?.subtotalAmount ?? order.subtotalAmount,
-          discountAmount: data.discountAmount ?? preview.amounts?.discountAmount ?? order.discountAmount,
-          serviceChargePercent: preview.amounts?.serviceChargePercent ?? order.serviceChargePercent ?? 0,
-          serviceChargeAmount: data.serviceChargeAmount ?? preview.amounts?.serviceChargeAmount ?? order.serviceChargeAmount ?? 0,
+          subtotalAmount:
+            data.subtotalAmount ?? preview.amounts?.subtotalAmount ?? order.subtotalAmount,
+          discountAmount:
+            data.discountAmount ?? preview.amounts?.discountAmount ?? order.discountAmount,
+          serviceChargePercent:
+            preview.amounts?.serviceChargePercent ?? order.serviceChargePercent ?? 0,
+          serviceChargeAmount:
+            data.serviceChargeAmount ??
+            preview.amounts?.serviceChargeAmount ??
+            order.serviceChargeAmount ??
+            0,
           taxPercent: preview.amounts?.taxPercent ?? order.taxPercent ?? 0,
           taxAmount: data.taxAmount ?? preview.amounts?.taxAmount ?? order.taxAmount ?? 0,
           finalAmount: data.finalAmount ?? data.amount ?? 0,
@@ -302,10 +323,7 @@ const usePayosPayment = ({
           data.serviceChargeAmount ??
           preview.previewData?.serviceChargeAmount ??
           getOrderServiceChargeAmount(order),
-        taxAmount:
-          data.taxAmount ??
-          preview.previewData?.taxAmount ??
-          getOrderTaxAmount(order),
+        taxAmount: data.taxAmount ?? preview.previewData?.taxAmount ?? getOrderTaxAmount(order),
         finalAmount:
           data.finalAmount ??
           data.amount ??
@@ -328,7 +346,7 @@ const usePayosPayment = ({
     } finally {
       setPayosLoading(false);
     }
-  }, [confirm, handlePaymentSuccess, onlinePaymentEnabled, order, paymentDraft, preview, table?.displayName, table?.tableNumber]);
+  }, [confirm, handlePaymentSuccess, onlinePaymentEnabled, order, paymentDraft, preview, table]);
 
   const handleCancelPayos = useCallback(async () => {
     if (!payosData) return;

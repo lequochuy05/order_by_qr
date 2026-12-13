@@ -48,7 +48,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 .map(rule -> new CompiledRule(
                         rule.getScope(),
                         compilePathPattern(rule.getPath()),
-                        rule.getMethod() != null ? rule.getMethod().toUpperCase() : null,
+                        rule.getMethod() != null ? rule.getMethod().toUpperCase(java.util.Locale.ROOT) : null,
                         rule.getMaxRequests(),
                         rule.getWindow()))
                 .toList();

@@ -17,6 +17,9 @@ public interface TableSessionTokenRepository extends JpaRepository<TableSessionT
     @EntityGraph(attributePaths = {"session", "session.table"})
     Optional<TableSessionToken> findFirstByTokenHashAndRevokedAtIsNull(String tokenHash);
 
+    @EntityGraph(attributePaths = {"session"})
+    Optional<TableSessionToken> findFirstByTokenHash(String tokenHash);
+
     boolean existsBySession_IdAndTokenHash(Long sessionId, String tokenHash);
 
     boolean existsBySession_Id(Long sessionId);

@@ -1,40 +1,42 @@
 {
   "global": {
     "fontFamilies": {
-      "primary": {
-        "value": "Be Vietnam Pro",
-        "type": "fontFamilies"
+      "head": {
+        "value": "Anton",
+        "type": "fontFamilies",
+        "description": "Tiêu đề hiển thị chữ hoa (weight 400 duy nhất, không faux-bold)"
       },
-      "secondary": {
-        "value": "Inter",
-        "type": "fontFamilies"
+      "script": {
+        "value": "Lobster",
+        "type": "fontFamilies",
+        "description": "Phụ đề viết tay cảm xúc và nhãn lọc danh mục"
+      },
+      "body": {
+        "value": "Montserrat",
+        "type": "fontFamilies",
+        "description": "Thân bài (400-500), tên món (600-700) và giá tiền tabular (800)"
       }
     },
     "borderRadius": {
-      "lg": {
-        "value": "8px",
-        "type": "borderRadius",
-        "description": "Mini badges, micro buttons"
-      },
-      "xl": {
+      "input": {
         "value": "12px",
         "type": "borderRadius",
-        "description": "Standard inputs, secondary buttons"
+        "description": "Ô nhập liệu, hộp chọn, ô ghi chú"
       },
-      "2xl": {
-        "value": "16px",
+      "card": {
+        "value": "20px",
         "type": "borderRadius",
-        "description": "Dish cards, modal boxes"
+        "description": "Thẻ món ăn, thẻ combo, thẻ KPI, toast"
       },
-      "3xl": {
-        "value": "24px",
+      "tray": {
+        "value": "28px",
         "type": "borderRadius",
-        "description": "Dashboard cards, charts, panels"
+        "description": "Khay nội dung, modal, bottom sheet, khung bảng chính"
       },
-      "full": {
-        "value": "9999px",
+      "pill": {
+        "value": "999px",
         "type": "borderRadius",
-        "description": "Pills, badges, avatars"
+        "description": "Nút viên thuốc, nhãn lọc, badge trạng thái"
       }
     },
     "spacing": {
@@ -63,84 +65,111 @@
         "type": "spacing"
       }
     },
+    "sizing": {
+      "touch-target-min": {
+        "value": "44px",
+        "type": "sizing",
+        "description": "Vùng chạm tối thiểu cho mọi nút tương tác"
+      },
+      "button-primary-height": {
+        "value": "52px",
+        "type": "sizing",
+        "description": "Chiều cao chuẩn nút CTA chính"
+      }
+    },
     "typography": {
-      "display-hero": {
+      "hero-title": {
         "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "Black",
+          "fontFamily": "Anton",
+          "fontWeight": "400",
+          "fontSize": "48",
+          "lineHeight": "52",
+          "letterSpacing": "2%",
+          "textCase": "uppercase"
+        },
+        "type": "typography"
+      },
+      "section-title": {
+        "value": {
+          "fontFamily": "Anton",
+          "fontWeight": "400",
           "fontSize": "36",
-          "lineHeight": "44",
-          "letterSpacing": "-3%"
+          "lineHeight": "40",
+          "letterSpacing": "2%",
+          "textCase": "uppercase"
         },
         "type": "typography"
       },
-      "page-title": {
+      "script-subtitle": {
         "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "ExtraBold",
+          "fontFamily": "Lobster",
+          "fontWeight": "400",
           "fontSize": "28",
-          "lineHeight": "36",
-          "letterSpacing": "-2.5%"
-        },
-        "type": "typography"
-      },
-      "section-heading": {
-        "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "Bold",
-          "fontSize": "20",
-          "lineHeight": "28",
-          "letterSpacing": "-1.5%"
-        },
-        "type": "typography"
-      },
-      "card-heading": {
-        "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "Bold",
-          "fontSize": "16",
-          "lineHeight": "24",
+          "lineHeight": "32",
           "letterSpacing": "0%"
         },
         "type": "typography"
       },
-      "body-standard": {
+      "cta-label": {
         "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "Medium",
+          "fontFamily": "Anton",
+          "fontWeight": "400",
+          "fontSize": "18",
+          "lineHeight": "22",
+          "letterSpacing": "4%",
+          "textCase": "uppercase"
+        },
+        "type": "typography"
+      },
+      "card-title": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "600",
+          "fontSize": "15",
+          "lineHeight": "19",
+          "letterSpacing": "0%"
+        },
+        "type": "typography"
+      },
+      "body": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "500",
           "fontSize": "14",
           "lineHeight": "20",
           "letterSpacing": "0%"
         },
         "type": "typography"
       },
-      "body-small": {
+      "caption": {
         "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "Medium",
+          "fontFamily": "Montserrat",
+          "fontWeight": "500",
           "fontSize": "12",
           "lineHeight": "16",
           "letterSpacing": "0%"
         },
         "type": "typography"
       },
-      "micro-caption": {
+      "price": {
         "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "ExtraBold",
+          "fontFamily": "Montserrat",
+          "fontWeight": "800",
+          "fontSize": "18",
+          "lineHeight": "22",
+          "letterSpacing": "0%"
+        },
+        "type": "typography",
+        "description": "Luôn bật tabular-nums để số tiền thẳng cột"
+      },
+      "micro-label": {
+        "value": {
+          "fontFamily": "Montserrat",
+          "fontWeight": "800",
           "fontSize": "11",
           "lineHeight": "14",
-          "letterSpacing": "5%"
-        },
-        "type": "typography"
-      },
-      "financial-metric": {
-        "value": {
-          "fontFamily": "Be Vietnam Pro",
-          "fontWeight": "Black",
-          "fontSize": "28",
-          "lineHeight": "34",
-          "letterSpacing": "-2%"
+          "letterSpacing": "10%",
+          "textCase": "uppercase"
         },
         "type": "typography"
       }
@@ -149,72 +178,83 @@
   "light": {
     "color": {
       "brand": {
-        "primary": {
-          "value": "#6366F1",
+        "forest": {
+          "value": "#17482A",
           "type": "color",
-          "description": "Electric Indigo 500"
+          "description": "Xanh Rừng — nền đậm, nút phụ, sidebar, banner"
         },
-        "primary-hover": {
-          "value": "#4F46E5",
+        "forest-ink": {
+          "value": "#17482A",
           "type": "color",
-          "description": "Indigo 600"
+          "description": "Chữ & icon xanh trên nền sáng"
         },
-        "primary-light": {
-          "value": "#EEF2FF",
+        "orange": {
+          "value": "#C4471A",
           "type": "color",
-          "description": "Indigo 50"
+          "description": "Cam Đỏ — nút CTA chính, giá giảm, lỗi"
         },
-        "secondary": {
-          "value": "#8B5CF6",
+        "lime": {
+          "value": "#C3D62F",
           "type": "color",
-          "description": "Royal Violet 500"
+          "description": "Xanh Chanh — điểm nhấn, số bàn, nút + Thêm"
         },
-        "secondary-hover": {
-          "value": "#7C3AED",
+        "cream": {
+          "value": "#FBF5E6",
           "type": "color",
-          "description": "Violet 700"
+          "description": "Kem — nền trang, nền ô nhập liệu"
         },
-        "secondary-light": {
-          "value": "#F5F3FF",
-          "type": "color",
-          "description": "Violet 50"
-        },
-        "surface": {
-          "value": "#F8FAFC",
-          "type": "color",
-          "description": "Slate 50 Canvas"
-        },
-        "surface-card": {
+        "white": {
           "value": "#FFFFFF",
           "type": "color",
-          "description": "Card Background"
+          "description": "Trắng — nền thẻ món, khay nội dung, hộp thoại"
         },
-        "surface-card-hover": {
-          "value": "#F1F5F9",
+        "ink": {
+          "value": "#1C2A1B",
           "type": "color",
-          "description": "Slate 100 Hover"
+          "description": "Mực Rêu — chữ chính"
         },
-        "border": {
-          "value": "#E2E8F0",
+        "line": {
+          "value": "#E8DFC8",
           "type": "color",
-          "description": "Slate 200 Border"
-        }
-      },
-      "text": {
-        "primary": {
-          "value": "#0F172A",
-          "type": "color",
-          "description": "Slate 900"
-        },
-        "secondary": {
-          "value": "#475569",
-          "type": "color",
-          "description": "Slate 600"
+          "description": "Viền Kem — đường kẻ, viền thẻ & ô nhập"
         },
         "muted": {
-          "value": "#94A3B8",
+          "value": "#55624F",
           "type": "color",
-          "description": "Slate 400"
+          "description": "Chữ Phụ — mô tả, chú thích"
+        },
+        "soldout-bg": {
+          "value": "#FDECEA",
+          "type": "color",
+          "description": "Nền nhẹ cho badge hết món & cảnh báo lỗi"
+        },
+        "pattern": {
+          "value": "rgba(23, 72, 42, 0.12)",
+          "type": "color",
+          "description": "Họa tiết đồ ăn nét mảnh 12% trên nền kem"
+        }
+      },
+      "chart": {
+        "primary": {
+          "value": "#17482A",
+          "type": "color"
+        },
+        "accent": {
+          "value": "#C4471A",
+          "type": "color"
+        },
+        "series": {
+          "value": [
+            "#17482A",
+            "#C4471A",
+            "#C3D62F",
+            "#E07A3A",
+            "#2E6F46",
+            "#D9A726",
+            "#6B8E23",
+            "#8C3414"
+          ],
+          "type": "other"
         }
       },
       "semantic": {
@@ -243,15 +283,16 @@
           "type": "color"
         },
         "danger": {
-          "value": "#B91C1C",
-          "type": "color"
+          "value": "#9A2E0D",
+          "type": "color",
+          "description": "AA+ on #FDECEA (6.63:1)"
         },
         "danger-bg": {
-          "value": "#FEF2F2",
+          "value": "#FDECEA",
           "type": "color"
         },
         "danger-border": {
-          "value": "#FECDD3",
+          "value": "#F5C2B8",
           "type": "color"
         },
         "info": {
@@ -267,15 +308,15 @@
           "type": "color"
         },
         "brand": {
-          "value": "#4338CA",
+          "value": "#17482A",
           "type": "color"
         },
         "brand-bg": {
-          "value": "#EEF2FF",
+          "value": "#FBF5E6",
           "type": "color"
         },
         "brand-border": {
-          "value": "#C7D2FE",
+          "value": "#E8DFC8",
           "type": "color"
         }
       }
@@ -284,62 +325,67 @@
   "dark": {
     "color": {
       "brand": {
-        "primary": {
-          "value": "#818CF8",
+        "forest": {
+          "value": "#17482A",
           "type": "color",
-          "description": "Indigo 400"
+          "description": "Giữ nguyên nền Xanh Rừng đậm cho header, sidebar & thẻ combo"
         },
-        "primary-hover": {
-          "value": "#A5B4FC",
+        "forest-ink": {
+          "value": "#C3D62F",
           "type": "color",
-          "description": "Indigo 300"
+          "description": "Chữ & icon Xanh Chanh trên bề mặt tối đảm bảo tương phản AA"
         },
-        "secondary": {
-          "value": "#A78BFA",
-          "type": "color",
-          "description": "Violet 400"
+        "orange": {
+          "value": "#C4471A",
+          "type": "color"
         },
-        "secondary-hover": {
-          "value": "#C4B5FD",
-          "type": "color",
-          "description": "Violet 300"
+        "lime": {
+          "value": "#C3D62F",
+          "type": "color"
         },
-        "surface": {
-          "value": "#0B0F17",
+        "cream": {
+          "value": "#102016",
           "type": "color",
-          "description": "Deep Midnight"
+          "description": "Dark Forest Canvas"
         },
-        "surface-card": {
-          "value": "#131B2E",
+        "white": {
+          "value": "#162A1D",
           "type": "color",
-          "description": "Dark Card"
+          "description": "Dark Forest Card Surface"
         },
-        "surface-card-hover": {
-          "value": "#1E293B",
+        "ink": {
+          "value": "#F5EFE0",
           "type": "color",
-          "description": "Slate 800"
+          "description": "Warm Cream Ink"
         },
-        "border": {
-          "value": "#1E293B",
+        "line": {
+          "value": "#274432",
           "type": "color",
-          "description": "Slate 800"
-        }
-      },
-      "text": {
-        "primary": {
-          "value": "#F8FAFC",
-          "type": "color",
-          "description": "Slate 50"
-        },
-        "secondary": {
-          "value": "#94A3B8",
-          "type": "color",
-          "description": "Slate 400"
+          "description": "Dark Forest Border"
         },
         "muted": {
-          "value": "#64748B",
+          "value": "#A6B9A8",
           "type": "color",
-          "description": "Slate 500"
+          "description": "Muted Sage Text"
+        },
+        "soldout-bg": {
+          "value": "#3B1C1A",
+          "type": "color"
+        },
+        "pattern": {
+          "value": "rgba(195, 214, 47, 0.14)",
+          "type": "color",
+          "description": "Họa tiết đồ ăn nét mảnh Xanh Chanh dịu trên nền Dark Forest"
+        }
+      },
+      "chart": {
+        "primary": {
+          "value": "#C3D62F",
+          "type": "color"
+        },
+        "accent": {
+          "value": "#E86B3B",
+          "type": "color"
         }
       },
       "semantic": {
@@ -364,12 +410,13 @@
           "type": "color"
         },
         "danger-bg": {
-          "value": "#881337",
+          "value": "#3B1C1A",
           "type": "color"
         },
         "info": {
-          "value": "#60A5FA",
-          "type": "color"
+          "value": "#93C5FD",
+          "type": "color",
+          "description": "AA+ on #1E3A8A (5.74:1)"
         },
         "info-bg": {
           "value": "#1E3A8A",

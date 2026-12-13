@@ -21,7 +21,8 @@
 - [ ] Viết/cập nhật Unit Test tại `frontend/tests/unit/`
 - [ ] Chạy pass `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build`
 
-## Nhóm 4 — Verification & Sync-Back Proposal (Chờ duyệt)
+## Nhóm 4 — Verification, QA Handoff & Sync-Back Proposal (Chờ duyệt)
 - [ ] Đối chiếu Acceptance Criteria của các `US-*` liên quan
+- [ ] Bàn giao QA (`qa-test-design` Pha 5–6): chạy các TC `Approved` tại `docs/knowledge/06-qa/<NNN-feature>/test-cases.md`, xử lý hết `BUG-*` (nếu có) và đạt **Gate 4** trên `test-report.md`
 - [ ] Lập **Sync-Back Proposal** (bảng ID lệch + diff đề xuất) chờ người dùng duyệt
-- [ ] *(Chỉ tick sau khi người dùng duyệt)* Ghi diff vào `docs/knowledge/`, thêm 1 dòng `Sync Changelog` tại `KNOWLEDGE_HUB.md`, chuyển `spec.md` sang `Status: Archived`
+- [ ] *(Chỉ tick sau khi người dùng duyệt Sync-Back & đạt Gate 4 QA)* Ghi diff vào `docs/knowledge/`, thêm 1 dòng `Sync Changelog` tại `KNOWLEDGE_HUB.md`, chuyển `spec.md` sang `Status: Archived`

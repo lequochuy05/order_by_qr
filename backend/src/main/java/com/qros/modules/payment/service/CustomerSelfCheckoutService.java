@@ -56,17 +56,26 @@ public class CustomerSelfCheckoutService {
 
     public PaymentTransactionResponse syncSelfCheckoutStatus(
             @NonNull String tableCode, @NonNull Long transactionId, @NonNull String sessionToken) {
-        PaymentTransaction tx = persistenceService.loadForGatewayOperation(transactionId);
+        // Authenticate sessionToken + tableCode before loading transactionId to prevent IDOR enumeration oracle.
+        Long authorizedSessionId = orderSettlementService.requireSelfCheckoutSessionId(tableCode, sessionToken);
 
-        if (tx.getStatus() == PaymentTransactionStatus.PAID
-                && orderSettlementService.verifySelfCheckoutSessionAccess(tx.getOrder(), tableCode, sessionToken)) {
+        PaymentTransaction tx = persistenceService.loadForGatewayOperation(transactionId);
+        Order txOrder = tx.getOrder();
+        Long txSessionId = (txOrder != null && txOrder.getTableSession() != null)
+                ? txOrder.getTableSession().getId()
+                : null;
+        if (!Objects.equals(authorizedSessionId, txSessionId)) {
+            throw new BusinessException(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND);
+        }
+
+        if (tx.getStatus() == PaymentTransactionStatus.PAID) {
             return paymentService.syncPaymentStatus(transactionId);
         }
 
         requireSelfCheckoutEnabled();
         Order order = orderSettlementService.requireActiveSessionOrder(tableCode, sessionToken);
 
-        if (tx.getOrder() == null || !Objects.equals(tx.getOrder().getId(), order.getId())) {
+        if (!Objects.equals(txOrder.getId(), order.getId())) {
             throw new BusinessException(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND);
         }
 

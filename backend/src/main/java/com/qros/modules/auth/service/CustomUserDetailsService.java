@@ -22,13 +22,13 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Cacheable(
             value = CacheNames.USER_AUTH,
-            key = "#email == null ? '' : #email.trim().toLowerCase()",
+            key = "#email == null ? '' : #email.trim().toLowerCase(T(java.util.Locale).ROOT)",
             unless = "#result == null")
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         if (email == null || email.isBlank()) {
             throw new UsernameNotFoundException("User email must not be blank");
         }
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
         User user = userRepository
                 .findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));

@@ -87,7 +87,7 @@ class AiRecipeAssistantServiceTest {
                         new BigDecimal("15000"),
                         "")));
         assertThat(healthy.marginStatus()).isEqualTo("HEALTHY");
-        assertThat(healthy.foodCostPercent()).isEqualTo(30.0);
+        assertThat(healthy.foodCostPercent()).isEqualByComparingTo("30.0");
         assertThat(healthy.grossProfit()).isEqualByComparingTo("35000.00");
 
         FoodCostAnalysis warning = AiRecipeAssistantService.computeFoodCostAnalysis(
@@ -101,7 +101,7 @@ class AiRecipeAssistantServiceTest {
                         new BigDecimal("20000"),
                         "")));
         assertThat(warning.marginStatus()).isEqualTo("WARNING");
-        assertThat(warning.foodCostPercent()).isEqualTo(40.0);
+        assertThat(warning.foodCostPercent()).isEqualByComparingTo("40.0");
 
         // 25000 / 50000 = 50% (>45% CRITICAL); minPrice = ceil1000(25000 / 0.35 = 71428.57) = 72000
         FoodCostAnalysis critical = AiRecipeAssistantService.computeFoodCostAnalysis(
@@ -115,7 +115,7 @@ class AiRecipeAssistantServiceTest {
                         new BigDecimal("25000"),
                         "")));
         assertThat(critical.marginStatus()).isEqualTo("CRITICAL");
-        assertThat(critical.foodCostPercent()).isEqualTo(50.0);
+        assertThat(critical.foodCostPercent()).isEqualByComparingTo("50.0");
         assertThat(critical.recommendedMinPrice()).isEqualByComparingTo("72000.00");
     }
 
@@ -159,7 +159,7 @@ class AiRecipeAssistantServiceTest {
         assertThat(response.suggestedItems().get(0).inventoryItemId()).isEqualTo(1L);
         assertThat(response.suggestedItems().get(0).lineCost()).isEqualByComparingTo("54000.00");
         assertThat(response.suggestedAnalysis().totalFoodCost()).isEqualByComparingTo("54000.00");
-        assertThat(response.suggestedAnalysis().foodCostPercent()).isEqualTo(54.0);
+        assertThat(response.suggestedAnalysis().foodCostPercent()).isEqualByComparingTo("54.0");
     }
 
     @Test
@@ -194,6 +194,7 @@ class AiRecipeAssistantServiceTest {
         assertThat(response.language()).isEqualTo("en");
         assertThat(response.currentAnalysis().totalFoodCost()).isEqualByComparingTo("8000.00");
         assertThat(response.currentAnalysis().marginStatus()).isEqualTo("HEALTHY");
+        assertThat(response.costWarnings()).anyMatch(w -> w.contains("VND") && !w.contains("đ"));
         assertThat(response.suggestedItems()).hasSize(1);
         assertThat(response.pricingAdvice()).isNotEmpty();
     }

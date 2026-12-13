@@ -1,5 +1,5 @@
 import React from 'react';
-import ConfirmModal from '@shared/ui/ConfirmModal.jsx';
+import ConfirmModal from './ConfirmModal.jsx';
 import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 
 const GlobalConfirmModal = () => {

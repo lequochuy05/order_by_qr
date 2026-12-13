@@ -248,6 +248,47 @@ class UserServiceTest {
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.FORBIDDEN));
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser() {
+        com.qros.shared.subscription.SubscriptionEntitlementPort entitlementPort =
+                mock(com.qros.shared.subscription.SubscriptionEntitlementPort.class);
+        org.springframework.beans.factory.ObjectProvider<com.qros.shared.subscription.SubscriptionEntitlementPort>
+                provider = mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(entitlementPort);
+
+        UserService quotaAwareService = new UserService(
+                userRepository,
+                passwordEncoder,
+                mock(ApplicationEventPublisher.class),
+                mock(UserMapper.class),
+                userAuthSessionPort,
+                provider);
+
+        User inactiveStaff = user(8L, "inactive@example.com", UserRole.STAFF, UserStatus.INACTIVE);
+        when(userRepository.findById(8L)).thenReturn(Optional.of(inactiveStaff));
+        when(userRepository.countByStatus(UserStatus.ACTIVE)).thenReturn(5L);
+        org.mockito.Mockito.doAnswer(invocation -> {
+                    java.util.function.LongSupplier counter = invocation.getArgument(0);
+                    if (counter.getAsLong() >= 5L) {
+                        throw new BusinessException(ErrorCode.PLAN_LIMIT_EXCEEDED);
+                    }
+                    return null;
+                })
+                .when(entitlementPort)
+                .assertUserLimitNotExceeded(org.mockito.ArgumentMatchers.any(java.util.function.LongSupplier.class));
+
+        UpdateUserRequest reactivateReq = new UpdateUserRequest(
+                "Reactivated Staff", inactiveStaff.getEmail(), null, UserRole.STAFF, UserStatus.ACTIVE);
+
+        assertThatThrownBy(() -> quotaAwareService.update(8L, reactivateReq))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.PLAN_LIMIT_EXCEEDED));
+
+        verify(userRepository, never()).save(inactiveStaff);
+    }
+
     private User user(Long id, String email, UserRole role, UserStatus status) {
         return User.builder()
                 .id(id)

@@ -102,7 +102,12 @@ class AiExecutiveInsightsServiceTest {
 
         assertThat(enResponse.aiGenerated()).isFalse();
         assertThat(enResponse.language()).isEqualTo("en");
-        assertThat(enResponse.headline()).contains("62 completed orders");
+        assertThat(enResponse.headline())
+                .contains("16/11/2026")
+                .contains("22/11/2026")
+                .contains("62 completed orders")
+                .contains("12.500.000 VND");
+        assertThat(enResponse.highlights()).anyMatch(h -> h.contains("+18,5%") && h.contains("10.550.000 VND"));
         assertThat(enResponse.anomalies()).isNotEmpty();
         assertThat(enResponse.recommendations()).hasSizeGreaterThanOrEqualTo(2);
     }
@@ -222,21 +227,27 @@ class AiExecutiveInsightsServiceTest {
 
         ExecutiveInsightsData data = provider.loadInsights(from, to);
 
-        assertThat(data.metrics().revenueChangePercent()).isEqualTo(50.0);
+        assertThat(data.metrics().revenueChangePercent()).isEqualByComparingTo("50.0");
         assertThat(data.metrics().cancelledOrders()).isEqualTo(2L);
         assertThat(data.metrics().overdueKitchenItems()).isEqualTo(1L);
         assertThat(data.metrics().maxKitchenWaitMinutes()).isGreaterThanOrEqualTo(25L);
         assertThat(data.metrics().overdueServiceRequests()).isEqualTo(1L);
         assertThat(data.metrics().topServiceRequestReason()).isEqualTo("WATER_ICE");
         assertThat(data.metrics().lowStockItems()).isEqualTo(1L);
-        assertThat(data.formattedContext()).contains("Bún Bò Huế").contains("Thịt bò");
+        assertThat(data.metrics().lowStockItemNames()).containsExactly("Thịt bò (1,5 kg)");
+        assertThat(data.formattedContext())
+                .contains("20/11/2026 to 22/11/2026")
+                .contains("Bún Bò Huế")
+                .contains("Thịt bò (1,5 kg)")
+                .contains("VND")
+                .contains("+50%");
     }
 
     private MetricsSnapshot sampleMetrics() {
         return new MetricsSnapshot(
                 new BigDecimal("12500000"),
                 new BigDecimal("10550000"),
-                18.5,
+                new BigDecimal("18.5"),
                 62L,
                 50L,
                 2L,

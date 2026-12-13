@@ -33,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.LongSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.CacheManager;
@@ -101,6 +102,44 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
         if (isFeatureEnabled(PlanFeature.UNLIMITED_RESOURCES)) {
             return;
         }
+        enforceFreeTableLimit(currentActiveTables);
+    }
+
+    @Override
+    public void assertTableLimitNotExceeded(LongSupplier currentActiveTablesSupplier) {
+        if (!properties.isEnforcementEnabled()) {
+            return;
+        }
+        LocalDateTime now = AppTime.now();
+        RestaurantSubscription subscription = loadOrCreateSingletonForUpdate(now);
+        if (isProCurrentlyActive(subscription, now)) {
+            return;
+        }
+        enforceFreeTableLimit(currentActiveTablesSupplier.getAsLong());
+    }
+
+    @Override
+    public void assertUserLimitNotExceeded(long currentActiveUsers) {
+        if (isFeatureEnabled(PlanFeature.UNLIMITED_RESOURCES)) {
+            return;
+        }
+        enforceFreeUserLimit(currentActiveUsers);
+    }
+
+    @Override
+    public void assertUserLimitNotExceeded(LongSupplier currentActiveUsersSupplier) {
+        if (!properties.isEnforcementEnabled()) {
+            return;
+        }
+        LocalDateTime now = AppTime.now();
+        RestaurantSubscription subscription = loadOrCreateSingletonForUpdate(now);
+        if (isProCurrentlyActive(subscription, now)) {
+            return;
+        }
+        enforceFreeUserLimit(currentActiveUsersSupplier.getAsLong());
+    }
+
+    private void enforceFreeTableLimit(long currentActiveTables) {
         int maxTables = Math.max(1, properties.getFreeMaxTables());
         if (currentActiveTables >= maxTables) {
             throw new BusinessException(
@@ -110,11 +149,7 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
         }
     }
 
-    @Override
-    public void assertUserLimitNotExceeded(long currentActiveUsers) {
-        if (isFeatureEnabled(PlanFeature.UNLIMITED_RESOURCES)) {
-            return;
-        }
+    private void enforceFreeUserLimit(long currentActiveUsers) {
         int maxUsers = Math.max(1, properties.getFreeMaxUsers());
         if (currentActiveUsers >= maxUsers) {
             throw new BusinessException(
@@ -247,7 +282,7 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
             LocalDateTime now = AppTime.now();
             int expiresMinutes = Math.max(5, properties.getInvoiceExpiresInMinutes());
             String tempCode =
-                    "SUB-TMP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+                    "SUB-TMP-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
 
             SubscriptionInvoice invoice = SubscriptionInvoice.builder()
                     .invoiceCode(tempCode)
@@ -405,6 +440,11 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
                 .toList();
     }
 
+    public org.springframework.data.domain.Page<SubscriptionInvoiceResponse> listInvoices(
+            org.springframework.data.domain.Pageable pageable) {
+        return invoiceRepository.findAllByOrderByCreatedAtDesc(pageable).map(this::toInvoiceResponse);
+    }
+
     private SubscriptionInvoice settleInvoiceAsPaidLocked(
             SubscriptionInvoice invoice, String externalReference, String providerPayload) {
         if (invoice.getStatus() == SubscriptionInvoiceStatus.PAID) {
@@ -518,8 +558,10 @@ public class SubscriptionService implements SubscriptionEntitlementPort, Subscri
     }
 
     private BigDecimal normalizeAmount(BigDecimal value) {
-        BigDecimal safe = value != null && value.compareTo(BigDecimal.ZERO) > 0 ? value : BigDecimal.valueOf(2_000);
-        return safe.setScale(2, RoundingMode.HALF_UP);
+        if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException("Subscription price must be configured to a positive amount");
+        }
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 
     private long countUsage(ResourceType resourceType) {

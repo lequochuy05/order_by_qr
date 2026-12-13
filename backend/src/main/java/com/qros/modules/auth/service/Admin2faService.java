@@ -9,6 +9,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -25,6 +26,7 @@ public class Admin2faService {
     private static final Logger log = LoggerFactory.getLogger(Admin2faService.class);
 
     private static final String TICKET_KEY_PREFIX = "qros:2fa:ticket:";
+    private static final String ACTIVE_TICKET_KEY_PREFIX = "qros:2fa:active:";
     private static final String COOLDOWN_KEY_PREFIX = "qros:2fa:cooldown:";
     private static final Duration TICKET_TTL = Duration.ofMinutes(5);
     private static final Duration COOLDOWN_TTL = Duration.ofSeconds(60);
@@ -44,20 +46,20 @@ public class Admin2faService {
             local attempts = tonumber(redis.call('HGET', KEYS[1], 'attempts') or '0')
             local maxAttempts = tonumber(ARGV[2])
             if attempts >= maxAttempts then
-                redis.call('DEL', KEYS[1], KEYS[2])
+                redis.call('DEL', KEYS[1])
                 return 'TOO_MANY'
             end
             local storedHash = redis.call('HGET', KEYS[1], 'otpHash')
             if storedHash ~= ARGV[1] then
                 local nextAttempts = redis.call('HINCRBY', KEYS[1], 'attempts', 1)
                 if nextAttempts >= maxAttempts then
-                    redis.call('DEL', KEYS[1], KEYS[2])
+                    redis.call('DEL', KEYS[1])
                     return 'TOO_MANY'
                 end
                 return 'INVALID'
             end
             local email = redis.call('HGET', KEYS[1], 'email') or ''
-            redis.call('DEL', KEYS[1], KEYS[2])
+            redis.call('DEL', KEYS[1])
             return 'OK:' .. email
             """, String.class);
 
@@ -71,19 +73,33 @@ public class Admin2faService {
     }
 
     public String initiate2fa(@NonNull User user) {
+        String email = user.getEmail();
+        String cooldown = cooldownKeyForEmail(email);
+        Boolean acquiredCooldown = redisTemplate.opsForValue().setIfAbsent(cooldown, "1", COOLDOWN_TTL);
+        if (!Boolean.TRUE.equals(acquiredCooldown)) {
+            throw new BusinessException(ErrorCode.COOLDOWN_2FA);
+        }
+
         String preAuthToken = UUID.randomUUID().toString();
         String otp = generateOtp();
         long expiresAtEpochSec = Instant.now().plus(TICKET_TTL).getEpochSecond();
+        String activeTicketKey = activeTicketKeyForEmail(email);
 
-        saveTicketHash(preAuthToken, user.getEmail(), hashOtp(otp), 0, 0, expiresAtEpochSec, TICKET_TTL);
-        setCooldown(preAuthToken);
+        String previousToken = redisTemplate.opsForValue().get(activeTicketKey);
+        if (previousToken != null && !previousToken.isBlank()) {
+            redisTemplate.delete(ticketKey(previousToken));
+        }
+
+        saveTicketHash(preAuthToken, email, hashOtp(otp), 0, 0, expiresAtEpochSec, TICKET_TTL);
+        redisTemplate.opsForValue().set(activeTicketKey, preAuthToken, TICKET_TTL);
 
         try {
-            emailService.sendAdmin2faOtpEmail(user.getEmail(), otp);
+            emailService.sendAdmin2faOtpEmail(email, otp);
             log.info("2FA code sent to admin account");
         } catch (Exception e) {
             redisTemplate.delete(ticketKey(preAuthToken));
-            redisTemplate.delete(cooldownKey(preAuthToken));
+            redisTemplate.delete(cooldown);
+            redisTemplate.delete(activeTicketKey);
             log.error("Failed to dispatch 2FA email: {}", e.getMessage(), e);
             throw new BusinessException(
                     ErrorCode.DEPENDENCY_UNAVAILABLE,
@@ -96,11 +112,10 @@ public class Admin2faService {
 
     public String verify2fa(@NonNull String preAuthToken, @NonNull String inputOtp) {
         String ticketKey = ticketKey(preAuthToken);
-        String cooldownKey = cooldownKey(preAuthToken);
         String inputHash = hashOtp(inputOtp.trim());
 
-        String result = redisTemplate.execute(
-                VERIFY_OTP_SCRIPT, List.of(ticketKey, cooldownKey), inputHash, String.valueOf(MAX_ATTEMPTS));
+        String result =
+                redisTemplate.execute(VERIFY_OTP_SCRIPT, List.of(ticketKey), inputHash, String.valueOf(MAX_ATTEMPTS));
 
         if (result == null || "EXPIRED".equals(result)) {
             throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
@@ -112,23 +127,24 @@ public class Admin2faService {
             throw new BusinessException(ErrorCode.INVALID_2FA_CODE);
         }
         if (result.startsWith("OK:")) {
-            return result.substring(3);
+            String email = result.substring(3);
+            if (!email.isBlank()) {
+                redisTemplate.delete(cooldownKeyForEmail(email));
+                String activeKey = activeTicketKeyForEmail(email);
+                if (preAuthToken.equals(redisTemplate.opsForValue().get(activeKey))) {
+                    redisTemplate.delete(activeKey);
+                }
+            }
+            return email;
         }
 
         throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
     }
 
     public void resend2fa(@NonNull String preAuthToken) {
-        String cooldown = cooldownKey(preAuthToken);
-        Boolean acquiredCooldown = redisTemplate.opsForValue().setIfAbsent(cooldown, "1", COOLDOWN_TTL);
-        if (!Boolean.TRUE.equals(acquiredCooldown)) {
-            throw new BusinessException(ErrorCode.COOLDOWN_2FA);
-        }
-
         String ticketKey = ticketKey(preAuthToken);
         Map<Object, Object> entries = redisTemplate.opsForHash().entries(ticketKey);
         if (entries == null || entries.isEmpty()) {
-            redisTemplate.delete(cooldown);
             throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
         }
 
@@ -137,11 +153,9 @@ public class Admin2faService {
         long expiresAtEpochSec = longField(entries, FIELD_EXPIRES_AT);
 
         if (email == null || email.isBlank()) {
-            redisTemplate.delete(cooldown);
             throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
         }
         if (currentResends >= MAX_RESENDS) {
-            redisTemplate.delete(cooldown);
             throw new BusinessException(
                     ErrorCode.TOO_MANY_2FA_ATTEMPTS, "Maximum 2FA code resend limit reached. Please log in again");
         }
@@ -149,8 +163,13 @@ public class Admin2faService {
         long remainingSeconds = expiresAtEpochSec - Instant.now().getEpochSecond();
         if (remainingSeconds <= 0) {
             redisTemplate.delete(ticketKey);
-            redisTemplate.delete(cooldown);
             throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
+        }
+
+        String cooldown = cooldownKeyForEmail(email);
+        Boolean acquiredCooldown = redisTemplate.opsForValue().setIfAbsent(cooldown, "1", COOLDOWN_TTL);
+        if (!Boolean.TRUE.equals(acquiredCooldown)) {
+            throw new BusinessException(ErrorCode.COOLDOWN_2FA);
         }
 
         String newOtp = generateOtp();
@@ -208,16 +227,20 @@ public class Admin2faService {
         return HashUtils.sha256Hex(otp);
     }
 
-    private void setCooldown(String token) {
-        redisTemplate.opsForValue().set(cooldownKey(token), "1", COOLDOWN_TTL);
+    static String hashEmail(String email) {
+        return HashUtils.sha256Hex(email.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public static String cooldownKeyForEmail(String email) {
+        return COOLDOWN_KEY_PREFIX + hashEmail(email);
+    }
+
+    static String activeTicketKeyForEmail(String email) {
+        return ACTIVE_TICKET_KEY_PREFIX + hashEmail(email);
     }
 
     private String ticketKey(String token) {
         return TICKET_KEY_PREFIX + token;
-    }
-
-    private String cooldownKey(String token) {
-        return COOLDOWN_KEY_PREFIX + token;
     }
 
     private String stringField(Map<Object, Object> entries, String key) {

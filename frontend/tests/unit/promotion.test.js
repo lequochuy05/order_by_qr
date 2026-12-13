@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { formatTime } from '@shared/lib';
 import {
   DAYS_OF_WEEK_ORDER,
   PROMOTION_STATUSES,
-  formatPromotionTime,
   getCurrentDayOfWeek,
   isEveryDayPromotion,
   parseTimeToMinutes,
@@ -23,10 +23,10 @@ test('parseTimeToMinutes parses HH:mm and HH:mm:ss correctly', () => {
   assert.equal(parseTimeToMinutes(null), null);
 });
 
-test('formatPromotionTime and toApiLocalTime normalize time strings', () => {
-  assert.equal(formatPromotionTime('11:30:00'), '11:30');
-  assert.equal(formatPromotionTime('09:05'), '09:05');
-  assert.equal(formatPromotionTime(''), '');
+test('formatTime and toApiLocalTime normalize time strings', () => {
+  assert.equal(formatTime('11:30:00'), '11:30');
+  assert.equal(formatTime('09:05'), '09:05');
+  assert.equal(formatTime(''), '');
 
   assert.equal(toApiLocalTime('11:30'), '11:30:00');
   assert.equal(toApiLocalTime('14:45:30'), '14:45:30');
@@ -47,9 +47,9 @@ test('sortDaysOfWeek and isEveryDayPromotion normalize weekly schedules', () => 
 });
 
 test('resolvePromotionStatus evaluates active flag, day of week, and time window', () => {
-  // 2026-11-20 is a FRIDAY
-  const fridayNoon = new Date(2026, 10, 20, 12, 30, 0);
-  const fridayEvening = new Date(2026, 10, 20, 20, 0, 0);
+  // 2026-11-20 is a FRIDAY in Asia/Ho_Chi_Minh (+07:00)
+  const fridayNoon = new Date('2026-11-20T12:30:00+07:00');
+  const fridayEvening = new Date('2026-11-20T20:00:00+07:00');
 
   assert.equal(getCurrentDayOfWeek(fridayNoon), 'FRIDAY');
 

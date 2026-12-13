@@ -68,6 +68,7 @@ final class TableBoardAssembler {
                 table.getTableCode(),
                 table.getStatus().name(),
                 table.getCapacity(),
+                table.getArea(),
                 table.getQrCodeUrl(),
                 session != null,
                 session != null ? session.getStatus().name() : null,

@@ -1,26 +1,23 @@
 const TONE_STYLES = {
   indigo: {
-    cardActive:
-      'border-indigo-500/35 bg-indigo-50/55 dark:border-indigo-500/35 dark:bg-indigo-950/30',
-    trackActive: 'bg-gradient-to-r from-indigo-600 to-violet-600 shadow-sm shadow-indigo-500/30',
-    focusRing: 'peer-focus-visible:ring-indigo-500/25',
+    cardActive: 'border-[var(--qros-forest)]/35 bg-[var(--qros-cream)]',
+    trackActive: 'bg-[var(--qros-forest)] shadow-xs',
+    focusRing: 'peer-focus-visible:ring-[var(--qros-lime)]/40',
   },
   orange: {
-    cardActive:
-      'border-orange-500/35 bg-orange-50/55 dark:border-orange-500/35 dark:bg-orange-950/25',
-    trackActive: 'bg-orange-500 shadow-sm shadow-orange-500/30',
-    focusRing: 'peer-focus-visible:ring-orange-500/25',
+    cardActive: 'border-[var(--qros-orange)]/40 bg-[var(--qros-orange)]/10',
+    trackActive: 'bg-[var(--qros-orange)] shadow-xs',
+    focusRing: 'peer-focus-visible:ring-[var(--qros-orange)]/25',
   },
   green: {
-    cardActive:
-      'border-emerald-500/35 bg-emerald-50/55 dark:border-emerald-500/35 dark:bg-emerald-950/30',
-    trackActive: 'bg-emerald-500 shadow-sm shadow-emerald-500/30',
-    focusRing: 'peer-focus-visible:ring-emerald-500/25',
+    cardActive: 'border-[var(--qros-forest)]/35 bg-[var(--qros-lime)]/20',
+    trackActive: 'bg-[var(--qros-forest)] shadow-xs',
+    focusRing: 'peer-focus-visible:ring-[var(--qros-lime)]/40',
   },
   red: {
-    cardActive: 'border-rose-500/35 bg-rose-50/55 dark:border-rose-500/35 dark:bg-rose-950/30',
-    trackActive: 'bg-rose-500 shadow-sm shadow-rose-500/30',
-    focusRing: 'peer-focus-visible:ring-rose-500/25',
+    cardActive: 'border-[var(--qros-orange)]/45 bg-[var(--qros-orange)]/12',
+    trackActive: 'bg-[var(--qros-orange)] shadow-xs',
+    focusRing: 'peer-focus-visible:ring-[var(--qros-orange)]/25',
   },
 };
 
@@ -38,10 +35,10 @@ const CheckboxCard = ({
 
   return (
     <label
-      className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-4 py-2.5 transition-all select-none ${
+      className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-[18px] border-2 px-4 py-2.5 transition-all select-none ${
         isChecked
           ? styles.cardActive
-          : 'border-slate-200/75 bg-slate-50/80 hover:border-slate-300/80 hover:bg-slate-100/70 dark:border-slate-800/90 dark:bg-slate-950 dark:hover:border-slate-700 dark:hover:bg-slate-900'
+          : 'border-[var(--qros-line)] bg-[var(--qros-cream)]/45 hover:border-[var(--qros-forest)]/35 hover:bg-[var(--qros-cream)]/75'
       } ${disabled ? 'cursor-not-allowed opacity-60' : ''} ${className}`}
     >
       <input
@@ -52,11 +49,11 @@ const CheckboxCard = ({
         disabled={disabled}
       />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-extrabold tracking-tight text-slate-700 dark:text-slate-100">
+        <span className="block text-xs font-extrabold tracking-tight text-[var(--qros-ink)]">
           {label}
         </span>
         {description && (
-          <span className="mt-0.5 block text-[11px] font-medium leading-snug text-slate-500 dark:text-slate-400">
+          <span className="mt-0.5 block text-[11px] font-medium leading-snug text-[var(--qros-muted)]">
             {description}
           </span>
         )}
@@ -64,7 +61,7 @@ const CheckboxCard = ({
       <span
         aria-hidden="true"
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-all duration-200 peer-focus-visible:ring-4 ${styles.focusRing} ${
-          isChecked ? styles.trackActive : 'bg-slate-300/80 dark:bg-slate-700'
+          isChecked ? styles.trackActive : 'bg-[var(--qros-line)]'
         }`}
       >
         <span

@@ -133,8 +133,16 @@ const URGENCY_RULES = [
 ];
 
 const DIETARY_RULES = [
-  { code: 'NO_SPICY', foldedKeywords: ['khong cay', 'it cay', 'no spicy', 'mild'], rawKeywords: [] },
-  { code: 'VEGETARIAN', foldedKeywords: ['an chay', 'vegetarian', 'vegan', 'thuan chay'], rawKeywords: [] },
+  {
+    code: 'NO_SPICY',
+    foldedKeywords: ['khong cay', 'it cay', 'no spicy', 'mild'],
+    rawKeywords: [],
+  },
+  {
+    code: 'VEGETARIAN',
+    foldedKeywords: ['an chay', 'vegetarian', 'vegan', 'thuan chay'],
+    rawKeywords: [],
+  },
   {
     code: 'LESS_SEASONING',
     foldedKeywords: [
@@ -153,7 +161,14 @@ const DIETARY_RULES = [
   },
   {
     code: 'NO_PORK_BEEF',
-    foldedKeywords: ['khong thit heo', 'khong thit lon', 'khong thit bo', 'halal', 'no pork', 'no beef'],
+    foldedKeywords: [
+      'khong thit heo',
+      'khong thit lon',
+      'khong thit bo',
+      'halal',
+      'no pork',
+      'no beef',
+    ],
     rawKeywords: [],
   },
 ];
@@ -173,7 +188,10 @@ const ALLERGEN_LABELS = {
 
 const URGENCY_LABELS = {
   URGENT: { vi: 'Cần gấp', en: 'Urgent' },
-  KIDS_ELDERLY_PREGNANT: { vi: 'Trẻ em / Người lớn tuổi / Thai phụ', en: 'Kids / Elderly / Pregnant' },
+  KIDS_ELDERLY_PREGNANT: {
+    vi: 'Trẻ em / Người lớn tuổi / Thai phụ',
+    en: 'Kids / Elderly / Pregnant',
+  },
 };
 
 const DIETARY_LABELS = {
@@ -198,10 +216,18 @@ export const foldVietnameseAccents = (input) => {
 };
 
 const padAsciiWords = (normalized) =>
-  ` ${normalized.replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()} `;
+  ` ${normalized
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()} `;
 
 const padUnicodeWords = (rawNote) =>
-  ` ${rawNote.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim()} `;
+  ` ${rawNote
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()} `;
 
 const matchRules = (foldedPadded, rawLowerPadded, rules) =>
   rules
@@ -219,7 +245,8 @@ export const riskRank = (riskLevel) => {
   return 1;
 };
 
-export const maxRisk = (first, second) => (riskRank(first) >= riskRank(second) ? first || RISK_LEVELS.NORMAL : second);
+export const maxRisk = (first, second) =>
+  riskRank(first) >= riskRank(second) ? first || RISK_LEVELS.NORMAL : second;
 
 export const analyzeCustomerNote = (rawNote) => {
   if (!rawNote || typeof rawNote !== 'string' || !rawNote.trim()) {

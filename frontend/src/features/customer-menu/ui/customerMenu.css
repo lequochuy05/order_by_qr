@@ -1,0 +1,125 @@
+.qros-menu {
+  font-family: var(--qros-font-body);
+  color: var(--qros-ink);
+  background-color: var(--qros-cream);
+}
+
+.dark .qros-menu {
+  background-color: var(--qros-cream);
+  color: var(--qros-ink);
+}
+
+.dark .qros-menu .qros-menu-surface-canvas {
+  background-color: var(--qros-cream);
+}
+
+.dark .qros-menu .qros-menu-rec-band {
+  background-color: var(--qros-white);
+}
+
+.dark .qros-menu .qros-menu-card {
+  background-color: var(--qros-white);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.dark .qros-menu .qros-menu-card-title {
+  color: var(--qros-ink);
+}
+
+.dark .qros-menu .qros-menu-card-price {
+  color: var(--qros-lime);
+}
+
+.dark .qros-menu .qros-menu-rec-body {
+  background-color: var(--qros-white);
+}
+
+.dark .qros-menu .qros-menu-section-title {
+  color: var(--qros-ink);
+}
+
+.dark .qros-menu .qros-menu-chip-inactive {
+  border-color: var(--qros-line);
+  background-color: var(--qros-white);
+  color: var(--qros-ink);
+}
+
+.dark .qros-menu .qros-menu-info-card {
+  background-color: var(--qros-white);
+}
+
+.dark .qros-menu .qros-menu-info-temp {
+  color: var(--qros-ink);
+}
+
+.dark .qros-menu .qros-menu-info-cond {
+  color: var(--qros-muted);
+}
+
+.dark .qros-menu .qros-menu-status-pill {
+  background-color: var(--qros-cream);
+  color: var(--qros-ink);
+}
+
+.dark .qros-menu .qros-menu-stepper {
+  border-color: var(--qros-line);
+  background-color: var(--qros-cream);
+}
+
+.qros-menu-condensed {
+  font-family: var(--qros-font-head);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.qros-menu-lobster {
+  font-family: var(--qros-font-script);
+  font-weight: 400;
+}
+
+.qros-menu-body {
+  font-family: var(--qros-font-body);
+}
+
+.qros-menu-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.qros-menu-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes qros-menu-pop-check {
+  from {
+    opacity: 0.6;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.qros-menu-pop-check {
+  animation: qros-menu-pop-check 250ms ease-out both;
+}
+
+@media (max-height: 760px) {
+  .qros-menu-success-photo {
+    width: 212px;
+    height: 212px;
+    border-width: 9px;
+    padding: 12px;
+  }
+
+  .qros-menu-success-check {
+    width: 92px;
+    height: 92px;
+    margin-top: 24px;
+  }
+
+  .qros-menu-success-title {
+    font-size: 44px;
+  }
+}

@@ -56,12 +56,17 @@ class Admin2faServiceTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void initiate2faStoresHashedOtpInHashAndSetsCooldown() {
+    void initiate2faStoresHashedOtpInHashAndSetsEmailCooldown() {
         User admin = new User();
         admin.setId(1L);
         admin.setEmail("admin@qros.vn");
         admin.setRole(UserRole.ADMIN);
         admin.setStatus(UserStatus.ACTIVE);
+
+        String expectedCooldownKey = Admin2faService.cooldownKeyForEmail("admin@qros.vn");
+        String expectedActiveKey = Admin2faService.activeTicketKeyForEmail("admin@qros.vn");
+        when(valueOperations.setIfAbsent(expectedCooldownKey, "1", Duration.ofSeconds(60)))
+                .thenReturn(true);
 
         String token = admin2faService.initiate2fa(admin);
 
@@ -70,7 +75,8 @@ class Admin2faServiceTest {
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
         verify(hashOperations).putAll(eq("qros:2fa:ticket:" + token), hashCaptor.capture());
         verify(redisTemplate).expire(eq("qros:2fa:ticket:" + token), eq(Duration.ofMinutes(5)));
-        verify(valueOperations).set(eq("qros:2fa:cooldown:" + token), eq("1"), eq(Duration.ofSeconds(60)));
+        verify(valueOperations).setIfAbsent(eq(expectedCooldownKey), eq("1"), eq(Duration.ofSeconds(60)));
+        verify(valueOperations).set(eq(expectedActiveKey), eq(token), eq(Duration.ofMinutes(5)));
         verify(emailService).sendAdmin2faOtpEmail(eq("admin@qros.vn"), otpCaptor.capture());
 
         String sentOtp = otpCaptor.getValue();
@@ -84,6 +90,33 @@ class Admin2faServiceTest {
     }
 
     @Test
+    void initiate2faRejectsRapidLoginSpamWithinEmailCooldownAndRevokesPreviousTicketAfterCooldown() {
+        User admin = new User();
+        admin.setId(1L);
+        admin.setEmail("Admin@Qros.VN");
+        admin.setRole(UserRole.ADMIN);
+        admin.setStatus(UserStatus.ACTIVE);
+
+        String cooldownKey = Admin2faService.cooldownKeyForEmail("admin@qros.vn");
+        String activeKey = Admin2faService.activeTicketKeyForEmail("admin@qros.vn");
+        when(valueOperations.setIfAbsent(cooldownKey, "1", Duration.ofSeconds(60)))
+                .thenReturn(false);
+
+        assertThatThrownBy(() -> admin2faService.initiate2fa(admin))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.COOLDOWN_2FA));
+
+        when(valueOperations.setIfAbsent(cooldownKey, "1", Duration.ofSeconds(60)))
+                .thenReturn(true);
+        when(valueOperations.get(activeKey)).thenReturn("old-ticket-id");
+
+        String nextToken = admin2faService.initiate2fa(admin);
+        assertThat(nextToken).isNotBlank();
+        verify(redisTemplate).delete("qros:2fa:ticket:old-ticket-id");
+    }
+
+    @Test
     void initiate2faCleansUpTicketAndThrowsDependencyUnavailableWhenMailFails() {
         User admin = new User();
         admin.setId(1L);
@@ -91,6 +124,9 @@ class Admin2faServiceTest {
         admin.setRole(UserRole.ADMIN);
         admin.setStatus(UserStatus.ACTIVE);
 
+        String cooldownKey = Admin2faService.cooldownKeyForEmail("admin@qros.vn");
+        when(valueOperations.setIfAbsent(cooldownKey, "1", Duration.ofSeconds(60)))
+                .thenReturn(true);
         doThrow(new RuntimeException("SMTP down")).when(emailService).sendAdmin2faOtpEmail(anyString(), anyString());
 
         assertThatThrownBy(() -> admin2faService.initiate2fa(admin))
@@ -99,7 +135,8 @@ class Admin2faServiceTest {
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.DEPENDENCY_UNAVAILABLE));
 
         verify(redisTemplate).delete(org.mockito.ArgumentMatchers.startsWith("qros:2fa:ticket:"));
-        verify(redisTemplate).delete(org.mockito.ArgumentMatchers.startsWith("qros:2fa:cooldown:"));
+        verify(redisTemplate).delete(cooldownKey);
+        verify(redisTemplate).delete(Admin2faService.activeTicketKeyForEmail("admin@qros.vn"));
     }
 
     @Test
@@ -120,14 +157,18 @@ class Admin2faServiceTest {
         String token = "valid-ticket-123";
         when(redisTemplate.execute(
                         any(RedisScript.class),
-                        eq(List.of("qros:2fa:ticket:" + token, "qros:2fa:cooldown:" + token)),
+                        eq(List.of("qros:2fa:ticket:" + token)),
                         eq(Admin2faService.hashOtp("654321")),
                         eq(String.valueOf(Admin2faService.MAX_ATTEMPTS))))
                 .thenReturn("OK:admin@qros.vn");
+        when(valueOperations.get(Admin2faService.activeTicketKeyForEmail("admin@qros.vn")))
+                .thenReturn(token);
 
         String email = admin2faService.verify2fa(token, "654321");
 
         assertThat(email).isEqualTo("admin@qros.vn");
+        verify(redisTemplate).delete(Admin2faService.cooldownKeyForEmail("admin@qros.vn"));
+        verify(redisTemplate).delete(Admin2faService.activeTicketKeyForEmail("admin@qros.vn"));
     }
 
     @Test
@@ -157,7 +198,16 @@ class Admin2faServiceTest {
     @Test
     void resend2faDuringCooldownThrowsCooldownError() {
         String token = "cooldown-active-token";
-        when(valueOperations.setIfAbsent("qros:2fa:cooldown:" + token, "1", Duration.ofSeconds(60)))
+        long expiresAt = Instant.now().plusSeconds(180).getEpochSecond();
+        when(hashOperations.entries("qros:2fa:ticket:" + token))
+                .thenReturn(Map.of(
+                        "email", "admin@qros.vn",
+                        "otpHash", Admin2faService.hashOtp("111111"),
+                        "attempts", "0",
+                        "resends", "0",
+                        "expiresAt", Long.toString(expiresAt)));
+        when(valueOperations.setIfAbsent(
+                        Admin2faService.cooldownKeyForEmail("admin@qros.vn"), "1", Duration.ofSeconds(60)))
                 .thenReturn(false);
 
         assertThatThrownBy(() -> admin2faService.resend2fa(token))
@@ -170,7 +220,8 @@ class Admin2faServiceTest {
     void resend2faSuccessPreservesAttemptsAndFixedExpiryAndIncrementsResends() {
         String token = "resend-valid-token";
         long expiresAt = Instant.now().plusSeconds(180).getEpochSecond();
-        when(valueOperations.setIfAbsent("qros:2fa:cooldown:" + token, "1", Duration.ofSeconds(60)))
+        when(valueOperations.setIfAbsent(
+                        Admin2faService.cooldownKeyForEmail("admin@qros.vn"), "1", Duration.ofSeconds(60)))
                 .thenReturn(true);
         when(hashOperations.entries("qros:2fa:ticket:" + token))
                 .thenReturn(Map.of(
@@ -196,8 +247,6 @@ class Admin2faServiceTest {
     void resend2faRejectsWhenResendLimitReached() {
         String token = "max-resend-token";
         long expiresAt = Instant.now().plusSeconds(180).getEpochSecond();
-        when(valueOperations.setIfAbsent("qros:2fa:cooldown:" + token, "1", Duration.ofSeconds(60)))
-                .thenReturn(true);
         when(hashOperations.entries("qros:2fa:ticket:" + token))
                 .thenReturn(Map.of(
                         "email", "admin@qros.vn",
@@ -210,7 +259,6 @@ class Admin2faServiceTest {
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.TOO_MANY_2FA_ATTEMPTS));
-        verify(redisTemplate).delete("qros:2fa:cooldown:" + token);
     }
 
     @Test

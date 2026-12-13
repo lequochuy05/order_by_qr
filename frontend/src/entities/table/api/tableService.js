@@ -29,7 +29,10 @@ export const tableService = {
     await api.delete(`/tables/${id}`);
   },
   getTableBoard: () => api.get('/orders/table-board'),
-  getSessionState: (tableCode) => api.get(`/public/tables/${tableCode}/session-state`),
+  getSessionState: (tableCode, sig) =>
+    api.get(`/public/tables/${tableCode}/session-state`, {
+      params: sig ? { sig } : undefined,
+    }),
   startSession: (tableCode, sig) =>
     api.post(`/public/tables/${tableCode}/start-session`, null, {
       params: sig ? { sig } : undefined,

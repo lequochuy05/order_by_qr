@@ -55,12 +55,12 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 | Phân hệ | Công nghệ sử dụng | Chi tiết kỹ thuật |
 |---|---|---|
 | **Backend** | Java **25 LTS** (Virtual Threads + `G1GC`), Spring Boot **4.1.2** | Spring Security 7, Jackson 3 (`tools.jackson`), Hibernate **7.4**, MapStruct 1.6, Lombok 1.18, Spotless **3.11** |
-| **Database** | PostgreSQL **16+**, Flyway **12.4** | `spring-boot-starter-flyway` (**27 migrations** `V1` -> `V1.26`, **35 bảng**), `ddl-auto: validate`, `baseline-on-migrate: false` |
+| **Database** | PostgreSQL **16+**, Flyway **12.4** | `spring-boot-starter-flyway` (Flyway migrations `V1` -> `V1.29+`), `ddl-auto: validate`, `baseline-on-migrate: false` |
 | **Cache & Security** | Caffeine (Dev) & Redis 7 (Prod) | Redis JSON serializer Jackson 3 (`qros:v4:`), Lua rate limiter, Token Blacklist, 2FA & Multi-device Refresh Token Store |
 | **Realtime** | Spring STOMP over WebSocket, SockJS | 12 topics (gồm `/topic/service-requests`), phân quyền subscribe theo Role Hierarchy, tự động invalidate cache React Query |
-| **Frontend** | React **19.2**, Vite **7.2.4** (7.3 runtime), Tailwind CSS **4** | TanStack React Query v5, Zustand v5, React Router v7, Recharts v3, Lucide Icons, `vite-plugin-pwa` (Workbox precache `1.47 MB`) |
+| **Frontend** | React **19.2**, Vite **7.2.4** (7.3 runtime), Tailwind CSS **4** | TanStack React Query v5, Zustand v5, React Router v7, Recharts v3, Lucide Icons, `vite-plugin-pwa` (Workbox PWA precache, loại trừ chunk admin/chart) |
 | **Mobile** | Capacitor **8.6.2** | Android (`frontend/android/`, `build:capacitor`, Gradle 8.14 / SDK 36, `androidScheme: https`) & hỗ trợ iOS (`capacitor://localhost`) |
-| **Testing & CI** | JUnit 5, **Testcontainers (PG16 + Redis 7)**, ArchUnit 1.5.1 (11 rules), Node Test, ESLint 9 (FSD strict), Playwright | **364** backend tests (**80** suites: 357 unit/MVC + 7 Testcontainers `*IT`), **160** frontend unit tests (**22** suites), GitHub Actions CI/CD (**Java 25 + Node 22** + GHCR) |
+| **Testing & CI** | JUnit 5, **Testcontainers (PG16 + Redis 7)**, ArchUnit 1.5.1 (11 rules), Node Test, ESLint 9 (FSD strict), Playwright | Backend Unit/MVC/ArchUnit/Hibernate + Testcontainers `*IT`, Frontend `node:test`, GitHub Actions CI/CD (**Java 25 + Node 22** + GHCR) |
 | **Tích hợp ngoài** | PayOS, Google Gemini AI, Cloudinary, Brevo, Twilio | Thanh toán VietQR webhook, 6 luồng AI Gemini, ảnh cloud, email HTTPS API, SMS OTP |
 
 ---
@@ -69,15 +69,15 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 
 ```text
 .
-├── .agents/                  # Workspace Rules & 6 Role/SDD Skills (PO → Design → BA → SE → SDD Coding/Sync)
-├── backend/                  # Spring Boot (15 domain modules, 3 infra adapters, Flyway V1–V1.26 / 35 bảng)
+├── .agents/                  # Workspace Rules & 7 Role/SDD/QA Skills (PO → Design → BA → SE → SDD → QA)
+├── backend/                  # Spring Boot Modular Monolith (16 domain modules, 3 infra adapters, Flyway migrations)
 ├── frontend/                 # React 19 FSD (19 features, 16 entities, 2 widgets) + Capacitor 8 Android (`frontend/android/`)
 │   ├── vercel.json           # Cấu hình deploy Vercel (rewrites API/WS, CSP, cache headers)
 │   ├── nginx.conf            # Cấu hình Nginx cho Docker (SPA, proxy API/WS, CSP, cổng 8080 non-root)
 │   └── Dockerfile            # Multi-stage Node 22 -> nginxinc/nginx-unprivileged:stable-alpine (port 8080 + HEALTHCHECK)
 ├── .github/workflows/ci.yml  # CI & push Docker images lên GHCR
 ├── docs/knowledge/           # Centralized Knowledge Hub (01-po → 02-design → 03-ba → 04-tech → 05-specs)
-├── reports/                  # 8 báo cáo QA, Discovery, Feature/Role Matrix, Bug Report
+├── reports/                  # Báo cáo audit hiện hành (10 phần trong frontend-refactor-audit/)
 ├── scripts/                  # Playwright E2E/Android audit, backup/restore Postgres, deploy, run_checks
 ├── Dockerfile                # Multi-stage build backend production
 ├── docker-compose.yml        # Cụm container backend + frontend (kèm tùy chọn `--profile local-infra` Postgres & Redis)
@@ -149,11 +149,11 @@ npm run cap:open        # Mở dự án trong Android Studio
 npm run check
 # hoặc: bash scripts/run_checks.sh
 
-# Backend: Spotless 3.11 + Compile + 364 tests (80 suites: 357 Unit/MVC/ArchUnit/Hibernate + 7 Testcontainers PG16 & Redis 7 ITs) + Package JAR
+# Backend: Spotless 3.11 + Compile + toàn bộ Unit/MVC/ArchUnit/Hibernate + Testcontainers PG16 & Redis 7 ITs + Package JAR
 mvn -f backend/pom.xml --batch-mode verify
 mvn -f backend/pom.xml spotless:apply   # Tự động format Java & pom.xml
 
-# Frontend: 160 unit tests (22 suites) + ESLint FSD strict + Vite production build & Capacitor build
+# Frontend: toàn bộ node:test unit tests + ESLint FSD strict + Vite production build & Capacitor build
 npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build && npm --prefix frontend run build:capacitor
 
 # E2E Playwright Audit (6 vai trò x 3 kích thước màn hình; đặt AUDIT_ADMIN_EMAIL / AUDIT_ADMIN_PASSWORD)
@@ -193,19 +193,33 @@ docker compose --profile local-infra up -d --build
 ## 8. KNOWLEDGE HUB, WORKSPACE SKILLS & BÁO CÁO NGHIỆM THU
 
 ### Trung tâm tri thức tập trung (`docs/knowledge/`) & Bộ Skills (`.agents/skills/`)
-Toàn bộ tài liệu sản phẩm và kỹ thuật được quản lý tập trung tại [docs/knowledge/KNOWLEDGE_HUB.md](docs/knowledge/KNOWLEDGE_HUB.md) với liên kết bắt buộc giữa 4 tầng (`PO → Design → BA → SE`):
-- **Tầng 1 — PO (`01-po/`):** [project-intake.md](docs/knowledge/01-po/project-intake.md), [vision.md](docs/knowledge/01-po/vision.md), [personas.md](docs/knowledge/01-po/personas.md), [journey-features.md](docs/knowledge/01-po/journey-features.md), [blueprint.md](docs/knowledge/01-po/blueprint.md)... · Skill: `po-product-discovery`
+Toàn bộ tài liệu sản phẩm và kỹ thuật được quản lý tập trung tại [docs/knowledge/KNOWLEDGE_HUB.md](docs/knowledge/KNOWLEDGE_HUB.md) với liên kết bắt buộc giữa 6 tầng (`PO → Design → BA → SE → SDD → QA`):
+- **Tầng 1 — PO (`01-po/`):** [project-intake.md](docs/knowledge/01-po/project-intake.md), [opportunity-backlog.md](docs/knowledge/01-po/opportunity-backlog.md), [source-preparation.md](docs/knowledge/01-po/source-preparation.md), [vision.md](docs/knowledge/01-po/vision.md), [personas.md](docs/knowledge/01-po/personas.md), [journey-features.md](docs/knowledge/01-po/journey-features.md), [blueprint.md](docs/knowledge/01-po/blueprint.md)... · Skill: `po-product-discovery`
 - **Tầng 2 — Design (`02-design/`):** [DESIGN_SYSTEM.md](docs/knowledge/02-design/DESIGN_SYSTEM.md), [figma-tokens.json](docs/knowledge/02-design/figma-tokens.json), [PROTOTYPE_SCREEN_MAP.md](docs/knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) · Skill: `design-system-prototype`
 - **Tầng 3 — BA (`03-ba/`):** [PRD_BY_USER_STAGE.md](docs/knowledge/03-ba/PRD_BY_USER_STAGE.md), [USER_STORIES.md](docs/knowledge/03-ba/USER_STORIES.md) · Skills: `ba-prd`, `ba-user-story`
 - **Tầng 4 — System Design (`04-tech/`):** [SYSTEM_DESIGN.md](docs/knowledge/04-tech/SYSTEM_DESIGN.md) · Skill: `se-system-design`
-- **Tầng 5 — SDD Coding & Sync (`05-specs/`):** [CONSTITUTION.md](docs/knowledge/05-specs/CONSTITUTION.md) & Baseline/Feature Specs · Skill: `sdd-coding-sync` *(phương pháp Spec-Driven Development, lấy cảm hứng từ Spec Kit, có Sync-Back duyệt thủ công)*
+- **Tầng 5 — SDD Coding & Sync (`05-specs/`):** [CONSTITUTION.md](docs/knowledge/05-specs/CONSTITUTION.md) & Baseline/Feature Specs · Skill: `sdd-coding-sync` *(phương pháp Spec-Driven Development, có Sync-Back duyệt thủ công)*
+- **Tầng 6 — QA (`06-qa/`):** [test-plan.md](docs/knowledge/06-qa/000-baseline/test-plan.md), [test-cases.md](docs/knowledge/06-qa/000-baseline/test-cases.md), [test-report.md](docs/knowledge/06-qa/000-baseline/test-report.md) · Skill: `qa-test-design`
 
-### Báo cáo khảo sát & nghiệm thu (`reports/`)
-Toàn bộ báo cáo khảo sát, phân quyền và kiểm thử được lưu tại [reports/](reports/):
-1. [reports/PROJECT_DISCOVERY.md](reports/PROJECT_DISCOVERY.md) — Khảo sát route, modal, form và kiến trúc component.
-2. [reports/FEATURE_INVENTORY.md](reports/FEATURE_INVENTORY.md) — Danh mục chi tiết tính năng toàn hệ thống.
-3. [reports/ROLE_FEATURE_MATRIX.md](reports/ROLE_FEATURE_MATRIX.md) — Ma trận phân quyền 6 vai trò.
-4. [reports/SCREENSHOT_INVENTORY.md](reports/SCREENSHOT_INVENTORY.md) — Mục lục ảnh chụp giao diện theo vai trò và thiết bị.
-5. [reports/QA_TEST_RESULTS.md](reports/QA_TEST_RESULTS.md) & [reports/COMPREHENSIVE_TEST_REPORT.md](reports/COMPREHENSIVE_TEST_REPORT.md) — Kết quả kiểm thử tự động & đánh giá chất lượng.
-6. [reports/RESPONSIVE_AUDIT.md](reports/RESPONSIVE_AUDIT.md) — Kiểm toán giao diện Desktop, Tablet và Mobile.
-7. [reports/BUG_REPORT.md](reports/BUG_REPORT.md) — Danh sách lỗi phát hiện và hướng khắc phục.
+### Tài liệu Phát hành, Hướng dẫn & Tổng kết (`Agile 6-Week Deliverables`)
+- [RELEASE_NOTES.md](RELEASE_NOTES.md) — Ghi chú phát hành `v1.0.0`, `v1.1.0`, `v1.2.0-rc` & known issues
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Hướng dẫn sử dụng sản phẩm cho 6 vai trò (`PER-01..06`)
+- [docs/PR_AND_CODE_REVIEW_RECORDS.md](docs/PR_AND_CODE_REVIEW_RECORDS.md) — Lịch sử Pull Requests (`#2`–`#20`) & hồ sơ code review
+- [docs/UAT_RESULTS.md](docs/UAT_RESULTS.md) — Biên bản kiểm thử chấp nhận người dùng (`UAT`)
+- [docs/PRODUCT_VALUE_ASSESSMENT.md](docs/PRODUCT_VALUE_ASSESSMENT.md) — Đánh giá giá trị sản phẩm (*Outcome vs. Output*)
+- [docs/TEAM_RETROSPECTIVE.md](docs/TEAM_RETROSPECTIVE.md) — Tổng kết nhóm (*What went well / didn't go well / Action items*)
+
+### Báo cáo audit hiện hành (`reports/frontend-refactor-audit/`)
+Bộ báo cáo audit frontend mới nhất được duy trì tại [reports/frontend-refactor-audit/](reports/frontend-refactor-audit/), gồm:
+1. [01_EXECUTIVE_SUMMARY.md](reports/frontend-refactor-audit/01_EXECUTIVE_SUMMARY.md) — Kết luận, phạm vi và trạng thái kiểm chứng.
+2. [02_FRONTEND_INVENTORY.md](reports/frontend-refactor-audit/02_FRONTEND_INVENTORY.md) — Route, FSD và bề mặt state/API.
+3. [03_FUNCTIONAL_AUDIT.md](reports/frontend-refactor-audit/03_FUNCTIONAL_AUDIT.md) — Kết quả luồng chức năng theo role.
+4. [04_UI_UX_AUDIT.md](reports/frontend-refactor-audit/04_UI_UX_AUDIT.md) — Responsive và trải nghiệm giao diện.
+5. [05_STATE_API_WEBSOCKET_AUDIT.md](reports/frontend-refactor-audit/05_STATE_API_WEBSOCKET_AUDIT.md) — Cache, session, API và realtime.
+6. [06_ARCHITECTURE_AUDIT.md](reports/frontend-refactor-audit/06_ARCHITECTURE_AUDIT.md) — Tổ chức code và maintainability.
+7. [07_BUG_REGISTER.md](reports/frontend-refactor-audit/07_BUG_REGISTER.md) — Lỗi xác nhận và mục còn nghi vấn/chưa kiểm chứng.
+8. [08_REMEDIATION_PLAN.md](reports/frontend-refactor-audit/08_REMEDIATION_PLAN.md) — Các việc cần làm tiếp theo.
+9. [09_REGRESSION_TEST_PLAN.md](reports/frontend-refactor-audit/09_REGRESSION_TEST_PLAN.md) — Kế hoạch kiểm thử hồi quy.
+10. [10_SCREENSHOT_EVIDENCE.md](reports/frontend-refactor-audit/10_SCREENSHOT_EVIDENCE.md) — Nhật ký bằng chứng audit.
+
+Các báo cáo historical cấp `reports/` đã được gỡ để tránh dùng nhầm kết quả của những đợt kiểm tra cũ.

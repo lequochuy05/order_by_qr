@@ -137,6 +137,14 @@ public class DiningTableService {
         return tableRepo.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND));
     }
 
+    private String normalizeArea(String area) {
+        if (area == null) {
+            return null;
+        }
+        String trimmed = area.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     private DiningTable getEntityByIdForUpdate(Long id) {
         return tableRepo.findByIdForUpdate(id).orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND));
     }
@@ -145,18 +153,18 @@ public class DiningTableService {
         return diningTableMapper.toResponse(getEntityById(id));
     }
 
-    @Cacheable(value = CacheNames.TABLES, key = "'code_' + #tableCode")
+    @Cacheable(value = CacheNames.TABLES, key = "'code_' + #tableCode.trim()")
     public DiningTableResponse getByCode(@NonNull String tableCode) {
         return tableRepo
-                .findByTableCode(tableCode)
+                .findByTableCode(tableCode.trim())
                 .map(diningTableMapper::toResponse)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
     }
 
-    @Cacheable(value = CacheNames.TABLES, key = "'public_code_' + #tableCode")
+    @Cacheable(value = CacheNames.TABLES, key = "'public_code_' + #tableCode.trim()")
     public PublicTableResponse getPublicByCode(@NonNull String tableCode) {
         return tableRepo
-                .findByTableCode(tableCode)
+                .findByTableCode(tableCode.trim())
                 .map(diningTableMapper::toPublicTable)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
     }
@@ -166,9 +174,10 @@ public class DiningTableService {
             value = {CacheNames.TABLES, CacheNames.STATS_DASHBOARD},
             allEntries = true)
     public DiningTableResponse create(@NonNull CreateDiningTableRequest req) {
+        String normalizedTableNumber = req.tableNumber().trim();
         transactionExecutor.readOnly(() -> {
-            assertTablePlanLimit();
-            if (tableRepo.existsByTableNumberIgnoreCase(req.tableNumber())) {
+            assertTablePlanLimitReadOnly();
+            if (tableRepo.existsByTableNumberIgnoreCase(normalizedTableNumber)) {
                 throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
             }
             return null;
@@ -179,16 +188,17 @@ public class DiningTableService {
 
         try {
             return transactionExecutor.write(() -> {
-                assertTablePlanLimit();
-                if (tableRepo.existsByTableNumberIgnoreCase(req.tableNumber())) {
+                assertTablePlanLimitLocked();
+                if (tableRepo.existsByTableNumberIgnoreCase(normalizedTableNumber)) {
                     throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
                 }
                 sideEffects.afterRollback(
                         () -> tableQrService.delete(qrMedia.publicId()), "delete rolled back table QR media");
 
                 DiningTable table = DiningTable.builder()
-                        .tableNumber(req.tableNumber())
+                        .tableNumber(normalizedTableNumber)
                         .capacity(req.capacity())
+                        .area(normalizeArea(req.area()))
                         .status(TableStatus.AVAILABLE)
                         .tableCode(tableCode)
                         .qrCodeUrl(qrMedia.url())
@@ -211,12 +221,14 @@ public class DiningTableService {
             allEntries = true)
     public DiningTableResponse update(@NonNull Long id, @NonNull UpdateDiningTableRequest req) {
         DiningTable table = getEntityById(id);
-        if (tableRepo.existsByTableNumberIgnoreCaseAndIdNot(req.tableNumber(), id)) {
+        String normalizedTableNumber = req.tableNumber().trim();
+        if (tableRepo.existsByTableNumberIgnoreCaseAndIdNot(normalizedTableNumber, id)) {
             throw new BusinessException(ErrorCode.TABLE_NUMBER_EXISTS);
         }
 
-        table.setTableNumber(req.tableNumber());
+        table.setTableNumber(normalizedTableNumber);
         table.setCapacity(req.capacity());
+        table.setArea(normalizeArea(req.area()));
 
         DiningTable saved = tableRepo.save(table);
         eventPublisher.publishEvent(new TableChangeEvent());
@@ -232,6 +244,9 @@ public class DiningTableService {
         DiningTable table = getEntityByIdForUpdate(id);
         assertVersionMatches(table.getVersion(), req.version());
         validateStatusTransition(table, req.status());
+        if (table.getStatus() == TableStatus.INACTIVE && req.status() != TableStatus.INACTIVE) {
+            assertTablePlanLimitLocked();
+        }
 
         table.setStatus(req.status());
 
@@ -350,13 +365,23 @@ public class DiningTableService {
         return new TableUsage(hasOpenSession, hasActiveOrders);
     }
 
-    private void assertTablePlanLimit() {
+    private void assertTablePlanLimitReadOnly() {
         if (entitlementPortProvider == null) {
             return;
         }
         SubscriptionEntitlementPort port = entitlementPortProvider.getIfAvailable();
         if (port != null) {
             port.assertTableLimitNotExceeded(tableRepo.countByStatusNot(TableStatus.INACTIVE));
+        }
+    }
+
+    private void assertTablePlanLimitLocked() {
+        if (entitlementPortProvider == null) {
+            return;
+        }
+        SubscriptionEntitlementPort port = entitlementPortProvider.getIfAvailable();
+        if (port != null) {
+            port.assertTableLimitNotExceeded(() -> tableRepo.countByStatusNot(TableStatus.INACTIVE));
         }
     }
 

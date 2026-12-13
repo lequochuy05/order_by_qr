@@ -4,6 +4,8 @@ import com.qros.modules.subscription.model.SubscriptionInvoice;
 import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -24,4 +26,6 @@ public interface SubscriptionInvoiceRepository extends JpaRepository<Subscriptio
     Optional<SubscriptionInvoice> findByGatewayOrderCodeForUpdate(@Param("orderCode") Long orderCode);
 
     List<SubscriptionInvoice> findTop50ByOrderByCreatedAtDesc();
+
+    Page<SubscriptionInvoice> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

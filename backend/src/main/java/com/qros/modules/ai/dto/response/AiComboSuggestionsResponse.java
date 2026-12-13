@@ -21,7 +21,7 @@ public record AiComboSuggestionsResponse(
             List<ComboItemProposal> items,
             BigDecimal originalTotalPrice,
             BigDecimal suggestedPrice,
-            int discountPercent,
+            BigDecimal discountPercent,
             String rationale) {
 
         public ComboProposal {

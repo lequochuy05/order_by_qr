@@ -5,10 +5,10 @@ import com.qros.modules.menu.dto.response.ComboResponse;
 import com.qros.modules.menu.service.ComboService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -34,7 +34,7 @@ public class ComboController {
     private final ComboService comboService;
 
     @GetMapping
-    public ApiResponse<Page<ComboResponse>> search(
+    public ApiResponse<PageResponse<ComboResponse>> search(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Boolean active,
             @PageableDefault(
@@ -42,7 +42,7 @@ public class ComboController {
                             sort = {"displayOrder", "name"},
                             direction = Direction.ASC)
                     Pageable pageable) {
-        return ApiResponse.success(comboService.searchSummaries(q, active, pageable));
+        return ApiResponse.success(PageResponse.from(comboService.searchSummaries(q, active, pageable)));
     }
 
     @GetMapping("/active")

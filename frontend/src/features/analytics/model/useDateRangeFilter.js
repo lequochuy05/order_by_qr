@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { addDaysToBusinessDate, formatBusinessDate, getBusinessToday } from '@shared/lib';
 
 const getDefaultDateRange = () => {
-  const to = new Date();
-  const from = new Date(to);
-  from.setDate(to.getDate() - 6);
+  const to = getBusinessToday();
+  const from = addDaysToBusinessDate(to, -6);
   return { from, to };
 };
 
@@ -13,8 +13,8 @@ const useDateRangeFilter = () => {
 
   const handleApplyFilters = (resetPage) => {
     setAppliedDateRange({
-      from: new Date(dateRange.from),
-      to: new Date(dateRange.to),
+      from: formatBusinessDate(dateRange.from),
+      to: formatBusinessDate(dateRange.to),
     });
     resetPage?.();
   };

@@ -114,7 +114,7 @@ public class PasswordResetService {
      */
     @Transactional
     public void createPasswordResetToken(String email) {
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
 
         User user = userRepo.findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() -> new BusinessException(ErrorCode.EMAIL_NOT_FOUND));
@@ -268,22 +268,13 @@ public class PasswordResetService {
         eventPublisher.publishEvent(new UserAuthChangeEvent(user.getEmail(), null));
     }
 
-    /**
-     * Normalizes Vietnamese phone number formats (e.g., converting +84 to 0).
-     */
     private String normalizePhone(String phone) {
         Objects.requireNonNull(phone, "Phone number cannot be null");
-        if (phone.startsWith("+84")) {
-            return "0" + phone.substring(3);
-        }
-        return phone;
+        return com.qros.shared.validation.PhoneUtils.normalizeVnPhone(phone);
     }
 
     private String toSmsPhone(String normalizedPhone) {
-        if (normalizedPhone != null && normalizedPhone.startsWith("0") && normalizedPhone.length() > 1) {
-            return "+84" + normalizedPhone.substring(1);
-        }
-        return normalizedPhone;
+        return com.qros.shared.validation.PhoneUtils.toE164(normalizedPhone);
     }
 
     private String sha256(String raw) {

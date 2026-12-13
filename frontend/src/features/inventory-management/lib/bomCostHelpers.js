@@ -1,7 +1,7 @@
 const MARGIN_STATUS_META = {
   NO_RECIPE: {
     vi: 'Chưa có công thức',
-    en: 'No BOM recipe',
+    en: 'No recipe',
     badgeClass:
       'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
     barClass: 'bg-slate-400',
@@ -100,8 +100,7 @@ export const calculateLocalBomAnalysis = (sellingPrice, recipeRows = [], invento
   const grossProfit = Math.round((safePrice - totalFoodCost) * 100) / 100;
   const foodCostPercent =
     safePrice > 0 ? Math.round((totalFoodCost / safePrice) * 1000) / 10 : null;
-  const recommendedMinPrice =
-    totalFoodCost > 0 ? Math.ceil(totalFoodCost / 0.35 / 1000) * 1000 : 0;
+  const recommendedMinPrice = totalFoodCost > 0 ? Math.ceil(totalFoodCost / 0.35 / 1000) * 1000 : 0;
 
   let marginStatus = 'HEALTHY';
   if (missingUnitCostCount > 0) {

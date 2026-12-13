@@ -2,6 +2,7 @@ package com.qros.modules.user.dto.request;
 
 import com.qros.modules.user.model.enums.UserRole;
 import com.qros.modules.user.model.enums.UserStatus;
+import com.qros.shared.validation.PhoneUtils;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -12,8 +13,7 @@ public record UpdateUserRequest(
 
         @NotBlank(message = "Email is required") @Email(message = "Invalid email format") @Size(max = 254, message = "Email must not exceed 254 characters") String email,
 
-        @Size(max = 15, message = "Phone number must not exceed 15 characters") @Pattern(regexp = "^(84|0)[0-9]{9}$", message = "Phone number is invalid")
-        String phone,
+        @Size(max = 15, message = "Phone number must not exceed 15 characters") @Pattern(regexp = PhoneUtils.VN_PHONE_REGEX, message = "Phone number is invalid") String phone,
 
         UserRole role,
         UserStatus status) {}

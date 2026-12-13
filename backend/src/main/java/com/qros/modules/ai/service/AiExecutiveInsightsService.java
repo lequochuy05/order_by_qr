@@ -12,10 +12,10 @@ import com.qros.modules.ai.support.AiJsonExtractor;
 import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.format.DisplayFormatters;
 import com.qros.shared.time.AppTime;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -77,7 +77,9 @@ public class AiExecutiveInsightsService {
 
         String systemPrompt = promptBuilder.buildExecutiveSummaryPrompt(data.formattedContext(), language);
         AiChatRequest gatewayRequest = new AiChatRequest(
-                "Analyze operational and revenue metrics for %s to %s.".formatted(from, to), List.of());
+                "Analyze operational and revenue metrics for %s to %s."
+                        .formatted(DisplayFormatters.formatDate(from), DisplayFormatters.formatDate(to)),
+                List.of());
         String rawReply = aiChatGateway.chat(gatewayRequest, systemPrompt, "");
         aiRequestsCounter.increment();
 
@@ -137,57 +139,69 @@ public class AiExecutiveInsightsService {
     }
 
     private String buildFallbackHeadline(LocalDate from, LocalDate to, boolean isEn, MetricsSnapshot metrics) {
-        String revenueText = formatMoney(metrics.revenue());
+        String fromText = DisplayFormatters.formatDate(from);
+        String toText = DisplayFormatters.formatDate(to);
+        String ordersText = DisplayFormatters.formatNumber(metrics.completedOrders());
+        String revenueText = DisplayFormatters.formatCurrency(metrics.revenue());
         if (isEn) {
-            return "From %s to %s, the restaurant recorded %d completed orders with %s in revenue."
-                    .formatted(from, to, metrics.completedOrders(), revenueText);
+            return "From %s to %s, the restaurant recorded %s completed orders with %s in revenue."
+                    .formatted(fromText, toText, ordersText, revenueText);
         }
-        return "Từ %s đến %s, quán ghi nhận %d đơn hoàn tất với doanh thu %s."
-                .formatted(from, to, metrics.completedOrders(), revenueText);
+        return "Từ %s đến %s, quán ghi nhận %s đơn hoàn tất với doanh thu %s."
+                .formatted(fromText, toText, ordersText, revenueText);
     }
 
     private List<String> buildFallbackHighlights(boolean isEn, MetricsSnapshot metrics) {
         List<String> highlights = new ArrayList<>();
         if (metrics.revenueChangePercent() != null) {
-            String sign = metrics.revenueChangePercent() >= 0 ? "+" : "";
+            String deltaText = DisplayFormatters.formatPercent(metrics.revenueChangePercent(), true);
+            String previousRevenueText = DisplayFormatters.formatCurrency(metrics.previousRevenue());
             highlights.add(
                     isEn
-                            ? "Revenue changed %s%.1f%% compared to the previous period (%s)."
-                                    .formatted(
-                                            sign,
-                                            metrics.revenueChangePercent(),
-                                            formatMoney(metrics.previousRevenue()))
-                            : "Doanh thu thay đổi %s%.1f%% so với kỳ liền trước (%s)."
-                                    .formatted(
-                                            sign,
-                                            metrics.revenueChangePercent(),
-                                            formatMoney(metrics.previousRevenue())));
+                            ? "Revenue changed %s compared to the previous period (%s)."
+                                    .formatted(deltaText, previousRevenueText)
+                            : "Doanh thu thay đổi %s so với kỳ liền trước (%s)."
+                                    .formatted(deltaText, previousRevenueText));
         } else {
             highlights.add(
                     isEn
-                            ? "Average order value reached %s across %d items sold."
-                                    .formatted(formatMoney(metrics.averageOrderValue()), metrics.totalItemsSold())
-                            : "Giá trị trung bình mỗi đơn đạt %s với %d phần món đã bán."
-                                    .formatted(formatMoney(metrics.averageOrderValue()), metrics.totalItemsSold()));
+                            ? "Average order value reached %s across %s items sold."
+                                    .formatted(
+                                            DisplayFormatters.formatCurrency(metrics.averageOrderValue()),
+                                            DisplayFormatters.formatNumber(metrics.totalItemsSold()))
+                            : "Giá trị trung bình mỗi đơn đạt %s với %s phần món đã bán."
+                                    .formatted(
+                                            DisplayFormatters.formatCurrency(metrics.averageOrderValue()),
+                                            DisplayFormatters.formatNumber(metrics.totalItemsSold())));
         }
 
         if (!metrics.topDishes().isEmpty()) {
             TopDishMetric leader = metrics.topDishes().get(0);
             highlights.add(
                     isEn
-                            ? "Top driver: %s (%d servings, %s)."
-                                    .formatted(leader.name(), leader.quantitySold(), formatMoney(leader.revenue()))
-                            : "Món dẫn đầu: %s (%d phần, %s)."
-                                    .formatted(leader.name(), leader.quantitySold(), formatMoney(leader.revenue())));
+                            ? "Top driver: %s (%s servings, %s)."
+                                    .formatted(
+                                            leader.name(),
+                                            DisplayFormatters.formatNumber(leader.quantitySold()),
+                                            DisplayFormatters.formatCurrency(leader.revenue()))
+                            : "Món dẫn đầu: %s (%s phần, %s)."
+                                    .formatted(
+                                            leader.name(),
+                                            DisplayFormatters.formatNumber(leader.quantitySold()),
+                                            DisplayFormatters.formatCurrency(leader.revenue())));
         }
 
         if (highlights.size() < MAX_LIST_ITEMS) {
             highlights.add(
                     isEn
-                            ? "Table utilization right now: %d/%d tables active."
-                                    .formatted(metrics.occupiedTables(), metrics.totalTables())
-                            : "Công suất bàn hiện tại: %d/%d bàn đang phục vụ."
-                                    .formatted(metrics.occupiedTables(), metrics.totalTables()));
+                            ? "Table utilization right now: %s/%s tables active."
+                                    .formatted(
+                                            DisplayFormatters.formatNumber(metrics.occupiedTables()),
+                                            DisplayFormatters.formatNumber(metrics.totalTables()))
+                            : "Công suất bàn hiện tại: %s/%s bàn đang phục vụ."
+                                    .formatted(
+                                            DisplayFormatters.formatNumber(metrics.occupiedTables()),
+                                            DisplayFormatters.formatNumber(metrics.totalTables())));
         }
         return highlights.stream().limit(MAX_LIST_ITEMS).toList();
     }
@@ -321,9 +335,5 @@ public class AiExecutiveInsightsService {
 
     private boolean isUsableModelOutput(String reply) {
         return AiJsonExtractor.isUsableModelOutput(reply);
-    }
-
-    private String formatMoney(BigDecimal value) {
-        return AiJsonExtractor.formatVndMoney(value);
     }
 }

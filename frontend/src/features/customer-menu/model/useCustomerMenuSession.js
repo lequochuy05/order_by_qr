@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ORDER_STATUSES } from '@entities/order';
 import { publicMenuService } from '@entities/public-menu';
-import { isTerminalSessionError, useTableSessionQuery, useStartTableSessionMutation } from '@entities/table';
+import {
+  isTerminalSessionError,
+  useTableSessionQuery,
+  useStartTableSessionMutation,
+} from '@entities/table';
 import { getSessionStorageKey } from '../lib/restaurantSettings.js';
 
 const getSigStorageKey = (code) => `qros_qr_sig_${code}`;
@@ -12,8 +16,20 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
     tableCode ? sessionStorage.getItem(getSessionStorageKey(tableCode)) || '' : '',
   );
   const [paymentInProgress, setPaymentInProgress] = useState(false);
+  const effectiveSig =
+    sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
   const { mutateAsync: startTableSession } = useStartTableSessionMutation();
-  const query = useTableSessionQuery(tableCode, sessionToken);
+  const query = useTableSessionQuery(tableCode, sessionToken, { sig: effectiveSig });
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setSessionToken(
+        tableCode ? sessionStorage.getItem(getSessionStorageKey(tableCode)) || '' : '',
+      );
+      setPaymentInProgress(false);
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [tableCode]);
 
   useEffect(() => {
     if (tableCode && sig) {
@@ -24,6 +40,10 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   const sessionEnded = query.data?.sessionEnded;
   const sessionError = query.data?.sessionError;
   const hasTerminalSessionError = isTerminalSessionError(sessionError);
+  const hasOpenSession = Boolean(query.data?.tableInfo?.hasOpenSession);
+  const canStartSession = Boolean(query.data?.tableInfo?.canStartSession);
+  const openSessionId = query.data?.sessionState?.sessionId ?? null;
+  const autoJoinAttemptedRef = useRef(null);
 
   const persistSessionToken = useCallback(
     (token) => {
@@ -47,11 +67,46 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
       throw new Error('Vui lòng quét mã QR trên bàn để đặt món.');
     }
 
-    const currentSig = sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
+    const currentSig =
+      sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
     const startedSession = await startTableSession({ tableCode, sig: currentSig });
     persistSessionToken(startedSession.sessionToken);
     return startedSession.sessionToken;
   }, [persistSessionToken, sessionToken, startTableSession, tableCode, sig]);
+
+  useEffect(() => {
+    if (sessionToken || !hasOpenSession) {
+      autoJoinAttemptedRef.current = null;
+      return;
+    }
+    if (!tableCode || !canStartSession || sessionEnded || hasTerminalSessionError) {
+      return;
+    }
+
+    const attemptKey = openSessionId ?? 'open';
+    if (autoJoinAttemptedRef.current === attemptKey) {
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      if (autoJoinAttemptedRef.current === attemptKey) return;
+      autoJoinAttemptedRef.current = attemptKey;
+      ensureSessionToken().catch(() => {
+        // Non-fatal: customer can still join manually when submitting an order or calling staff.
+      });
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    canStartSession,
+    ensureSessionToken,
+    hasOpenSession,
+    hasTerminalSessionError,
+    openSessionId,
+    sessionEnded,
+    sessionToken,
+    tableCode,
+  ]);
 
   useEffect(() => {
     if (!sessionToken || (!sessionEnded && !hasTerminalSessionError)) return;
@@ -86,6 +141,7 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   return {
     ...query,
     sessionToken,
+    effectiveSig,
     paymentInProgress,
     setPaymentInProgress,
     ensureSessionToken,

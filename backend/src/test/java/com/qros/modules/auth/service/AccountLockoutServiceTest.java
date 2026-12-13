@@ -84,12 +84,30 @@ class AccountLockoutServiceTest {
     }
 
     @Test
-    void recordFailedAttemptFailsOpenWhenRedisThrowsException() {
+    void recordFailedAttemptFallsBackToLocalLockoutWhenRedisThrowsException() {
         when(redisTemplate.execute(any(RedisScript.class), anyList(), anyString(), anyString()))
                 .thenThrow(new RuntimeException("Redis connection timeout"));
+        when(redisTemplate.getExpire(anyString(), eq(TimeUnit.SECONDS)))
+                .thenThrow(new RuntimeException("Redis connection timeout"));
 
-        assertThatCode(() -> lockoutService.recordFailedAttempt("user@example.com"))
-                .doesNotThrowAnyException();
+        for (int i = 0; i < 4; i++) {
+            assertThatCode(() -> lockoutService.recordFailedAttempt("user@example.com"))
+                    .doesNotThrowAnyException();
+        }
+
+        assertThatThrownBy(() -> lockoutService.recordFailedAttempt("user@example.com"))
+                .isInstanceOfSatisfying(BusinessException.class, ex -> {
+                    assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_LOCKED);
+                    assertThat(ex.getDetails()).containsEntry("retryAfterSeconds", 900L);
+                });
+
+        assertThatThrownBy(() -> lockoutService.checkLocked("user@example.com"))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_LOCKED));
+
+        lockoutService.unlock("user@example.com");
+        assertThatCode(() -> lockoutService.checkLocked("user@example.com")).doesNotThrowAnyException();
     }
 
     @Test

@@ -93,13 +93,13 @@ public class PaymentMapper {
                                                 item.combo().name(),
                                                 item.combo().price()),
                                 item.itemNameSnapshot(),
-                                enumName(item.itemType()),
+                                item.itemType(),
                                 item.unitPrice(),
                                 item.quantity(),
                                 item.lineTotal(),
                                 item.notes(),
                                 item.prepared(),
-                                enumName(item.status()),
+                                item.status(),
                                 item.options() == null
                                         ? java.util.List.of()
                                         : item.options().stream()
@@ -115,7 +115,7 @@ public class PaymentMapper {
 
         return new PaymentOrderResponse(
                 order.id(),
-                enumName(order.status()),
+                order.status(),
                 order.voucherCode(),
                 order.subtotalAmount(),
                 order.discountAmount(),
@@ -126,17 +126,13 @@ public class PaymentMapper {
                 order.finalAmount(),
                 order.paidAmount(),
                 order.businessDate(),
-                enumName(order.orderType()),
-                enumName(order.paymentStatus()),
+                order.orderType(),
+                order.paymentStatus(),
                 order.paymentMethod(),
                 order.paidByName(),
                 order.paymentTime(),
                 table,
                 items,
                 order.createdAt());
-    }
-
-    private String enumName(Enum<?> value) {
-        return value != null ? value.name() : null;
     }
 }

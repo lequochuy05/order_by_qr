@@ -13,13 +13,13 @@ import com.qros.modules.promotion.model.Promotion;
 import com.qros.modules.promotion.service.PromotionLookupService;
 import com.qros.modules.settings.dto.response.PublicSettingsResponse;
 import com.qros.modules.settings.service.SystemSettingsService;
+import com.qros.shared.format.DisplayFormatters;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -45,7 +45,6 @@ public class MerchandisingContextProvider {
     static final int TRAFFIC_LOOKBACK_DAYS = 30;
     private static final LocalTime DEFAULT_OPENING_TIME = LocalTime.of(8, 0);
     private static final LocalTime DEFAULT_CLOSING_TIME = LocalTime.of(22, 0);
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     private final MenuContextProvider menuContextProvider;
     private final MenuCatalogLookupService menuCatalogLookupService;
@@ -206,9 +205,9 @@ public class MerchandisingContextProvider {
             List<Promotion> existingPromotions) {
         StringBuilder sb = new StringBuilder();
         sb.append("OPERATING_HOURS: ")
-                .append(openTime.format(TIME_FORMATTER))
+                .append(DisplayFormatters.formatTime(openTime))
                 .append(" - ")
-                .append(closeTime.format(TIME_FORMATTER))
+                .append(DisplayFormatters.formatTime(closeTime))
                 .append('\n');
 
         sb.append("HOURLY_TRAFFIC_30D:\n");

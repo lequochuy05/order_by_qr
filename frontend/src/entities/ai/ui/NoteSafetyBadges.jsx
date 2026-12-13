@@ -69,7 +69,7 @@ const NoteSafetyBadges = ({
       {dietaryFlags.map((code) => (
         <span
           key={`diet-${code}`}
-          className={`inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 font-semibold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-950/50 dark:text-indigo-300 ${sizeClass}`}
+          className={`inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-300 ${sizeClass}`}
         >
           <Leaf size={compact ? 10 : 11} className="shrink-0" />
           {getSafetyFlagLabel(code, language)}

@@ -1,7 +1,7 @@
 import api from '@shared/api/httpClient.js';
 import { formatBusinessDate } from '@shared/lib/businessTime.js';
 import { stableStringify } from '@shared/lib/cacheUtils.js';
-import { toNumber } from '@shared/lib/formatters.js';
+import { toNumber } from '@shared/lib';
 import { emptyPage } from '@shared/lib/pagination.js';
 
 // In-flight deduplication only; React Query owns caching and WebSocket invalidation.
@@ -89,7 +89,9 @@ const normalizePopularForecastItem = (item = {}) => ({
 const normalizeDashboardSummary = (dashboard = {}) => {
   const todayOrders = dashboard.todayOrders || {};
   const tables = dashboard.tables || {};
-  const topItems = Array.isArray(dashboard.topItems) ? dashboard.topItems.map(normalizeTopItem) : [];
+  const topItems = Array.isArray(dashboard.topItems)
+    ? dashboard.topItems.map(normalizeTopItem)
+    : [];
   const popularItemsForecast = Array.isArray(dashboard.popularItemsForecast)
     ? dashboard.popularItemsForecast.map(normalizePopularForecastItem)
     : [];
@@ -111,7 +113,9 @@ const normalizeDashboardSummary = (dashboard = {}) => {
     recentOrders: Array.isArray(dashboard.recentOrders)
       ? dashboard.recentOrders.map(normalizeOrderDetail)
       : [],
-    topDishes: Array.isArray(dashboard.topDishes) ? dashboard.topDishes.map(normalizeTopItem) : topItems,
+    topDishes: Array.isArray(dashboard.topDishes)
+      ? dashboard.topDishes.map(normalizeTopItem)
+      : topItems,
     topItems,
     salesTrend: Array.isArray(dashboard.salesTrend)
       ? dashboard.salesTrend.map(normalizeSalesTrendPoint)

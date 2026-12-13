@@ -46,7 +46,8 @@ export const normalizeChatSuggestions = (rawSuggestions) => {
       id: numId,
       name,
       price,
-      imageUrl: typeof item.imageUrl === 'string' && item.imageUrl.trim() ? item.imageUrl.trim() : null,
+      imageUrl:
+        typeof item.imageUrl === 'string' && item.imageUrl.trim() ? item.imageUrl.trim() : null,
       categoryName:
         typeof item.categoryName === 'string' && item.categoryName.trim()
           ? item.categoryName.trim()

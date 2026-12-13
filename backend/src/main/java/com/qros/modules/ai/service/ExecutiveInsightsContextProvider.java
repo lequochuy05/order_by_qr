@@ -16,6 +16,8 @@ import com.qros.modules.table.model.TableServiceRequest;
 import com.qros.modules.table.model.enums.ServiceRequestReason;
 import com.qros.modules.table.model.enums.ServiceRequestStatus;
 import com.qros.modules.table.service.TableLookupService;
+import com.qros.shared.constants.NumericDefaults;
+import com.qros.shared.format.DisplayFormatters;
 import com.qros.shared.time.AppTime;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -206,43 +208,47 @@ public class ExecutiveInsightsContextProvider {
                 .map(item -> "%s (%s %s)"
                         .formatted(
                                 item.getName(),
-                                item.availableQuantity().stripTrailingZeros().toPlainString(),
+                                DisplayFormatters.formatNumber(item.availableQuantity()),
                                 item.getUnit()))
                 .toList();
 
         return new InventoryMetrics(lowStockItems.size(), outOfStockCount, names);
     }
 
-    private Double computeChangePercent(BigDecimal current, BigDecimal previous) {
+    private BigDecimal computeChangePercent(BigDecimal current, BigDecimal previous) {
         BigDecimal safeCurrent = safeMoney(current);
         BigDecimal safePrevious = safeMoney(previous);
         if (safePrevious.compareTo(BigDecimal.ZERO) <= 0) {
-            return safeCurrent.compareTo(BigDecimal.ZERO) > 0 ? 100.0 : null;
+            return safeCurrent.compareTo(BigDecimal.ZERO) > 0
+                    ? BigDecimal.valueOf(100).setScale(1, RoundingMode.HALF_UP)
+                    : null;
         }
         return safeCurrent
                 .subtract(safePrevious)
                 .multiply(BigDecimal.valueOf(100))
-                .divide(safePrevious, 1, RoundingMode.HALF_UP)
-                .doubleValue();
+                .divide(safePrevious, 1, RoundingMode.HALF_UP);
     }
 
     private String formatContext(LocalDate from, LocalDate to, long spanDays, MetricsSnapshot metrics) {
         StringBuilder sb = new StringBuilder();
         sb.append("PERIOD: ")
-                .append(from)
+                .append(DisplayFormatters.formatDate(from))
                 .append(" to ")
-                .append(to)
+                .append(DisplayFormatters.formatDate(to))
                 .append(" (")
                 .append(spanDays)
                 .append(" day(s))\n");
         sb.append("REVENUE_CURRENT_VND: ")
-                .append(formatMoney(metrics.revenue()))
+                .append(DisplayFormatters.formatCurrency(metrics.revenue()))
                 .append("\n");
         sb.append("REVENUE_PREVIOUS_VND: ")
-                .append(formatMoney(metrics.previousRevenue()))
+                .append(DisplayFormatters.formatCurrency(metrics.previousRevenue()))
                 .append("\n");
         sb.append("REVENUE_CHANGE_PERCENT: ")
-                .append(metrics.revenueChangePercent() != null ? metrics.revenueChangePercent() + "%" : "N/A")
+                .append(
+                        metrics.revenueChangePercent() != null
+                                ? DisplayFormatters.formatPercent(metrics.revenueChangePercent(), true)
+                                : "N/A")
                 .append("\n");
         sb.append("COMPLETED_ORDERS: ")
                 .append(metrics.completedOrders())
@@ -251,7 +257,7 @@ public class ExecutiveInsightsContextProvider {
                 .append(")\n");
         sb.append("CANCELLED_ORDERS: ").append(metrics.cancelledOrders()).append("\n");
         sb.append("AVG_ORDER_VALUE_VND: ")
-                .append(formatMoney(metrics.averageOrderValue()))
+                .append(DisplayFormatters.formatCurrency(metrics.averageOrderValue()))
                 .append("\n");
         sb.append("TOTAL_ITEMS_SOLD: ").append(metrics.totalItemsSold()).append("\n");
         sb.append("TABLES_OCCUPIED_NOW: ")
@@ -292,9 +298,9 @@ public class ExecutiveInsightsContextProvider {
                 sb.append("  - ")
                         .append(dish.name())
                         .append(" | qty=")
-                        .append(dish.quantitySold())
+                        .append(DisplayFormatters.formatNumber(dish.quantitySold()))
                         .append(" | revenue=")
-                        .append(formatMoney(dish.revenue()))
+                        .append(DisplayFormatters.formatCurrency(dish.revenue()))
                         .append("\n");
             }
         }
@@ -302,15 +308,11 @@ public class ExecutiveInsightsContextProvider {
     }
 
     private BigDecimal safeMoney(BigDecimal value) {
-        return com.qros.shared.constants.NumericDefaults.safeMoney(value);
+        return NumericDefaults.safeMoney(value);
     }
 
     private long safeLong(Long value) {
-        return com.qros.shared.constants.NumericDefaults.safeLong(value);
-    }
-
-    private String formatMoney(BigDecimal value) {
-        return com.qros.modules.ai.support.AiJsonExtractor.formatVndMoney(value);
+        return NumericDefaults.safeLong(value);
     }
 
     public record ExecutiveInsightsData(MetricsSnapshot metrics, String formattedContext) {}

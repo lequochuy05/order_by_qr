@@ -24,13 +24,7 @@ public class JwtService {
      * @param properties JWT signing and expiration configuration
      */
     public JwtService(JwtProperties properties) {
-        String secret = properties.getSecret();
-        if (secret == null) {
-            throw new IllegalStateException("JWT secret must not be null");
-        }
-        if (secret.length() < 32) {
-            throw new IllegalStateException("JWT secret must be at least 32 characters long, got " + secret.length());
-        }
+        String secret = SecretValidator.requireStrongHmacSecret("security.jwt.secret", properties.getSecret());
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = properties.getExpirationMs();
         this.refreshExpirationMs = properties.getRefreshExpirationMs();

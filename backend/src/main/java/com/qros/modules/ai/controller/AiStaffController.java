@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(ApiRoutes.AI + "/staff")
+@RequiresPlanFeature(PlanFeature.AI_OPERATIONS_SUITE)
 @RequiredArgsConstructor
 public class AiStaffController {
 
@@ -40,7 +41,6 @@ public class AiStaffController {
 
     @PostMapping("/analyze-notes")
     @PreAuthorize("hasAnyRole('MANAGER','STAFF','CHEF')")
-    @RequiresPlanFeature(PlanFeature.AI_OPERATIONS_SUITE)
     public ApiResponse<AiNoteTriageResponse> analyzeNotes(
             @Valid @RequestBody(required = false) AiNoteTriageRequest request, @NonNull Principal principal) {
         return ApiResponse.success(

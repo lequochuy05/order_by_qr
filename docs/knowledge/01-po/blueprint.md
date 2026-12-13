@@ -71,4 +71,4 @@ Dưới góc độ quản trị rủi ro kinh doanh của Chủ nhà hàng (`PER
 3. **Chống phá hoại từ bên ngoài:** Chỉ khách có mặt tại bàn quét đúng mã QR được cấp mới có thể gửi đơn vào bếp.
 4. **Minh bạch lịch sử đối soát:** Mọi thay đổi trạng thái đơn hàng, hủy món và nhập/xuất/điều chỉnh kho đều phải lưu vết đầy đủ (ai làm, lúc nào, lý do gì) để giải trình minh bạch cuối ca.
 
-> *Kiến trúc kỹ thuật chi tiết đáp ứng Service Blueprint này (API, Realtime, Cơ sở dữ liệu, Bảo mật và Hạ tầng triển khai) được chuyển giao sang Tầng 4: [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md).*
+> *Thiết kế giao diện và chi tiết triển khai kỹ thuật đáp ứng Service Blueprint này được bàn giao sang các tầng tiếp theo tại [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md).*

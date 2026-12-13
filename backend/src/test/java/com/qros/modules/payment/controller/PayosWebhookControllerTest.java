@@ -64,4 +64,23 @@ class PayosWebhookControllerTest {
         verify(subscriptionPort).tryHandleWebhook(any());
         verify(paymentService).confirmPaymentFromWebhook(verified);
     }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void returnsOkNoOpWhenGatewayIgnoresNonSuccessOrTestWebhook() {
+        PayosGateway payosGateway = mock(PayosGateway.class);
+        PaymentService paymentService = mock(PaymentService.class);
+        SubscriptionWebhookPort subscriptionPort = mock(SubscriptionWebhookPort.class);
+        ObjectProvider<SubscriptionWebhookPort> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(subscriptionPort);
+
+        Webhook webhook = new Webhook();
+        when(payosGateway.verifyWebhook(webhook)).thenReturn(null);
+
+        PayosWebhookController controller = new PayosWebhookController(payosGateway, paymentService, provider);
+        ResponseEntity<WebhookResponse> response = controller.handlePayosWebhook(webhook);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        verifyNoInteractions(subscriptionPort, paymentService);
+    }
 }

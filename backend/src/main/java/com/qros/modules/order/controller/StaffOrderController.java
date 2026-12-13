@@ -5,12 +5,13 @@ import com.qros.modules.order.dto.request.OrderStatusUpdateRequest;
 import com.qros.modules.order.dto.request.StaffCreateOrderRequest;
 import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
+import com.qros.modules.order.dto.response.TakeawayTodaySummaryResponse;
 import com.qros.modules.order.service.OrderService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.web.PageableDefault;
@@ -54,24 +55,34 @@ public class StaffOrderController {
     }
 
     @GetMapping
-    public ApiResponse<Page<OrderResponse>> getAllOrders(
+    @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
+    public ApiResponse<PageResponse<OrderResponse>> getAllOrders(
             @PageableDefault(size = 15, sort = "createdAt", direction = Direction.DESC) @NonNull Pageable pageable) {
-        return ApiResponse.success(orderService.getAllOrders(pageable));
+        return ApiResponse.success(PageResponse.from(orderService.getAllOrders(pageable)));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
     public ApiResponse<OrderResponse> getOrderById(@PathVariable @NonNull Long id) {
         return ApiResponse.success(orderService.getOrderById(id));
     }
 
     @GetMapping("/active")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<List<OrderResponse>> getActiveOrders() {
         return ApiResponse.success(orderService.getActiveOrders());
     }
 
     @GetMapping("/active-takeaway")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<List<OrderResponse>> getActiveTakeawayOrders() {
         return ApiResponse.success(orderService.getActiveTakeawayOrders());
+    }
+
+    @GetMapping("/takeaway-today-summary")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
+    public ApiResponse<TakeawayTodaySummaryResponse> getTakeawayTodaySummary() {
+        return ApiResponse.success(orderService.getTakeawayTodaySummary());
     }
 
     @PatchMapping("/{orderId}/status")

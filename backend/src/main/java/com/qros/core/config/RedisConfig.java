@@ -3,9 +3,11 @@ package com.qros.core.config;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.qros.shared.cache.CacheNames;
 import com.qros.shared.config.AppProperties;
+import com.qros.shared.time.AppTime;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TimeZone;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.Cache;
@@ -97,7 +99,10 @@ public class RedisConfig implements CachingConfigurer {
                     }
                 };
 
-        JsonMapper mapper = JsonMapper.builder().setDefaultTyping(typeResolver).build();
+        JsonMapper mapper = JsonMapper.builder()
+                .defaultTimeZone(TimeZone.getTimeZone(AppTime.ZONE))
+                .setDefaultTyping(typeResolver)
+                .build();
         return new GenericJacksonJsonRedisSerializer(mapper);
     }
 

@@ -32,7 +32,7 @@ Ngay đầu mỗi phiên làm việc, agent **PHẢI khai báo rõ đang chọn 
 
 Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch sử thực thi theo tính năng**, KHÔNG phải bản sao thứ hai của `03-ba/` hay `04-tech/`.
 
-- **Vòng đời bắt buộc:** `Draft` → `In Progress` → `Implemented (Pending Sync-Back Review)` → `Archived` *(chỉ chuyển `Archived` sau khi người dùng duyệt Sync-Back và đã ghi changelog)*.
+- **Vòng đời bắt buộc:** `Draft` → `In Progress` → `Implemented (Pending Sync-Back Review)` → `Archived` *(chỉ chuyển `Archived` sau khi người dùng duyệt Sync-Back, đã ghi changelog, và với Nhánh A đã hoàn tất bàn giao QA `qa-test-design` Pha 5–6 qua Gate 4)*.
 - **Header bắt buộc trong `spec.md`:** `Type`, `Status`, `Source of Truth` (trỏ link tới `03-ba/` & `04-tech/`).
 
 ### Pha 1 — `specify` (dùng `templates/spec.template.md`)
@@ -48,12 +48,13 @@ Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch s�
   1. **Nhóm 1 — Database & Migration** (+ test verify schema/migration).
   2. **Nhóm 2 — Backend** (+ Unit / Integration / Security test ngay trong nhóm + `mvn verify`).
   3. **Nhóm 3 — Frontend** (+ Unit test `node:test`, `lint`, `build` ngay trong nhóm).
-  4. **Nhóm 4 — Verification & Sync-Back Proposal**.
+  4. **Nhóm 4 — Verification, QA Handoff & Sync-Back Proposal**.
 
 ### Pha 4 — `implement`
 - Đổi `Status` sang `In Progress`.
 - Code tuần tự theo từng nhóm task, chạy kiểm thử ngay sau mỗi nhóm và tick `[x]` chỉ khi lệnh verify thực sự pass.
 - Chạy trọn bộ DoD khớp CI trong `05-specs/CONSTITUTION.md` (`mvn -f backend/pom.xml --batch-mode verify` và `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build`).
+- **Bàn giao QA (`qa-test-design` Pha 5–6):** Sau khi DoD CI pass, bàn giao build cho QA Agent chạy các test case đã ở trạng thái `Approved` trong `docs/knowledge/06-qa/<NNN-feature>/test-cases.md` và xuất báo cáo `docs/knowledge/06-qa/<NNN-feature>/test-report.md` (chờ người dùng duyệt **Gate 4**). Nếu phát sinh `BUG-xxx`, quay lại sửa code và chạy lại kiểm thử trước khi đóng spec.
 
 ### Pha 5 — `sync-back` (Human-in-the-Loop — CẤM tự ghi đè)
 - Đổi `Status` sang `Implemented (Pending Sync-Back Review)`.
@@ -61,4 +62,4 @@ Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch s�
 - Xuất **Sync-Back Proposal** gồm:
   1. Bảng các ID bị ảnh hưởng (`ID | File nguồn chân lý | Điểm lệch giữa Code & Doc | Diff đề xuất`).
   2. Chờ người dùng duyệt từng mục (chấp nhận / chỉnh sửa / bỏ qua).
-- **Chỉ sau khi người dùng duyệt:** áp dụng các diff đã duyệt vào tài liệu gốc, thêm **1 dòng vào bảng `Sync Changelog`** cuối `docs/knowledge/KNOWLEDGE_HUB.md`, và chuyển `Status` của spec sang `Archived`.
+- **Chỉ sau khi người dùng duyệt** (và với Nhánh A đã có `docs/knowledge/06-qa/<NNN-feature>/test-report.md` qua Gate 4): áp dụng các diff đã duyệt vào tài liệu gốc, thêm **1 dòng vào bảng `Sync Changelog`** cuối `docs/knowledge/KNOWLEDGE_HUB.md`, và chuyển `Status` của spec sang `Archived`.

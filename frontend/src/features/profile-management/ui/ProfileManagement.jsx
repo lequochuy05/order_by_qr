@@ -10,6 +10,12 @@ import {
   useUpdateProfileMutation,
   useUploadProfileAvatarMutation,
 } from '@entities/user';
+import {
+  PASSWORD_RULES,
+  isValidVnPhone,
+  normalizeVnPhone,
+  validatePasswordPolicy,
+} from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 import ProfileAvatarCard from './ProfileAvatarCard.jsx';
@@ -30,16 +36,10 @@ const initialPassword = {
   confirmPassword: '',
 };
 
-const passwordRules = [
-  { label: '8+ ký tự', test: (value) => value.length >= 8 },
-  { label: 'Chữ hoa', test: (value) => /[A-Z]/.test(value) },
-  { label: 'Số', test: (value) => /\d/.test(value) },
-  { label: 'Ký tự đặc biệt', test: (value) => /[^A-Za-z0-9\s]/.test(value) },
-];
-
-const utf8ByteLength = (value) => new TextEncoder().encode(String(value || '')).length;
-const hasValidPasswordPolicy = (value) =>
-  passwordRules.every((rule) => rule.test(value)) && utf8ByteLength(value) <= 72;
+const passwordRules = PASSWORD_RULES.map((rule) => ({
+  label: rule.label.vi,
+  test: rule.test,
+}));
 
 const strengthMeta = [
   { label: 'Yếu', barClass: 'bg-rose-500', textClass: 'text-rose-600' },
@@ -52,7 +52,8 @@ const ProfilePage = () => {
   const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const isForceChange = searchParams.get('forceChangePassword') === 'true' || Boolean(user?.mustChangePassword);
+  const isForceChange =
+    searchParams.get('forceChangePassword') === 'true' || Boolean(user?.mustChangePassword);
   const passwordSectionRef = useRef(null);
   const { showError } = useStatusModal();
   const fileInputRef = useRef(null);
@@ -130,7 +131,7 @@ const ProfilePage = () => {
       nextErrors.fullName = 'Họ và tên phải có ít nhất 2 ký tự';
     }
 
-    if (profile.phone && !/^(84|0)[0-9]{9}$/.test(profile.phone.trim())) {
+    if (profile.phone && !isValidVnPhone(profile.phone)) {
       nextErrors.phone = 'Số điện thoại không hợp lệ';
     }
 
@@ -150,7 +151,7 @@ const ProfilePage = () => {
     try {
       const updated = await updateProfileMut({
         fullName: profile.fullName.trim(),
-        phone: profile.phone.trim() || null,
+        phone: profile.phone.trim() ? normalizeVnPhone(profile.phone) : null,
       });
       setProfile((prev) => ({ ...prev, ...updated, phone: updated.phone || '' }));
       updateUser({
@@ -179,7 +180,7 @@ const ProfilePage = () => {
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      showError('Kích thước file ảnh đại diện không được vượt quá 5MB.', 'Dung lượng quá lớn');
+      showError('Kích thước file ảnh đại diện không được vượt quá 5 MB.', 'Dung lượng quá lớn');
       return;
     }
 
@@ -214,11 +215,9 @@ const ProfilePage = () => {
     if (!passwordForm.currentPassword) {
       nextErrors.currentPassword = 'Vui lòng nhập mật khẩu hiện tại';
     }
-    if (!hasValidPasswordPolicy(passwordForm.newPassword)) {
-      nextErrors.newPassword =
-        utf8ByteLength(passwordForm.newPassword) > 72
-          ? 'Mật khẩu không được vượt quá 72 byte (UTF-8)'
-          : 'Mật khẩu cần 8 ký tự, chữ hoa, số và ký tự đặc biệt';
+    const passwordCheck = validatePasswordPolicy(passwordForm.newPassword);
+    if (!passwordCheck.valid) {
+      nextErrors.newPassword = passwordCheck.error;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       nextErrors.confirmPassword = 'Mật khẩu xác nhận không trùng khớp';
@@ -254,25 +253,31 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[420px] items-center justify-center text-indigo-600 dark:text-indigo-400">
+      <div className="qros-admin-tray flex min-h-[420px] items-center justify-center text-[var(--qros-orange)]">
         <Loader2 className="animate-spin" size={36} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-0 sm:p-3 lg:p-6 animate-in fade-in duration-500">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-0 sm:p-2 animate-in fade-in duration-500">
+      <section className="qros-admin-tray qros-tk-ph">
+        <div className="qros-tk-ph-title-group">
+          <p className="qros-tk-ph-sc">Hồ sơ tài khoản</p>
+          <h1>Thông tin cá nhân &amp; Bảo mật</h1>
+        </div>
+      </section>
+
       {isForceChange && (
-        <div className="flex items-start gap-3.5 rounded-3xl border border-amber-200/80 bg-amber-50/90 p-5 text-amber-900 shadow-sm dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400">
+        <div className="flex items-start gap-3.5 rounded-[24px] border border-amber-200 bg-amber-50 p-5 text-amber-900 shadow-xs">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
             <AlertTriangle size={20} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-amber-900 dark:text-amber-100">
-              Yêu cầu đổi mật khẩu bảo mật
-            </h3>
-            <p className="text-sm font-medium text-amber-800/90 dark:text-amber-300/90">
-              Tài khoản của bạn vừa được cấp mới hoặc đặt lại mật khẩu. Vui lòng đổi sang mật khẩu mới trước khi tiếp tục thao tác trên hệ thống.
+            <h3 className="text-base font-bold text-amber-900">Yêu cầu đổi mật khẩu bảo mật</h3>
+            <p className="text-sm font-medium text-amber-800/90">
+              Tài khoản của bạn vừa được cấp mới hoặc đặt lại mật khẩu. Vui lòng đổi sang mật khẩu
+              mới trước khi tiếp tục thao tác trên hệ thống.
             </p>
           </div>
         </div>

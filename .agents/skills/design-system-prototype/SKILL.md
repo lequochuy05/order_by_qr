@@ -23,7 +23,7 @@ Trước khi thiết kế hoặc cập nhật bất kỳ màn hình/token nào, 
 ## Quy trình thực thi
 1. **Đối chiếu PO Knowledge:** Xác nhận rõ tính năng `F1.1`–`F6.7` phục vụ `PER-01`–`PER-06` nào, thiết bị ưu tiên nào (Mobile Order, Tablet POS, KDS, Desktop Admin) và nằm ở `STG-01`–`STG-06` nào.
 2. **Cập nhật Design System (`docs/knowledge/02-design/DESIGN_SYSTEM.md` & `figma-tokens.json`):**
-   - Duy trì kiến trúc Token 2 tầng (*Evondev Signature Edition*, chống AI slop): Static Brand Tokens + Dynamic Semantic Tokens (`:root`/`.dark`) đạt chuẩn tương phản WCAG 2.1 AA, khóa chặt bằng thông số spacing/bo góc/typography rõ ràng.
+   - Duy trì kiến trúc Token 2 tầng (*QROS Design System v4.0 — Lyly Edition*, chống AI slop): Static Brand Tokens + Dynamic Semantic Tokens (`:root`/`.dark`) đạt chuẩn tương phản WCAG 2.1 AA, khóa chặt bằng thông số spacing/bo góc/typography rõ ràng.
    - Bàn giao token JSON sạch để Frontend ánh xạ vào stylesheet mà không hardcode mã màu.
 3. **Cập nhật Prototype Screen Map (`docs/knowledge/02-design/PROTOTYPE_SCREEN_MAP.md`):**
    - Mỗi màn hình trọng yếu phải có mã định danh `SCR-xx`, đường dẫn đề xuất, User Stage, Persona được phép truy cập, bố cục/thành phần tương tác chính, đủ **5 trạng thái UI chuẩn** (`Default`, `Loading`, `Empty`, `Error & Validation`, `Live Sync & Offline`) và liên kết trực tiếp tới mã PO Feature (`F*.*`).
