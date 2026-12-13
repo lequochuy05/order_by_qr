@@ -10,6 +10,9 @@ const readSrc = (relativePath) => readFileSync(resolve(testDir, '../../src', rel
 test('GC-REM-03 / BUG-AG-006: KitchenToolbar allows mobile wrapping so Out of Stock and Refresh buttons never overlap at 360px', () => {
   const toolbarSource = readSrc('features/kitchen-board/ui/KitchenToolbar.jsx');
 
+  // Segmented control uses !grid on mobile (overriding .qros-admin-seg inline-flex) and sm:!inline-flex on >=640px
+  assert.match(toolbarSource, /qros-admin-seg !grid w-full grid-cols-2 !p-1 sm:!inline-flex sm:w-auto/);
+
   // Mobile action row wraps cleanly below sm while staying single-row from sm upward
   assert.match(toolbarSource, /flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-nowrap/);
   assert.match(toolbarSource, /flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-initial sm:flex-nowrap/);

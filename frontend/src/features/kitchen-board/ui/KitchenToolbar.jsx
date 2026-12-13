@@ -18,28 +18,28 @@ const KitchenToolbar = ({
     <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:w-auto lg:justify-end">
       {onViewModeChange && (
         <div
-          className="qros-admin-seg grid w-full grid-cols-2 !p-1 sm:inline-flex sm:w-auto"
+          className="qros-admin-seg !grid w-full grid-cols-2 !p-1 sm:!inline-flex sm:w-auto"
           role="group"
           aria-label={isEn ? 'View mode' : 'Chế độ hiển thị'}
         >
           <button
             type="button"
             onClick={() => onViewModeChange('kanban')}
-            className={`inline-flex items-center justify-center gap-1.5 !min-h-[36px] !px-3.5 text-xs ${
+            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap !min-h-[36px] !px-2.5 sm:!px-3.5 text-xs ${
               viewMode === 'kanban' ? 'on' : ''
             }`}
           >
-            <LayoutGrid size={14} />
+            <LayoutGrid size={14} className="shrink-0" />
             <span>{isEn ? 'By Progress' : 'Theo tiến độ'}</span>
           </button>
           <button
             type="button"
             onClick={() => onViewModeChange('batch')}
-            className={`inline-flex items-center justify-center gap-1.5 !min-h-[36px] !px-3.5 text-xs ${
+            className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap !min-h-[36px] !px-2.5 sm:!px-3.5 text-xs ${
               viewMode === 'batch' ? 'on' : ''
             }`}
           >
-            <Layers size={14} />
+            <Layers size={14} className="shrink-0" />
             <span>{isEn ? 'Batch Cooking' : 'Gom món nấu'}</span>
             {batchCount > 0 && (
               <span
