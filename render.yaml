@@ -70,7 +70,7 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
       - key: APP_BASE_URL
-        value: https://order-by-qr.onrender.com
+        value: https://api.wqros.app
       - key: APP_FRONTEND_BASE_URL
         value: https://wqros.vercel.app
       - key: APP_CORS_ALLOWED_ORIGINS
