@@ -1,7 +1,7 @@
 # Trình Bày Phần Design System & Prototype — QROS
 
-> **Phong cách:** *QROS Design System v4.0 (Lyly Edition)* — Ấm áp, đặc trưng ẩm thực, tập trung vào vận hành nhà hàng  
-> **Tài liệu chi tiết:** [DESIGN_SYSTEM.md](./knowledge/02-design/DESIGN_SYSTEM.md) · [PROTOTYPE_SCREEN_MAP.md](./knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) · [figma-tokens.json](./knowledge/02-design/figma-tokens.json)
+> **Phong cách:** *QROS Design System v4.0 (Lyly Edition · Consolidated `v1.2.0`)* — Ấm áp, đặc trưng ẩm thực, tập trung vào vận hành nhà hàng  
+> **Tài liệu chi tiết:** [DESIGN_SYSTEM.md](./knowledge/02-design/DESIGN_SYSTEM.md) · [PROTOTYPE_SCREEN_MAP.md](./knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-01..28`) · [figma-tokens.json](./knowledge/02-design/figma-tokens.json) · Figma (`26` màn Customer + `24` màn Admin + `13` Component Sets)
 
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ### Hệ màu thương hiệu & bề mặt (8 màu QROS + Dark Forest)
 - **Bảng màu 8 token cốt lõi:** **Xanh Rừng (`#17482A`)** làm chủ đạo tin cậy, **Cam Lửa (`#C4471A`)** làm CTA/cảnh báo nổi bật, **Chanh Vàng (`#C3D62F`)** tạo điểm nhấn tươi mới và huy hiệu, đặt trên nền **Kem Ấm (`#FBF5E6`)** và bề mặt **Trắng (`#FFFFFF`)** cùng mực **Mực Đậm (`#1C2A1B`)**, viền **Viền Kem (`#E8DFC8`)**, chữ phụ **Chữ Phụ (`#55624F`)**.
-- **Hai chế độ Sáng & Tối (*Dark Forest*) nhất quán:** Chế độ tối chuyển sang bảng nền rừng đêm (`#102016` / `#162A1D`), chữ kem `#F5EFE0` và tự động nâng sáng nhãn xanh qua `--qros-forest-ink` (`#C3D62F`) để giữ độ tương phản WCAG 2.1 AA, kết hợp họa tiết nền ẩm thực opacity `12%`.
+- **Hai chế độ Sáng & Tối (*Dark Forest*) nhất quán (WCAG 2.1 AA):** Chế độ tối chuyển sang bảng nền rừng đêm (`#102016` / `#162A1D`), chữ kem `#F5EFE0`, nâng sáng nhãn xanh qua `--qros-forest-ink` (`#C3D62F`), chuẩn tương phản `--qros-danger-ink` (`#9A2E0D`, `6.63:1`) trên `#FDECEA` và Dark `Info` (`#93C5FD`, `5.74:1`), kết hợp họa tiết nền ẩm thực opacity `12%` (Light) / `14%` (Dark).
 
 ### Màu trạng thái gắn trực tiếp vào vận hành nhà hàng
 
@@ -49,7 +49,7 @@ flowchart LR
 
 ### Chữ viết, Hình khối & Chuyển động
 - **Hệ 3 font đặc trưng:** **Anton** cho tiêu đề lớn & số KPI, **Lobster** cho điểm nhấn cảm xúc & chip lọc, và **Montserrat** cho toàn bộ nội dung đọc & bảng số thẳng cột (`tabular-nums`) không bị nhảy lệch khi cập nhật trực tiếp.
-- **Bố cục, Vùng chạm & Bo góc chuẩn hóa:** Khóa thang bo góc **`12 / 20 / 28 / 999px`** (input → thẻ → khay/modal → nút & chip pill), vùng chạm tối thiểu **`>= 44px`**, nút CTA chính **`52px`** và chừa sẵn vùng an toàn (`safe-area-inset-*`) trên thiết bị di động.
+- **Bố cục, Vùng chạm & Bo góc chuẩn hóa:** Khóa thang bo góc chính **`12 / 20 / 28 / 999px`** (input → thẻ → khay/modal → nút & chip pill; `figma-tokens.json` bổ sung thêm mức trung gian `16/18/24px`), vùng chạm tối thiểu **`>= 44px`**, nút CTA chính **`52px`** và chừa sẵn vùng an toàn (`safe-area-inset-*`) trên thiết bị di động.
 - **Chuyển động có chủ đích:** Phản hồi nhẹ khi thêm món vào giỏ, hiệu ứng khung xương khi đang tải, nhịp chấm báo cập nhật trực tiếp ở KDS/POS.
 
 ---
@@ -69,19 +69,19 @@ flowchart LR
 
 ## 5. Bộ Pattern dùng chung & 5 Trạng thái bắt buộc
 
-Để mọi màn hình từ đặt món, hàng đợi hỗ trợ đến thanh toán và quản trị gói Pro đều có cảm giác thuộc cùng một sản phẩm, hệ thống chuẩn hóa sẵn bộ thành phần dùng chung (**Thẻ KPI**, **Nhãn trạng thái trực tiếp**, **Form nhập liệu**, **Hộp thoại & Ngăn kéo trượt**, **Biểu đồ**, **Bảng dữ liệu**, **Nhãn & hộp thoại Soft Paywall Pro**).
+Để **toàn bộ 28 màn hình (`SCR-01..28`, gồm `SCR-26`: 1 tab cá nhân + 7 tab hệ thống)** từ đặt món, hàng đợi hỗ trợ đến thanh toán và quản trị gói Pro đồng nhất từ Figma tới giao diện thật, hệ thống hợp nhất bộ thành phần dùng chung (`DataTable`, `FilterChip`, `SegmentedTabs`, `StatusBadge`, *Thẻ KPI*, *Form nhập liệu*, *Hộp thoại & Ngăn kéo trượt*, *Biểu đồ*, *Soft Paywall Pro*) và đồng bộ token JSON (`figma-tokens.json`).
 
 Quan trọng hơn, mỗi màn hình trong bản mẫu đều bắt buộc định nghĩa đủ **5 trạng thái hiển thị thực tế**:
-1. **Mặc định (Default):** Đầy đủ dữ liệu, hỗ trợ cả **Sáng / Tối** và **Song ngữ Việt – Anh**.
-2. **Đang tải (Loading):** Khung xương chuyển động dịu mắt, khóa bấm đúp trên nút gửi.
-3. **Rỗng dữ liệu (Empty):** Minh họa ngắn gọn giải thích vì sao trống kèm nút hành động tiếp theo.
+1. **Thành công / Mặc định (Success / Default):** Đầy đủ dữ liệu, hỗ trợ cả **Sáng / Tối** và **Song ngữ Việt – Anh**.
+2. **Đang tải (Loading):** Khung xương (*Skeleton*) chuyển động dịu mắt, khóa bấm đúp trên nút gửi.
+3. **Rỗng dữ liệu (Empty):** Minh họa ngắn gọn giải thích vì sao trống kèm nút hành động tiếp theo (ví dụ *Xóa bộ lọc*).
 4. **Lỗi & Kiểm tra dữ liệu (Error):** Báo lỗi ngay tại ô nhập liệu hoặc thông báo rõ ràng mà không làm mất nội dung người dùng đang gõ.
-5. **Đồng bộ trực tiếp & Mất mạng (Live / Offline):** Nhãn báo cập nhật tức thời khi có mạng và cảnh báo rõ ràng kèm nút thử lại khi mất kết nối.
+5. **Mất mạng & Đồng bộ trực tiếp (Offline / Live Sync):** Nhãn báo cập nhật tức thời khi có mạng (`Trực tuyến`) và banner cảnh báo rõ ràng kèm nút thử lại khi mất kết nối (`SCR-08` / `OfflineIndicator`).
 
 ---
 
-## 6. Giá trị mang lại cho toàn đội
+## 6. Giá trị mang lại cho toàn đội & Bàn giao `Gate 2`
 
 1. **Đồng nhất đa thiết bị:** Khách dùng điện thoại, bếp dùng màn hình lớn và quản lý dùng máy tính đều cảm nhận chung một nhận diện mượt mà, dễ học nhanh không cần đào tạo dài.
 2. **Tăng tốc mở rộng tính năng:** Khi thêm màn hình mới như *Hàng đợi yêu cầu bàn* hay *Gói dịch vụ Pro*, nhóm chỉ cần lắp ghép từ bộ màu, chữ và pattern có sẵn.
-3. **Bàn giao mạch lạc sang BA & Dev:** Bản đồ màn hình cùng 5 trạng thái UI chuẩn giúp BA viết tiêu chí kiểm thử không sót trường hợp biên và giúp Dev triển khai đồng bộ mà không phải đoán ý thiết kế.
+3. **Mở cổng `Gate 2` sang BA & Dev:** Bản đồ 28 màn hình (`SCR-01..28`) cùng 5 trạng thái UI chuẩn giúp BA viết tiêu chí kiểm thử không sót trường hợp biên và giúp Dev triển khai đồng bộ mà không phải đoán ý thiết kế.

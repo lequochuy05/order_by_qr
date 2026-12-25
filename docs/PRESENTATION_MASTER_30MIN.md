@@ -1,222 +1,231 @@
-# Thuyết Trình Tổng Quát Dự Án QROS (30 Phút)
+# Kịch Bản Thuyết Trình Tổng Quát Dự Án QROS (Sườn Chuẩn 18 Slide · 6 Gates)
 
-> **Hành trình trọn vẹn từ Ý tưởng Sản phẩm đến Hiện thực hóa bằng Vibe Coding có kiểm soát**  
-> **Dự án:** QROS — Hệ thống đặt món bằng QR & quản lý vận hành nhà hàng thông minh  
-> **Phạm vi:** Product Owner (PO) → Design System & Prototype → Business Analysis (PRD & User Stories) → Vibe Coding có kiểm soát
-
----
-
-## Điều phối thời lượng (Tổng: 30 phút)
-
-| Mốc giờ | Thời lượng | Chặng trình bày | Mục tiêu chính |
-|---|---:|---|---|
-| `0:00 – 2:00` | **2 phút** | [Mở bài — Bức tranh tổng thể QROS](#mở-bài--bức-tranh-tổng-thể-qros-000--200) | Giới thiệu sản phẩm và mạch làm việc liền mạch giữa các vai trò |
-| `2:00 – 8:00` | **6 phút** | [Phần 1 — PO: Bài toán, Tầm nhìn & Phạm vi](#phần-1--product-owner-bài-toán-tầm-nhìn--phạm-vi-200--800) | Trả lời *Tại sao làm? Làm cho ai? Khác biệt ở đâu?* |
-| `8:00 – 14:00` | **6 phút** | [Phần 2 — Design System & Prototype](#phần-2--design-system--prototype-800--1400) | Giải quyết bài toán đa thiết bị, chống *AI Slop* & chuẩn hóa trải nghiệm |
-| `14:00 – 20:00` | **6 phút** | [Phần 3 — BA: PRD theo User Stage & User Stories](#phần-3--business-analysis-prd--user-stories-1400--2000) | Cụ thể hóa quy tắc nghiệp vụ, tình huống biên & tiêu chí kiểm thử |
-| `20:00 – 27:00` | **7 phút** | [Phần 4 — Vibe Coding có kiểm soát](#phần-4--vibe-coding-có-kiểm-soát-2000--2700) | Cách dùng AI tăng tốc dự án lớn mà vẫn giữ chặt kiến trúc & chất lượng |
-| `27:00 – 30:00` | **3 phút** | [Phần 5 — Tổng kết, Bài học & Q&A](#phần-5--tổng-kết-bài-học--mở-hỏi-đáp-2700--3000) | 4 bài học cốt lõi và định hướng mở rộng |
+> **Hành trình từ Ý tưởng Sản phẩm đến Kiểm chứng Toàn diện bằng Vibe Coding có kiểm soát**  
+> **Dự án:** **QROS** — *Smart QR Order & Restaurant Operating System* (Mốc phát hành `v1.2.0` · **Alpha Team**, 10 thành viên)  
+> **Thời lượng:** **~19–21 phút** trình bày & demo chính (`17p30` cho Slide `1–17` + `2–3p` Live Demo ở Slide `18`, phần Q&A còn lại nằm gọn trong khung `30 phút`)  
+> **Mạch trình bày (khớp 100% [KNOWLEDGE_HUB.md](./knowledge/KNOWLEDGE_HUB.md)):**  
+> `Mở đầu (1–2)` → `PO · Gate 1 (3)` → `Design · Gate 2 (4)` → `BA · Gate 3 (5–6)` → `SE · Gate 4 (7–8)` → `Vibe Coding / SDD · Gate 5 (9–14)` → `QA · Gate 6 (15–16)` → `Kết & Live Demo (17–18)`
 
 ---
 
-## Mở bài — Bức tranh tổng thể QROS *(0:00 – 2:00)*
+## 1. Bảng điều phối 18 Slide & Phân công 10 thành viên
 
-**QROS** là hệ thống quản lý và vận hành nhà hàng hợp nhất, lấy trải nghiệm **quét mã QR gọi món tại bàn** làm điểm chạm trung tâm, kết nối liền mạch toàn bộ 6 vai trò trong nhà hàng từ **Thực khách, Phục vụ, Bếp, Thu ngân** cho tới **Quản lý và Chủ quán**.
+| Slide | Nội dung chính | Cổng (`KNOWLEDGE_HUB.md`) | Thời lượng | Người phụ trách |
+|---|---|---|---|---|
+| **1** | **Bìa + câu hỏi mở:** *"Vì sao nhiều quán lắp QR Order rồi vẫn quay lại ghi giấy?"* | Mở đầu | `0:45` | **Phan Hữu Khôi Nguyên** |
+| **2** | **QROS trong 1 trang + sơ đồ `Gate 1 → 6`** (`6 vai trò` · `28 màn hình` · `38 tính năng` · `37 bảng DB`) | Mở đầu | `1:15` | **Phan Hữu Khôi Nguyên** |
+| **3** | **PO:** nỗi đau, `6` persona minh họa, mô hình `FREE / PRO` *(ghi rõ chưa có baseline thực địa)* | **`Gate 1`** (`01-po → 02-design`) | `1:00` | **Nguyễn Thị Thanh Thảo** |
+| **4** | **Design:** hệ màu `v4.0 Lyly Edition`, `Anton / Lobster / Montserrat`, `5` trạng thái UI | **`Gate 2`** (`01-po + 02-design → 03-ba`) | `1:00` | **Nguyễn Thị Linh Chi** |
+| **5** | **BA:** `38 BR`, `36 US` (`108 AC`), ma trận truy vết `0%` mồ côi | **`Gate 3`** (`03-ba → 04-tech`) | `1:00` | **Lê Thị Mỹ Duyên** |
+| **6** | **Ví dụ ưu đãi nối tiếp (`TC-000-059`):** `278.000 → −27.800 → −245.196 → 5.004 VND` *(cầu nối sang QA)* | **`Gate 3` → `QA`** | `1:00` | **Trần Thu Phương** |
+| **7** | **SE:** 1 sơ đồ duy nhất (Modular Monolith + FSD, `37` bảng, `12` topics, bảo mật & tích hợp) | **`Gate 4`** (`04-tech → 05-specs`) | `1:00` | **Nguyễn Tấn Duy** |
+| **8** | **Triển khai Production:** Vercel (`app.wqros.app`) · Render (`api.wqros.app`) · Cloudflare DNS/Proxy & CI/CD | **`Gate 4`** (Deploy & Infra) | `1:00` | **Phan Hữu Khôi Nguyên** |
+| **9** | **Khi "prompt bừa" với AI:** quên rule, phá module, docs chết | **`Gate 5`** (Đặt vấn đề) | `0:45` | **Đoàn Nguyên Bảo** |
+| **10** | **Bộ não chung + Input Gate:** `AGENTS.md`, `4` rules, `7` skills, thiếu `US/BR/SCR` là AI phải dừng | **`Gate 5`** (Mảnh ghép 1) | `1:00` | **Đoàn Nguyên Bảo** |
+| **11** | **SDD 2 nhánh (`Nhánh A / B`) + chuỗi 5 bước** *(thuần chiều thuận)* | **`Gate 5`** (Mảnh ghép 2) | `1:15` | **Lê Quốc Huy** |
+| **12** | **Human-in-the-loop + hàng rào tự động:** `Change Proposal`, ArchUnit `11` luật, Testcontainers, ESLint FSD | **`Gate 5`** (Mảnh ghép 3) | `1:15` | **Lê Quốc Huy** |
+| **13** | **Case study:** `Spec 014` & công thức ưu đãi nối tiếp đồng bộ hai đầu | **`Gate 5`** (Thực chiến) | `1:00` | **Lê Quốc Huy** |
+| **14** | **AI sai ở đâu, người chặn thế nào** *(slide trọng tâm)* | **`Gate 5`** (Kiểm soát) | `1:15` | **Huỳnh Lưu Ly** |
+| **15** | **QA đọc chiều thuận:** `108 TC` (`P0: 48 / P1: 38 / P2: 22`), **`QA-G1..QA-G4`** | **`Gate 6`** (Quy trình) | `0:45` | **Đào Duy Nhật** |
+| **16** | **Kết quả & khoảng trống:** `BUG-001..003`, `37/37` `P0` `PASS`, `426` BE + `214` FE, `71` TC Đợt 2 `Draft` | **`Gate 6`** (Bằng chứng) | `1:15` | **Đào Duy Nhật** |
+| **17** | **Bài học, định hướng & sẵn sàng Production (`v1.2.0` / `UAT-13`)** | Tổng kết | `1:00` | **Phan Hữu Khôi Nguyên** |
+| **18** | **Live Demo (`2–3p`) + Q&A:** Khách → Quản lý bàn → Bếp KDS → Thanh toán VietQR | Demo & Q&A | `2:00–3:00` + Q&A | **Cả nhóm (10 thành viên)** |
 
-Điểm đặc biệt trong cách nhóm xây dựng QROS không chỉ nằm ở sản phẩm cuối cùng, mà ở **cách tổ chức quy trình làm việc liền mạch giữa các vai trò kết hợp cùng AI (Vibe Coding có kiểm soát)**:
+> **Quy ước tránh nhầm số cổng:** **`Gate 1..6`** là 6 cổng bàn giao liên tầng trong [KNOWLEDGE_HUB.md](./knowledge/KNOWLEDGE_HUB.md); **`QA-G1..QA-G4`** là 4 cổng người duyệt nội bộ bên trong Tầng 6 QA (`test-plan`, `test-data`, `test-cases`, `test-report`).
+
+---
+
+## 2. Phân vai theo `Gate 1 → 6` cho 10 thành viên
+
+| Thành viên | Vai trò trong `Gate 1 → 6` | Slide trình bày | Phần Demo / Q&A |
+|---|---|---|---|
+| **Phan Hữu Khôi Nguyên** | Tổng quan sản phẩm, Tài liệu, Triển khai `v1.2.0` & Điều phối | `1, 2, 8, 17` | Điều phối chuyển cảnh, mở `app.wqros.app` (`UAT-13`) |
+| **Nguyễn Thị Thanh Thảo** | `Gate 1` — Product Owner (`01-po/`) | `3` | Q&A Sản phẩm / Giá trị / Pilot (`VAL-01..04`) |
+| **Huỳnh Lưu Ly** | `Gate 2` — Design System (`v4.0`) & `Gate 5` Review kiểm soát AI | `14` | Q&A Design System / Kiểm soát chất lượng AI |
+| **Nguyễn Thị Linh Chi** | `Gate 2` — UI/UX & Prototype (`SCR-01..28`) | `4` | Demo Khách hàng (`SCR-05`) · Q&A UX |
+| **Lê Thị Mỹ Duyên** | `Gate 3` — BA PRD (`BR-01..38`, Ma trận truy vết) | `5` | Q&A Nghiệp vụ / Quy tắc `BR-*` |
+| **Trần Thu Phương** | `Gate 3` — BA User Stories (`US-001..036`, `108 AC`) | `6` | Q&A User Story / Tiêu chí nghiệm thu / `TC-000-059` |
+| **Nguyễn Tấn Duy** | `Gate 4` — Backend & System Design (`04-tech/`) | `7` | Demo Bếp KDS (`SCR-12`) · Q&A Kiến trúc / BE |
+| **Đoàn Nguyên Bảo** | `Gate 5` — Frontend FSD & Bối cảnh AI Harness | `9, 10` | Demo Quản lý bàn (`SCR-11`) · Q&A FE / Realtime |
+| **Lê Quốc Huy** | `Gate 5` — Tech Lead, SDD (`05-specs/`), Bảo mật & ArchUnit | `11, 12, 13` | Demo Thanh toán VietQR (`SCR-11`) · Q&A SDD / Bảo mật |
+| **Đào Duy Nhật** | `Gate 6` — QA (`06-qa/`, `QA-G1..G4`, E2E & khoảng trống) | `15, 16` | Q&A Kết quả test / Khoảng trống Đợt 2 |
+
+---
+
+## 3. Nội dung chi tiết từng Slide
+
+### Mở đầu
+
+#### Slide 1 — Bìa + Câu hỏi mở
+- **Tiêu đề:** **QROS** — *Smart QR Order & Restaurant Operating System* (`v1.2.0` · Alpha Team).
+- **Câu hỏi mở:** *"Vì sao nhiều quán lắp QR Order rồi vẫn quay lại ghi giấy?"*
+- **Câu trả lời ngắn:** Vì nhiều giải pháp chỉ dừng ở menu ảnh tĩnh — thiếu kết nối thời gian thực với Bếp KDS, Kho BOM, Gộp bàn và Đối soát Thanh toán.
+- **Visual:** Ảnh [tc-000-001-scr05-menu.png](../artifacts/qa-e2e/000-baseline/tc-000-001-scr05-menu.png) (`SCR-05`) cạnh [deployed-v1.2.0-tables.png](../artifacts/qa-e2e/000-baseline/deployed-v1.2.0-tables.png) (`SCR-11`).
+
+#### Slide 2 — QROS trong 1 trang + Chuỗi `Gate 1 → 6`
+- **4 con số lớn:** **`6`** vai trò (`PER-01..06`) · **`28`** màn hình (`SCR-01..28`) · **`38`** tính năng (`F1.1..F6.8`) · **`37`** bảng DB (`V1–V1.29`).
+- **Sơ đồ 6 Gates thuần chiều thuận:**
 
 ```mermaid
 flowchart LR
-    PO["1. PO<br/>Bài toán & Định hướng"] --> DES["2. Design<br/>Design System & Prototype"]
-    DES --> BA["3. BA<br/>PRD & User Stories"]
-    BA --> SE["4. System Design<br/>Kiến trúc & Thiết kế"]
-    SE --> VC["5. Vibe Coding (SDD)<br/>Spec → Code → Kiểm chứng"]
-    VC -.->|"Đối chiếu & Duyệt cập nhật ngược"| DES
+    PO["1. PO<br/>01-po/"] -->|"Gate 1"| DES["2. Design<br/>02-design/"]
+    DES -->|"Gate 2"| BA["3. BA<br/>03-ba/"]
+    BA -->|"Gate 3"| SE["4. SE<br/>04-tech/"]
+    SE -->|"Gate 4"| SDD["5. Vibe Coding / SDD<br/>05-specs/"]
+    SDD -->|"Gate 5 (Archived)"| QA["6. QA<br/>06-qa/ (QA-G1..G4)"]
+    QA -->|"Gate 6"| DONE["Bàn giao<br/>(Đạt Đợt 1)"]
+    SDD -.->|"Change Proposal (có duyệt)"| DES & BA & SE
 ```
 
-*Trong 30 phút tới, nhóm sẽ lần lượt đi qua trọn vẹn hành trình này — từ lúc định hình bài toán ở vai trò PO cho tới khi đưa AI vào lập trình một cách kỷ luật.*
+- *Speaker note:* Trình bày đi theo đúng trục `PO → Design → BA → SE → Vibe Coding → QA`, trong đó phần **Vibe Coding (`Slide 9–14`)** là trọng tâm chiếm ~`37%` thời lượng thuyết trình (`6:30` / `17:30` cho Slide `1–17`).
 
 ---
 
-## Phần 1 — Product Owner: Bài toán, Tầm nhìn & Phạm vi *(2:00 – 8:00)*
+### Chuỗi tài liệu
 
-> *Tài liệu mở rộng:* [PRESENTATION_PO.md](./PRESENTATION_PO.md) · [docs/knowledge/01-po/](./knowledge/01-po/)
+#### Slide 3 — `Gate 1` · Product Owner (`01-po/`)
+- **Nỗi đau 4 điểm chạm** giờ cao điểm (`11h30–13h30`, `18h30–20h30`): Thực khách chờ gọi món/tính tiền · Phục vụ rối khi ghép bàn · Bếp sót phiếu/thiếu cảnh báo `> 20p` · Thu ngân/Chủ quán đối soát chuyển khoản & kiểm kho thủ công.
+- **`6` Personas minh họa (`PER-01..06`):** Khách (`Public guest`), Phục vụ (`STAFF`), Bếp (`CHEF`), Thu ngân (`CASHIER`), Quản lý (`MANAGER`), Chủ quán (`ADMIN`).
+- **Mô hình SaaS 2 tầng (`F6.8`):** **`FREE`** (bán hàng lõi, KDS, thanh toán, Kho/BOM thủ công; giới hạn 10 bàn & 5 nhân sự) ↔ **`PRO`** (dùng thử 14 ngày 1 lần, nâng cấp VietQR, mở khóa AI & không giới hạn quy mô).
+- **Minh bạch số liệu:** **Chưa có số liệu baseline định lượng hay biên bản phỏng vấn thực địa**; các chỉ số `VAL-01..04` và mục tiêu Bắc Đẩu `PTJR ≥ 95%` sẽ được đo qua pilot tại quán thật.
+- *Tài liệu chi tiết:* [PRESENTATION_PO.md](./PRESENTATION_PO.md) · [source-preparation.md](./knowledge/01-po/source-preparation.md) · [roadmap.md](./knowledge/01-po/roadmap.md) *(Lộ trình 4 giai đoạn: MVP → Operational Hardening → AI & Multi-Platform → Enterprise)*.
 
-### 1.1 Bài toán thực tế trong nhà hàng truyền thống *(Why?)*
-Ở phần lớn nhà hàng phục vụ tại bàn hiện nay, việc vận hành bằng menu giấy và ghi chép tay bộc lộ rõ 4 điểm đứt gãy vào giờ cao điểm:
-- **Thực khách:** Chờ lâu để gọi món, dễ nhầm khẩu vị/topping, không biết món nào vừa hết và mất thời gian chờ thanh toán.
-- **Nhân viên phục vụ:** Di chuyển liên tục chỉ để làm việc *"chuyển lời"* giữa bàn – bếp – thu ngân và rất dễ rối khi khách đi nhóm đông yêu cầu ghép bàn.
-- **Khu vực Bếp:** Phiếu giấy dễ rách/ướt/thất lạc, khó gom các đơn trùng món để nấu chung một mẻ và không có cảnh báo món đã chờ quá lâu.
-- **Thu ngân, Quản lý & Chủ quán:** Đối soát chuyển khoản thủ công bằng ảnh chụp màn hình, kiểm kê kho tốn nhiều giờ cuối ngày và thiếu góc nhìn dữ liệu tức thời để quản trị.
+#### Slide 4 — `Gate 2` · UI/UX Design (`02-design/`)
+- **Visual duy nhất:** 1 màn hình/board thể hiện đồng thời bảng màu **`QROS v4.0 (Lyly Edition)`**, bộ 3 font và 5 trạng thái UI.
+- **Bảng màu 8 token + Dark Forest (WCAG 2.1 AA):** Xanh Rừng `#17482A` · Cam Đỏ `#C4471A` · Xanh Chanh `#C3D62F` · Kem `#FBF5E6` · Trắng `#FFFFFF` · Mực Rêu `#1C2A1B` · Viền Kem `#E8DFC8` · Chữ Phụ `#55624F` (+ Dark Forest `#102016`/`#162A1D`, `--qros-danger-ink` `#9A2E0D` `6.63:1`, Dark `info` `#93C5FD` `5.74:1`, họa tiết nền `12%` Light / `14%` Dark).
+- **Typography & chuẩn chạm:** **`Anton`** (`400`, Hero `40–56px`, không faux-bold) · **`Lobster`** (`400`, phụ đề/chip) · **`Montserrat`** (`tabular-nums`, tiền `VND`, ngày `dd/MM/yyyy`, giờ `24h +07:00`, song ngữ `VI/EN`); chạm `≥ 44px`, CTA `52px`.
+- **`5` trạng thái UI bắt buộc:** **Loading · Empty · Error & Validation · Offline / Live Sync · Success / Populated**.
+- *Tài liệu chi tiết:* [PRESENTATION_DESIGN_SYSTEM.md](./PRESENTATION_DESIGN_SYSTEM.md) · [DESIGN_SYSTEM.md](./knowledge/02-design/DESIGN_SYSTEM.md) · [figma-tokens.json](./knowledge/02-design/figma-tokens.json) · [PROTOTYPE_SCREEN_MAP.md](./knowledge/02-design/PROTOTYPE_SCREEN_MAP.md).
 
-### 1.2 Tầm nhìn & 6 Nhóm người dùng mục tiêu *(Who?)*
-QROS hướng tới mục tiêu biến mỗi bàn ăn thành một điểm chạm số **không cần cài ứng dụng, không cần đăng ký tài khoản**, nối thông suốt 6 vai trò:
+#### Slide 5 — `Gate 3` · Business Analyst (`03-ba/`)
+- **3 con số chốt:** **`38 BR`** (`BR-01..38` chia theo `STG-01..06`) · **`36 US`** (`US-001..036`, `P0: 13 / P1: 15 / P2: 8`) · **`108 AC`** (`Given/When/Then`).
+- **Ranh giới ngôn ngữ sạch:** BA đọc đầu vào kép `01-po/ + 02-design/`, viết **thuần nghiệp vụ** — không đưa tên bảng SQL, HTTP status hay endpoint vào tài liệu BA.
+- **Ma trận truy vết `0%` tính năng mồ côi:** `F1.1..F6.8 → SCR-01..28 → BR-01..38 → US-001..036 → TC-000-001..108` ([KNOWLEDGE_HUB.md](./knowledge/KNOWLEDGE_HUB.md)).
+- *Speaker note:* Điểm nhấn phân nhóm `BR-01..38`: `STG-01` (`BR-01..04`) · `STG-02` (`BR-05..08, 25..26, 29..30`) · `STG-03` (`BR-09..12, 32, 34..36`) · `STG-04` (`BR-13..15, 27..28, 34`) · `STG-05` (`BR-16..19`) · `STG-06` (`BR-20..24, 31..33, 35..38`). Tài liệu chi tiết: [PRESENTATION_PRD_USER_STORIES.md](./PRESENTATION_PRD_USER_STORIES.md) · [PRD_BY_USER_STAGE.md](./knowledge/03-ba/PRD_BY_USER_STAGE.md) · [USER_STORIES.md](./knowledge/03-ba/USER_STORIES.md).
 
-```mermaid
-flowchart TB
-    ADM["Chủ nhà hàng (Admin)<br/>Tài chính minh bạch · Bảo mật 2 lớp · Gói dịch vụ"]
-    MGR["Quản lý cửa hàng (Manager)<br/>Thực đơn tức thì · Định lượng kho · Hiệu suất ca"]
-    CSH["Thu ngân (Cashier)<br/>Tính tiền nhanh · VietQR tự khớp · Đối soát ca"]
-    CHF["Đầu bếp (Chef)<br/>Bếp KDS · Nấu gom mẻ · Cảnh báo trễ & dị ứng"]
-    STF["Phục vụ sàn (Staff)<br/>Sơ đồ bàn · Gộp bàn · Hàng đợi hỗ trợ"]
-    CUS["Thực khách tại bàn (Customer)<br/>Quét QR gọi món · Hỏi AI · Gọi nhân viên · Theo dõi live"]
+#### Slide 6 — Ví dụ ưu đãi nối tiếp (`TC-000-059`) — Cầu nối sang QA
+- **Quy tắc (`BR-16`, `BR-17` · `US-016`):** Khuyến mãi tự động tính trước trên *Tạm tính*; điều kiện tối thiểu & mức giảm Voucher tính trên **giá trị còn lại sau khuyến mãi** (nếu không có khuyến mãi thì tính trên *Tạm tính*).
+- **Chuỗi số thực tế từ Playwright `TC-000-059` (`2026-12-12`, `0%` phí DV & `0%` VAT):**
+  - Tạm tính: **`278.000 VND`**
+  - Khuyến mãi `10%`: **`−27.800 VND`** → còn **`250.200 VND`**
+  - Voucher `CUCKIT (98%)`: **`−245.196 VND`**
+  - **Khách thanh toán:** **`5.004 VND`** *(tránh lỗi tụt về `0 VND` như cách cộng dồn cũ)*
+- **Bằng chứng E2E:** [tc-000-059-cash-tab.png](../artifacts/qa-e2e/000-baseline/tc-000-059-cash-tab.png) · [tc-000-059-vietqr-tab.png](../artifacts/qa-e2e/000-baseline/tc-000-059-vietqr-tab.png) · [tc-000-059-result.json](../artifacts/qa-e2e/000-baseline/tc-000-059-result.json).
+- *Speaker note:* Ví dụ minh họa trong `Spec 014` (`557.000 → −55.700 → −451.170 → 50.130 VND`) cũng giả định `0%` phí DV & `0%` VAT; khi đưa lên slide, **`TC-000-059`** thuyết phục hơn vì có ảnh Playwright và file JSON kiểm chứng thật.
 
-    ADM --> MGR
-    MGR --> CSH & CHF
-    CSH & CHF --> STF
-    STF --> CUS
-```
+#### Slide 7 — `Gate 4` · System Engineering (`04-tech/`)
+- **1 sơ đồ kiến trúc duy nhất:**
+  - **Backend Modular Monolith:** Spring Boot `4.1.2` / Java `25` LTS (`Virtual Threads`), **`16` domain modules** + `core` + `infrastructure` (`mail/sms/storage`) + `shared`, giao tiếp đồng bộ qua `*Port`, bất đồng bộ qua `DomainEvents`, cấm cross-repository, **zero cycles**.
+  - **Frontend FSD:** React `19.2` / Vite `7` / Tailwind v4 (PWA + Capacitor `8.6`), import 1 chiều `app → pages → widgets [2] → features [20] → entities [17] → shared` (**`29` routes**).
+  - **Dữ liệu & Realtime:** PostgreSQL `16+` (**`37` bảng**, **`30` migrations `V1–V1.29`**, `ddl-auto: validate`), Redis `7` (Prod) / Caffeine (Dev), **`12` STOMP/SockJS topics** (`5` public + `7` protected).
+  - **Bảo mật & Tích hợp ngoài:** HMAC QR (`?sig=`/`qrValid`), JWT + Refresh Cookie (tối đa 10 thiết bị, phát hiện tái sử dụng token), 2FA OTP Redis Lua, `@RequiresPlanFeature`, Gemini AI, PayOS VietQR (webhook + fallback polling), Cloudinary, Brevo, Twilio.
+- *Tài liệu chi tiết:* [SYSTEM_DESIGN.md](./knowledge/04-tech/SYSTEM_DESIGN.md) · [CONSTITUTION.md](./knowledge/05-specs/CONSTITUTION.md).
 
-### 1.3 Điểm khác biệt & Mô hình kinh doanh
-So với các giải pháp quen thuộc (*POS phần cứng đắt đỏ, phần mềm bán lẻ phổ thông, sàn giao đồ ăn thu chiết khấu cao, hay menu PDF tĩnh*), QROS chọn 5 điểm khác biệt sát thực tế nhà hàng Việt Nam:
-1. **Không ép cài app, không khóa cứng thiết bị** — tận dụng điện thoại khách và thiết bị có sẵn của quán.
-2. **Gộp bàn nhóm đông trực tiếp** — nhiều bàn vật lý dùng chung một phiên phục vụ và một hóa đơn duy nhất.
-3. **Bếp thông minh gắn liền kho nguyên liệu** — nấu gom theo mẻ, cảnh báo quá giờ & dị ứng, tự trừ kho theo công thức món.
-4. **Thanh toán VietQR tự xác nhận** — tiền vào là đơn tự chốt và bàn tự giải phóng (hỗ trợ cả tự thanh toán tại bàn khi chủ quán cho phép).
-5. **AI phục vụ đúng việc tốn công & dữ liệu 100% thuộc nhà hàng** — tư vấn món, cảnh báo dị ứng, quét ảnh hóa đơn nhập kho, gợi ý nhập hàng/combo và tóm tắt điều hành ca.
-
-**Mô hình kinh doanh SaaS hai tầng:**
-- **Gói Cơ bản (Free):** Đủ toàn bộ luồng bán hàng lõi và quản lý kho/công thức thủ công ở quy mô bàn & nhân sự cơ bản để quán dễ triển khai ngay.
-- **Gói Nâng cao (Pro):** Dùng thử miễn phí rồi nâng cấp tự động qua VietQR — mở khóa trọn bộ Trợ lý AI và quy mô không giới hạn; khi hết hạn hạ gói an toàn mà không mất dữ liệu cũ.
-
-### 1.4 Lộ trình sản phẩm & Bàn giao từ PO
-- **4 giai đoạn phát triển:** *MVP (QR Menu – Bếp – Thanh toán cơ bản)* → *Vận hành cao điểm (Gộp bàn, nấu gom, trừ kho, hàng đợi hỗ trợ, bảo mật 2FA)* → *AI, Đa nền tảng & Gói Pro* → *Mở rộng chuỗi đa chi nhánh & Hóa đơn điện tử*.
-- **Điểm bàn giao sang tầng sau:** PO chốt rõ **chân dung 6 vai trò**, **hành trình 6 giai đoạn** và **phạm vi tính năng** hoàn toàn bằng ngôn ngữ sản phẩm — làm nền duy nhất để Design và BA kế thừa.
+#### Slide 8 — Triển khai Production: `Vercel` · `Render` · `Cloudflare`
+- **Kiến trúc custom domain & DNS trên Cloudflare (`wqros.app`):**
+  - **`wqros.app` & `app.wqros.app`** → `CNAME` → `c173c216f1f8500f.vercel-dns-017.com` (**`DNS only`** — Vercel tự quản lý edge/SSL).
+  - **`api.wqros.app`** → `CNAME` → `wqros-backend.onrender.com` (**`Proxied`** — đi qua Cloudflare proxy/TLS trước Render).
+- **Tầng Frontend (Vercel · [vercel.json](../frontend/vercel.json)):** Vite `dist/` (Node `22`), `VITE_API_URL=""` + rewrite `/api/v1/*` & `/ws` sang `https://api.wqros.app` (cùng origin cho REST), `VITE_WS_URL="https://api.wqros.app/ws"` (Capacitor `.env.capacitor` trỏ thẳng `api.wqros.app`), header bảo mật CSP / `X-Frame-Options` / `/sw.js` `no-store`.
+- **Tầng Backend & Dữ liệu (Render · [render.yaml](../render.yaml) · [Dockerfile](../Dockerfile)):** Docker multi-stage Java `25` non-root (`spring`), tối ưu RAM `512 MiB` (`-XX:+UseSerialGC`, `-XX:TieredStopAtLevel=1`), health check `/actuator/health/liveness`, đi kèm `qros-db` (PostgreSQL) & `qros-redis` (`allkeys-lru`), `autoDeploy` nhánh `master` & CI/CD GitHub Actions (`.github/workflows/ci.yml` → GHCR).
+- **Điểm cần lưu ý vận hành (rà soát thực tế):** Kiểm tra biến `APP_TRUST_CLOUDFLARE_HEADER=true` trên Render khi bật `Proxied` (`ClientAddressResolver.java`), bổ sung `https://app.wqros.app` & `https://wqros.app` vào `APP_CORS_ALLOWED_ORIGINS` / `APP_FRONTEND_BASE_URL` trong `render.yaml`, và giữ Cloudflare SSL ở `Full (strict)`.
+- *Tài liệu chi tiết:* [DEPLOYMENT_PRODUCTION.md](./DEPLOYMENT_PRODUCTION.md).
 
 ---
 
-## Phần 2 — Design System & Prototype *(8:00 – 14:00)*
+### Trọng tâm Vibe Coding — `Gate 5`
 
-> *Tài liệu mở rộng:* [PRESENTATION_DESIGN_SYSTEM.md](./PRESENTATION_DESIGN_SYSTEM.md) · [docs/knowledge/02-design/](./knowledge/02-design/)
+#### Slide 9 — Khi "prompt bừa" với AI
+- **3 vấn đề thực tế khi QROS lớn lên với 6 vai trò:**
+  1. **Quên rule giữa các phiên:** AI mất ngữ cảnh, sửa luồng sau làm lệch luồng trước.
+  2. **Phá ranh giới kiến trúc & *AI Slop*:** Gọi chéo module, mỗi màn hình một kiểu màu, thiếu trạng thái rỗng/lỗi/mất mạng.
+  3. **Docs chết & ảo giác *"đã xong"*:** Code đi một đường, tài liệu đứng yên một nẻo.
+- *Thông điệp chuyển:* Muốn đi nhanh mà không vỡ dự án, phải đặt AI vào **bộ khung kiểm soát (Harness)**.
 
-### 2.1 Giải quyết bài toán đa thiết bị & chống *AI Slop*
-Khi một sản phẩm chạy trên cả điện thoại thực khách, máy tính bảng phục vụ, màn hình bếp lớn và máy tính quản lý, việc thiết kế rời rạc hoặc để AI tự vẽ tự do rất dễ tạo ra **AI Slop** (màu sắc thiếu nhất quán, dày đặc chữ, quên các trạng thái lỗi/rỗng/mất mạng).
+#### Slide 10 — Bộ não chung + Input Gate
+- **Bộ não chung ([AGENTS.md](../AGENTS.md) + [docs/knowledge/](./knowledge/KNOWLEDGE_HUB.md)):**
+  - **`4` rule files** trong `.agents/rules/`: `knowledge-governance.md` (`always_on`) + 3 scoped rules (`backend-core-patterns`, `ai-module-rules`, `frontend-fsd`).
+  - **`7` Skills theo đúng vai:** `po-product-discovery`, `design-system-prototype`, `ba-prd`, `ba-user-story`, `se-system-design`, `sdd-coding-sync`, `qa-test-design`.
+- **Input Gate chống tự bịa:** Tầng sau bắt buộc đọc đủ đầu vào của tầng trước; **thiếu `US-*`/`BR-*`/`SCR-*` thì AI phải dừng lại hỏi**, tuyệt đối cấm tự bịa Acceptance Criteria.
 
-Nhóm chuẩn hóa **QROS Design System v4.0 (*Lyly Edition*)** theo **4 nguyên tắc**:
-1. **Khoảng thở & Phân cấp rõ ràng:** Đọc lướt nắm ngay thông tin chính nhờ cỡ chữ có cấp bậc và nhãn trạng thái.
-2. **Ấm áp, đặc trưng ẩm thực & chống AI Slop:** Nền kem ấm (`#FBF5E6`) làm nổi bật **hình ảnh món ăn thật** và **cảnh báo vận hành**, khóa chặt mọi khoảng cách, vùng chạm (`>= 44px`), CTA (`52px`) và bo góc (`12/20/28/999px`) theo quy chuẩn.
-3. **Thích ứng theo vai trò (Role-Adaptive):** Cùng một nhận diện nhưng tối ưu riêng cách cầm và thao tác cho từng vị trí.
-4. **Sáng / Tối hài hòa (*Dark Forest*):** Chế độ tối dùng bảng nền rừng đêm (`#102016` / `#162A1D`) kết hợp `--qros-forest-ink` (`#C3D62F`) dịu mắt cho ca tối và khu vực bếp, đảm bảo dễ đọc ở mọi môi trường ánh sáng.
+#### Slide 11 — SDD 2 nhánh + Chuỗi 5 bước
+- **2 nhánh thuần chiều thuận (`sdd-coding-sync`):**
+  - **`Nhánh A` (Full SDD):** Bắt buộc cho tính năng mới & vùng nhạy cảm (*auth, thanh toán/webhook, RBAC, kho/locking, idempotency, DB migration, API contract*).
+  - **`Nhánh B` (Fast Track):** Chỉ cho bugfix nhỏ / refactor nội bộ không đổi `BR-*`/API/DB.
+  - *(Chú thích minh bạch: nhóm đã gỡ hoàn toàn nhánh dựng ngược cũ và tách 3 hồ sơ demo `001–003` sang [_archive/baseline-demo/](./knowledge/_archive/baseline-demo/README.md) để giữ chuỗi chính thuần `Gate 1 → 6`.)*
+- **Chuỗi 5 bước trong 1 phiên:** `Specify` → `Plan` *(chỉ đọc & thiết kế, dừng chờ duyệt)* → `Tasks` → `Implement` → **`Review & Align`** (đóng `Archived` sau khi người duyệt).
+- *Kết quả:* Toàn bộ `Spec 004 → 015` đã triển khai và đóng `Archived`.
 
-### 2.2 Ngôn ngữ thị giác thống nhất
-- **Bảng màu 8 token QROS:** **Xanh Rừng (`#17482A`)**, **Cam Lửa (`#C4471A`)**, **Chanh Vàng (`#C3D62F`)**, **Kem Ấm (`#FBF5E6`)**, **Trắng (`#FFFFFF`)**, **Mực Đậm (`#1C2A1B`)**, **Viền Kem (`#E8DFC8`)**, **Chữ Phụ (`#55624F`)** cùng họa tiết nền ẩm thực opacity 12%.
-- **Màu trạng thái gắn trực tiếp vào nghiệp vụ nhà hàng:**
+#### Slide 12 — Human-in-the-loop + Hàng rào tự động
+- **Human-in-the-loop (`Change Proposal`):** AI **tuyệt đối không tự ghi đè** `01-po..04-tech` hay `KNOWLEDGE_HUB.md`; mọi thay đổi ID/hợp đồng phải xuất **`Change Proposal`**, người duyệt xong mới ghi kèm 1 dòng `Sync Changelog`.
+- **Hàng rào tự động *(không tin lời AI)*:**
+  - **Backend (`mvn verify`):** **`ArchUnit` (`11` luật)**, `Spotless`, `HibernateEntityMetadataTest`, `BackendMessageLanguageTest` (100% tiếng Anh), **`Testcontainers`** (`PostgreSQL 16` + `Redis 7` thật).
+  - **Frontend & E2E:** `ESLint 9` FSD strict, `node:test`, `Vite + PWA build`, `npm run check` (`scripts/run_checks.sh`) và **Playwright E2E**.
 
-| Nhóm màu | Ý nghĩa vận hành | Ứng dụng trên giao diện |
+#### Slide 13 — Case study: `Spec 014` (Ưu đãi nối tiếp đồng bộ hai đầu)
+- **Bối cảnh (`Nhánh A`):** Khách áp đồng thời khuyến mãi tự động `10%` và voucher `90%` bị tính trên tạm tính thay vì giá sau khuyến mãi → đơn tụt về `0 VND`.
+- **Xử lý theo SDD ([014-sequential-promotion-voucher-pricing/spec.md](./knowledge/05-specs/014-sequential-promotion-voucher-pricing/spec.md)):**
+  - `Specify/Plan/Tasks` khóa rõ công thức ở cả 4 service Backend (`OrderPricingService`...) và giao diện tự thanh toán Frontend (`selfCheckout`).
+  - Phối hợp kiểm chứng: unit test hai đầu + Playwright E2E `TC-000-059` (`278.000 → 5.004 VND`).
+  - `Change Proposal` (`SB-014-01`) được duyệt để cập nhật `BR-16`, `BR-17`, `US-016` và đóng `Spec 014` sang `Archived`.
+- *Speaker note:* Có thể nhắc thêm 1 câu về ví dụ `Nhánh B`: refactor hợp nhất `customer-menu` (`v2 → v1`) được ESLint FSD & unit test source-text khóa chặt hợp đồng `useCustomerSelfCheckout` / `CurrentOrderBanner`.
+
+#### Slide 14 — AI sai ở đâu, người chặn thế nào
+> **Slide mạnh nhất:** Thành thật chỉ ra lỗi AI có thật trong lịch sử dự án thay vì chỉ khen quy trình.
+
+| Lỗi AI thực tế đã xảy ra | Vì sao sai / Rủi ro | Người phát hiện & chặn thế nào |
 |---|---|---|
-| **Xanh Rừng / Chanh (`--qros-forest`, `--qros-lime`)** | Sẵn sàng / Hoàn tất | Bàn trống, món đã xong, hóa đơn đã thanh toán |
-| **Vàng hổ phách (Warning)** | Đang chờ / Lưu ý | Bàn chờ thanh toán, món đang xử lý, tồn kho thấp |
-| **Cam Lửa (`--qros-orange`, `--qros-soldout-bg`)** | CTA / Khẩn cấp / Hết món | Nút chính 52px, món quá giờ bếp, cảnh báo dị ứng, hết hàng, lỗi nhập liệu |
-| **Xanh dương (Info)** | Trực tuyến / Phân loại | Đơn mang về (Takeaway), thanh toán VietQR |
-| **Xanh Rừng + Chanh (Brand / AI)** | Thông minh / Nâng cao | Trợ lý AI, tóm tắt điều hành, nhãn gói Pro |
+| **Sai đường dẫn tương đối (`test-plan.md`, `2026-12-06`)** | AI sinh `test-cases.md` chứa 3 link `././03-ba/...` và `././02-design/...` (không đi lên 2 cấp) → 3 broken links | Lê Quốc Huy rà soát, sửa thành `../../` và kiểm tra tự động về `0` broken links |
+| **Quên nối bàn giao QA (`test-plan.md`, `2026-12-06`)** | Thêm `qa-test-design` và sửa `AGENTS.md`/`KNOWLEDGE_HUB.md`, nhưng quên nối bước chuyển giao trong `sdd-coding-sync/SKILL.md` | Lê Quốc Huy yêu cầu bổ sung bàn giao QA & điều kiện `QA-G4` vào `SKILL.md` và `tasks.template.md` |
+| **Giữ số liệu cũ / giả & nhánh dựng ngược (`KNOWLEDGE_HUB.md`, `2026-12-20`)** | AI còn để số liệu ước lượng chưa kiểm chứng ở `01-po/`, hard-code số đếm ở tài liệu kiến trúc và trộn nhánh dựng ngược / `001–003` vào chuỗi chính | Nhóm rà soát toàn repo, gỡ số giả (thay `[chưa có dữ liệu]`), gỡ nhánh dựng ngược cũ, tách `001–003` sang `_archive/baseline-demo/` |
+| **Rủi ro kiểm duyệt cổng (`test-plan.md` mục 9)** | AI không được phép tự điền tên người duyệt hay giữ `PASS` cho TC đã bị chỉnh nội dung sau khi `Approved` | Khóa quy tắc **người thật ký cổng**; `7` TC thay đổi sau rà soát `OQ`/`D-*` (`005/011/022/059/060/068/104`) đều được duyệt lại & chạy lại (`Run #4`, `2026-12-12`) |
 
-- **Hệ 3 font chữ viết:** **Anton** cho tiêu đề lớn & số KPI, **Lobster** cho điểm nhấn cảm xúc & chip lọc, **Montserrat** cho nội dung & bảng số thẳng cột (`tabular-nums`) không bị nhảy lệch; bo góc `12/20/28/999px` và chừa sẵn vùng an toàn cho màn hình tai thỏ di động.
-
-### 2.3 Trải nghiệm thích ứng 6 vai trò & 5 Trạng thái bắt buộc
-- **Khách hàng (Mobile 1 tay):** Ảnh món lớn, ngăn kéo chọn topping & giỏ hàng thuận ngón cái, theo dõi món live, gọi nhân viên & AI gọn nhẹ.
-- **Phục vụ & Thu ngân (Tablet POS):** Sơ đồ bàn 4 màu rõ nét, gộp bàn ít bước, hàng đợi yêu cầu bàn sắp theo thời gian chờ, hộp thoại thanh toán số lớn dễ kiểm tra.
-- **Đầu bếp (Màn hình ngang KDS):** Chữ lớn nhìn từ xa, 2 góc nhìn *Kanban* & *Nấu gom mẻ*, nút thao tác lớn, nổi bật cảnh báo quá giờ & dị ứng.
-- **Quản lý & Chủ quán (Desktop):** Bảng dữ liệu thoáng, thẻ KPI, biểu đồ mượt, cài đặt theo tab mạch lạc, trang gói **Free / Pro** kèm hộp thoại nâng cấp nhất quán.
-
-**Mọi màn hình trong bản mẫu đều phải có đủ 5 trạng thái thực tế** (kèm **Sáng/Tối** và **Song ngữ Việt – Anh**):
-`Mặc định (Default)` · `Đang tải (Loading)` · `Rỗng dữ liệu (Empty)` · `Lỗi nhập liệu (Error)` · `Đồng bộ trực tiếp & Mất mạng (Live / Offline)`.
+- *Nguồn đối chiếu:* [test-plan.md (mục 9 & mục 10)](./knowledge/06-qa/000-baseline/test-plan.md#L95-L112) · [KNOWLEDGE_HUB.md (Sync Changelog)](./knowledge/KNOWLEDGE_HUB.md#L145-L172).
 
 ---
 
-## Phần 3 — Business Analysis: PRD & User Stories *(14:00 – 20:00)*
+### QA (`Gate 6`) & Kết
 
-> *Tài liệu mở rộng:* [PRESENTATION_PRD_USER_STORIES.md](./PRESENTATION_PRD_USER_STORIES.md) · [docs/knowledge/03-ba/](./knowledge/03-ba/)
+#### Slide 15 — QA đọc chiều thuận (`06-qa/`)
+- **Nguyên tắc chống tự bịa:** **`108` Test Cases** (`TC-000-001..108`) sinh trực tiếp từ `US-*`/`BR-*`/`SCR-*` — **không sinh từ code**.
+- **Phân tầng rủi ro:** `P0: 48` · `P1: 38` · `P2: 22` (bao phủ `108/108 AC`).
+- **4 cổng người duyệt nội bộ QA (`QA-G1..QA-G4`):** `QA-G1` Test Plan & `OQ-01..17` → `QA-G2` Test Data → `QA-G3` Test Cases *(chỉ TC `Approved` mới chạy)* → `QA-G4` Test Report.
 
-### 3.1 Vai trò cầu nối & Nguyên tắc Input Gate kép
-BA là mắt xích ngăn chặn tình trạng *PO nghĩ một đằng, Design vẽ một nẻo, Dev tự đoán logic*. Vì vậy nhóm áp dụng **2 chốt chặn** ở tầng BA:
-- **Bắt buộc đọc đồng thời cả PO và Design:** Không viết yêu cầu khi thiếu bài toán từ PO hoặc thiếu bản đồ màn hình từ Design.
-- **Thuần ngôn ngữ nghiệp vụ:** Chỉ tập trung vào *luồng xử lý, phân quyền, trạng thái, quy tắc và ngoại lệ* — không lẫn chi tiết lập trình hay tên bảng dữ liệu của kỹ sư.
+#### Slide 16 — Kết quả Đợt 1 & Khoảng trống minh bạch
+- **Tiến trình `Run #1 → Run #4` (`2026-12-06` → `2026-12-12`):**
+  - `Run #2` (Playwright E2E) bắt **`BUG-001..003`** trên `SCR-05` → sửa qua [Spec 013](./knowledge/05-specs/013-scr05-qa-bugfixes/spec.md) → đóng `Verified` ở `Run #3`.
+  - **`Run #4` (Đạt Đợt 1):** **`37/37` TC `P0` `Approved` `PASS`** (`0` bug mở trong Đợt 1), kèm log CI **`426/426` Backend** (`418` Surefire + `8` Testcontainers PG16/Redis7) + **`214/214` Frontend** + Playwright `TC-000-059`.
+- **Khoảng trống chưa đóng (trình bày thẳng trước hội đồng):**
+  - **`71` TC Đợt 2** (`11` `P0` + `38` `P1` + `22` `P2`) vẫn ở trạng thái **`Draft` / `NOT RUN`**.
+  - **Chưa test live PayOS sandbox** (`UAT-11`) & thiếu DB seed món có topping thật.
+  - **`BD-01..05`** (nổi bật `BUG-FE-026`: quyền xem đơn Mang về của `STAFF` trả `403`) đã duyệt hướng `Option A`, **chưa triển khai code**. *(Riêng `BUG-AG-005` & `BUG-AG-007` đã sửa trong code ở `Batch C1/C2`.)*
+- *Nguồn:* [test-report.md](./knowledge/06-qa/000-baseline/test-report.md) · [UAT_RESULTS.md](./UAT_RESULTS.md).
 
-### 3.2 PRD bám sát 6 Giai đoạn Người dùng (User Stages)
+#### Slide 17 — Bài học, Định hướng & Sẵn sàng Production
+- **4 bài học cốt lõi về Vibe Coding:**
+  1. Context chuẩn & tách sạch ngôn ngữ 6 tầng quyết định chất lượng đầu ra của AI.
+  2. Spec nhỏ + Plan rõ trước khi sửa giúp AI không đi lạc ở vùng nhạy cảm.
+  3. Compiler, ArchUnit & Test thật đáng tin hơn câu *"đã xong"* của AI.
+  4. Tài liệu chỉ sống khi gắn `Change Proposal` có người duyệt vào cuối mỗi task.
+- **Trạng thái Production (`v1.2.0` · `UAT-13` `2026-12-17`):** Smoke-test live đạt `PASS` (`0` lỗi HTTP `>= 400`, `0` console error); tên miền custom đã cấu hình trên **Cloudflare + Vercel (`app.wqros.app`, `wqros.app`) + Render (`api.wqros.app`)** — xem [DEPLOYMENT_PRODUCTION.md](./DEPLOYMENT_PRODUCTION.md).
+- **Định hướng tiếp theo:** Khép `71` TC Đợt 2 & PayOS sandbox · triển khai code `BD-01..05` · chạy pilot thực địa đo `VAL-01..04` / `PTJR` · mở rộng Phase 4 Enterprise (đa chi nhánh, e-Invoice, in nhiệt ESC/POS bản mobile, dự báo nhập hàng).
+- *Nguồn:* [TEAM_RETROSPECTIVE.md](./TEAM_RETROSPECTIVE.md) · [PRODUCT_VALUE_ASSESSMENT.md](./PRODUCT_VALUE_ASSESSMENT.md) · [RELEASE_NOTES.md](../RELEASE_NOTES.md).
 
-```mermaid
-flowchart LR
-    S1["1. Khám phá<br/>& Mở phiên"] --> S2["2. Duyệt Menu,<br/>AI & Đặt món"]
-    S2 --> S3["3. Bếp KDS<br/>& Tồn kho"]
-    S3 --> S4["4. Phục vụ,<br/>Gộp bàn & Yêu cầu"]
-    S4 --> S5["5. Thanh toán<br/>& Đóng bàn"]
-    S5 --> S6["6. Quản trị,<br/>AI & Gói Pro"]
-```
-
-Thay vì mô tả chung chung, mỗi giai đoạn trong PRD được làm rõ bằng **4 lớp kiểm soát**:
-1. **Phân quyền tách bạch 6 vai trò:** Phục vụ không được thu tiền; Bếp được nhập/điều chỉnh kho nhưng không được sửa công thức giá vốn hay xóa nguyên liệu; Chủ quán (kèm 2FA) độc quyền báo cáo doanh thu chi tiết, cấu hình hệ thống và gói thuê bao.
-2. **Máy trạng thái chặt chẽ:** Khóa các bước chuyển hợp lệ cho *Bàn ăn*, *Món tại Bếp* và *Yêu cầu hỗ trợ bàn*.
-3. **Quy tắc nghiệp vụ cụ thể:** Điều kiện áp voucher, tính tiền thối, bật/tắt tự thanh toán tại bàn, ranh giới tính năng gói Free/Pro.
-4. **Bao phủ các tình huống biên đời thực (Edge Cases):**
-   - Khách bấm gửi đơn 2 lần lúc mạng chập chờn → *không tạo đơn trùng*.
-   - Hai nhân viên cùng bấm nhận 1 yêu cầu bàn → *chỉ một người nhận thành công*.
-   - Khách bấm gọi nhân viên liên tục → *chặn spam theo lý do và thời gian chờ*.
-   - Quản lý đổi giá món khi đang có bàn ăn → *không làm đổi giá món đã đặt trước đó*.
-   - Gói Pro hết hạn → *hạ gói an toàn, giữ nguyên toàn bộ dữ liệu và thao tác kho thủ công*.
-
-### 3.3 Chuyển hóa thành User Stories kiểm thử được (`Given / When / Then`)
-Từ bức tranh tổng thể của PRD, BA tách thành từng **User Story** độc lập gắn thẳng về tính năng PO và màn hình Design, mỗi story gồm đủ 3 lớp tiêu chí kiểm thử: **Luồng chính (Happy Path)** · **Quy tắc nghiệp vụ (Business Rule)** · **Ngoại lệ & Trạng thái giao diện (Edge / UI State)**.
-
-**Ví dụ minh họa trực tiếp — Tính năng Gọi nhân viên tại bàn & Hàng đợi xử lý:**
-- *Khách hàng:* Chọn nhanh lý do hỗ trợ (*Thêm nước, Chén đũa, Dọn bàn, Thanh toán...*) ngay trên màn hình thực đơn → **Given** bàn đang mở, **When** bấm gửi → **Then** yêu cầu hiện ngay ở hàng đợi phục vụ; nếu bấm trùng cùng lý do đang chờ → hệ thống chặn spam và nhắc khách.
-- *Nhân viên phục vụ:* Xem hàng đợi sắp theo thời gian chờ → **Given** yêu cầu *Đang chờ*, **When** bấm *Nhận xử lý* → **Then** khách thấy nhân viên đang tới và nhân viên khác không bấm nhận trùng được.
+#### Slide 18 — Live Demo (`2–3p`) + Q&A
+1. **Điều phối & mở bản deployed `app.wqros.app` (`v1.2.0`):** **Phan Hữu Khôi Nguyên**
+2. **Khách hàng (`SCR-05`):** **Nguyễn Thị Linh Chi** — Quét QR bàn `08` → chọn món/tùy chọn → gửi đơn.
+3. **Quản lý bàn (`SCR-11`):** **Đoàn Nguyên Bảo** — Nhận đơn realtime, xem sơ đồ bàn phân khu.
+4. **Bếp KDS (`SCR-12`):** **Nguyễn Tấn Duy** — Nhận nấu → hoàn tất món (cập nhật trạng thái realtime).
+5. **Thanh toán VietQR (`SCR-11`):** **Lê Quốc Huy** — Áp khuyến mãi + voucher nối tiếp, tạo QR đối soát.
+6. **Q&A theo chuyên môn:** Sản phẩm/Pilot (**Thanh Thảo**) · Design/Kiểm soát AI (**Lưu Ly**, **Linh Chi**) · Nghiệp vụ/Truy vết (**Mỹ Duyên**, **Thu Phương**) · Kiến trúc/SDD/Bảo mật (**Quốc Huy**, **Tấn Duy**, **Nguyên Bảo**) · QA/Khoảng trống (**Duy Nhật**) · Triển khai/Tổng quan (**Khôi Nguyên**).
 
 ---
 
-## Phần 4 — Vibe Coding có kiểm soát *(20:00 – 27:00)*
+## 4. Bộ tài liệu chi tiết đi kèm
 
-> *Tài liệu mở rộng:* [PRESENTATION_VIBE_CODING.md](./PRESENTATION_VIBE_CODING.md) · [KNOWLEDGE_HUB.md](./knowledge/KNOWLEDGE_HUB.md)
-
-### 4.1 Cú vấp của "Vibe Coding tự do"
-Ở giai đoạn đầu, việc prompt trực tiếp cho AI tạo cảm giác cực nhanh, nhưng khi dự án mở rộng sang nhiều vai trò và luồng nghiệp vụ liên kết nhau, cách làm tự do lập tức gặp 3 rào cản: **giao diện rời rạc (*AI slop*)**, **AI mất ngữ cảnh qua từng phiên chat**, và **ảo giác "đã xong"** khiến code và tài liệu nhanh chóng trôi lệch nhau.
-
-Nhóm nhận ra: **muốn Vibe Coding đi đường dài ở dự án thật, phải đặt AI vào một bộ khung kiểm soát (Harness)** gồm **3 mảnh ghép**:
-
-```mermaid
-flowchart LR
-    A["1. Bộ não chung<br/>(Knowledge + Skills + Rules)"] --> B["2. Đi từng bước có duyệt<br/>(Spec → Plan → Tasks → Code)"]
-    B --> C["3. Hàng rào kiểm chứng<br/>(Test tự động + Review)"]
-    C -.->|"Đề xuất cập nhật ngược (Con người duyệt)"| A
-```
-
-### 4.2 Ba mảnh ghép kiểm soát AI trong QROS
-
-1. **Bộ não chung & Ranh giới rõ ràng:**
-   - Gom toàn bộ tài liệu về **một nguồn chân lý duy nhất** (`docs/knowledge/`) đi theo chiều thuận `PO → Design → BA → System Design → Code`.
-   - Đóng gói quy trình thành các **Skills theo từng vai trò** và các **quy tắc tự nạp theo khu vực code** (`AGENTS.md` & `.agents/rules/`) — AI chạm tới phần nào tự đọc đúng chuẩn phần đó, không phải nhắc lại dài dòng trong mỗi lần chat.
-2. **Làm việc theo Spec thay vì "Prompt bừa":**
-   - Trước khi viết code tính năng mới, AI phải chốt rõ **Làm gì (`spec`) → Sửa ở đâu (`plan`) → Chia từng bước (`tasks`)** và **dừng chờ con người duyệt**.
-   - **Linh hoạt nhưng an toàn:** Việc nhỏ (sửa style, bug vặt) đi **đường nhẹ (Fast Track)**; nhưng tính năng mới hoặc vùng nhạy cảm (*đăng nhập, phân quyền, thanh toán, kho*) **bắt buộc đi đủ quy trình**.
-   - **Sync-Back có kiểm duyệt:** Khi triển khai xong có phát sinh thay đổi, AI chỉ **đề xuất điểm cần sửa ngược lại vào tài liệu**; **con người duyệt** rồi mới ghi để bảo vệ nguồn chân lý.
-3. **Không tin lời AI — tin vào hàng rào kiểm chứng:**
-   - Tự động kiểm tra kiến trúc, quy chuẩn ngôn ngữ, định dạng code, test logic gắn liền từng bước và soi giao diện thực tế đa thiết bị; con người giữ chốt duyệt cuối cho bảo mật và trải nghiệm.
-
-### 4.3 Minh họa thực tế: Một tính năng mới đi trọn vòng đời như thế nào?
-Khi nhóm bổ sung các tính năng mới ở giai đoạn sau — như **Gọi nhân viên tại bàn**, **Bộ Trợ lý AI vận hành** hay **Gói nâng cấp Pro** — thay vì bảo AI "code thẳng luôn", nhóm chạy trọn chiều thuận:
-`PO bổ sung nhu cầu & phạm vi` → `Design cập nhật màn hình & trạng thái UI` → `BA chốt quy tắc & User Stories` → `System Design chốt phương án` → `AI lập Spec / Plan / Tasks chờ duyệt` → `Sinh code kèm test từng bước` → `Duyệt cập nhật ngược vào Knowledge Hub`.
-
-| Khía cạnh | Trước (Prompt tự do) | Sau (Vibe Coding có khung kiểm soát) |
-|---|---|---|
-| **Ra lệnh cho AI** | Prompt dài, phải giải thích lại ngữ cảnh mỗi lần chat | Prompt ngắn — AI tự đọc ngữ cảnh từ Knowledge Hub & Rules |
-| **Giao diện (UI/UX)** | Dễ lệch màu, thiếu trạng thái phụ (*AI slop*) | Đồng bộ theo Design System, đủ Sáng/Tối & Song ngữ |
-| **Mở rộng tính năng lớn** | Dễ phá luồng cũ, khó kiểm soát phạm vi | Thêm tính năng lớn mượt mà, không vỡ kiến trúc cũ |
-| **Tài liệu & Code** | Nhanh chóng lệch nhau sau vài lần sửa | Luôn có bước đối chiếu và duyệt đồng bộ ngược |
-
----
-
-## Phần 5 — Tổng kết, Bài học & Mở Hỏi Đáp *(27:00 – 30:00)*
-
-### 4 Bài học cốt lõi nhóm rút ra
-1. **Hiểu đúng bài toán quan trọng hơn viết code nhanh:** Làm kỹ từ tầng PO, Design đến BA giúp loại bỏ phần lớn lỗi nghiệp vụ và giao diện trước khi tốn công lập trình.
-2. **Ngữ cảnh càng sạch và tách đúng vai trò, AI làm việc càng chính xác:** Giữ ranh giới rõ giữa ngôn ngữ sản phẩm, ngôn ngữ thiết kế, ngôn ngữ nghiệp vụ và kỹ thuật giúp cả người lẫn AI không bị nhiễu.
-3. **Vibe Coding không phải là thả lỏng — càng dùng AI nhiều, Harness càng phải chặt:** Tốc độ của AI chỉ thực sự có giá trị khi đi kèm quy trình duyệt trước khi code và hàng rào kiểm chứng tự động.
-4. **Vai trò của kỹ sư phần mềm đang nâng cấp:** Từ người tự gõ từng dòng mã lặp lại thành **người định hình bài toán, thiết kế hệ thống ràng buộc và kiểm duyệt chất lượng cuối cùng**.
-
----
-
-## Gợi ý chuẩn bị Q&A theo từng chặng
-
-- **Nếu hỏi về PO:** *Vì sao chọn mô hình Free / Pro thay vì thu phí ngay từ đầu?* → Để nhà hàng nhỏ dễ dùng thử trọn luồng bán hàng lõi và quản lý kho thủ công không rào cản; chỉ khi cần AI tiết kiệm công vận hành hoặc mở rộng quy mô mới nâng cấp Pro, và hết hạn vẫn giữ nguyên dữ liệu.
-- **Nếu hỏi về Design:** *Làm sao tránh AI slop khi dựng nhiều màn hình cho 6 vai trò?* → Khóa từ gốc bằng bộ Design System 2 tầng, 5 màu trạng thái cố định, hệ chữ tiếng Việt chuẩn và bắt buộc đủ 5 trạng thái UI thực tế ở mọi màn hình.
-- **Nếu hỏi về BA:** *Làm sao đảm bảo BA không bịa luồng lệch với PO và Design?* → Nhờ Input Gate kép (bắt buộc đọc đủ PO + Design) và mạch mã truy vết nối trực tiếp từng User Story về đúng tính năng PO và màn hình Design.
-- **Nếu hỏi về Vibe Coding:** *Làm đủ 5 tầng và lập Spec trước khi code có bị chậm không?* → Khung chỉ dựng 1 lần nhưng dùng cho toàn bộ các tính năng về sau; việc nhỏ đã có đường nhẹ (*Fast Track*), còn tính năng lớn và vùng nhạy cảm (bảo mật, thanh toán, kho) đi đủ quy trình lại giúp tiết kiệm rất nhiều thời gian sửa lỗi vặt.
+- **PO (`Gate 1`):** [PRESENTATION_PO.md](./PRESENTATION_PO.md) · [docs/knowledge/01-po/](./knowledge/01-po/)
+- **Design (`Gate 2`):** [PRESENTATION_DESIGN_SYSTEM.md](./PRESENTATION_DESIGN_SYSTEM.md) · [docs/knowledge/02-design/](./knowledge/02-design/)
+- **BA (`Gate 3`):** [PRESENTATION_PRD_USER_STORIES.md](./PRESENTATION_PRD_USER_STORIES.md) · [docs/knowledge/03-ba/](./knowledge/03-ba/)
+- **SE & Deploy (`Gate 4`):** [SYSTEM_DESIGN.md](./knowledge/04-tech/SYSTEM_DESIGN.md) · [CONSTITUTION.md](./knowledge/05-specs/CONSTITUTION.md) · [DEPLOYMENT_PRODUCTION.md](./DEPLOYMENT_PRODUCTION.md)
+- **Vibe Coding / SDD (`Gate 5`):** [PRESENTATION_VIBE_CODING.md](./PRESENTATION_VIBE_CODING.md) · [docs/knowledge/05-specs/](./knowledge/05-specs/) · [AGENTS.md](../AGENTS.md)
+- **QA (`Gate 6`):** [test-plan.md](./knowledge/06-qa/000-baseline/test-plan.md) · [test-cases.md](./knowledge/06-qa/000-baseline/test-cases.md) · [test-report.md](./knowledge/06-qa/000-baseline/test-report.md) · [UAT_RESULTS.md](./UAT_RESULTS.md)
+- **Tổng hợp cuối kỳ:** [README.md](../README.md) · [RELEASE_NOTES.md](../RELEASE_NOTES.md) · [TEAM_RETROSPECTIVE.md](./TEAM_RETROSPECTIVE.md) · [PRODUCT_VALUE_ASSESSMENT.md](./PRODUCT_VALUE_ASSESSMENT.md)

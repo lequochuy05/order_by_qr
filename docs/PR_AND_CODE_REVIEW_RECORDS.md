@@ -8,7 +8,7 @@
 
 ## 1. Danh sách Pull Requests đã Merge (Lịch sử Git thực tế)
 
-Tổng hợp các Pull Request đã kiểm tra và hợp nhất vào nhánh chính từ `git log --merges`:
+Tổng hợp các Pull Request đã kiểm tra và hợp nhất vào nhánh chính từ `git log --merges` *(ghi chú: lịch sử commit gốc của repository bắt đầu từ `576aafb` ngày `2025-07-21`, bảng dưới liệt kê các merge PR từ `2026-04-16` trở đi)*:
 
 | PR # | Merge Commit | Ngày Merge | Nhánh nguồn | Phạm vi thay đổi chính | Trạng thái |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Tổng hợp các Pull Request đã kiểm tra và hợp nhất vào nhánh chí
 | *Post-`v1.2.0`* | *Working tree (`master`)* | `2026-12-13` | `master` | Design System Consolidation (`5.1–5.4`, Figma tokens/components, shared UI primitives, CSS tokens) & đồng bộ tài liệu báo cáo | Ready for commit |
 
 ### Thống kê đóng góp Git (`git shortlog -sn master` trong nhóm 10 thành viên)
-- `lequochuy05` / `Lê Quốc Huy` / `LE QUOC HUY` (**Lê Quốc Huy**): **257** commits (Backend architecture, Security, PayOS, SDD Specs, QA & Frontend integration)
+- `lequochuy05` / `Lê Quốc Huy` / `LE QUOC HUY` (**Lê Quốc Huy**): **258** commits trên `master` tính tới `2026-12-19` (`219 + 29 + 10`; Backend architecture, Security, PayOS, SDD Specs, QA & Frontend integration)
 - `BaoDoan205` (**Đoàn Nguyên Bảo**): **10** commits (Frontend & tích hợp tính năng)
 - `Lưu Ly` (**Huỳnh Lưu Ly**): **1** commit trực tiếp + duyệt đồng bộ Design System v4.0 (`SCR-11`, `DESIGN_SYSTEM.md`, CSS modules & Frontend refactor clusters 1–5)
 - Các thành viên khác trong nhóm (`Nguyễn Thị Thanh Thảo`, `Lê Thị Mỹ Duyên`, `Trần Thu Phương`, `Nguyễn Thị Linh Chi`, `Nguyễn Tấn Duy`, `Đào Duy Nhật`, `Phan Hữu Khôi Nguyên`): tham gia đóng góp ở các mảng tài liệu, phân tích nghiệp vụ, thiết kế, kiểm thử, nội dung thuyết trình và không phát sinh commit riêng trên lịch sử Git trực tiếp.
@@ -64,5 +64,5 @@ Ngoài các lần review theo từng Spec SDD (`docs/knowledge/05-specs/004..015
 | **Baseline Refactor Audit** | [reports/frontend-refactor-audit/](../reports/frontend-refactor-audit/01_EXECUTIVE_SUMMARY.md) | Rà soát 10 chiều về kiến trúc FSD, trạng thái API/WebSocket, responsive, và lập danh sách `BUG-FE-001..027`. |
 | **Independent Verification & Remediation Plan** | `reports/antigravity-review/09_AUDIT_COMPLETION_REPORT.md` | Xác minh độc lập toàn bộ 31 Bug IDs (27 unique issues): xác nhận 13 issues thật (gồm `BUG-AG-001..004`), phân tách False Positive và ghi nhận `BD-01..05`. |
 | **Implementation Batches `A1`–`A4`** | `reports/antigravity-implementation/BATCH_A1..A4_*` | Sửa và nghiệm thu từng cụm: signed QR & customer menu (`A1`), Category/CallStaff/Auth (`A2`), Light/Dark theme isolation (`A3`), Shared Modals/OfflineIndicator/Tables 6-viewport (`A4`). |
-| **Group C Live Verification & `C1`–`C3`** | `reports/group-c-verification/08_GROUP_C_COMPLETION_REPORT.md`, `C3_VERIFICATION_REPORT.md` | Kiểm chứng thanh toán tiền mặt + idempotency, WebSocket 5 vai trò + reconnect, sửa tràn toolbar KDS ở `360×800` (`C3 ACCEPTED`); ghi nhận các điểm còn theo dõi (`BUG-AG-005`, `BUG-AG-007`, `BD-01..05`). |
+| **Group C Live Verification & `C1`–`C3`** | `reports/group-c-verification/08_GROUP_C_COMPLETION_REPORT.md`, `C1_IMPLEMENTATION_REPORT.md`, `C2_VERIFICATION_REPORT.md`, `C3_VERIFICATION_REPORT.md` | Kiểm chứng thanh toán tiền mặt + idempotency, WebSocket 5 vai trò + reconnect, sửa `BUG-AG-007` (`C1`), `BUG-AG-005` (`C2 ACCEPTED`), tràn toolbar KDS `360×800` (`BUG-AG-006`, `C3 ACCEPTED`); còn `BD-01..05` đã duyệt hướng Option A nhưng chưa triển khai code. |
 | **Design System Consolidation (`5.1–5.4`)** | [reports/design-system/](../reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md) | Hợp nhất CSS `tokens.css`, `chartTheme.js`, `figma-tokens.json`, Figma (`26` màn Customer + `24` màn Admin) và shared UI primitives (`DataTable`, `FilterChip`, `SegmentedTabs`, `StatusBadge`). |

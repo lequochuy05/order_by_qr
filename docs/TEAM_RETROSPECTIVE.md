@@ -27,7 +27,7 @@
 
 Dự án đi từ những commit khởi tạo tính năng đơn lẻ sang giai đoạn tái cấu trúc kỷ luật cao:
 - Chuẩn hóa **Backend Modular Monolith (16 modules, Java 25, Flyway V1–V1.29)** và **Frontend Feature-Sliced Design (FSD, React 19, Capacitor 8)**.
-- Thiết lập hệ thống tri thức tập trung `docs/knowledge/` (`01-po` → `06-qa`) cùng quy trình **Spec-Driven Development (`sdd-coding-sync`, `Spec 001..015`)** và kiểm chứng nhiều vòng (`QA Run #1–#3`, `Audit Review`, `Batch A1–A4`, `Group C Verification`).
+- Thiết lập hệ thống tri thức tập trung `docs/knowledge/` (`01-po` → `06-qa`) cùng quy trình **Spec-Driven Development (`sdd-coding-sync`, `Spec 004..015`; hồ sơ baseline demo `001..003` đã tách sang `_archive/baseline-demo/`)** và kiểm chứng nhiều vòng (`QA Run #1–#4`, `Audit Review`, `Batch A1–A4`, `Group C Verification`).
 
 ---
 
@@ -51,7 +51,7 @@ Dự án đi từ những commit khởi tạo tính năng đơn lẻ sang giai �
 2. **Hard-code số liệu đếm trong tài liệu:**
    - Việc ghi cứng số lượng test (`364`/`418`/`426`) hay số migration trong `README.md` và `SYSTEM_DESIGN.md` làm tài liệu nhanh chóng bị cũ sau mỗi đợt thêm Spec. *Cách khắc phục đã áp dụng:* Bỏ hard-code ở tài liệu kiến trúc và chỉ lưu con số đo thực tế trong từng báo cáo thực thi theo thời điểm (`test-report.md`, `Sync Changelog`).
 3. **Thiếu liên thông sớm giữa một số thay đổi Frontend & Backlog quyết định nghiệp vụ:**
-   - Trong quá trình kiểm chứng cuối kỳ (`refactor/frontend`), phát sinh 1 số điểm cần chốt giữa code và nghiệp vụ (`BD-01..05` như quyền xem đơn Mang về của `STAFF` trả `403`, nút Hủy yêu cầu trên admin chưa gắn modal xác nhận `BUG-AG-007`) và nhánh `refactor/frontend` tích lũy nhiều commit chưa hợp nhất về `master` (nhánh deploy production).
+   - Trong quá trình kiểm chứng cuối kỳ (`refactor/frontend`), phát sinh 1 số điểm cần chốt giữa code và nghiệp vụ (`BD-01..05` như quyền xem đơn Mang về của `STAFF` trả `403`, nút Hủy yêu cầu `BUG-AG-007` sau đó đã sửa ở `Batch C1`) và nhánh `refactor/frontend` tích lũy nhiều commit chưa hợp nhất về `master` (nhánh deploy production).
 4. **Hồ sơ xác thực người dùng cuối (Validation & UAT) làm hơi muộn:**
    - Nhóm tập trung mạnh vào kỹ thuật và tài liệu SDLC nội bộ nên các deliverable hướng giảng viên/người dùng cuối như *Opportunity Backlog*, *Usage Guide*, *Release Notes*, *UAT Sign-off* phải bổ sung dồn vào chặng cuối.
 
@@ -61,8 +61,8 @@ Dự án đi từ những commit khởi tạo tính năng đơn lẻ sang giai �
 
 | # | Hành động cụ thể | Người phụ trách | Thời hạn / Mốc | Trạng thái |
 |---|---|---|---|---|
-| **AI-01** | Sửa dứt điểm `BUG-AG-007` (`ServiceRequestCard` cancel no-op) & tối ưu `BUG-AG-005` (duplicate STOMP subscribe) | `[Dev Frontend]` | Giai đoạn sau chốt `v1.2.0` | ⏸️ Tạm hoãn *(theo quyết định giữ nguyên phạm vi bug)* |
-| **AI-02** | Chốt **5 Business Decisions (`BD-01..05`)** với BA/PO (đặc biệt quyền xem chi tiết Takeaway cho `STAFF`) | `[PO / BA]` | Giai đoạn sau chốt `v1.2.0` | ⏸️ Tạm hoãn *(giữ nguyên phạm vi hiện tại)* |
-| **AI-03** | Hoàn thành khảo sát thực địa thực tế để khép lại `VAL-01..04` *(hiện tại Discovery dựa trên baseline và quan sát, validation đang thực hiện)* & đo thực địa `PRODUCT_VALUE_ASSESSMENT.md` | `[Cả nhóm]` | Giai đoạn pilot / Sau chốt tài liệu | 🔄 Đang thực hiện |
-| **AI-04** | Merge `refactor/frontend` → `master` (`PR #22`, tag `v1.2.0`), hợp nhất Design System `13/12`, chạy full `npm run check` & giữ Git sạch | `[Lê Quốc Huy]` | `2026-12-13` | ✅ Đã hoàn tất *(sẵn sàng đẩy remote & verify deployed)* |
-| **AI-05** | Sau môn học (Đợt 2): hoàn tất `20` TC `P0` + `47` TC `P1` trong `06-qa/000-baseline/` và test live PayOS sandbox | `[QA / Dev]` | Giai đoạn sau MVP | 📋 Backlog |
+| **AI-01** | Sửa `BUG-AG-007` (`ServiceRequestCard` `onCancel(request)`) & `BUG-AG-005` (`topicChannels` STOMP multiplexing) | Nguyễn Tấn Duy / Đoàn Nguyên Bảo / Lê Quốc Huy | `2026-12-12` (`Batch C1/C2`) | ✅ Đã sửa trong code *(theo `C1/C2` & `ci-frontend-verify.log`)* |
+| **AI-02** | Triển khai code **5 Business Decisions (`BD-01..05`)** (đã duyệt hướng Option A, nổi bật `BUG-FE-026` quyền xem active Takeaway cho `STAFF`) | Lê Thị Mỹ Duyên / Trần Thu Phương / Dev | Giai đoạn sau `v1.2.0` | 📋 Sẵn sàng lập kế hoạch code *(chưa sửa code)* |
+| **AI-03** | Hoàn thành khảo sát thực địa thực tế để khép lại `VAL-01..04` *(hiện tại Discovery dựa trên baseline và quan sát, validation đang thực hiện)* & đo thực địa `PRODUCT_VALUE_ASSESSMENT.md` | Alpha Team | Giai đoạn pilot / Sau chốt tài liệu | 🔄 Đang thực hiện |
+| **AI-04** | Merge `refactor/frontend` → `master` (`PR #22`, tag `v1.2.0`), hợp nhất Design System `13/12`, chạy full `npm run check` & giữ Git sạch | Lê Quốc Huy | `2026-12-13` | ✅ Đã hoàn tất *(đã verify live `UAT-13` ngày `2026-12-17`)* |
+| **AI-05** | Sau môn học (Đợt 2): hoàn tất **`71` TC `Draft`** (`11` `P0` + `38` `P1` + `22` `P2`) trong `06-qa/000-baseline/` và test live PayOS sandbox | Đào Duy Nhật / Lê Quốc Huy | Giai đoạn sau MVP | 📋 Backlog |

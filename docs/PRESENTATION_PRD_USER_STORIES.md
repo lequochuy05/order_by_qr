@@ -35,14 +35,14 @@ flowchart LR
     S5 --> S6["6. Quản trị,<br/>AI & Gói Pro"]
 ```
 
-| Giai đoạn | Ai tham gia? | Trọng tâm nghiệp vụ |
+| Giai đoạn | Business Rules (`BR-*`) | Trọng tâm nghiệp vụ |
 |---|---|---|
-| **1. Khám phá & Mở phiên** | Tất cả các vai trò | Khách quét QR mở đúng bàn không cần cài app; Nhân sự đăng nhập vào đúng không gian vai trò; Chủ quán xác thực 2 lớp (OTP). |
-| **2. Duyệt Menu & Đặt món** | Khách hàng | Xem món còn/hết, tùy biến topping/ghi chú, hỏi AI tư vấn & đặt món ngay từ khung chat, gửi đơn nhiều đợt và gọi nhân viên hỗ trợ. |
-| **3. Bếp KDS & Tồn kho** | Đầu bếp, Quản lý | Bếp nhận đơn tức thì theo bảng Kanban / Nấu gom mẻ, cảnh báo món quá giờ & dị ứng, tự động giữ/trừ nguyên liệu theo công thức và nhập kho (thủ công hoặc quét ảnh hóa đơn AI). |
-| **4. Phục vụ & Hỗ trợ bàn** | Phục vụ, Thu ngân | Theo dõi sơ đồ bàn trực quan, đặt món hộ, gộp/hủy gộp bàn nhóm đông, xử lý đơn mang về và nhận/hoàn tất hàng đợi yêu cầu từ bàn. |
-| **5. Thanh toán & Đóng bàn** | Khách hàng, Thu ngân | Áp khuyến mãi/voucher, thanh toán tiền mặt (tự tính tiền thối) hoặc VietQR tự xác nhận (tại quầy hoặc tự thanh toán tại bàn), giải phóng bàn và đối soát lịch sử ca. |
-| **6. Quản trị & Mở rộng** | Quản lý, Chủ quán | Quản trị thực đơn/kho/nhân sự, xem báo cáo & tóm tắt điều hành AI, cài đặt nhà hàng (song ngữ, sáng/tối) và quản lý gói dịch vụ Free/Pro. |
+| **1. Khám phá & Mở phiên (`STG-01`)** | `BR-01` → `BR-04` | Khách quét QR có xác thực mở đúng bàn không cần cài app; Nhân sự đăng nhập (lockout 5 lần / 15p, max 10 thiết bị); Chủ quán xác thực 2 lớp (OTP 6 số). |
+| **2. Duyệt Menu & Đặt món (`STG-02`)** | `BR-05..08`, `BR-25..26`, `BR-29..30` | Xem món còn/hết, sàn giá ≥ `1.000 VND`, giờ mở cửa, AI gợi ý từ catalog sống (≤ 5 thẻ), gọi thêm nhiều đợt và gọi NV (6 lý do, 60s cooldown, max 3 mở). |
+| **3. Bếp KDS & Tồn kho (`STG-03`)** | `BR-09..12`, `BR-32`, `BR-34..36` | KDS đơn hướng (Kanban / Nấu gom mẻ), cảnh báo quá 20p & dị ứng (`Never Downgrade CRITICAL`), giữ/trừ/hoàn kho BOM, AI định mức/COGS & AI đọc ảnh hóa đơn (≤ 50 dòng). |
+| **4. Phục vụ & Hỗ trợ bàn (`STG-04`)** | `BR-13..15`, `BR-27..28`, `BR-34` | Sơ đồ bàn, đặt món hộ, gộp/hủy gộp bàn bảo toàn đơn & yêu cầu đang mở, đơn mang về, hàng đợi SLA 5p & khóa *Single-Claim*. |
+| **5. Thanh toán & Đóng bàn (`STG-05`)** | `BR-16` → `BR-19` | **Ưu đãi nối tiếp** (Khuyến mãi tự động tính trước, Voucher kiểm tra & tính trên giá sau khuyến mãi), thuế/phí dịch vụ, đơn `0 VND`, thanh toán sớm, giữ chỗ voucher & đối soát VietQR. |
+| **6. Quản trị & Mở rộng (`STG-06`)** | `BR-20..24`, `BR-31..33`, `BR-35..38` | Đồng bộ cấu hình tức thì, báo cáo doanh thu (`COMPLETED & PAID`), AI tóm tắt/combo/khuyến mãi, Cài đặt 7 tab hệ thống (+ 1 tab cá nhân), phân tầng gói `FREE` / `PRO` (dùng thử 14 ngày 1 lần). |
 
 ---
 
@@ -59,15 +59,16 @@ Trong mỗi giai đoạn, BA không chỉ mô tả "luồng đẹp" mà làm rõ
 4. **Bao phủ các tình huống biên ngoài đời thực (Edge Cases):**
    - Khách bấm gửi đơn 2 lần khi Wi-Fi chập chờn → *không tạo đơn trùng*.
    - Hai nhân viên cùng bấm nhận 1 yêu cầu hỗ trợ bàn → *chỉ một người nhận thành công*.
-   - Khách bấm gọi nhân viên liên tục → *chặn spam bằng thời gian chờ và gom theo lý do*.
+   - Khách bấm gọi nhân viên liên tục → *chặn spam bằng thời gian chờ 60 giây, chống trùng lý do và tối đa 3 yêu cầu mở*.
+   - Áp đồng thời Khuyến mãi tự động & Voucher (`BR-16`, `BR-17` · [Spec 014](./knowledge/05-specs/014-sequential-promotion-voucher-pricing/spec.md)) → *Khuyến mãi tự động tính trước trên Tạm tính; Voucher kiểm tra đơn tối thiểu và tính mức giảm trên Giá trị sau khuyến mãi* *(ví dụ minh họa trong `Spec 014` giả định 0% phí dịch vụ & 0% VAT: `557.000 → -55.700 (10%) → 501.300 → -451.170 (90%) → 50.130 VND`; hoặc E2E thật `TC-000-059`: `278.000 → 5.004 VND`)*.
    - Quản lý đổi giá món khi đang có khách ăn → *không làm sai lệch giá những món đã đặt trước đó*.
-   - Gói Pro hết hạn → *hạ gói an toàn, giữ nguyên toàn bộ dữ liệu và thao tác kho thủ công đã có*.
+   - Gói Pro hết hạn → *hạ gói an toàn, giữ nguyên toàn bộ dữ liệu và thao tác kho/BOM thủ công đã có*.
 
 ---
 
-## 4. Chuyển hóa PRD thành User Stories kiểm thử được
+## 4. Chuyển hóa PRD thành **36 User Stories (`US-001..036` · `108 AC`)** kiểm thử được
 
-Sau khi PRD chốt xong bức tranh tổng thể, bước **User Stories** tách nhỏ thành từng đơn vị công việc độc lập theo chuẩn:
+Sau khi PRD chốt xong bức tranh tổng thể (**`38 BR`**), bước **User Stories** tách nhỏ thành **`36 User Stories` (`P0: 13`, `P1: 15`, `P2: 8`)** và **`108` Acceptance Criteria** *(phân tầng kiểm thử QA: `P0: 48`, `P1: 38`, `P2: 22`)* độc lập gắn thẳng về tính năng PO và màn hình Design:
 
 > **Là một** `[Vai trò]`, **tôi muốn** `[hành động cụ thể trên màn hình]`, **để** `[đạt giá trị nghiệp vụ]`.
 
@@ -96,6 +97,6 @@ Mỗi mục trong PRD và User Stories đều nối thẳng về **tính năng c
 
 ## 6. Giá trị thực tế mang lại cho dự án
 
-1. **Cả nhóm nói chung một ngôn ngữ:** PO, Designer, Developer và Tester đều nhìn vào cùng một bộ quy tắc và tiêu chí kiểm thử.
-2. **Chặn lỗi ngay từ khâu phân tích:** Các tình huống khó (trùng đơn, nhầm bàn ghép, lệch kho, vượt quyền) được phát hiện và giải quyết trên giấy trước khi tốn công viết code.
-3. **Sẵn sàng bàn giao trực tiếp:** User Stories viết theo `Given / When / Then` giúp lập trình viên biết rõ cần làm gì và giúp kiểm thử viên chuyển thẳng thành kịch bản test.
+1. **Cả nhóm nói chung một ngôn ngữ:** PO, Designer, Developer và Tester đều nhìn vào cùng một bộ quy tắc (`38 BR`) và tiêu chí kiểm thử (`108 AC`).
+2. **Chặn lỗi ngay từ khâu phân tích:** Các tình huống khó (trùng đơn, nhầm bàn ghép, lệch kho, ưu đãi nối tiếp, vượt quyền) được phát hiện và giải quyết trước khi viết code.
+3. **Mở cổng `Gate 3` sang System Design & QA:** User Stories viết theo `Given / When / Then` giúp kỹ sư thiết kế kiến trúc chuẩn xác và giúp QA chuyển thẳng thành `108` test case chiều thuận (`TC-000-001..108`) với **0% tính năng mồ côi**.

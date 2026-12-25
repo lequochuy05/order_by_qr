@@ -6,7 +6,7 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ## Release `v1.2.0` *(Tag `v1.2.0` · `master` `7e42c16` · Cập nhật `2026-12-13`)*
 
-> **Trạng thái:** Đã hợp nhất vào nhánh `master` qua PR `#22` (`7e42c16`, gắn tag `v1.2.0`) cùng đợt hợp nhất **Design System Consolidation (`2026-12-13`)**; giữ nguyên danh sách Known Issues (`BUG-AG-007`, `BUG-AG-005`, `BD-01..05`) theo kế hoạch chốt phạm vi hiện tại.
+> **Trạng thái:** Đã hợp nhất vào nhánh `master` qua PR `#22` (`7e42c16`, gắn tag `v1.2.0`) cùng đợt hợp nhất **Design System Consolidation (`2026-12-13`)**; **`BUG-AG-007`** và **`BUG-AG-005`** đã được sửa trong mã nguồn (`Batch C1/C2`), còn `BD-01..05` đã chốt hướng Option A (chưa triển khai code).
 
 ### Tính năng mới & Cải tiến nổi bật
 - **Design System Consolidation (`2026-12-13`):** Hợp nhất xuyên suốt `tokens.css`, `chartTheme.js`, `figma-tokens.json`, tài nguyên Figma (`QROS Primitives`/`Semantic`/`Layout`, `26` màn Customer + `24` màn Admin) và shared UI primitives (`DataTable`, `FilterChip`, `SegmentedTabs`, `StatusBadge`, `CheckboxCard` tone `forest`, `StatusModal` 44px close, `SaveButton` `size` prop) kèm unit test `designSystem.test.js`.
@@ -19,16 +19,16 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 ### Các lỗi trọng yếu đã sửa (Fixes)
 - **`BUG-001`..`BUG-003`:** Khôi phục `VI/EN` trên `SCR-05`, khóa đặt món ngay khi QR sai chữ ký và bổ sung Empty State + nút *Xóa bộ lọc* khi lọc danh mục trống.
 - **Lệch `queryKey` Realtime Khách hàng:** Đồng bộ key 4 phần tử `['tableSession', tableCode, sessionToken, sig]` giữa `useTableSessionQuery`, `useCustomerMenuRealtime` và `useSubmitCustomerOrder`.
-- **Batch `A1..A4` & `C1..C3`:** Cô lập theme Light/Dark khi đăng xuất/đăng nhập, sửa rò `sessionToken` khi đổi bàn trong SPA (`OrderingPage`), xử lý tràn ngang `.qros-admin-kpi` và sửa đè nút `Làm mới` lên `Báo hết món` ở màn Bếp KDS tại `360×800`.
+- **Batch `A1..A4` & `C1..C3`:** Cô lập theme Light/Dark khi đăng xuất/đăng nhập, sửa rò `sessionToken` khi đổi bàn trong SPA (`OrderingPage`), xử lý tràn ngang `.qros-admin-kpi`, sửa **`BUG-AG-007`** (truyền đủ `request` cho `onCancel` trên `ServiceRequestCard`), sửa **`BUG-AG-005`** (`topicChannels` multiplexing chống trùng STOMP `SUBSCRIBE`), và sửa đè nút `Làm mới` lên `Báo hết món` ở màn Bếp KDS tại `360×800` (`BUG-AG-006`).
 
 ### Lưu ý nâng cấp & Triển khai
 - **Database Migration:** Cần chạy Flyway tới phiên bản **`V1.29__Add_Table_Area.sql`** (tổng 30 file migration, `ddl-auto: validate`).
 - **Môi trường Production:** Backend triển khai trên Render (`https://order-by-qr.onrender.com`), Frontend trên Vercel (`https://wqros.vercel.app`) + hỗ trợ Capacitor Android (`build:capacitor`).
 
 ### Giới hạn hiện tại & Các mục đang theo dõi (Known Issues)
-- **Mở trên UI/Admin (`Group B & C`):** `BUG-AG-007` (nút *"Hủy yêu cầu"* trên thẻ yêu cầu phục vụ chưa mở modal xác nhận), `BUG-AG-005` (duplicate STOMP `SUBSCRIBE` khi nhiều component cùng mount), và 5 quyết định nghiệp vụ `BD-01..05` (gồm quyền xem chi tiết đơn Mang về cho `STAFF`).
+- **Hạng mục đang chờ triển khai (`Group B`):** 5 quyết định nghiệp vụ `BD-01..05` (gồm quyền xem chi tiết đơn Mang về cho `STAFF` — `BUG-FE-026`) đã được duyệt hướng Option A trong hồ sơ lập kế hoạch nhưng **chưa sửa code**.
 - **Chưa kiểm thử live:** Callback webhook thật từ PayOS sandbox (mới kiểm thử chữ ký webhook không hợp lệ trả `400` + luồng tiền mặt E2E) và thêm món có `itemOptions` trực tiếp trên DB chưa có seed topping.
-- **QA Baseline (`06-qa/000-baseline/`):** Đợt 1 (`37/37` TC `P0`) đã `PASS`; Đợt 2 (`20` TC `P0` + `47` TC `P1`) vẫn ở trạng thái `Draft`.
+- **QA Baseline (`06-qa/000-baseline/`):** Đợt 1 (`37/48` TC `P0` `Approved`) đã `PASS` (`Run #4`, `2026-12-12`); Đợt 2 (**`71` TC**: `11` `P0` + `38` `P1` + `22` `P2`) vẫn ở trạng thái `Draft`.
 
 ---
 
