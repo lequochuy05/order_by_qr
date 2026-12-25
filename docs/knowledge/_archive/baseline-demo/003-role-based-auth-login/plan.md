@@ -1,7 +1,7 @@
 # Technical Plan `003` (Baseline — Dựng ngược từ code): Role-Based Authentication & Login Flow
 
 - **Spec tham chiếu:** [spec.md](./spec.md)
-- **Constitution tham chiếu:** [CONSTITUTION.md](../CONSTITUTION.md)
+- **Constitution tham chiếu:** [CONSTITUTION.md](../../../05-specs/CONSTITUTION.md)
 
 ---
 

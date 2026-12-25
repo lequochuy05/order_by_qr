@@ -2,7 +2,7 @@
 
 - **Type:** `QA Bugfix / Feature Alignment`
 - **Branch / Track:** `Nhánh A (Full SDD)`
-- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F1.1`, `F1.2`, `F1.3`)
   - Design: [DESIGN_SYSTEM.md](../../02-design/DESIGN_SYSTEM.md) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-05`)
@@ -22,6 +22,6 @@
 
 ## 2. Làm rõ yêu cầu (Clarifications)
 - [x] Khắc phục `BUG-001` & `BUG-002` bằng code theo AC (`VI/EN` xếp dọc dưới nút Dark Mode; khóa đặt món từ đầu khi QR sai/bàn ngưng).
-- [x] `SCR-05` v2 giữ thiết kế tối giản **không có thanh tìm kiếm** (theo quyết định của người dùng ngày `2026-12-07`); `BUG-003` khắc phục bằng `Empty State` + nút `Xóa bộ lọc` theo danh mục kết hợp Sync-Back Proposal `SB-013-02` cho `US-005` AC3.
+- [x] `SCR-05` v2 giữ thiết kế tối giản **không có thanh tìm kiếm** (theo quyết định của người dùng ngày `2026-12-07`); `BUG-003` khắc phục bằng `Empty State` + nút `Xóa bộ lọc` theo danh mục kết hợp Change Proposal `SB-013-02` cho `US-005` AC3.
 - [x] Khả năng tương thích ngược API: `GET /api/v1/public/tables/{tableCode}/session-state` giữ tham số `sig` là tùy chọn (`required = false`); khi không truyền `sig` trên client cũ có `qrValid=false`? Lưu ý: Backend vẫn giữ `isSignatureValid(tableCode, signature)` trả `false` nếu thiếu/sai chữ ký khi có `TableQrSecurityService`, còn `Frontend` luôn truyền `sig` từ URL/sessionStorage vào query `session-state`.
 - [x] Toàn bộ thông báo và UI mới hỗ trợ đủ `VI`/`EN` qua `@shared/lib/i18n` và tuân thủ ranh giới FSD (`frontend/eslint.config.js`).

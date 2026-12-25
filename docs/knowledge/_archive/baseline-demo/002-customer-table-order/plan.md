@@ -1,7 +1,7 @@
 # Technical Plan `002` : Customer Table Order
 
 - **Spec tham chiếu:** [spec.md](./spec.md)
-- **Constitution tham chiếu:** [CONSTITUTION.md](../CONSTITUTION.md)
+- **Constitution tham chiếu:** [CONSTITUTION.md](../../../05-specs/CONSTITUTION.md)
 
 ---
 

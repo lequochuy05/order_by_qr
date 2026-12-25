@@ -47,7 +47,7 @@
 - **Story:** Là một **Nhân sự**, tôi muốn tự đặt lại mật khẩu qua email khi quên và đổi mật khẩu mặc định khi mới được cấp tài khoản, để đảm bảo an toàn tài khoản cá nhân.
 - **Acceptance Criteria:**
   1. **Given** tôi nhập một địa chỉ email hợp lệ định dạng trên `SCR-03`, **When** gửi yêu cầu khôi phục, **Then** hệ thống luôn hiển thị thông báo xác nhận trung tính (không tiết lộ email có tồn tại hay không).
-  2. **Given** tôi mở liên kết đặt lại mật khẩu còn hiệu lực trên `SCR-04` (hoặc nhập OTP khôi phục qua SMS chưa vượt quá 5 lần sai) và nhập mật khẩu mới đạt chuẩn độ mạnh (chấp nhận mọi ký tự đặc biệt, tối đa 72 byte UTF-8), **When** xác nhận, **Then** mật khẩu được cập nhật, mọi phiên đăng nhập cũ bị hủy hiệu lực và tôi đăng nhập lại được bằng mật khẩu mới; nếu nhập sai OTP SMS đủ 5 lần, mã khôi phục lập tức bị vô hiệu hóa.
+  2. **Given** tôi mở liên kết đặt lại mật khẩu còn hiệu lực trên `SCR-04` (hoặc nhập OTP khôi phục qua SMS chưa vượt quá 5 lần sai) và nhập mật khẩu mới đạt chuẩn độ mạnh (chấp nhận mọi ký tự đặc biệt, không vượt quá độ dài tối đa cho phép theo chuẩn bảo mật), **When** xác nhận, **Then** mật khẩu được cập nhật, mọi phiên đăng nhập cũ bị hủy hiệu lực và tôi đăng nhập lại được bằng mật khẩu mới; nếu nhập sai OTP SMS đủ 5 lần, mã khôi phục lập tức bị vô hiệu hóa.
   3. **Given** tôi đăng nhập lần đầu bằng tài khoản mới cấp có cờ bắt buộc đổi mật khẩu, **When** đăng nhập thành công, **Then** hệ thống dẫn tới `SCR-26`, tạm khóa chỉnh sửa thông tin cá nhân/ảnh đại diện cho tới khi tôi đổi mật khẩu xong; sau khi đổi mật khẩu thành công, hệ thống tự đăng xuất và chuyển về `SCR-02` để đăng nhập lại bằng mật khẩu mới (`BR-03`).
 
 ---
@@ -87,7 +87,7 @@
 - **Traceability:** PO `F1.4` · Design `SCR-05` · Rules `BR-10`, `BR-24`
 - **Story:** Là một **Thực khách**, tôi muốn nhìn thấy trạng thái từng món đã gọi (*Đang chờ / Đang nấu / Hoàn tất*) tự động cập nhật trên `SCR-05`, để an tâm chờ món mà không phải gọi hỏi nhân viên liên tục.
 - **Acceptance Criteria:**
-  1. **Given** tôi đang mở ngăn kéo đơn hiện tại trên `SCR-05`, **When** đầu bếp đổi trạng thái món trên `SCR-12`, **Then** nhãn trạng thái (`Status Pill`) tự cập nhật trong thời gian thực mà không cần tải lại trang.
+  1. **Given** tôi đang mở ngăn kéo đơn hiện tại trên `SCR-05`, **When** đầu bếp đổi trạng thái món trên `SCR-12`, **Then** nhãn trạng thái tự cập nhật trong thời gian thực mà không cần tải lại trang.
   2. **Given** tôi lỡ tắt trình duyệt rồi quét lại mã QR của bàn, **When** `SCR-05` tải xong, **Then** danh sách các món đã gọi và trạng thái mới nhất của bàn vẫn hiển thị đầy đủ.
 
 ### `US-025`: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam
@@ -207,18 +207,18 @@
 - **Traceability:** PO `F3.4` · Design `SCR-11`, `SCR-13`, `SCR-05` · Rules `BR-16`, `BR-17`
 - **Story:** Là một **Thu ngân / Thực khách**, tôi muốn áp dụng mã giảm giá hợp lệ cùng khuyến mãi tự động ngay trên màn hình thanh toán, để biết chính xác số tiền cần trả sau ưu đãi.
 - **Acceptance Criteria:**
-  1. **Given** phần giá trị còn lại sau khuyến mãi tự động (`Tạm tính − Khuyến mãi tự động`, hoặc `Tạm tính` nếu không có khuyến mãi) đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng, **When** tôi nhập mã và áp dụng (trên cả tab Tiền mặt lẫn VietQR), **Then** hệ thống tính mức giảm voucher trên số tiền sau khuyến mãi đó và hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) cùng tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`tabular/mono`) (`BR-16`, `BR-17`).
+  1. **Given** phần giá trị còn lại sau khuyến mãi tự động (`Tạm tính − Khuyến mãi tự động`, hoặc `Tạm tính` nếu không có khuyến mãi) đủ điều kiện tối thiểu và mã voucher còn hạn, còn lượt dùng, **When** tôi nhập mã và áp dụng (trên cả tab Tiền mặt lẫn VietQR), **Then** hệ thống tính mức giảm voucher trên số tiền sau khuyến mãi đó và hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) cùng tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`BR-16`, `BR-17`).
   2. **Given** mã voucher sai, hết hạn, chưa đến thời gian áp dụng hoặc đã hết lượt dùng (bao gồm trường hợp hai thu ngân/khách hàng sử dụng đồng thời **lượt voucher cuối cùng**), **When** tôi bấm áp dụng hoặc khởi tạo thanh toán, **Then** tối đa chỉ 1 giao dịch giữ/dùng thành công lượt cuối; yêu cầu còn lại bị từ chối kèm thông báo lý do cụ thể và giữ nguyên tổng tiền cũ (`BR-17`).
-  3. **Given** tổng phải thu sau giảm giá bằng **0đ** (nhưng đơn có ít nhất 1 món tính tiền), **When** tôi xác nhận thanh toán, **Then** hệ thống chốt thanh toán trực tiếp mà không yêu cầu sinh mã QR chuyển khoản ngoài (`BR-16`).
-  4. **Given** đơn hàng được đặt trong khung Giờ vàng (áp dụng khuyến mãi tự động) nhưng khách thanh toán sau khi khung giờ khuyến mãi đã kết thúc, **When** tôi mở thanh toán hoặc chốt hóa đơn, **Then** tỷ lệ khuyến mãi Giờ vàng đã chốt (snapshot) trên đơn vẫn được giữ nguyên không bị mất ưu đãi (`BR-17`).
+  3. **Given** tổng phải thu sau giảm giá bằng **`0 VND`** (nhưng đơn có ít nhất 1 món tính tiền), **When** tôi xác nhận thanh toán, **Then** hệ thống chốt thanh toán trực tiếp mà không yêu cầu sinh mã QR chuyển khoản ngoài (`BR-16`).
+  4. **Given** đơn hàng được đặt trong khung Giờ vàng (áp dụng khuyến mãi tự động) nhưng khách thanh toán sau khi khung giờ khuyến mãi đã kết thúc, **When** tôi mở thanh toán hoặc chốt hóa đơn, **Then** tỷ lệ khuyến mãi Giờ vàng đã chốt cố định trên đơn vẫn được giữ nguyên không bị mất ưu đãi (`BR-17`).
 
 ### `US-017`: Thanh toán tiền mặt có kiểm tra tiền khách đưa & tính tiền thối
 - **Stage:** `STG-05` | **Persona:** `PER-04 (Cashier)` | **Priority:** `P0`
 - **Traceability:** PO `F3.1`, `F3.3`, `F3.5` · Design `SCR-11`, `SCR-13` · Rules `BR-16`, `BR-19`
 - **Story:** Là một **Thu ngân**, tôi muốn nhập số tiền mặt khách đưa để hệ thống tự tính tiền thối, chốt hóa đơn, giải phóng bàn và in hóa đơn, để tránh nhầm lẫn tiền mặt giờ cao điểm.
 - **Acceptance Criteria:**
-  1. **Given** tổng hóa đơn là `250.000đ` và tôi nhập tiền khách đưa `300.000đ`, **When** xác nhận thanh toán, **Then** hệ thống hiển thị tiền thối `50.000đ`, chốt đơn *Đã thanh toán*, giải phóng toàn bộ bàn trong phiên (gồm bàn gộp) về *Trống* và mở tùy chọn in hóa đơn.
-  2. **Given** tôi nhập số tiền khách đưa nhỏ hơn `250.000đ`, **When** bấm xác nhận (trên giao diện hoặc gửi trực tiếp lên hệ thống), **Then** hệ thống chặn chốt đơn, báo lỗi rõ ràng và luôn tự tính tiền thối xác thực phía hệ thống (`BR-16`).
+  1. **Given** *(ví dụ minh họa)* tổng hóa đơn là `250.000 VND` và tôi nhập tiền khách đưa `300.000 VND`, **When** xác nhận thanh toán, **Then** hệ thống hiển thị tiền thối `50.000 VND`, chốt đơn *Đã thanh toán*, giải phóng toàn bộ bàn trong phiên (gồm bàn gộp) về *Trống* và mở tùy chọn in hóa đơn.
+  2. **Given** tôi nhập số tiền khách đưa nhỏ hơn `250.000 VND`, **When** bấm xác nhận (trên giao diện hoặc gửi trực tiếp lên hệ thống), **Then** hệ thống chặn chốt đơn, báo lỗi rõ ràng và luôn tự tính tiền thối xác thực phía hệ thống (`BR-16`).
   3. **Given** đơn vẫn còn món chưa hoàn tất tại bếp (đơn mang về trên `SCR-13` hoặc bàn tại chỗ trên `SCR-11` khi quán bật cho phép thanh toán sớm), **When** tôi xác nhận thanh toán trước, **Then** đơn chuyển trạng thái thanh toán sang *Đã thanh toán*, khóa gọi thêm/sửa/hủy món và hiển thị nhãn **Đã thanh toán • Đang ra món**, nhưng vẫn giữ tiến độ chế biến của bếp đến khi món cuối cùng hoàn tất mới tự động hoàn tất đơn và giải phóng bàn (`BR-16`).
 
 ### `US-018`: Thanh toán chuyển khoản VietQR tự động đối soát (Quầy & Tự thanh toán tại bàn)
@@ -229,7 +229,7 @@
   1. **Given** tôi chọn phương thức chuyển khoản VietQR tại quầy (có thể áp voucher ngay trên tab VietQR) hoặc khách chọn tự thanh toán trên `SCR-05` khi Chủ quán đã bật tính năng tại `SCR-26`, **When** khởi tạo giao dịch, **Then** màn hình hiển thị mã VietQR đúng số tiền cuối cùng (gồm thuế/phí dịch vụ nếu có) kèm đếm ngược thời hạn và giữ chỗ lượt dùng voucher; nếu khách tạm đóng ngăn kéo đơn trên `SCR-05`, tiến trình theo dõi trạng thái thanh toán vẫn tiếp tục chạy không bị gián đoạn.
   2. **Given** giao dịch chuyển khoản được cổng thanh toán xác nhận hợp lệ đúng số tiền, **When** hệ thống tiếp nhận tín hiệu, **Then** đơn tự động chốt *Đã thanh toán*, giải phóng toàn bộ bàn về *Trống* (hoặc chờ bếp xong món cuối nếu thanh toán sớm) và đóng hộp thoại QR tức thì; nếu số tiền chuyển về không khớp giao dịch thì hệ thống từ chối chốt đơn (`BR-18`).
   3. **Given** cổng thanh toán gửi xác nhận trễ sau khi đơn đã hủy hoặc đã thu tiền mặt, hoặc khách kiểm tra trạng thái giao dịch tự thanh toán, **When** hệ thống xử lý, **Then** không cộng trùng doanh thu và lưu dấu vết yêu cầu hoàn tiền thủ công cho giao dịch trễ; đồng thời hệ thống bắt buộc xác thực đúng mã phiên bàn và quyền thành viên bàn (chặn xem chéo bàn khác, `BR-19`).
-  4. **Given** cổng thanh toán gửi lặp lại nhiều lần thông báo xác nhận cho cùng một giao dịch, hoặc gửi thông báo có chữ ký xác thực không hợp lệ, **When** hệ thống tiếp nhận phản hồi webhook, **Then** thông báo hợp lệ bị gửi lặp chỉ được xử lý duy nhất **1** lần (idempotent, không cộng trùng doanh thu), còn thông báo sai chữ ký bị từ chối ngay và không thay đổi trạng thái đơn/giao dịch (`BR-18`).
+  4. **Given** cổng thanh toán gửi lặp lại nhiều lần thông báo xác nhận cho cùng một giao dịch, hoặc gửi thông báo có chữ ký xác thực không hợp lệ, **When** hệ thống tiếp nhận thông báo xác nhận tự động, **Then** thông báo hợp lệ bị gửi lặp chỉ được xử lý duy nhất **1** lần (chống xử lý trùng, không cộng trùng doanh thu), còn thông báo sai chữ ký bị từ chối ngay và không thay đổi trạng thái đơn/giao dịch (`BR-18`).
 
 ### `US-019`: Tra cứu lịch sử hóa đơn & đối soát cuối ca
 - **Stage:** `STG-05` | **Persona:** `PER-04 (Cashier)`, `PER-05 (Manager)` | **Priority:** `P1`
@@ -250,7 +250,7 @@
 - **Acceptance Criteria:**
   1. **Given** tôi thêm/sửa món hoặc tắt bán một món trên `SCR-15`, **When** lưu thành công, **Then** màn hình thực khách `SCR-05` tự động cập nhật ngay; nếu thay đổi giá món thì không làm đổi giá của các món đã đặt trước đó.
   2. **Given** tôi bấm nút "Gợi ý mô tả bằng AI" trên `SCR-15` hoặc `SCR-17`, **When** AI trả kết quả, **Then** nội dung điền vào ô mô tả để tôi chỉnh sửa trước khi lưu; nếu AI gián đoạn thì tôi vẫn tự nhập mô tả và lưu bình thường.
-  3. **Given** tôi tạo hoặc sửa giá bán một món lẻ trên `SCR-15` hoặc gói Combo trên `SCR-17` với mức giá nhỏ hơn `1.000đ`, **When** tôi bấm Lưu, **Then** hệ thống từ chối lưu và hiển thị thông báo lỗi yêu cầu giá bán đạt tối thiểu `1.000đ` (`BR-05`).
+  3. **Given** tôi tạo hoặc sửa giá bán một món lẻ trên `SCR-15` hoặc gói Combo trên `SCR-17` với mức giá nhỏ hơn `1.000 VND`, **When** tôi bấm Lưu, **Then** hệ thống từ chối lưu và hiển thị thông báo lỗi yêu cầu giá bán đạt tối thiểu `1.000 VND` (`BR-05`).
 
 ### `US-021`: Quản lý Voucher, Chương trình Khuyến mãi & Tài khoản Nhân sự
 - **Stage:** `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-06 (Admin)` | **Priority:** `P1`
@@ -265,7 +265,7 @@
 - **Traceability:** PO `F6.3` · Design `SCR-10`, `SCR-23`, `SCR-24` · Rules `BR-23`, `BR-24`
 - **Story:** Là một **Quản lý**, tôi muốn xem nhanh các chỉ số KPI tổng quan, bảng xếp hạng món bán chạy và hiệu suất xử lý đơn của nhân sự trên `SCR-10`, `SCR-23`, `SCR-24`, để điều chỉnh thực đơn và lịch ca kịp thời.
 - **Acceptance Criteria:**
-  1. **Given** tôi chọn khoảng thời gian trên `SCR-10`, `SCR-23` hoặc `SCR-24`, **When** dữ liệu tải xong, **Then** hiển thị chính xác thẻ KPI (`tabular/mono`), biểu đồ trực quan và bảng xếp hạng Top 3 có phân trang.
+  1. **Given** tôi chọn khoảng thời gian trên `SCR-10`, `SCR-23` hoặc `SCR-24`, **When** dữ liệu tải xong, **Then** hiển thị chính xác thẻ KPI (chữ số thẳng hàng), biểu đồ trực quan và bảng xếp hạng Top 3 có phân trang.
   2. **Given** khoảng ngày được lọc không có giao dịch nào, **When** tải dữ liệu, **Then** hiển thị `Empty State` rõ ràng, không phát sinh lỗi giao diện.
 
 ### `US-023`: Xem Báo cáo Doanh thu chuyên sâu & Dự báo AI
@@ -276,7 +276,7 @@
   1. **Given** tôi đăng nhập bằng `PER-05 (Manager)` hoặc `PER-06 (Admin)`, **When** mở `SCR-22` và `SCR-25`, **Then** hiển thị đầy đủ dữ liệu doanh thu thực thu, so sánh kỳ trước và khuyến nghị dự báo nhu cầu từ AI (tính cả nguyên liệu từ các món nằm trong Combo).
   2. **Given** nhân sự có vai trò thấp hơn (`PER-04 Cashier`, `PER-03 Chef`, `PER-02 Staff`) cố mở `SCR-22` hoặc `SCR-25`, **When** hệ thống kiểm tra quyền, **Then** bị từ chối truy cập và chuyển sang `SCR-06` (`BR-22`).
 
-### `US-024`: Tùy chọn cá nhân (VI/EN, Sáng/Tối) & Cấu hình Hệ thống 8 tab
+### `US-024`: Tùy chọn cá nhân (VI/EN, Sáng/Tối) & Cấu hình Hệ thống 7 tab (tổng 8 tab)
 - **Stage:** `STG-06` | **Persona:** `PER-02..06` (Cá nhân) · `PER-06 (Admin)` (Hệ thống) | **Priority:** `P1`
 - **Traceability:** PO `F6.4`, `F6.5` · Design `SCR-26` · Rules `BR-19`, `BR-20`, `BR-22`, `BR-24`
 - **Story:** Là một **Nhân sự / Chủ nhà hàng**, tôi muốn tự tùy chỉnh ngôn ngữ `VI/EN` và chế độ Sáng/Tối theo sở thích cá nhân, đồng thời Chủ quán quản trị trọn vẹn 7 nhóm cấu hình nhà hàng (bao gồm bật/tắt tự thanh toán tại bàn) tại `SCR-26`.
@@ -287,7 +287,7 @@
 ### `US-029`: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard
 - **Stage:** `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-06 (Admin)` | **Priority:** `P2`
 - **Traceability:** PO `F6.6` · Design `SCR-10` · Rules `BR-04`, `BR-24`, `BR-31`
-- **Story:** Là một **Quản lý hoặc Chủ nhà hàng**, tôi muốn bấm *"Phân tích nhanh bằng AI"* ngay trên Dashboard `SCR-10` cho khung thời gian đã chọn (*Hôm nay / 7 ngày / 30 ngày*), để nắm ngay tình hình doanh thu so với kỳ trước, điểm nghẽn bếp/phục vụ/kho và 2–3 việc cần xử lý ngay trong 10 giây.
+- **Story:** Là một **Quản lý hoặc Chủ nhà hàng**, tôi muốn bấm *"Phân tích nhanh bằng AI"* ngay trên Dashboard `SCR-10` cho khung thời gian đã chọn (*Hôm nay / 7 ngày / 30 ngày*), để nắm ngay tình hình doanh thu so với kỳ trước, điểm nghẽn bếp/phục vụ/kho và 2–3 việc cần xử lý ngay.
 - **Acceptance Criteria:**
   1. **Given** tôi đăng nhập bằng `PER-05 (Manager)` hoặc `PER-06 (Admin)` và mở `SCR-10`, **When** tôi chọn khung thời gian hợp lệ (≤ 90 ngày) và bấm *"Phân tích nhanh bằng AI"*, **Then** hệ thống hiển thị trạng thái đang tải (skeleton) rồi trả về dải chỉ số thực tế *(doanh thu + % so kỳ trước, đơn hoàn tất/hủy, món bếp quá hạn > 20p, yêu cầu bàn quá SLA > 5p, nguyên liệu chạm ngưỡng thấp)*, tiêu đề tóm tắt, danh sách điểm nhấn, cảnh báo bất thường theo mức độ (`Danger`/`Warning`/`Info`) và 2–3 khuyến nghị cụ thể bằng đúng ngôn ngữ `VI`/`EN` đang chọn. *(Happy Path & Real Grounding)*
   2. **Given** dịch vụ AI đang tắt, quá tải hoặc trả về dữ liệu sai định dạng, **When** tôi bấm phân tích trên `SCR-10`, **Then** hệ thống vẫn trả về bản phân tích điều hành tổng hợp tự động từ số liệu thực tế kèm nhãn nhận diện rõ nguồn dự phòng, không hiển thị lỗi trống; nếu khoảng ngày không hợp lệ *(ngày bắt đầu > ngày kết thúc hoặc > 90 ngày)* hoặc gặp lỗi kết nối/hết hạn mức lượt gọi, giao diện hiển thị thông báo lỗi rõ ràng kèm nút thử lại. *(Fallback & Error/Validation States)*
@@ -300,7 +300,7 @@
 - **Acceptance Criteria:**
   1. **Given** tôi đăng nhập bằng `PER-03`, `PER-05` hoặc `PER-06` và mở `SCR-18`, **When** tôi chọn khung dự báo `3 / 7 / 14 ngày` và bấm *"Phân tích nhập kho AI"*, **Then** hệ thống hiển thị danh sách nguyên liệu kèm tồn khả dụng, nhu cầu dự kiến, số ngày còn đủ dùng, badge mức khẩn cấp (`CRITICAL`/`HIGH`/`MEDIUM`), chi phí dự kiến và lý do món tiêu thụ chính.
   2. **Given** một nguyên liệu đang thiếu hoặc sắp hết trên thẻ đề xuất, **When** tôi bấm **"Nhập nhanh"**, **Then** hộp thoại nhập kho mở lên với số lượng gợi ý và ghi chú điền sẵn để tôi kiểm tra và xác nhận nhập kho.
-  3. **Given** dịch vụ AI đang tắt/lỗi hoặc tôi là `PER-02`/`PER-04` cố gọi tính năng này, **Then** vai trò hợp lệ vẫn nhận được tính toán dự phòng xác định đầy đủ từ BOM + sức bán (`aiGenerated=false`); vai trò `PER-02`/`PER-04` bị chặn quyền (`BR-32`).
+  3. **Given** dịch vụ AI đang tắt/lỗi hoặc tôi là `PER-02`/`PER-04` cố gọi tính năng này, **Then** vai trò hợp lệ vẫn nhận được tính toán dự phòng xác định đầy đủ từ BOM + sức bán kèm nhãn phân biệt nguồn tổng hợp theo quy tắc; vai trò `PER-02`/`PER-04` bị chặn quyền (`BR-32`).
 
 ### `US-031`: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20`
 - **Stage:** `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-06 (Admin)` | **Priority:** `P2`
@@ -318,7 +318,7 @@
 - **Acceptance Criteria:**
   1. **Given** có món đang chờ/nấu hoặc yêu cầu bàn mang ghi chú *"dị ứng đậu phộng, không hải sản"* hoặc *"bé nhỏ làm không cay gấp"*, **When** thẻ hiển thị trên `SCR-12`, `SCR-27` hoặc `SCR-11`, **Then** badge cảnh báo dị ứng (`Danger`) / khẩn (`Warning`) hiển thị ngay lập tức và `SCR-12` hỗ trợ nút lọc *"Dị ứng / Ưu tiên"*.
   2. **Given** tôi là `PER-02`, `PER-03`, `PER-04`, `PER-05` hoặc `PER-06`, **When** tôi bấm *"Phân tích ghi chú bằng AI"* trên `SCR-12` hoặc `SCR-27`, **Then** danh sách cảnh báo được xếp theo thứ tự `CRITICAL → HIGH → NORMAL` kèm hướng dẫn xử lý ngắn gọn, và không bao giờ hạ mức cảnh báo `CRITICAL` đã phát hiện xác định (`BR-34`).
-  3. **Given** không có ghi chú nào đang mở hoặc người dùng là `PER-01` (Khách) gọi endpoint phân tích nội bộ, **Then** UI hiển thị `Empty State` an toàn còn khách bị chặn quyền `401`/`403`.
+  3. **Given** không có ghi chú nào đang mở hoặc người dùng là `PER-01` (Khách) gửi yêu cầu phân tích nội bộ, **Then** giao diện hiển thị trạng thái rỗng an toàn còn khách bị từ chối quyền truy cập.
 
 ### `US-033`: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`)
 - **Stage:** `STG-03`, `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-03 (Chef)`, `PER-06 (Admin)` | **Priority:** `P2`
@@ -327,14 +327,14 @@
 - **Acceptance Criteria:**
   1. **Given** tôi mở hộp thoại Thêm/Sửa nguyên liệu trên `SCR-18`, **When** tôi nhập `Giá vốn / đơn vị ≥ 0` và lưu, **Then** giá vốn được lưu chính xác; khi mở hộp thoại Định mức món, thanh **Kiểm tra giá vốn** cập nhật trực tiếp tổng giá vốn, tỷ lệ Food Cost % và mức cảnh báo (`HEALTHY` / `WARNING` / `CRITICAL` / `MISSING_COST`).
   2. **Given** tôi bấm *"AI Gợi ý định mức & Kiểm tra giá vốn"* trong hộp thoại Định mức, **When** AI trả về kết quả, **Then** danh sách nguyên liệu gợi ý chỉ chứa nguyên liệu hợp lệ từ kho, đi kèm giá vốn dự kiến và khuyến nghị giá bán; riêng `PER-05`/`PER-06` thấy nút **"Áp dụng công thức AI"** điền nhanh vào form và bấm Lưu, còn `PER-03` chỉ xem đề xuất và không được lưu BOM (`BR-21`, `BR-35`).
-  3. **Given** một nguyên liệu đang nhập giá vốn âm `< 0` hoặc khoảng AI bị gián đoạn, **Then** hệ thống báo lỗi validation tại trường nhập (nếu âm) hoặc dùng phân tích giá vốn xác định theo quy tắc (`aiGenerated=false`).
+  3. **Given** một nguyên liệu đang nhập giá vốn âm `< 0` hoặc khoảng AI bị gián đoạn, **Then** hệ thống báo lỗi validation tại trường nhập (nếu âm) hoặc dùng phân tích giá vốn xác định theo quy tắc kèm nhãn nguồn dự phòng.
 
-### `US-034`: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18`
+### `US-034`: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18`
 - **Stage:** `STG-03`, `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-03 (Chef)`, `PER-06 (Admin)` | **Priority:** `P2`
 - **Traceability:** PO `F5.8` · Design `SCR-18` · Rules `BR-04`, `BR-11`, `BR-24`, `BR-36`
 - **Story:** Là một **Quản lý hoặc Đầu bếp**, tôi muốn chụp ảnh hoặc tải lên ảnh hóa đơn nhập hàng để hệ thống tự động đọc danh sách nguyên liệu, quy đổi đơn vị phù hợp và cho tôi rà soát trước khi xác nhận nhập kho hàng loạt, để tiết kiệm thời gian nhập liệu thủ công mà vẫn chính xác tồn kho.
 - **Acceptance Criteria:**
-  1. **Given** tôi đăng nhập bằng `PER-03`, `PER-05` hoặc `PER-06` tại `SCR-18` và mở hộp thoại *"Nhập từ hóa đơn AI"*, **When** tôi chụp hoặc chọn ảnh hóa đơn hợp lệ (`JPEG`/`PNG`/`WebP` ≤ 5MB) và bấm quét, **Then** hệ thống hiển thị thông tin nhà cung cấp, bảng các dòng hàng trích xuất đã tự khớp nguyên liệu kho theo ranh giới từ (tránh khớp nhầm chuỗi con) kèm quy đổi đơn vị tự động *(ví dụ: `2 kg` → `2000 g`)* và gắn cảnh báo lệch đơn vị cho các dòng không quy đổi được hoặc có số lượng quy đổi dưới `0.001` (không làm tròn thành `0.000`) để tôi chỉnh sửa trước khi xác nhận. *(Happy Path & Unit Conversion)*
+  1. **Given** tôi đăng nhập bằng `PER-03`, `PER-05` hoặc `PER-06` tại `SCR-18` và mở hộp thoại *"Nhập từ hóa đơn AI"*, **When** tôi chụp hoặc chọn ảnh hóa đơn hợp lệ (`JPEG`/`PNG`/`WebP` ≤ 5MB) và bấm quét, **Then** hệ thống hiển thị thông tin nhà cung cấp, bảng các dòng hàng trích xuất đã tự khớp nguyên liệu kho theo ranh giới từ (tránh khớp nhầm chuỗi con) kèm quy đổi đơn vị tự động *(ví dụ: `2 kg` → `2.000 g`)* và gắn cảnh báo lệch đơn vị cho các dòng không quy đổi được hoặc có số lượng quy đổi dưới `0,001` (không làm tròn thành `0,000`) để tôi chỉnh sửa trước khi xác nhận. *(Happy Path & Unit Conversion)*
   2. **Given** kết quả trích xuất đã hiển thị trên bảng rà soát, **When** tôi là `PER-05`/`PER-06` chỉnh lại nguyên liệu/số lượng, tích chọn cập nhật đơn giá vốn và bấm *"Xác nhận nhập kho"*, **Then** toàn bộ các dòng được chọn được cộng tồn kho nguyên tử trong cùng một giao dịch, ghi đầy đủ lịch sử biến động kèm mã hóa đơn và cập nhật giá vốn mới; riêng với `PER-03 (Chef)`, hệ thống chỉ cho phép nhập số lượng tồn kho và chặn cập nhật giá vốn (`BR-36`). *(Review, Atomic Batch & RBAC)*
   3. **Given** tệp tải lên sai định dạng/vượt quá 5MB, dịch vụ AI gián đoạn không đọc được hóa đơn, hoặc nhân sự `PER-02`/`PER-04` cố gọi chức năng quét/nhập kho hàng loạt, **Then** giao diện báo lỗi thân thiện không làm mất dữ liệu (cho phép thêm dòng nhập tay nếu AI gián đoạn), còn `PER-02`/`PER-04` bị chặn quyền truy cập (`BR-04`, `BR-36`). *(Validation, Fallback & Security)*
 
@@ -345,13 +345,13 @@
 - **Acceptance Criteria:**
   1. **Given** nhà hàng đang ở gói `FREE` và chưa từng dùng thử, **When** tôi là `PER-06` bấm **"Dùng thử Pro 14 ngày miễn phí"** trên `SCR-28` hoặc trong hộp thoại nâng cấp, **Then** gói chuyển ngay sang `PRO (TRIALING)` có hiệu lực 14 ngày, các tính năng Pro mở khóa tức thì trên toàn hệ thống, và nếu bấm kích hoạt dùng thử lần thứ hai thì bị từ chối (`BR-38`). *(Trial Activation & One-Time Guard)*
   2. **Given** tôi là `PER-06` chọn gói **Pro Tháng** hoặc **Pro Năm** trên `SCR-28` và bấm thanh toán VietQR, **When** tôi quét mã chuyển khoản thành công (hoặc bấm *"Kiểm tra thanh toán"* đồng bộ giao dịch đã trả), **Then** hóa đơn chuyển sang *Đã thanh toán*, gói nâng lên `PRO (ACTIVE)` kèm cộng dồn 30/365 ngày hiệu lực, lịch sử hóa đơn được lưu và mọi màn hình đang mở tự động mở khóa tính năng Pro không cần tải lại trang (`BR-38`). *(VietQR Auto-Upgrade & Idempotency)*
-  3. **Given** tôi đăng nhập bằng `PER-05 (Manager)`, **When** tôi mở `SCR-28`, **Then** tôi xem được gói hiện tại, hạn mức sử dụng và lịch sử hóa đơn nhưng các nút kích hoạt dùng thử / khởi tạo thanh toán nâng cấp bị ẩn/chặn ở máy chủ (`BR-04`, `BR-38`). *(RBAC)*
+  3. **Given** tôi đăng nhập bằng `PER-05 (Manager)`, **When** tôi mở `SCR-28`, **Then** tôi xem được gói hiện tại, hạn mức sử dụng và lịch sử hóa đơn nhưng các nút kích hoạt dùng thử / khởi tạo thanh toán nâng cấp bị ẩn và bị từ chối quyền (`BR-04`, `BR-38`). *(RBAC)*
 
-### `US-036`: Kiểm soát tính năng Pro 2 lớp (Soft Paywall UI + Backend Guard) & Hạ gói an toàn
+### `US-036`: Kiểm soát tính năng Pro 2 lớp (Thông báo nâng cấp UI + Bảo vệ nghiệp vụ) & Hạ gói an toàn
 - **Stage:** `STG-02`, `STG-03`, `STG-06` | **Persona:** `PER-01..06` | **Priority:** `P0`
 - **Traceability:** PO `F6.8` · Design `SCR-05`, `SCR-10`, `SCR-12`, `SCR-17`, `SCR-18`, `SCR-20`, `SCR-27`, `SCR-28` · Rules `BR-24`, `BR-37`
 - **Story:** Là một **Quản lý hoặc Nhân sự**, tôi muốn sử dụng trọn vẹn thao tác kho và định mức BOM thủ công ở gói Free, đồng thời nhìn thấy rõ các tính năng AI thuộc gói Pro kèm hướng dẫn nâng cấp thân thiện và không bị mất dữ liệu khi gói hết hạn.
 - **Acceptance Criteria:**
-  1. **Given** nhà hàng đang ở gói `FREE` (hoặc gói `PRO` đã hết hạn), **When** nhân sự/quản lý mở `SCR-10`, `SCR-12`, `SCR-17`, `SCR-18`, `SCR-20` hoặc `SCR-27`, **Then** các thao tác kho và định mức BOM thủ công trên `SCR-18` (thêm/sửa nguyên liệu, nhập kho, điều chỉnh tồn, sửa công thức BOM và xem giá vốn cục bộ) hoạt động bình thường; trong khi mọi nút tính năng AI (AI Tóm tắt ca, AI Combo/Khuyến mãi, AI Dự báo nhập kho, AI Quét hóa đơn, AI Gợi ý BOM & giá vốn, AI Phân tích ghi chú dị ứng) hiển thị nhãn **`PRO`** và mở hộp thoại nâng cấp khi bấm vào thay vì báo lỗi kỹ thuật (`BR-37`). *(Soft Paywall & Graceful Downgrade)*
+  1. **Given** nhà hàng đang ở gói `FREE` (hoặc gói `PRO` đã hết hạn), **When** nhân sự/quản lý mở `SCR-10`, `SCR-12`, `SCR-17`, `SCR-18`, `SCR-20` hoặc `SCR-27`, **Then** các thao tác kho và định mức BOM thủ công trên `SCR-18` (thêm/sửa nguyên liệu, nhập kho, điều chỉnh tồn, sửa công thức BOM và xem giá vốn cục bộ) hoạt động bình thường; trong khi mọi nút tính năng AI (AI Tóm tắt ca, AI Combo/Khuyến mãi, AI Dự báo nhập kho, AI Quét hóa đơn, AI Gợi ý BOM & giá vốn, AI Phân tích ghi chú dị ứng) hiển thị nhãn **`PRO`** và mở hộp thoại nâng cấp khi bấm vào thay vì báo lỗi kỹ thuật (`BR-37`). *(Hộp thoại nâng cấp mềm & Hạ gói an toàn)*
   2. **Given** nhà hàng đang ở gói `FREE`, **When** hệ thống kiểm tra hạn mức tạo mới/kích hoạt lại vượt quá **10 bàn** hoặc **5 tài khoản nhân sự**, **Then** hệ thống từ chối kèm thông báo vượt hạn mức gói; đồng thời `SCR-05` tự động ẩn nút trợ lý AI khách hàng (`BR-37`). *(Plan Limits & UI Hiding)*
-  3. **Given** nhà hàng đang ở gói `FREE` (hoặc `PRO` hết hạn), **When** bất kỳ yêu cầu nào gọi trực tiếp chức năng AI vận hành hoặc AI chat khách hàng (bỏ qua lớp paywall trên giao diện), **Then** lớp bảo vệ phía máy chủ từ chối thực thi kèm mã lỗi yêu cầu nâng cấp gói `PRO` (`BR-37`). *(Backend Guard / Defense-in-Depth)*
+  3. **Given** nhà hàng đang ở gói `FREE` (hoặc `PRO` hết hạn), **When** bất kỳ yêu cầu nào gọi trực tiếp chức năng AI vận hành hoặc AI chat khách hàng (bỏ qua giao diện), **Then** lớp bảo vệ của hệ thống từ chối thực thi kèm thông báo yêu cầu nâng cấp gói `PRO` (`BR-37`). *(Bảo vệ 2 lớp)*

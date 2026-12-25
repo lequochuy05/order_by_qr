@@ -8,7 +8,7 @@
   - Design: `docs/knowledge/02-design/PROTOTYPE_SCREEN_MAP.md` (`SCR-11`)
   - BA PRD: `docs/knowledge/03-ba/PRD_BY_USER_STAGE.md` (`STG-04`, `BR-13`)
   - BA User Stories: `docs/knowledge/03-ba/USER_STORIES.md` (`US-013`, `US-014`)
-  - Tech Design: `docs/knowledge/04-tech/SYSTEM_DESIGN.md` (§5 `tables`, §6 `/api/orders/table-board`, `/api/tables`)
+  - Tech Design: `docs/knowledge/04-tech/SYSTEM_DESIGN.md` (§5 `tables`, §6 `/api/v1/orders/table-board`, `/api/v1/tables`)
 
 ## Problem Statement
 As restaurants scale up to 50–100+ dining tables, displaying all tables as one unpaginated, ungrouped grid makes `SCR-11` slow to scan and cumbersome on mobile and desktop screens during peak hours.

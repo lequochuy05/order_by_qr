@@ -1,7 +1,7 @@
 # Technical Plan `001` (Baseline — Dựng ngược từ code): Customer Self-Checkout
 
 - **Spec tham chiếu:** [spec.md](./spec.md)
-- **Constitution tham chiếu:** [CONSTITUTION.md](../CONSTITUTION.md)
+- **Constitution tham chiếu:** [CONSTITUTION.md](../../../05-specs/CONSTITUTION.md)
 
 ---
 

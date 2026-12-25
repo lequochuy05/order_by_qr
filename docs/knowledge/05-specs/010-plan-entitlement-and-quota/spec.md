@@ -2,7 +2,7 @@
 
 - **Type:** `Security & Entitlement Hardening`
 - **Branch / Track:** `Nhánh A (Full SDD)` *(Đụng phân quyền tính năng gói Pro `@RequiresPlanFeature`, kiểm soát hạn mức bàn/nhân sự và khóa chống race condition)*
-- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F6.1`, `F6.4`, `F6.8`)
   - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-15`, `SCR-17`, `SCR-21`, `SCR-28`)
@@ -21,6 +21,6 @@
 - [x] `AiStaffController` gắn `@RequiresPlanFeature(PlanFeature.AI_OPERATIONS_SUITE)` ở cấp class (khóa cả `/query` và `/analyze-notes` trên gói `FREE` theo `BR-37.3`).
 - [x] Kích hoạt lại user/bàn từ `INACTIVE`/`LOCKED` sang hoạt động khi đã chạm ngưỡng gói `FREE` phải trả `402 PLAN_LIMIT_EXCEEDED` và tuần tự hóa bằng khóa `PESSIMISTIC_WRITE` trên `restaurant_subscriptions`.
 
-## 3. Ràng buộc bổ sung (đưa vào Sync-Back Proposal)
+## 3. Ràng buộc bổ sung (đưa vào Change Proposal)
 - `BR-37`: Làm rõ kiểm soát hạn mức gói `FREE` áp dụng cho cả thao tác **tạo mới** lẫn **kích hoạt lại** từ trạng thái `INACTIVE`/`LOCKED`, và toàn bộ endpoint AI vận hành (gồm sinh mô tả món và trợ lý nhân sự) đều bị chặn ở tầng máy chủ.
 - `SYSTEM_DESIGN.md`: Ghi nhận mẫu khóa `FOR UPDATE` trên dòng singleton `restaurant_subscriptions` trước khi đếm số bàn/nhân sự hoạt động.

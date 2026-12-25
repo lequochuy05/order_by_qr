@@ -23,11 +23,11 @@ QROS không chỉ là một công cụ tạo mã QR xem thực đơn; QROS đư�
 
 Được định nghĩa là **tỷ lệ % lượt bàn hoàn tất trọn vẹn bữa ăn đáp ứng đồng thời 4 tiêu chí**:
 1. Thời gian từ lúc thực khách quét QR đến khi gửi xong đơn đầu tiên vào tới bếp **< 90 giây**.
-2. **100%** món ăn phục vụ đúng yêu cầu/ghi chú và không có món nào chờ quá **20 phút**.
+2. **100%** món ăn phục vụ đúng yêu cầu/ghi chú và giữ tỷ lệ món chờ quá **20 phút** ở mức **`< 1%`**.
 3. Không phát sinh nhầm lẫn đơn hay hóa đơn (kể cả khi bàn được gộp cho nhóm đông).
 4. Quá trình thanh toán và giải phóng bàn hoàn tất trong vòng **30 giây**.
 
-*Mục tiêu chiến lược:* Đạt chỉ số PTJR **≥ 95%** trên các nhà hàng áp dụng QROS.
+*Mục tiêu chiến lược:* Đạt chỉ số PTJR **≥ 95%** *(mục tiêu thiết kế — chưa đo thực địa tại quán pilot)*.
 
 ---
 
@@ -73,28 +73,28 @@ QROS không chỉ là một công cụ tạo mã QR xem thực đơn; QROS đư�
 
 | Vai trò | Giá trị nhận được từ QROS | Tác động kinh doanh trực tiếp |
 |---|---|---|
-| **Thực khách (`PER-01`)** | Không chờ vẫy nhân viên; gọi món đúng khẩu vị 100%; theo dõi món trực tiếp và thanh toán QR tiện lợi. | Tăng ~35% mức độ hài lòng; tăng ~20% khả năng quay lại. |
-| **Nhân viên phục vụ (`PER-02`)** | Giảm ≥ 50% di chuyển ghi chép thủ công; gộp bàn và đặt món hộ dễ dàng; tập trung chăm sóc khách. | Giảm kiệt sức giờ cao điểm; giảm tỷ lệ nghỉ việc của nhân sự ca. |
-| **Đầu bếp (`PER-03`)** | Không gian bếp gọn gàng không giấy vụn; gom mẻ nấu nhanh; nhận cảnh báo sớm món sắp trễ. | Rút ngắn thời gian lên món; giảm mạnh món làm sai phải hủy. |
-| **Thu ngân (`PER-04`)** | Tự động tính tiền thối và tự động khớp chuyển khoản VietQR; kiểm soát voucher chặt chẽ. | Chốt hóa đơn trong 15–30 giây; đối soát cuối ca khớp 100%. |
-| **Quản lý cửa hàng (`PER-05`)** | Cập nhật thực đơn/khuyến mãi tức thì; kiểm soát định lượng kho và hiệu suất nhân viên theo thời gian thực. | Giảm thời gian kiểm kê kho từ 2 giờ xuống 15 phút; giảm khiếu nại vận hành. |
-| **Chủ nhà hàng (`PER-06`)** | Minh bạch doanh thu, kiểm soát thất thoát nguyên liệu, bảo mật 2 lớp và có dự báo AI hỗ trợ nhập hàng. | Tăng 15–25% doanh thu thuần; tối ưu ~20% chi phí vận hành hàng tháng. |
+| **Thực khách (`PER-01`)** | Không chờ vẫy nhân viên; gọi món đúng khẩu vị; theo dõi món trực tiếp và thanh toán QR tiện lợi. | Cải thiện mức độ hài lòng & trải nghiệm quay lại *(cần đo qua pilot)*. |
+| **Nhân viên phục vụ (`PER-02`)** | Giảm `≥ 50%` di chuyển ghi chép thủ công *(mục tiêu)*; gộp bàn và đặt món hộ dễ dàng; tập trung chăm sóc khách. | Giảm quá tải giờ cao điểm cho nhân sự ca. |
+| **Đầu bếp (`PER-03`)** | Không gian bếp gọn gàng không giấy vụn; gom mẻ nấu nhanh; nhận cảnh báo sớm món sắp trễ. | Rút ngắn thời gian lên món; giảm món làm sai phải hủy. |
+| **Thu ngân (`PER-04`)** | Tự động tính tiền thối và tự động khớp chuyển khoản VietQR; kiểm soát voucher chặt chẽ. | Chốt hóa đơn **`< 30 giây`** *(mục tiêu)*; đối soát cuối ca khớp **`100%`**. |
+| **Quản lý cửa hàng (`PER-05`)** | Cập nhật thực đơn/khuyến mãi tức thì; kiểm soát định lượng kho và hiệu suất nhân viên theo thời gian thực. | Rút ngắn mạnh thời gian kiểm kê kho cuối ngày; giảm khiếu nại vận hành. |
+| **Chủ nhà hàng (`PER-06`)** | Minh bạch doanh thu, kiểm soát thất thoát nguyên liệu, bảo mật 2 lớp và có dự báo AI hỗ trợ nhập hàng. | Kiểm soát chi phí & hỗ trợ cải thiện doanh thu thuần *(chưa đo thực địa)*. |
 
 ---
 
-## 5. Mục tiêu chiến lược định lượng (Strategic OKRs)
+## 5. Mục tiêu chiến lược (Strategic OKRs — chưa đo thực địa)
 
 ### Objective 1: Tăng công suất phục vụ bàn ăn và loại bỏ thời gian chết
-- **KR 1.1:** Thời gian từ lúc khách quét QR đến khi gửi xong đơn đầu tiên vào bếp **< 90 giây**.
-- **KR 1.2:** Tăng tốc độ quay vòng bàn giờ cao điểm thêm tối thiểu **25%**.
-- **KR 1.3:** Tỷ lệ món ăn chờ quá hạn (> 20 phút) duy trì **< 1.0%**.
+- **KR 1.1:** Thời gian từ lúc khách quét QR đến khi gửi xong đơn đầu tiên vào bếp **`< 90 giây`**.
+- **KR 1.2:** Cải thiện tốc độ quay vòng bàn giờ cao điểm *(ngưỡng % cụ thể chốt sau đợt pilot)*.
+- **KR 1.3:** Tỷ lệ món ăn chờ quá hạn (`> 20 phút`) duy trì **`< 1%`**.
 
 ### Objective 2: Triệt tiêu sai sót vận hành và thất thoát dòng tiền / nguyên liệu
-- **KR 2.1:** Tỷ lệ nhầm món / nhầm bàn / thiếu ghi chú khẩu vị giảm xuống **gần 0%**.
-- **KR 2.2:** Chênh lệch giữa sổ kho hệ thống và kiểm kê thực tế **< 0.5%**.
-- **KR 2.3:** Tỷ lệ đối soát tự động thành công các giao dịch VietQR đạt **≥ 99.9%**.
+- **KR 2.1:** Hạn chế tối đa nhầm món / nhầm bàn / thiếu ghi chú khẩu vị.
+- **KR 2.2:** Chênh lệch giữa sổ kho hệ thống và kiểm kê thực tế **`< 1%`**.
+- **KR 2.3:** Tỷ lệ đối soát tự động thành công các giao dịch VietQR đạt **`≥ 99.9%`**.
 
 ### Objective 3: Nâng cao giá trị đơn hàng trung bình (AOV) bằng AI & trải nghiệm số
-- **KR 3.1:** 100% thực đơn có mô tả hấp dẫn, chuẩn hóa (được AI hỗ trợ biên soạn).
-- **KR 3.2:** Tăng **15–18%** tỷ lệ khách gọi thêm Combo/Topping thông qua gợi ý thông minh tại bàn.
-- **KR 3.3:** Độ chính xác của dự báo nhu cầu & doanh thu bằng AI đạt **> 85%** so với thực tế.
+- **KR 3.1:** `100%` thực đơn có mô tả hấp dẫn, chuẩn hóa (được AI hỗ trợ biên soạn).
+- **KR 3.2:** Thúc đẩy tỷ lệ khách gọi thêm Combo/Topping thông qua gợi ý thông minh tại bàn *(ngưỡng % chốt sau pilot)*.
+- **KR 3.3:** Theo dõi và cải thiện dần độ chính xác dự báo nhu cầu & doanh thu bằng AI *(chưa đo thực địa)*.

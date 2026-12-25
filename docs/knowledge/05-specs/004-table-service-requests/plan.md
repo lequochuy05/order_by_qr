@@ -84,7 +84,7 @@
   - `backend/src/main/java/com/qros/core/config/security/SecurityConfig.java` *(modify — ánh xạ `STAFF_SERVICE_REQUEST_GET` cho `hasAnyRole("MANAGER", "STAFF")` tách khỏi `OPERATION_GET` để chặn `CHEF`)*
   - `backend/src/main/java/com/qros/core/config/WebSocketConfig.java` *(modify — thêm `/topic/service-requests`)*
   - `backend/src/main/java/com/qros/modules/notification/service/NotificationService.java` *(modify)*
-  - `backend/src/main/java/com/qros/modules/notification/service/impl/WebsocketNotificationServiceImpl.java` *(modify)*
+  - `backend/src/main/java/com/qros/modules/notification/service/WebsocketNotificationServiceImpl.java` *(modify)*
   - `backend/src/main/java/com/qros/modules/notification/listener/DomainEventListener.java` *(modify)*
   - `backend/src/main/resources/application.yml` *(modify — rule `public:service-requests`)*
 - **Tests (`backend/src/test/java/com/qros/`):**
@@ -92,7 +92,7 @@
   - `core/config/WebSocketConfigTest.java` *(modify — verify `/topic/service-requests` cho phép `STAFF`/`CASHIER`/`MANAGER`/`ADMIN`, chặn `CHEF` và anonymous)*
   - `core/config/security/CoreApiSecurityIntegrationTest.java` *(modify — verify RBAC `/api/v1/table-service-requests/**` & public validation)*
   - `core/config/SecurityConfigRegressionTest.java` *(modify)*
-  - `modules/notification/service/impl/WebsocketNotificationServiceImplTest.java` *(modify)*
+  - `modules/notification/service/WebsocketNotificationServiceImplTest.java` *(modify)*
   - `service/TableSessionServiceTest.java` *(modify — verify tự đóng yêu cầu khi đóng phiên bàn)*
 
 ### Frontend (`frontend/`)

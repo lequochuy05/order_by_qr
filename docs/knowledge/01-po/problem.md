@@ -18,14 +18,14 @@ Mô hình phục vụ truyền thống dựa trên menu giấy, nhân viên ghi 
 ## 2. Deep-Dive Pain Points (Phân tích chi tiết các điểm đau vận hành)
 
 ### 2.1 Điểm đau của Thực khách (`PER-01` — Customer Friction)
-1. **Thời gian chờ đợi kéo dài:** Trong giờ cao điểm, khách mất từ 5–10 phút chỉ để vẫy được nhân viên mang menu tới bàn, và thêm 4–5 phút nữa để gọi nhân viên quay lại ghi món.
+1. **Thời gian chờ đợi kéo dài:** Trong giờ cao điểm, khách phải chờ lâu để vẫy được nhân viên mang menu tới bàn và tiếp tục đợi gọi món ghi tay.
 2. **Menu giấy thiếu trực quan & lỗi thời:** Menu in ấn cố định không báo được món nào vừa hết hàng, khó thể hiện hết hình ảnh hấp dẫn, các tùy chọn topping hay thông tin món đặc trưng.
 3. **Món ăn bị phục vụ sai yêu cầu:** Các ghi chú đặc thù ("không cay", "ít đường", "ít đá", "không hành") thường bị nhân viên nghe sót hoặc ghi tắt khó đọc, dẫn đến trải nghiệm thất vọng và phải đổi trả món.
 4. **Ức chế khi thanh toán:** Khi dùng bữa xong, khách phải chờ gọi hóa đơn, chờ đối soát giảm giá, chờ thối tiền hoặc giơ màn hình chuyển khoản để thu ngân kiểm tra từng giao dịch.
 5. **Bất tiện khi cần hỗ trợ giữa bữa ăn:** Khi cần xin thêm nước, chén đũa, khăn giấy hay nhờ dọn bàn trong không gian ồn ào, khách phải ngó tìm và vẫy tay nhiều lần nhưng không biết nhân viên đã tiếp nhận yêu cầu hay chưa.
 
 ### 2.2 Điểm đau của Đội ngũ Phục vụ (`PER-02` — Staff Burden)
-1. **Quá tải áp lực thể chất:** Nhân viên phải di chuyển liên tục giữa bàn khách, quầy thu ngân và bếp (trung bình 12.000 – 15.000 bước chân/ca) chỉ để làm nhiệm vụ "chuyển phát thông tin" (đưa menu, mang phiếu order, nhắc bếp, xin bill).
+1. **Quá tải áp lực thể chất:** Nhân viên phải di chuyển liên tục giữa bàn khách, quầy thu ngân và bếp trong ca làm chỉ để làm nhiệm vụ "chuyển phát thông tin" (đưa menu, mang phiếu order, nhắc bếp, xin bill).
 2. **Chịu phàn nàn gián tiếp:** Là người trực tiếp đối mặt với sự khó chịu của khách khi món lên chậm, dù nút thắt thực sự nằm ở việc không điều phối được hàng đợi trong bếp.
 3. **Lúng túng khi khách ghép bàn nhóm đông:** Khi nhóm 8–12 người ghép 2–4 bàn nhỏ lại, việc ghi mã bàn nào để giao đúng món và gom đúng một hóa đơn rất dễ gây nhầm lẫn.
 4. **Chồng chéo hoặc bỏ sót yêu cầu tại bàn:** Khi nhiều bàn cùng gọi hỗ trợ trong giờ cao điểm mà thiếu hàng đợi chung, hai nhân viên dễ chạy trùng ra cùng một bàn trong khi bàn khác chờ lâu bị bỏ quên.
@@ -47,7 +47,7 @@ Mô hình phục vụ truyền thống dựa trên menu giấy, nhân viên ghi 
 ```text
 [BƯỚC 1: TIẾP ĐÓN]
 Khách vào nhà hàng ──► Tìm bàn trống ──► Vẫy nhân viên ──► Nhân viên mang menu giấy tới bàn
-(Độ trễ: 3 – 7 phút)
+(Độ trễ: cần đo thực địa — chưa có dữ liệu)
 
 [BƯỚC 2: GỌI MÓN]
 Khách xem menu giấy ──► Gọi nhân viên lại ──► Nhân viên ghi chép vào sổ tay
@@ -55,7 +55,7 @@ Khách xem menu giấy ──► Gọi nhân viên lại ──► Nhân viên g
 
 [BƯỚC 3: CHUYỂN ĐƠN]
 Nhân viên đi bộ ra quầy nhập lại hoặc xé phiếu giấy mang vào bếp dán lên dây treo
-(Độ trễ: 2 – 5 phút; Phiếu giấy dễ thất lạc hoặc nhòe mực)
+(Độ trễ: cần đo thực địa; phiếu giấy dễ thất lạc hoặc nhòe mực)
 
 [BƯỚC 4: BẾP CHẾ BIẾN]
 Đầu bếp đọc phiếu giấy theo trực giác ──► Nấu từng đơn lẻ ──► Gọi phục vụ ra lấy món
@@ -68,12 +68,12 @@ Nhân viên bê món ra bàn ──► Đối chiếu số bàn trên giấy ─
 [BƯỚC 6: THANH TOÁN]
 Khách vẫy xin bill ──► Phục vụ báo Thu ngân ──► Thu ngân kiểm tra & in hóa đơn
 ──► Mang ra bàn ──► Kiểm tra sai giảm giá / chuyển khoản chụp màn hình ──► Thối tiền
-(Độ trễ: 8 – 15 phút làm chậm quay vòng bàn ăn)
+(Độ trễ: cần đo thực địa — làm chậm quay vòng bàn ăn)
 ```
 
 ---
 
-## 4. Root Cause Analysis (Phân tích nguyên nhân gốc rễ — 5 Whys)
+## 4. Root Cause Analysis (Phân tích nguyên nhân gốc rễ — Chuỗi Why)
 
 | Cấp độ | Câu hỏi & Phân tích nguyên nhân |
 |---|---|
@@ -85,11 +85,11 @@ Khách vẫy xin bill ──► Phục vụ báo Thu ngân ──► Thu ngân k
 
 ---
 
-## 5. Quantified Impact Analysis (Định lượng Tổn thất Tham chiếu / Giả định)
+## 5. Impact Analysis (Các nhóm tổn thất cần đo thực địa)
 
-Dựa trên kịch bản vận hành tham chiếu tại mô hình nhà hàng quy mô trung bình (20 – 40 bàn, phục vụ 200 – 400 lượt khách/ngày — *chỉ số baseline giả định phục vụ đánh giá tác động*):
+Áp dụng cho mô hình nhà hàng mục tiêu quy mô `20 – 50 bàn` *(số liệu định lượng hiện **chưa có dữ liệu đo thực địa** — sẽ cập nhật sau pilot)*:
 
-- **Thời gian chết của bàn ăn (Table Dwell Time):** Mỗi bàn lãng phí **18 – 24 phút** (trung bình **~21 phút**) — gồm **9–15 phút chờ gọi món** (chờ menu và chờ ghi món vào giờ cao điểm) và **9 phút chờ thanh toán**. Cắt giảm thời gian chết này giúp tăng thêm mục tiêu **~1.5 lượt quay vòng bàn/ngày**.
-- **Tỷ lệ đơn hàng sai sót (Order Error Rate):** Giả định tham chiếu **4.8%** tổng số đơn, trực tiếp gây lãng phí thực phẩm phải làm lại/hủy bỏ và ảnh hưởng tỷ lệ khách quay lại.
-- **Chi phí nhân sự dư thừa:** Nhà hàng thường phải thuê thêm 2–3 nhân sự phục vụ giờ cao điểm chỉ để ghi chép và chạy tin, ước tính tốn thêm **15 – 25 triệu VNĐ/tháng**.
-- **Thất thoát nguyên liệu và dòng tiền:** Chênh lệch tồn kho không giải trình do không trừ nguyên liệu tự động theo công thức món gây tổn thất ước tính **~3.2% tổng giá vốn hàng bán (COGS)** (tương đương **~1.0% – 1.3% doanh thu mỗi tháng** với biên giá vốn ngành F&B phổ biến 32–40%).
+- **Thời gian chết của bàn ăn (Table Dwell Time):** Bao gồm thời gian chờ gọi món và chờ thanh toán vào giờ cao điểm (`[chưa có dữ liệu]`).
+- **Tỷ lệ đơn hàng sai sót (Order Error Rate):** Ghi sót/nhầm ghi chú gây đổi trả món và ảnh hưởng trải nghiệm quay lại (`[chưa có dữ liệu]`).
+- **Chi phí nhân sự cho việc chạy tin thủ công:** Tốn nhân lực giờ cao điểm cho khâu chuyển giấy giữa bàn – bếp – thu ngân (`[chưa có dữ liệu]`).
+- **Thất thoát nguyên liệu và dòng tiền:** Chênh lệch tồn kho không giải trình do thiếu trừ nguyên liệu tự động theo công thức món (`[chưa có dữ liệu]`).

@@ -4,11 +4,11 @@
 - **Branch / Track:** `Nhánh C (Brownfield Baseline / Sync-Back — Luồng cốt lõi phục vụ demo)`
 - **Status:** `Implemented (Pending Sync-Back Review)` *(Giữ nguyên trạng thái chờ duyệt để demo quy trình Sync-Back trước thầy; chưa chuyển `Archived`)*
 - **Source of Truth:**
-  - PO: [journey-features.md](../../01-po/journey-features.md) (`STG-01`, `STG-02`, `F1.1`–`F1.4`)
-  - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-05`, `SCR-08`) · [DESIGN_SYSTEM.md](../../02-design/DESIGN_SYSTEM.md)
-  - BA PRD: [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-01`, `BR-05`, `BR-06`, `BR-07`, `BR-10`, `BR-24`)
-  - BA User Stories: [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-001`, `US-005`, `US-007`, `US-008`)
-  - Tech: [SYSTEM_DESIGN.md](../../04-tech/SYSTEM_DESIGN.md)
+  - PO: [journey-features.md](../../../01-po/journey-features.md) (`STG-01`, `STG-02`, `F1.1`–`F1.4`)
+  - Design: [PROTOTYPE_SCREEN_MAP.md](../../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-05`, `SCR-08`) · [DESIGN_SYSTEM.md](../../../02-design/DESIGN_SYSTEM.md)
+  - BA PRD: [PRD_BY_USER_STAGE.md](../../../03-ba/PRD_BY_USER_STAGE.md) (`BR-01`, `BR-05`, `BR-06`, `BR-07`, `BR-10`, `BR-24`)
+  - BA User Stories: [USER_STORIES.md](../../../03-ba/USER_STORIES.md) (`US-001`, `US-005`, `US-007`, `US-008`)
+  - Tech: [SYSTEM_DESIGN.md](../../../04-tech/SYSTEM_DESIGN.md)
 
 > **Lưu ý minh bạch khi demo:** Quy luật chuẩn cho tính năng mới là **chiều thuận** (`01-po → 02-design → 03-ba → 04-tech → 05-specs → Sinh Code`). Vì luồng *Khách đặt món tại bàn* đã có sẵn trong codebase, tài liệu này là **Baseline Spec dựng ngược từ mã nguồn thực tế** để minh họa trọn vẹn cách một luồng cốt lõi nối từ `PO → Design → BA → Tech → Code` và phát hiện các điểm lệch cần Sync-Back.
 
@@ -41,8 +41,8 @@
 
 | # | ID / Phạm vi ảnh hưởng | File nguồn chân lý | Điểm lệch phát hiện khi đối chiếu code thật | Diff đề xuất |
 |---|---|---|---|---|
-| **SB-05** | `BR-05`, `BR-06`, `STG-02` | [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md#L62-L78) | Chưa nêu 2 quy tắc chặn đặt món đang chạy thật: *(1)* khóa gọi thêm món khi bàn đã vào trạng thái **đang xử lý thanh toán**, và *(2)* khóa đặt món khi quán bật **chế độ bảo trì / tạm ngưng nhận đơn**. Ngoài ra chưa ghi tùy chọn ẩn hoặc hiện món hết hàng theo cài đặt quán. | Bổ sung vào `BR-05` / `BR-06` (và `STG-02` Edge Cases): khóa gọi thêm món khi bàn đang thanh toán hoặc quán tạm ngưng/bảo trì; hiển thị/ẩn món hết hàng theo cấu hình quán. |
-| **SB-06** | `US-007` | [USER_STORIES.md](../../03-ba/USER_STORIES.md#L97-L104) | AC của `US-007` chưa có kịch bản kiểm thử khi khách cố gọi thêm món lúc bàn đang thanh toán hoặc lúc phiên bàn hết hạn phải quét lại QR. | Bổ sung AC 4 cho `US-007`: chặn gọi thêm món khi bàn đang thanh toán (hiển thị thông báo khóa thanh toán) và yêu cầu làm mới phiên nếu phiên bàn hết hạn. |
-| **SB-07** | Sequence Diagram & Public API (§6.1, §6.3) | [SYSTEM_DESIGN.md](../../04-tech/SYSTEM_DESIGN.md#L186-L224) | §6.3 Sequence Diagram đang ghi rút gọn `GET /api/v1/public/tables/{code} & menu` và `Header: Idempotency-Key`. Code thực tế dùng `POST /api/v1/public/tables/{tableCode}/start-session?sig=...`, `GET /api/v1/public/catalog`, `POST /api/v1/public/orders/preview`, `GET /api/v1/public/tables/code/{tableCode}/current-order`, và truyền `clientRequestId` trong **JSON body** (kèm `sessionStorage` fingerprint). | Cập nhật §6.1 và §6.3 trong `SYSTEM_DESIGN.md` đúng theo danh sách endpoint và cơ chế `clientRequestId` thực tế. |
+| **SB-05** | `BR-05`, `BR-06`, `STG-02` | [PRD_BY_USER_STAGE.md](../../../03-ba/PRD_BY_USER_STAGE.md#L62-L78) | Chưa nêu 2 quy tắc chặn đặt món đang chạy thật: *(1)* khóa gọi thêm món khi bàn đã vào trạng thái **đang xử lý thanh toán**, và *(2)* khóa đặt món khi quán bật **chế độ bảo trì / tạm ngưng nhận đơn**. Ngoài ra chưa ghi tùy chọn ẩn hoặc hiện món hết hàng theo cài đặt quán. | Bổ sung vào `BR-05` / `BR-06` (và `STG-02` Edge Cases): khóa gọi thêm món khi bàn đang thanh toán hoặc quán tạm ngưng/bảo trì; hiển thị/ẩn món hết hàng theo cấu hình quán. |
+| **SB-06** | `US-007` | [USER_STORIES.md](../../../03-ba/USER_STORIES.md#L97-L104) | AC của `US-007` chưa có kịch bản kiểm thử khi khách cố gọi thêm món lúc bàn đang thanh toán hoặc lúc phiên bàn hết hạn phải quét lại QR. | Bổ sung AC 4 cho `US-007`: chặn gọi thêm món khi bàn đang thanh toán (hiển thị thông báo khóa thanh toán) và yêu cầu làm mới phiên nếu phiên bàn hết hạn. |
+| **SB-07** | Sequence Diagram & Public API (§6.1, §6.3) | [SYSTEM_DESIGN.md](../../../04-tech/SYSTEM_DESIGN.md#L186-L224) | §6.3 Sequence Diagram đang ghi rút gọn `GET /api/v1/public/tables/{code} & menu` và `Header: Idempotency-Key`. Code thực tế dùng `POST /api/v1/public/tables/{tableCode}/start-session?sig=...`, `GET /api/v1/public/catalog`, `POST /api/v1/public/orders/preview`, `GET /api/v1/public/tables/code/{tableCode}/current-order`, và truyền `clientRequestId` trong **JSON body** (kèm `sessionStorage` fingerprint). | Cập nhật §6.1 và §6.3 trong `SYSTEM_DESIGN.md` đúng theo danh sách endpoint và cơ chế `clientRequestId` thực tế. |
 
 > **Hành động tiếp theo:** Người dùng duyệt từng dòng `SB-05` → `SB-07`. Chỉ sau khi duyệt, agent mới áp dụng diff vào `PRD_BY_USER_STAGE.md`, `USER_STORIES.md`, `SYSTEM_DESIGN.md`, ghi 1 dòng vào `Sync Changelog` tại `KNOWLEDGE_HUB.md` và đổi `Status` sang `Archived`.

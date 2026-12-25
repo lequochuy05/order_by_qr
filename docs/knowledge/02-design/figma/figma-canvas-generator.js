@@ -293,9 +293,9 @@
     { name: "Section Title", font: fontBold, size: 20, lh: 28, sample: "Sơ đồ trạng thái bàn ăn (Tầng 1 & VIP)" },
     { name: "Card Heading", font: fontBold, size: 16, lh: 24, sample: "Bàn số 04 • 4 Khách • Gọi món lúc 18:30" },
     { name: "Body Standard", font: fontMedium, size: 14, lh: 20, sample: "Bò Fuji áp chảo sốt tiêu đen, thêm khoai tây nghiền và nước ép bưởi hồng." },
-    { name: "Body Small", font: fontMedium, size: 12, lh: 16, sample: "Cập nhật 2 phút trước bởi Thu ngân: Nguyễn Văn A (Mã đơn: #10492)" },
+    { name: "Body Small", font: fontMedium, size: 12, lh: 16, sample: "Cập nhật gần đây bởi Thu ngân: [Tên nhân viên] (Mã đơn: #000)" },
     { name: "Micro Tag / Pill", font: fontExtraBold, size: 11, lh: 14, sample: "ĐANG NẤU • PHỤC VỤ NGAY • VIP AREA" },
-    { name: "Financial Metric", font: fontBlack, size: 28, lh: 34, sample: "45.890.000 ₫" },
+    { name: "Financial Metric", font: fontBlack, size: 28, lh: 34, sample: "— VND" },
   ];
 
   for (const t of typeItems) {
@@ -600,7 +600,7 @@
   tMeta.fills = [];
   tMeta.appendChild(makeText("Khu vực: Tầng trệt • 4 Khách", fontMedium, 13, "#64748B"));
   tMeta.appendChild(makeText("Tổng tạm tính:", fontMedium, 12, "#94A3B8"));
-  tMeta.appendChild(makeText("680.000 ₫", fontBlack, 22, "#6366F1"));
+  tMeta.appendChild(makeText("— VND", fontBlack, 22, "#6366F1"));
   tableCard.appendChild(tMeta);
 
   // Table buttons
@@ -666,7 +666,7 @@
   dishFooter.counterAxisAlignItems = "CENTER";
   dishFooter.paddingLeft = 16; dishFooter.paddingRight = 16; dishFooter.paddingBottom = 16;
   dishFooter.fills = [];
-  dishFooter.appendChild(makeText("185.000 ₫", fontBlack, 18, "#0F172A"));
+  dishFooter.appendChild(makeText("— VND", fontBlack, 18, "#0F172A"));
 
   const btnAdd = makeButton("+ Thêm", "#6366F1", "#FFFFFF");
   dishFooter.appendChild(btnAdd);
@@ -693,7 +693,7 @@
   kHeader.primaryAxisAlignItems = "SPACE_BETWEEN";
   kHeader.counterAxisAlignItems = "CENTER";
   kHeader.fills = [];
-  kHeader.appendChild(makeText("VÉ BẾP #108", fontBlack, 16, "#0F172A"));
+  kHeader.appendChild(makeText("VÉ BẾP #000", fontBlack, 16, "#0F172A"));
 
   const kTimer = figma.createFrame();
   kTimer.paddingTop = 4; kTimer.paddingBottom = 4; kTimer.paddingLeft = 8; kTimer.paddingRight = 8;
@@ -772,7 +772,7 @@
   kpiTitles.itemSpacing = 4;
   kpiTitles.fills = [];
   kpiTitles.appendChild(makeText("DOANH THU HÔM NAY", fontExtraBold, 11, "#64748B"));
-  kpiTitles.appendChild(makeText("34.850.000 ₫", fontBlack, 24, "#0F172A"));
+  kpiTitles.appendChild(makeText("— VND", fontBlack, 24, "#0F172A"));
   kpiTop.appendChild(kpiTitles);
 
   const kpiIconBox = figma.createFrame();
@@ -792,7 +792,7 @@
   gPill.paddingTop = 4; gPill.paddingBottom = 4; gPill.paddingLeft = 8; gPill.paddingRight = 8;
   gPill.cornerRadius = 6;
   gPill.fills = [hexToRgb("#ECFDF5")];
-  gPill.appendChild(makeText("↗ +24.8%", fontBold, 12, "#047857"));
+  gPill.appendChild(makeText("↗ +—%", fontBold, 12, "#047857"));
   kpiGrowth.appendChild(gPill);
   kpiGrowth.appendChild(makeText("so với cùng kỳ tuần trước", fontMedium, 12, "#64748B"));
   kpiCard.appendChild(kpiGrowth);
@@ -804,7 +804,7 @@
   kpiList.paddingTop = 8;
   kpiList.fills = [];
   kpiList.appendChild(makeText("• Đơn hoàn tất: 68 đơn (TB: 512k / đơn)", fontMedium, 12, "#475569"));
-  kpiList.appendChild(makeText("• Thanh toán QR / PayOS: 78.4%", fontMedium, 12, "#475569"));
+  kpiList.appendChild(makeText("• Thanh toán QR / PayOS: —%", fontMedium, 12, "#475569"));
   kpiCard.appendChild(kpiList);
   domainRow.appendChild(kpiCard);
 
@@ -853,7 +853,7 @@
   dtHead.appendChild(dtPill);
   dTable.appendChild(dtHead);
 
-  dTable.appendChild(makeText("Tạm tính: 1.250.000 ₫", fontBlack, 20, "#818CF8"));
+  dTable.appendChild(makeText("Tạm tính: — VND", fontBlack, 20, "#818CF8"));
   dTable.appendChild(makeText("6 món • Chờ món cuối: Lẩu cá hồi Na Uy", fontMedium, 12, "#94A3B8"));
   const btnD1 = makeButton("Thanh toán PayOS", "#818CF8", "#0B0F17");
   btnD1.layoutAlign = "STRETCH";

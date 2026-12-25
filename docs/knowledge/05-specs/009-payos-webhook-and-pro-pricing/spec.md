@@ -2,7 +2,7 @@
 
 - **Type:** `Security & Revenue Hardening`
 - **Branch / Track:** `Nhánh A (Full SDD)` *(Đụng trực tiếp cổng thanh toán PayOS, webhook đối soát & cấu hình giá gói thương mại Pro)*
-- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F3.2`, `F6.8`)
   - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-05`, `SCR-11`, `SCR-13`, `SCR-28`)
@@ -21,6 +21,6 @@
 - [x] Webhook PayOS hợp lệ chữ ký nhưng không thành công (`success != true` hoặc `code != "00"`) hoặc ping kiểm tra URL (`orderCode <= 0` hoặc test ping `orderCode == 123` với metadata thử nghiệm của PayOS): trả `200 OK` + ghi log, **không** gạch nợ đơn/gói Pro.
 - [x] Giá Pro Production: `49.000 VNĐ/tháng`, `599.000 VNĐ/năm`; ngưỡng tối thiểu khởi động ngoài `dev`/`test` là `10.000 VNĐ` (thiếu biến env ở `prod` hoặc giá `< 10.000đ` sẽ từ chối khởi động).
 
-## 3. Ràng buộc bổ sung (đưa vào Sync-Back Proposal)
+## 3. Ràng buộc bổ sung (đưa vào Change Proposal)
 - `BR-18` & `BR-38`: Bổ sung quy định xác thực 2 lớp cho webhook PayOS (chữ ký HMAC hợp lệ **và** trạng thái thành công `success=true`, `code="00"`, `data.code="00"`) và đối soát duy nhất qua `gateway_order_code` (không fallback theo khóa chính giao dịch).
 - `SYSTEM_DESIGN.md`: Bổ sung bảng biến môi trường `SUBSCRIPTION_*`, tách cấu hình giá test sang `application-dev.yml` và validator giá tối thiểu `>= 10.000 VNĐ` ngoài profile `dev`/`test`.

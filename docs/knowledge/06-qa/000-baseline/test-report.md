@@ -7,12 +7,12 @@
 
 | Mục | Giá trị |
 |---|---|
-| Lần chạy # / Ngày | **Run #3** (`2026-12-07 10:36:13 +07:00`, re-test sau Spec [013](../../05-specs/013-scr05-qa-bugfixes/spec.md); nối tiếp **Run #1** `2026-12-06 20:09` & **Run #2** `2026-12-06 20:52`) |
-| Commit nền & phạm vi thay đổi | `60869b8` + bản sửa `Spec 013` (`BUG-001..003` & điều chỉnh `VI/EN` dưới nút chế độ tối, bỏ thanh tìm kiếm) |
-| Môi trường & lệnh chạy thật (Run #3) | 1. `mvn -f backend/pom.xml spotless:apply && mvn -f backend/pom.xml --batch-mode verify` — **BUILD SUCCESS** (`01:13 min` tại `10:11:39 +07:00`): Spotless clean (`632` Java + `1` POM); Surefire `413` tests (`0` fail, `0` skipped — gồm `+3` test mới trong `TableSessionServiceTest`); Failsafe Testcontainers IT `8` tests (`PostgresFlywayAndDomainIT` `5` + `RedisAuthAndConcurrencyIT` `3`) → **Tổng BE: `421/421` PASS**.<br/>2. `npm --prefix frontend test` — **`191/191` PASS** (`0` fail, `0` skipped, `410.08 ms` — gồm `+4` test mới trong `customerMenuHelpers.test.js`).<br/>3. `npm --prefix frontend run lint && npm --prefix frontend run build` — **Exit `0`** (ESLint clean; Vite + PWA `built in 3.96s`, precache `75 entries / 1625.98 KiB`).<br/>4. `node scripts/qa_e2e_baseline_batch1.js` — Playwright Chromium headless trên `http://localhost:5173` & `http://localhost:8080` (bàn thật `TB-B02`, 4 tài khoản `CHEF`/`STAFF`/`CASHIER`/`MANAGER`), lưu JSON & PNG tại `artifacts/qa-e2e/000-baseline/`. |
+| Lần chạy # / Ngày | **Run #4** (`2026-12-12`, hậu kiểm đồng bộ tài liệu + Playwright `TC-000-059` + CI đầy đủ; nối tiếp **Run #1** `2026-12-06 20:09`, **Run #2** `2026-12-06 20:52`, **Run #3** `2026-12-07 10:36:13 +07:00`) |
+| Commit nền & phạm vi thay đổi | `60869b8` + `Spec 013..015` + đồng bộ PO/Design/BA (`P0/P1/P2`, WCAG AA, `OQ` `B→A`, `TC-000-105..108`) |
+| Môi trường & lệnh chạy thật (Run #4) | 1. `mvn -f backend/pom.xml --batch-mode verify` — **BUILD SUCCESS** (`38.479 s`): Spotless clean (`634` Java + `1` POM); Surefire **`418/418`** PASS; Failsafe Testcontainers PG16 + Redis 7 **`8/8`** PASS → **Tổng BE: `426/426` PASS** ([ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log)).<br/>2. `npm --prefix frontend test && lint && build` — **`214/214` PASS** (`667.16 ms`), ESLint clean (**Exit `0`**), Vite + PWA `built in 4.28s` (`77 entries / 1317.10 KiB`) ([ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log)).<br/>3. Playwright E2E `node scripts/qa_e2e_baseline_batch1.js` (Run #3, `TB-B02`) & `node scripts/qa_e2e_tc059_seq_promo_voucher.js` (Run #4, `SCR-13`). |
 | Dịch vụ ngoài | PayOS dùng **Mock webhook** (`OQ-17`); AI dùng **mock/unit gateway**. |
-| Người chạy / Người duyệt | **QA Agent** *(thực thi lệnh & lập báo cáo)* / **Lê Quốc Huy** *(đã duyệt Gate 4 Run #1, Run #2 & **Run #3 ngày `2026-12-07`**)* |
-| Điều kiện vào (Gate 1–3) | ✅ **Gate 1 Đã duyệt** (`OQ-01..17`) · ✅ **Gate 2 Đã duyệt** · ✅ **Gate 3 Đã duyệt Đợt 1** (`37/57` TC `P0`). |
+| Người chạy / Người duyệt | **QA Agent** *(thực thi lệnh & lập báo cáo)* / **Lê Quốc Huy & Đào Duy Nhật** *(Gate 4 Run #4 ngày `2026-12-12`; lịch sử: Run #1–#2 `Lê Quốc Huy`, Run #3 `Lê Quốc Huy & Đào Duy Nhật` ngày `2026-12-07`)* |
+| Điều kiện vào (Gate 1–3) | ✅ **Gate 1 Đã duyệt** (`OQ-01..17`) · ✅ **Gate 2 Đã duyệt** · ✅ **Gate 3 Đã duyệt lại Đợt 1** (`37/48` TC `P0`; `71` TC Đợt 2 `Draft`). |
 
 ## 2. Tóm tắt *(sau Run #4 — `2026-12-12`)*
 
@@ -28,12 +28,12 @@
 
 ## 3. Kết quả chi tiết (`37` TC `Approved` Đợt 1)
 
-| TC | Kết quả | Lệnh / Bằng chứng (`60869b8` + `Spec 013`, `2026-12-07`) | BUG | Ghi chú phạm vi |
+| TC | Kết quả | Lệnh / Bằng chứng (`Run #3` `2026-12-07` & `Run #4` `2026-12-12`) | BUG | Ghi chú phạm vi |
 |---|---|---|---|---|
 | `TC-000-001` | `PASS` | `node scripts/qa_e2e_baseline_batch1.js` · `customerMenuHelpers.test.js` · [tc-000-001-scr05-menu.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-001-scr05-menu.png) | `BUG-001` *(Verified)* | `SCR-05` hiển thị `Bàn B02`, `25` nút món, và nút `VI/EN` chuyển đổi ngôn ngữ thực sự `VI ↔ EN` (`DANH SÁCH MÓN/Bàn ↔ MENU/Table`). |
 | `TC-000-002` | `PASS` | `node scripts/qa_e2e_baseline_batch1.js` · `TableSessionServiceTest#getPublicStateMarksQrInvalidAndBlocksStartWhenSignatureTampered` · [tc-000-002-invalid-qr.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-002-invalid-qr.png) | `BUG-002` *(Verified)* | Mở QR chữ ký giả khóa ngay toàn bộ nút đặt món (`enabledAddButtonCountOnLoad: 0`) và hiện cảnh báo đỏ mời liên hệ nhân viên ngay khi tải `SCR-05`. |
-| `TC-000-003` | `PASS` | `node scripts/qa_e2e_baseline_batch1.js` · [offline](../../../../artifacts/qa-e2e/000-baseline/tc-000-003-offline.png), [404](../../../../artifacts/qa-e2e/000-baseline/tc-000-003-404.png), [500](../../../../artifacts/qa-e2e/000-baseline/tc-000-003-500.png) | — | Cả 3 màn hình `SCR-08`/`SCR-07`/`SCR-09` hiển thị thân thiện, có nút thử lại/trang chủ, `0` `pageerror`. |
-| `TC-000-004` | `PASS` | `node scripts/qa_e2e_baseline_batch1.js` · [chef](../../../../artifacts/qa-e2e/000-baseline/tc-000-004-redirect-chef.png), [staff](../../../../artifacts/qa-e2e/000-baseline/tc-000-004-redirect-staff.png), [cashier](../../../../artifacts/qa-e2e/000-baseline/tc-000-004-redirect-cashier.png), [manager](../../../../artifacts/qa-e2e/000-baseline/tc-000-004-redirect-manager.png) | — | Cả 4 vai trò login HTTP `200` và điều hướng đúng (`CHEF`→`/admin/kitchen`, `STAFF`/`CASHIER`→`/admin/tables`, `MANAGER`→`/admin/dashboard`). |
+| `TC-000-003` | `PASS` | `node scripts/qa_e2e_baseline_batch1.js` · `artifacts/qa-e2e/000-baseline/results.json` *(3 ảnh `offline`/`404`/`500` đã gỡ khỏi working tree ngày `2026-12-20`)* | — | Cả 3 màn hình `SCR-08`/`SCR-07`/`SCR-09` hiển thị thân thiện, có nút thử lại/trang chủ, `0` `pageerror`. |
+| `TC-000-004` | `PASS` | `node scripts/qa_e2e_baseline_batch1.js` · `artifacts/qa-e2e/000-baseline/results.json` *(4 ảnh redirect `chef`/`staff`/`cashier`/`manager` đã gỡ khỏi working tree ngày `2026-12-20`)* | — | Cả 4 vai trò login HTTP `200` và điều hướng đúng (`CHEF`→`/admin/kitchen`, `STAFF`/`CASHIER`→`/admin/tables`, `MANAGER`→`/admin/dashboard`). |
 | `TC-000-005` | `PASS` | `mvn verify`: `AccountLockoutServiceTest#recordFailedAttemptThrowsAccountLockedWhenThresholdReached`, `AuthServiceTest#loginWhenAccountIsLockedThrowsAccountLocked` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | — | Gate 3 duyệt lại (`2026-12-12`): khóa sau `5` lần sai (`15` phút). |
 | `TC-000-006` | `PASS` | `mvn verify`: `CoreApiSecurityIntegrationTest`, `RbacHardeningSecurityTest` · `npm test`: `frontendHardening.test.js` | — | Xác minh RBAC 6 vai trò cả tầng Spring Security lẫn guard UI. |
 | `TC-000-007` | `PASS` | `mvn verify`: `UserServiceTest#updateCannotDemoteLastActiveManager`, `updateCannotDeactivateLastActiveManager`, `deleteRejectsSelfDelete`, `deleteRejectsLastActiveManager` | — | Bảo vệ quyền quản trị tối thiểu (`BR-04`). |
@@ -88,7 +88,7 @@
 - **Xác minh khắc phục:** Bổ sung `Empty State` `[data-testid="menu-empty-state"]` và nút `Xóa bộ lọc` `[data-testid="clear-menu-filters-btn"]`; giữ nguyên `SCR-05` v2 **không có thanh tìm kiếm** theo phản hồi UI/PO ngày `2026-12-07` (kèm `SB-013-02` bỏ cụm từ *"hoặc từ khóa tìm kiếm"* trong `US-005` AC3). Playwright Run #3 xác nhận lọc danh mục rỗng hiện Empty State và bấm `Xóa bộ lọc` khôi phục `25` nút món.
 - **Bằng chứng:** [tc-000-017-search-empty.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-017-search-empty.png) · `customerMenuHelpers.test.js`
 
-## 5. Discrepancies & Sync-Back Proposal
+## 5. Discrepancies & Change Proposal
 
 > Ghi các điểm **tài liệu ≠ hiện trạng mã nguồn** & đề xuất Sync-Back chờ người dùng duyệt. Không tự sửa `01-po/`…`04-tech/` hay `KNOWLEDGE_HUB.md`.
 
@@ -96,23 +96,23 @@
 |---|---|---|---|
 | `D-01` | Số test CI thực tế sau `Spec 013`/`014` tăng so với mốc cũ trong `README.md` (`364`/`160`) và số liệu tĩnh trong `SYSTEM_DESIGN.md`. | `README.md`, `SYSTEM_DESIGN.md` | **Đã xử lý (`2026-12-08`):** bỏ hard-code số test tĩnh trong `README.md` và `SYSTEM_DESIGN.md` để tham chiếu trực tiếp bộ lệnh CI (`mvn verify` / `npm test`). |
 | `D-02` | Đếm thực tế `db/migration/`: **30 file SQL** (`V1` + `V1.1`..`V1.29`), lệch `README.md` cũ (`27` files). | `README.md` | **Đã xử lý (`2026-12-08`):** cập nhật `README.md` sang `V1 -> V1.29+` khớp `SYSTEM_DESIGN.md`. |
-| `D-03` | Đếm thực tế `com.qros.modules/`: **16 modules** (khớp `AGENTS.md`/`KNOWLEDGE_HUB.md`, lệch `README.md` `15`). | `README.md` | **Đã xử lý (`2026-12-08`):** cập nhật `README.md` lên `16` domain modules & `7` skills. |
-| `D-04` | `US-024` ghi "**8 tab**" còn `README.md` ghi "**7 tab**". | `USER_STORIES.md` ↔ `README.md` | Đối chiếu `SettingsPage.jsx` với BA/PO để chốt 7 hay 8 tab. |
+| `D-03` | Đếm thực tế `com.qros.modules/`: **16 modules** (khớp `AGENTS.md`/`KNOWLEDGE_HUB.md`, lệch `README.md` `15`). | `README.md` | **Đã xử lý (`2026-12-20`):** sửa `README.md:11` từ `15` lên **`16` modules** (38 REST Controllers trong `modules/` + 1 `ApiErrorController`) và bổ sung dòng `subscription`. |
+| `D-04` | `US-024` ghi "**8 tab**" còn `README.md` ghi "**7 tab** hệ thống". | `USER_STORIES.md` ↔ `README.md` | Thực tế `SettingsManagement.jsx` có **8 tab tổng** (`1` cá nhân + `7` hệ thống); cần đồng bộ cách diễn đạt ở `US-024` khi cập nhật `03-ba/`. |
 | `D-05` | `BUG-001` đã khôi phục nút `VI/EN` trên `SCR-05` khớp `US-001` AC1; phần thanh tìm kiếm trên `SCR-05` được chủ sản phẩm giữ lược bỏ (`2026-12-07`), xử lý qua `SB-013-02`. | `BUG-001`, `BUG-003` · `US-005` | Đã duyệt `SB-013-02` bởi **Lê Quốc Huy** (`2026-12-07`) — đã đồng bộ `US-005` AC3 & `TC-000-017`. |
 | `SB-013-01` | `GET /api/v1/public/tables/{tableCode}/session-state` có thêm tham số query tùy chọn `?sig=` và trường response `qrValid` (`Spec 013`); cập nhật bảng CI lên `421` BE + `191` FE. | `docs/knowledge/04-tech/SYSTEM_DESIGN.md` | Sau khi người dùng duyệt, bổ sung mô tả `?sig=` & `qrValid` vào `SYSTEM_DESIGN.md` và cập nhật số test CI. |
 | `SB-013-02` | Theo phản hồi thiết kế `SCR-05` v2 (`2026-12-07`), giữ nguyên không có ô tìm kiếm từ khóa trên `SCR-05` và chỉ lọc theo danh mục/combo + nút `Xóa bộ lọc`. | `docs/knowledge/03-ba/USER_STORIES.md` (`US-005` AC3), `TC-000-017` | Sau khi người dùng duyệt, sửa `US-005` AC3 thành *"Given danh mục đã chọn không có món phù hợp..."* và cập nhật lại điều kiện tiên quyết `TC-000-017`. |
 | `SB-QA-03` | **Run #3** xác nhận **`37/37` TC `P0` `Approved` `PASS`** (`0` bug mở, `BUG-001..003` đã `Verified`), `Spec 013` hoàn tất Pha 4. | `docs/knowledge/KNOWLEDGE_HUB.md` (Tầng 5 + Tầng 6 + Gate 6 + `Sync Changelog`), `05-specs/013-*/` (`Archived`) | Sau khi **Lê Quốc Huy** duyệt **Gate 4 (Run #3)** & `SB-013-01`/`SB-013-02`, đồng bộ `KNOWLEDGE_HUB.md` và đóng `Spec 013` sang `Archived`. |
 
-## 6. Kết luận & rủi ro còn lại *(✅ GATE 4 Run #3 — ĐÃ XÁC NHẬN)*
+## 6. Kết luận & rủi ro còn lại *(✅ GATE 4 Run #4 — ĐÃ XÁC NHẬN)*
 
-- **Kết luận đề xuất cho Run #3 (Đợt 1 đầy đủ `37/37` TC `Approved`):** **`Đạt`** cho phạm vi Đợt 1 (`37/37` TC `P0` rủi ro cao nhất `PASS` trên cả CI lẫn Playwright E2E, `BUG-001..003` đã đóng `Verified`, `0` bug mở; `421/421` Backend + `191/191` Frontend tests xanh).
+- **Kết luận cho Run #4 (Đợt 1 đầy đủ `37/37` TC `Approved`):** **`Đạt`** cho phạm vi Đợt 1 (`37/37` TC `P0` rủi ro cao nhất `PASS` trên cả CI lẫn Playwright E2E, `BUG-001..003` đã đóng `Verified`, `0` bug mở; `426/426` Backend + `214/214` Frontend tests xanh; *lịch sử Run #3 ngày `2026-12-07`: `421/421` BE + `191/191` FE*).
 - **Khoảng trống còn lại so với Exit Criteria toàn hệ thống (`108` TC sau rà soát `2026-12-12`):** **`37/37` TC Đợt 1 (`Approved`) đạt `PASS`** (gồm `30` TC CI + `7` TC Playwright E2E có ảnh & log đính kèm); còn **`71` TC Đợt 2 (`11` `P0` + `38` `P1` + `22` `P2`)** ở trạng thái `Draft` (`NOT RUN`).
 
 | Cổng | Trạng thái | Người xác nhận | Ngày | Quyết định |
 |---|---|---|---|---|
 | **GATE 4 (Run #1)** | ✅ **Đã xác nhận** | Lê Quốc Huy | 2026-12-06 | Đạt có điều kiện (Automated CI `31/37 PASS`, `6 NOT RUN` UI-only) & đã đồng bộ `SB-QA-01`. |
 | **GATE 4 (Run #2)** | ✅ **Đã xác nhận** | Lê Quốc Huy | 2026-12-06 / 2026-12-07 | Không đạt (`34 PASS / 3 FAIL` mở `BUG-001..003`), bàn giao Dev/BA & đồng bộ `SB-QA-02`. |
-| **GATE 4 (Run #3)** | ✅ **Đã xác nhận** | Lê Quốc Huy | 2026-12-07 | Xác nhận kết luận **`Đạt`** cho Đợt 1 `37/37 PASS`, đóng `BUG-001..003` `Verified`, đã đồng bộ `SB-013-01`, `SB-013-02`, `SB-QA-03` và đóng `Spec 013` `Archived`. |
+| **GATE 4 (Run #3)** | ✅ **Đã xác nhận** | Lê Quốc Huy & Đào Duy Nhật | 2026-12-07 | Xác nhận kết luận **`Đạt`** cho Đợt 1 `37/37 PASS`, đóng `BUG-001..003` `Verified`, đã đồng bộ `SB-013-01`, `SB-013-02`, `SB-QA-03` và đóng `Spec 013` `Archived`. |
 | **GATE 4 (Run #4)** | ✅ **Đã xác nhận** | Lê Quốc Huy & Đào Duy Nhật | 2026-12-12 | Xác nhận kết luận **`Đạt`** cho Đợt 1 `37/37 PASS` (`0` bug mở; `7` TC duyệt lại ở Gate 3, Playwright `TC-000-059` `PASS` & đính kèm log CI `426/426` BE + `214/214` FE); giữ `71` TC Đợt 2 ở trạng thái `Draft`. |
 
 ## 7. Run #4 — Hậu kiểm đồng bộ tài liệu, Playwright `TC-000-059` & Log CI đính kèm (`2026-12-12`)

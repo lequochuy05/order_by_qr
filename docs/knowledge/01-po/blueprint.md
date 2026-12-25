@@ -24,7 +24,7 @@ QROS được định hướng phát triển theo mô hình **B2B SaaS** tinh g�
 │ • Đơn vị cung    │   giờ cao điểm  │ • Gộp bàn nhóm  │ • Cộng đồng chủ │   (hay ghép bàn) │
 │   cấp máy in     │ • Chăm sóc &    │   đông liền mạch│   quán F&B      │ • Chuỗi Casual   │
 │   hóa đơn/tablet │   đào tạo quán  │ • Tự trừ kho BOM├─────────────────┤   Dining muốn    │
-│                  ├─────────────────┤ • Chốt bill 1s  │ CHANNELS        │   chuẩn hóa      │
+│                  ├─────────────────┤ • Chốt bill <30s│ CHANNELS        │   chuẩn hóa      │
 │                  │ KEY RESOURCES   │ • AI tư vấn &   │ (Kênh tiếp cận) │   vận hành       │
 │                  │ (Nguồn lực)     │   dự báo        │ • Tiếp thị số   │                  │
 │                  │ • Nền tảng QROS │                 │ • Tư vấn bán    │                  │
@@ -46,7 +46,7 @@ QROS được định hướng phát triển theo mô hình **B2B SaaS** tinh g�
 
 ## 2. Service Blueprint (Bản thiết kế Dòng chảy Dịch vụ Nhà hàng)
 
-Thay vì thiết kế chi tiết kỹ thuật (thuộc [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md)), tầng PO xác lập rõ **Service Blueprint** — mối phối hợp giữa những gì khách nhìn thấy (*Frontstage*), công việc phía sau của nhân sự (*Backstage*) và cơ chế tự động hóa hỗ trợ:
+Thay vì đi vào thiết kế kỹ thuật chi tiết (thuộc tầng kiến trúc), tầng PO xác lập rõ **Service Blueprint** — mối phối hợp giữa những gì khách nhìn thấy (*Frontstage*), công việc phía sau của nhân sự (*Backstage*) và cơ chế tự động hóa hỗ trợ:
 
 | Lớp tương tác | Bước 1: Vào bàn & Mở menu | Bước 2: Chọn món & Gộp bàn | Bước 3: Bếp chế biến | Bước 4: Phục vụ, Hỗ trợ & Mang về | Bước 5: Thanh toán & Rời bàn |
 |---|---|---|---|---|---|
@@ -71,4 +71,4 @@ Dưới góc độ quản trị rủi ro kinh doanh của Chủ nhà hàng (`PER
 3. **Chống phá hoại từ bên ngoài:** Chỉ khách có mặt tại bàn quét đúng mã QR được cấp mới có thể gửi đơn vào bếp.
 4. **Minh bạch lịch sử đối soát:** Mọi thay đổi trạng thái đơn hàng, hủy món và nhập/xuất/điều chỉnh kho đều phải lưu vết đầy đủ (ai làm, lúc nào, lý do gì) để giải trình minh bạch cuối ca.
 
-> *Thiết kế giao diện và chi tiết triển khai kỹ thuật đáp ứng Service Blueprint này được bàn giao sang các tầng tiếp theo tại [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md).*
+> *Thiết kế giao diện và chi tiết triển khai đáp ứng Service Blueprint này được bàn giao sang các tầng tiếp theo theo đúng chuỗi quy trình.*

@@ -426,7 +426,7 @@
     form.layoutAlign = "STRETCH";
     form.fills = [];
 
-    form.appendChild(createInputGroup("Email", "mail", "admin@qros.vn", "wuchuy.dev@gmail.com"));
+    form.appendChild(createInputGroup("Email", "mail", "user@example.test", "user@example.test"));
     form.appendChild(createInputGroup("Mật khẩu", "lock", "••••••••", "••••••••••••", false, false, true, "Quên mật khẩu?"));
     form.appendChild(createPrimaryButton("ĐĂNG NHẬP"));
     card.appendChild(form);
@@ -447,8 +447,8 @@
     form.layoutAlign = "STRETCH";
     form.fills = [];
 
-    form.appendChild(createInputGroup("Email", "mail", "admin@qros.vn", "wuchuy.dev@gmail.com"));
-    form.appendChild(createInputGroup("Mật khẩu", "lock", "••••••••", "123456", false, true, true, "Quên mật khẩu?"));
+    form.appendChild(createInputGroup("Email", "mail", "user@example.test", "user@example.test"));
+    form.appendChild(createInputGroup("Mật khẩu", "lock", "••••••••", "••••••••", false, true, true, "Quên mật khẩu?"));
     form.appendChild(createPrimaryButton("ĐĂNG NHẬP"));
     card.appendChild(form);
 
@@ -605,8 +605,8 @@
     form.layoutAlign = "STRETCH";
     form.fills = [];
 
-    form.appendChild(createInputGroup("Mật khẩu mới", "lock", "••••••••", "QrosAdmin@2026", false, false, true));
-    form.appendChild(createInputGroup("Xác nhận mật khẩu", "lock", "••••••••", "QrosAdmin@2026", false, false, true));
+    form.appendChild(createInputGroup("Mật khẩu mới", "lock", "••••••••", "••••••••", false, false, true));
+    form.appendChild(createInputGroup("Xác nhận mật khẩu", "lock", "••••••••", "••••••••", false, false, true));
 
     const rules = figma.createFrame();
     rules.layoutMode = "VERTICAL";

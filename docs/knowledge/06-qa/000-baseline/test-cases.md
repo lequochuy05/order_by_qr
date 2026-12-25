@@ -189,9 +189,9 @@
 - **Loại:** Edge *(đề xuất)*
 - **Mức:** API / E2E · **Ưu tiên:** P1
 - **Traceability:** `US-004` (AC #2) · `BR-03` · `SCR-03` `SCR-04` `SCR-26`
-- **Điều kiện tiên quyết:** tôi mở liên kết đặt lại mật khẩu còn hiệu lực trên `SCR-04` (hoặc nhập OTP khôi phục qua SMS chưa vượt quá 5 lần sai) và nhập mật khẩu mới đạt chuẩn độ mạnh (chấp nhận mọi ký tự đặc biệt, tối đa 72 byte UTF-8) *(Dữ liệu: TD-ACC-02, TD-MAIL-01)*
+- **Điều kiện tiên quyết:** tôi mở liên kết đặt lại mật khẩu còn hiệu lực trên `SCR-04` (hoặc nhập OTP khôi phục qua SMS chưa vượt quá 5 lần sai) và nhập mật khẩu mới đạt chuẩn độ mạnh (chấp nhận mọi ký tự đặc biệt, tối đa theo chuẩn bảo mật mật khẩu) *(Dữ liệu: TD-ACC-02, TD-MAIL-01)*
 - **Các bước:**
-  1. Chuẩn bị điều kiện: tôi mở liên kết đặt lại mật khẩu còn hiệu lực trên `SCR-04` (hoặc nhập OTP khôi phục qua SMS chưa vượt quá 5 lần sai) và nhập mật khẩu mới đạt chuẩn độ mạnh (chấp nhận mọi ký tự đặc biệt, tối đa 72 byte UTF-8).
+  1. Chuẩn bị điều kiện: tôi mở liên kết đặt lại mật khẩu còn hiệu lực trên `SCR-04` (hoặc nhập OTP khôi phục qua SMS chưa vượt quá 5 lần sai) và nhập mật khẩu mới đạt chuẩn độ mạnh (chấp nhận mọi ký tự đặc biệt, tối đa theo chuẩn bảo mật mật khẩu).
   2. Thực hiện: xác nhận.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** mật khẩu được cập nhật, mọi phiên đăng nhập cũ bị hủy hiệu lực và tôi đăng nhập lại được bằng mật khẩu mới; nếu nhập sai OTP SMS đủ 5 lần, mã khôi phục lập tức bị vô hiệu hóa. *(Nguồn: US-004 AC#2)*
@@ -552,7 +552,7 @@
   2. Thực hiện: đồng hồ chạy qua ngưỡng.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** thẻ món đổi sang màu cảnh báo `Danger` nổi bật (đạt chuẩn Light/Dark) kèm âm thanh nhắc khẩn. *(Nguồn: US-010 AC#2)*
-- **Giá trị cụ thể:** `[Chưa xác định – cần BA/PO xác nhận]` *(AC chỉ nêu "ngưỡng", không có con số)*
+- **Giá trị cụ thể:** `20 phút` *(theo `BR-12`)*
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
@@ -609,7 +609,7 @@
   2. Thực hiện: biến động được ghi nhận.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** `SCR-18` lập tức hiển thị nhãn cảnh báo `Warning`/`Danger`. *(Nguồn: US-011 AC#3)*
-- **Giá trị cụ thể:** `[Chưa xác định – cần BA/PO xác nhận]` *(AC chỉ nêu "ngưỡng", không có con số)*
+- **Giá trị cụ thể:** `lowStockThreshold = 5` *(theo `TD-INV-02` duyệt Gate 2 ngày `2026-12-06`)*
 - **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-06)
 - **Kết quả chạy:** PASS — *(commit `60869b8`, 2026-12-06; `mvn verify`: `RecipeMapperTest#toResponseIncludesStockStatusForKitchenViewer`, `toResponseMarksOutOfStockWhenAvailableIsZero`, `AiExecutiveInsightsServiceTest` (`lowStockThreshold = 5.000`))*
 
@@ -1233,7 +1233,7 @@
   2. Thực hiện: tôi chọn khung thời gian hợp lệ (≤ 90 ngày) và bấm *"Phân tích nhanh bằng AI"*.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống hiển thị trạng thái đang tải (skeleton) rồi trả về dải chỉ số thực tế *(doanh thu + % so kỳ trước, đơn hoàn tất/hủy, món bếp quá hạn > 20p, yêu cầu bàn quá SLA > 5p, nguyên liệu chạm ngưỡng thấp)*, tiêu đề tóm tắt, danh sách điểm nhấn, cảnh báo bất thường theo mức độ (`Danger`/`Warning`/`Info`) và 2–3 khuyến nghị cụ thể bằng đúng ngôn ngữ `VI`/`EN` đang chọn. *(Happy Path & Real Grounding)*. *(Nguồn: US-029 AC#1)*
-- **Giá trị cụ thể:** `[Chưa xác định – cần BA/PO xác nhận]` *(AC chỉ nêu "ngưỡng", không có con số)*
+- **Giá trị cụ thể:** `20 phút` (KDS, `BR-12`), `5 phút` (yêu cầu bàn, `BR-27`); riêng ngưỡng tồn thấp lấy theo `TD-INV-02` (`5`).
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
@@ -1302,7 +1302,7 @@
   1. Chuẩn bị điều kiện: dịch vụ AI đang tắt/lỗi hoặc tôi là `PER-02`/`PER-04` cố gọi tính năng này.
   2. AC không tách riêng thao tác: thực hiện hành động nằm trong điều kiện ở trên.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** vai trò hợp lệ vẫn nhận được tính toán dự phòng xác định đầy đủ từ BOM + sức bán (`aiGenerated=false`); vai trò `PER-02`/`PER-04` bị chặn quyền (`BR-32`). *(Nguồn: US-030 AC#3)*
+- **Kết quả mong đợi:** vai trò hợp lệ vẫn nhận được tính toán dự phòng xác định đầy đủ từ BOM + sức bán kèm nhãn nguồn tổng hợp theo quy tắc; vai trò `PER-02`/`PER-04` bị chặn quyền (`BR-32`). *(Nguồn: US-030 AC#3)*
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
@@ -1431,15 +1431,15 @@
   1. Chuẩn bị điều kiện: một nguyên liệu đang nhập giá vốn âm `< 0` hoặc khoảng AI bị gián đoạn.
   2. AC không tách riêng thao tác: thực hiện hành động nằm trong điều kiện ở trên.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
-- **Kết quả mong đợi:** hệ thống báo lỗi validation tại trường nhập (nếu âm) hoặc dùng phân tích giá vốn xác định theo quy tắc (`aiGenerated=false`). *(Nguồn: US-033 AC#3)*
+- **Kết quả mong đợi:** hệ thống báo lỗi validation tại trường nhập (nếu âm) hoặc dùng phân tích giá vốn xác định theo quy tắc kèm nhãn nguồn dự phòng. *(Nguồn: US-033 AC#3)*
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
-## `US-034`: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18`
+## `US-034`: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18`
 
 **Stage:** `STG-03`, `STG-06` · **Ưu tiên:** `P2` · **Mức đề xuất:** E2E (AI mock) · **Dữ liệu:** TD-ACC-05, TD-AI-04
 
-### TC-000-097: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18` — AC1
+### TC-000-097: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18` — AC1
 - **Loại:** Happy *(đề xuất)*
 - **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-034` (AC #1) · `BR-04` `BR-11` `BR-24` `BR-36` · `SCR-18`
@@ -1452,7 +1452,7 @@
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
-### TC-000-098: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18` — AC2
+### TC-000-098: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18` — AC2
 - **Loại:** Happy *(đề xuất)*
 - **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-034` (AC #2) · `BR-04` `BR-11` `BR-24` `BR-36` · `SCR-18`
@@ -1465,7 +1465,7 @@
 - **Trạng thái duyệt:** Draft
 - **Kết quả chạy:** NOT RUN
 
-### TC-000-099: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (Gemini Vision) trên `SCR-18` — AC3
+### TC-000-099: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18` — AC3
 - **Loại:** Permission *(đề xuất)*
 - **Mức:** E2E (AI mock) · **Ưu tiên:** P2
 - **Traceability:** `US-034` (AC #3) · `BR-04` `BR-11` `BR-24` `BR-36` · `SCR-18`
@@ -1622,14 +1622,14 @@ Phân bố `Loại` (đề xuất): Edge 21, Happy 58, Permission 11, UI-State 1
 
 | Mức | Đã có trong repo (đếm từ mã nguồn) |
 |---|---|
-| Backend JUnit (file `*Test`/`*IT`) | `ai` 10 · `auth` 9 · `order` 9 · `table` 6 · `payment` 5 · `inventory` 4 · `settings` 4 · `promotion` 2 · `subscription` 2 · `analytics` 2 · `user` 2 · `kitchen` 1 · `menu` 1 · `notification` 1 · `publicapi` 1 · `recommendation` 1 · `core` 12 · `shared` 13 · `architecture` 3 |
+| Backend JUnit (file `*Test`/`*IT`) | **93 file** (`*Test.java` / `*IT.java`, kiểm đếm ngày `2026-12-20`) |
 | Integration (Testcontainers) | `PostgresFlywayAndDomainIT`, `RedisAuthAndConcurrencyIT` |
-| Frontend unit (`frontend/tests/unit/`) | 25 file, gồm `selfCheckout`, `serviceRequests`, `kitchenItems`, `subscription`, `invoiceGenerator`, `noteSafety`, `promotion`, `inventory`… |
+| Frontend unit (`frontend/tests/unit/`) | **34 file** `*.test.js` (kiểm đếm ngày `2026-12-20`) |
 | E2E / audit giao diện | `scripts/phase4_full_ui_audit.js` (Playwright, 6 vai trò, 3 viewport), `scripts/android_audit.js` |
 
 ### Bảng ánh xạ Đợt 1 (37 TC Approved → Automated Tests)
 
-| TC | Kiểm thử tự động đã ánh xạ (`QT-06`) | Kết quả Run #1 (`2026-12-06`) |
+| TC | Kiểm thử tự động đã ánh xạ (`QT-06`) | Kết quả mới nhất (Run #1–#4) |
 |---|---|---|
 | `TC-000-001` | `node scripts/qa_e2e_baseline_batch1.js` · `customerMenuHelpers.test.js` · `PublicCatalogServiceTest` · `TableQrSecurityServiceTest` | `PASS` (Run #3 — Spec `013`) |
 | `TC-000-002` | `node scripts/qa_e2e_baseline_batch1.js` · `TableSessionServiceTest` (`qrValid`) · `customerMenuHelpers.test.js` | `PASS` (Run #3 — Spec `013`) |

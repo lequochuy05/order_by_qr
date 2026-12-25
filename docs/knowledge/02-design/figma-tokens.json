@@ -14,7 +14,7 @@
       "body": {
         "value": "Montserrat",
         "type": "fontFamilies",
-        "description": "Thân bài (400-600), tên món (700), nhãn & nút phụ (800), giá tiền tabular (800-900)"
+        "description": "Thân bài (400-600), tên món (700), nhãn & nút phụ (800), giá tiền tabular (800)"
       }
     },
     "borderRadius": {
@@ -26,7 +26,7 @@
       "md": {
         "value": "16px",
         "type": "borderRadius",
-        "description": "Thẻ vừa, bottom nav button, compact tile (Tailwind rounded-2xl)"
+        "description": "Thẻ vừa, bottom nav button, compact tile"
       },
       "card-compact": {
         "value": "18px",
@@ -41,7 +41,7 @@
       "xl": {
         "value": "24px",
         "type": "borderRadius",
-        "description": "EmptyState, DataTable elevated, panel vừa (Tailwind rounded-3xl)"
+        "description": "EmptyState, DataTable elevated, panel vừa"
       },
       "2xl": {
         "value": "28px",
@@ -71,7 +71,7 @@
       "button-primary-height": {
         "value": "52px",
         "type": "sizing",
-        "description": "Chiều cao chuẩn nút CTA chính (.qros-admin-btn-pri)"
+        "description": "Chiều cao chuẩn nút CTA chính"
       }
     },
     "borderWidth": {
@@ -133,7 +133,7 @@
           "letterSpacing": "2%"
         },
         "type": "typography",
-        "description": "Khớp .qros-admin-kpi-num (admin-shell.css:384)"
+        "description": "Chỉ số KPI trên thẻ tổng quan quản trị"
       },
       "section-title": {
         "value": {
@@ -177,7 +177,7 @@
           "textCase": "uppercase"
         },
         "type": "typography",
-        "description": "Khớp .qros-admin-btn-pri (admin-shell.css:109-113)"
+        "description": "Nhãn nút hành động chính (CTA)"
       },
       "button-secondary": {
         "value": {
@@ -222,7 +222,7 @@
       "body-black": {
         "value": {
           "fontFamily": "Montserrat",
-          "fontWeight": "900",
+          "fontWeight": "800",
           "fontSize": "14",
           "lineHeight": "20",
           "letterSpacing": "0%"
@@ -302,11 +302,11 @@
         "forest-deep": { "value": "#102016", "type": "color", "description": "Xanh Rừng sâu bất biến cho tooltip & overlay" },
         "forest-ink": { "value": "#17482A", "type": "color", "description": "Chữ & icon xanh trên nền sáng" },
         "orange": { "value": "#C4471A", "type": "color", "description": "Cam Đỏ — nút CTA chính, giá giảm, lỗi" },
-        "orange-hover": { "value": "#A83A14", "type": "color", "description": "Cam Đỏ hover semantic (--brand-secondary-hover)" },
+        "orange-hover": { "value": "#A83A14", "type": "color", "description": "Cam Đỏ hover semantic" },
         "lime": { "value": "#C3D62F", "type": "color", "description": "Xanh Chanh — điểm nhấn, số bàn, nút + Thêm" },
         "cream": { "value": "#FBF5E6", "type": "color", "description": "Kem — nền trang, nền ô nhập liệu" },
         "cream-fixed": { "value": "#FBF5E6", "type": "color", "description": "Kem bất biến cho khung logo trên nền tối" },
-        "cream-hover": { "value": "#F5EEDB", "type": "color", "description": "Kem hover cho thẻ (--bg-card-hover)" },
+        "cream-hover": { "value": "#F5EEDB", "type": "color", "description": "Kem hover cho thẻ" },
         "backdrop-page": { "value": "#EFE8D5", "type": "color", "description": "Nền khung ngoài Customer Menu desktop" },
         "surface-muted": { "value": "#E7E2D3", "type": "color", "description": "Nền badge/stub trạng thái tạm ngưng" },
         "warning-bg": { "value": "#FBF5DD", "type": "color", "description": "Nền cảnh báo sắp hết kho nhẹ" },
@@ -340,7 +340,7 @@
         }
       },
       "semantic": {
-        "success": { "value": "#15803D", "type": "color" },
+        "success": { "value": "#047857", "type": "color" },
         "success-bg": { "value": "#ECFDF5", "type": "color" },
         "success-border": { "value": "#A7F3D0", "type": "color" },
         "warning": { "value": "#B45309", "type": "color" },
@@ -374,12 +374,12 @@
       "brand": {
         "forest": { "value": "#17482A", "type": "color", "description": "Giữ nguyên nền Xanh Rừng đậm cho header, sidebar & thẻ combo" },
         "forest-ink": { "value": "#C3D62F", "type": "color", "description": "Chữ & icon Xanh Chanh trên bề mặt tối đảm bảo tương phản AA" },
-        "orange": { "value": "#E86B3B", "type": "color", "description": "Cam Sáng trên nền tối (--brand-secondary dark)" },
+        "orange": { "value": "#C4471A", "type": "color", "description": "Cam Đỏ giữ đồng nhất trên nền tối" },
         "orange-hover": { "value": "#F28257", "type": "color" },
         "lime": { "value": "#C3D62F", "type": "color" },
         "lime-hover": { "value": "#D4E64A", "type": "color" },
         "cream": { "value": "#102016", "type": "color", "description": "Dark Forest Canvas" },
-        "cream-hover": { "value": "#1E3828", "type": "color", "description": "Dark Card Hover (--bg-card-hover)" },
+        "cream-hover": { "value": "#1E3828", "type": "color", "description": "Dark Card Hover" },
         "backdrop-page": { "value": "#08170E", "type": "color" },
         "surface-muted": { "value": "#22382A", "type": "color" },
         "warning-bg": { "value": "#3D3112", "type": "color" },
@@ -417,10 +417,10 @@
         "success": { "value": "#34D399", "type": "color" },
         "success-bg": { "value": "#064E3B", "type": "color" },
         "warning": { "value": "#FBBF24", "type": "color" },
-        "warning-bg": { "value": "#451A03", "type": "color" },
+        "warning-bg": { "value": "#78350F", "type": "color" },
         "danger": { "value": "#F87171", "type": "color" },
         "danger-bg": { "value": "#3B1C1A", "type": "color" },
-        "info": { "value": "#60A5FA", "type": "color" },
+        "info": { "value": "#93C5FD", "type": "color", "description": "AA+ on #1E3A8A (5.74:1)" },
         "info-bg": { "value": "#1E3A8A", "type": "color" },
         "online": { "value": "#4ADE80", "type": "color" },
         "offline": { "value": "#FCA5A5", "type": "color" },

@@ -28,8 +28,8 @@
 - [x] Thêm `getAiExecutiveSummary` trong `analyticsService.js`, tạo pure helper `executiveInsights.js`, tạo `AiExecutiveSummaryCard.jsx` (5 trạng thái UI, Light/Dark WCAG AA, `VI`/`EN`), và tích hợp vào `useDashboard.js` + `DashboardOverview.jsx`.
 - [x] Cập nhật `frontend/tests/unit/aiAssistant.test.js`, tạo `frontend/tests/unit/executiveInsights.test.js` và đăng ký vào `frontend/tests/run-tests.js`.
 
-## Nhóm 4 — Verification & Pending Sync-Back Review
-- [x] Chạy `mvn -f backend/pom.xml spotless:apply && mvn -f backend/pom.xml --batch-mode verify` → pass 100% (`280 / 280`).
-- [x] Chạy `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build` → pass 100% (`128 / 128`, 0 lint errors, Vite build passed).
-- [x] Cập nhật `spec.md` sang `Implemented (Pending Sync-Back Review)` và tick hoàn tất checklist thực thi.
+## Nhóm 4 — Verification & Archive Closure
+- [x] Chạy `mvn -f backend/pom.xml spotless:apply && mvn -f backend/pom.xml --batch-mode verify` → pass *(không giữ số test tĩnh cũ; xem log CI mới nhất tại `06-qa/000-baseline/test-report.md`)*.
+- [x] Chạy `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build` → pass *(không giữ số test tĩnh cũ; xem log CI mới nhất tại `06-qa/000-baseline/test-report.md`)*.
+- [x] Hoàn tất checklist thực thi và đóng hồ sơ `Archived`.
 - [x] *(Chỉ tick sau khi người dùng duyệt nghiệm thu)* Chuyển `spec.md` sang `Archived` trong `docs/knowledge/KNOWLEDGE_HUB.md`.

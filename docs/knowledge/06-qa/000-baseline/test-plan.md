@@ -79,16 +79,16 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 | `OQ-16` | `US-017` | Hóa đơn in có tên món/ghi chú chứa **ký tự HTML/script**: hiển thị thế nào? | README ghi có chống XSS khi in; chưa có AC. | B — Giữ làm test kỹ thuật (API/Integration/Unit) · Lê Quốc Huy · 2026-12-06 |
 | `OQ-17` | Môi trường | Repo có PayOS sandbox dùng được cho kiểm thử không? | Quyết định mock hay sandbox. | Mock webhook (không phụ thuộc PayOS sandbox thật) · Lê Quốc Huy · 2026-12-06 |
 
-## 8. Lệch tài liệu phát hiện khi chuẩn bị (Discrepancies → Sync-Back Proposal)
+## 8. Lệch tài liệu phát hiện khi chuẩn bị (Discrepancies → Change Proposal)
 
 > Chỉ **đề xuất**, không tự sửa. Người duyệt quyết định rồi mới cập nhật kèm `Sync Changelog`.
 
 | # | Phát hiện | Nơi lệch |
 |---|---|---|
 | D-01 | Test-count snapshots có phạm vi/ngày khác nhau: `KNOWLEDGE_HUB.md` ghi **418** backend / **187** frontend (Sync Changelog 2026-12-02); bộ audit hiện hành ghi **197** frontend tests trong baseline khi chạy và **31 frontend / 13 backend** targeted payment/session tests ở kiểm tra bổ sung. Cần rerun CI trước khi coi các con số là đồng thời/cùng phạm vi. | Hub ↔ `reports/frontend-refactor-audit/01_EXECUTIVE_SUMMARY.md` |
-| D-02 | Schema: README ghi **27 migration (`V1`→`V1.26`), 35 bảng**; Hub ghi **`V1`–`V1.28`, 37 bảng**. | README ↔ Hub |
-| D-03 | Số module backend: README ghi **15**; `AGENTS.md` và Hub ghi **16** (có `subscription`). | README ↔ AGENTS |
-| D-04 | `US-024` nêu "Cấu hình Hệ thống **8 tab**" còn README ghi "**7 tab**". | `USER_STORIES.md` ↔ README |
+| D-02 | Schema: README ghi `V1`–`V1.26` trước khi đồng bộ. | Đã xử lý (`2026-12-20`): cập nhật `README.md` sang `V1–V1.29` (30 migrations, 37 bảng). |
+| D-03 | Số module backend: README dòng 11 ghi **15**; `AGENTS.md` và Hub ghi **16** (có `subscription`). | Đã xử lý (`2026-12-20`): cập nhật `README.md` lên **16** modules (+ `subscription`). |
+| D-04 | `US-024` nêu "Cấu hình Hệ thống **8 tab**" còn README ghi "**7 tab** hệ thống". | Thực tế `SettingsManagement.jsx` có 8 tab tổng (`1` cá nhân + `7` hệ thống). |
 
 *(Các số này mình đọc từ file; chưa chạy lại để xác minh số thực.)*
 
@@ -98,8 +98,8 @@ Skill quy định mỗi tính năng có thư mục `06-qa/<NNN-feature>/` cùng 
 |---|---|---|---|---|---|
 | **GATE 1** | Test plan (file này) + các `OQ-xx` | ✅ Đã duyệt | Lê Quốc Huy | 2026-12-06 | Đã chốt toàn bộ `OQ-01..17` |
 | **GATE 2** | `test-data.md` | ✅ Đã duyệt | Lê Quốc Huy | 2026-12-06 | Đã chốt ngưỡng `TD-INV-02` (ngưỡng=5, tồn=3) và ngưỡng auth/OTP |
-| **GATE 3** | `test-cases.md` (104 TC; đóng vai người dùng thật để xét) | ✅ Đã duyệt (Đợt 1 — 37/57 TC `P0`) | Lê Quốc Huy | 2026-12-06 | Phương án 1: 4 cụm rủi ro cao nhất (`US-001..003`, `005`, `007`, `011`, `016..018`, `032`, `036`); 67 TC còn lại giữ `Draft` cho đợt 2 |
-| **GATE 4** | `test-report.md` (sau khi chạy) | ✅ Đã duyệt (Run #3 — Đạt Đợt 1) | Lê Quốc Huy (Tech) · Đào Duy Nhật (QA) | 2026-12-07 | Run #3 sau `Spec 013`: `37/37` TC `P0` `Approved` `PASS`, đóng `BUG-001..003` `Verified` (`0` bug mở); `67` TC `Draft` đợt 2 |
+| **GATE 3** | `test-cases.md` (104 TC gốc; đóng vai người dùng thật để xét) | ✅ Đã duyệt (Đợt 1 gốc — `37` TC `P0`; xem dòng `2026-12-12` sau rà soát `108` TC / `48` `P0`) | Lê Quốc Huy | 2026-12-06 | Phương án 1: 4 cụm rủi ro cao nhất (`US-001..003`, `005`, `007`, `011`, `016..018`, `032`, `036`); phần còn lại giữ `Draft` cho đợt 2 *(cập nhật `71` TC `Draft` ngày `2026-12-12`)* |
+| **GATE 4** | `test-report.md` (sau khi chạy) | ✅ Đã duyệt (Run #3 — Đạt Đợt 1) | Lê Quốc Huy (Tech) · Đào Duy Nhật (QA) | 2026-12-07 | Run #3 sau `Spec 013`: `37/37` TC `P0` `Approved` `PASS`, đóng `BUG-001..003` `Verified` (`0` bug mở); Đợt 2 sau đó chuẩn hóa thành `71` TC `Draft` ngày `2026-12-12` |
 | **Rà soát đồng bộ QA, Gate 3 & Gate 4 (Run #4)** | Chốt `OQ` (`B→A`), `BR-02/03`, đổi ưu tiên `P0/P1/P2` (`48/38/22`), duyệt lại `7` TC (`005/011/022/059/060/068/104`), Playwright `TC-000-059` & đính kèm log CI | ✅ **Đã duyệt** | Nguyễn Thị Thanh Thảo (PO) · Lê Thị Mỹ Duyên (BA) · Lê Quốc Huy & Đào Duy Nhật (Gate 3/4) | 2026-12-12 | Xác nhận `Đạt` Đợt 1 (`37/37 PASS` kèm log CI `426` BE + `214` FE & ảnh E2E); giữ `71` TC Đợt 2 (`11` `P0` + `38` `P1` + `22` `P2`) ở trạng thái `Draft` |
 
 ## 10. Ví dụ AI làm sai và người đã sửa (dùng khi bảo vệ)
