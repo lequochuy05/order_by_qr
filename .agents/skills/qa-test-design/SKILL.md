@@ -34,7 +34,7 @@ Trước khi làm bất cứ việc gì, **BẮT BUỘC** đọc:
 1. **Kết quả mong đợi (Expected Result) phải trích từ `US-*` / `BR-*`**, ghi rõ mã nguồn. Không có nguồn → không viết thành test case, đưa vào `Open Questions`.
 2. **Không bịa số liệu, ngưỡng, thông báo lỗi.** Giá trị cụ thể (thời hạn OTP, số lần thử, giới hạn…) lấy từ `BR-*`; nếu BR chỉ nói "ngưỡng cho phép" thì ghi `[Chưa xác định – cần BA/PO xác nhận]`.
 3. **Không tuyên bố PASS khi chưa chạy.** Mỗi kết quả phải kèm lệnh đã chạy, thời điểm và bằng chứng (log, screenshot, tên test). Không có bằng chứng → trạng thái `NOT RUN`.
-4. **Lệch giữa tài liệu và code → không tự sửa bên nào.** Ghi nhận thành `Discrepancy`, đề xuất theo cơ chế **Sync-Back Proposal** của `sdd-coding-sync` và chờ người duyệt.
+4. **Lệch giữa tài liệu và hành vi thực tế → không tự sửa bên nào.** Ghi nhận thành `Discrepancy`, đề xuất **Change Proposal** trình BA/PO/SE và chờ người duyệt.
 5. **QA không sửa code sản phẩm.** Phát hiện lỗi → viết Bug Report, giao lại cho khâu coding.
 
 ## Quy trình 6 Pha và các cổng duyệt của con người
@@ -72,7 +72,7 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 ### Pha 6 — Report  →  `06-qa/<NNN-feature>/test-report.md`
 - Tóm tắt: số TC `PASS / FAIL / BLOCKED / NOT RUN`, độ bao phủ AC, lỗi theo mức độ.
 - Đối chiếu **Exit Criteria** của test plan → kết luận `Đạt / Không đạt / Đạt có điều kiện` **chỉ mang tính đề xuất**.
-- Mục `Discrepancies` (tài liệu ≠ code) và `Sync-Back Proposal` nếu có.
+- Mục `Discrepancies` (tài liệu ≠ hành vi thực tế) và `Change Proposal` nếu có.
 - **🛑 GATE 4 — DỪNG, chờ người xác nhận kết luận.**
 
 ## Chuẩn Test Case (QROS Standard)
@@ -119,5 +119,5 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 ## Output Contract & Handoff
 - Ghi vào `docs/knowledge/06-qa/<NNN-feature>/` (cùng mã `NNN` với `05-specs/`).
 - Cập nhật **tầng 6 (`06-qa`)** và Ma trận Truy vết (`US → TC → BUG`) trong `docs/knowledge/KNOWLEDGE_HUB.md`.
-- **Không tự ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/`; mọi đề xuất sửa đi qua Sync-Back Proposal chờ duyệt, kèm 1 dòng `Sync Changelog`.
+- **Không tự ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/`; mọi đề xuất sửa đi qua **Change Proposal** chờ duyệt, kèm 1 dòng `Sync Changelog`.
 - Bàn giao: lỗi → khâu coding (`sdd-coding-sync`); lệch tài liệu → BA/PO/SE; báo cáo → người phụ trách dự án.

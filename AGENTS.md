@@ -61,12 +61,12 @@ Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục 
   - **Input Gate:** đọc `KNOWLEDGE_HUB.md`, `.agents/rules/knowledge-governance.md`, `01-po/` (`personas.md`, `journey-features.md`), `02-design/PROTOTYPE_SCREEN_MAP.md`, `03-ba/` (`PRD_BY_USER_STAGE.md`, `USER_STORIES.md`), `04-tech/SYSTEM_DESIGN.md` (+ `05-specs/<NNN>/` nếu theo tính năng). Thiếu `US-*`/`BR-*` → **DỪNG**, liệt kê và yêu cầu chạy `ba-prd`/`ba-user-story`; **không tự bịa Acceptance Criteria**.
   - **6 pha, 4 cổng người duyệt:** Plan (🛑 Gate 1) → Task → Data (🛑 Gate 2) → Test Case (🛑 Gate 3) → Execute → Report (🛑 Gate 4). **Dừng tại mỗi cổng, chờ người duyệt**; chỉ TC `Approved` mới được chạy.
   - **Chống bịa:** Expected Result phải trích từ `US-*`/`BR-*` kèm nguồn; không có nguồn → đưa vào `Open Questions`, không viết thành test case; giá trị chỉ nói "ngưỡng" → `[Chưa xác định – cần BA/PO xác nhận]`; **không** ghi `PASS` khi chưa chạy hoặc thiếu bằng chứng (mặc định `NOT RUN`).
-  - **Không sửa nguồn & không sửa code:** lệch tài liệu ↔ code → ghi `Discrepancy` + **Sync-Back Proposal**; lỗi sản phẩm → `BUG-xxx` giao lại `sdd-coding-sync`; **không** sửa test cho "pass" (đổi test case phải quay lại Gate 3).
+  - **Không sửa nguồn & không sửa code:** lệch tài liệu ↔ hành vi → ghi `Discrepancy` + **Change Proposal** trình BA/PO/SE duyệt; lỗi sản phẩm → `BUG-xxx` giao lại `sdd-coding-sync`; **không** sửa test cho "pass" (đổi test case phải quay lại Gate 3).
   - **Test data an toàn:** không ghi mật khẩu/khóa API/số điện thoại/email thật; dùng biến môi trường, tên miền `example.test`; AI/PayOS dùng mock.
-- **Khi làm tính năng mới, refactor lớn, hoặc đụng vùng nhạy cảm** (auth, thanh toán/webhook, RBAC, kho/locking, idempotency, DB migration, API contract): **bắt buộc đi theo skill `sdd-coding-sync`** — khai báo nhánh (A/B/C) ngay đầu phiên và thực hiện đủ chuỗi **`spec` → `plan` → `tasks` → `implement` → `sync-back`**.
+- **Khi làm tính năng mới, refactor lớn, hoặc đụng vùng nhạy cảm** (auth, thanh toán/webhook, RBAC, kho/locking, idempotency, DB migration, API contract): **bắt buộc đi theo skill `sdd-coding-sync`** — khai báo nhánh (`A` hoặc `B`) ngay đầu phiên và thực hiện đủ chuỗi chiều thuận **`spec` → `plan` → `tasks` → `implement` → `review & align`**.
 - **Trước khi kết thúc mọi tác vụ code/spec:** Bắt buộc rà soát `.agents/rules/knowledge-governance.md`:
   - Giữ đúng mã truy vết (`F*.*`, `STG-*`, `PER-*`, `SCR-*`, `BR-*`, `US-*`, `TC-*`, `BUG-*`) và ranh giới ngôn ngữ từng tầng.
-  - **Không tự ý ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/` hay `KNOWLEDGE_HUB.md` — phải xuất **Sync-Back Proposal** để người dùng duyệt trước khi cập nhật và ghi `Sync Changelog`.
+  - **Không tự ý ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/` hay `KNOWLEDGE_HUB.md` — nếu phát sinh thay đổi yêu cầu/hợp đồng, phải xuất **Change Proposal** để người dùng duyệt trước khi cập nhật và ghi `Sync Changelog`.
 
 ---
 
