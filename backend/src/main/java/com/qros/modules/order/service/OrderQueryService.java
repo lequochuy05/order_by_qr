@@ -261,6 +261,20 @@ public class OrderQueryService {
         return orderMapper.toResponse(order);
     }
 
+    public OrderResponse getActiveTakeawayOrderById(@NonNull Long id) {
+        Order order =
+                orderRepository.findDetailById(id).orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+        if (order.getOrderType() != OrderType.TAKEAWAY
+                || order.getStatus() == null
+                || !activeStatuses().contains(order.getStatus())) {
+            throw new BusinessException(
+                    ErrorCode.FORBIDDEN, "Only active takeaway orders can be viewed through this endpoint");
+        }
+
+        return orderMapper.toResponse(order);
+    }
+
     public OrderPreviewResponse getOrderPreviewByTableId(@NonNull Long tableId) {
         Order order = tableSessionResolver
                 .findOpenSessionByTableId(tableId)

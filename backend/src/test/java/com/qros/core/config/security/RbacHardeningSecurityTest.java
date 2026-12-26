@@ -223,6 +223,28 @@ class RbacHardeningSecurityTest {
         }
     }
 
+    @Test
+    void activeTakeawayDetailAllowsStaffHierarchyAndBlocksChefAndAnonymous() throws Exception {
+        mockMvc.perform(get(ApiRoutes.ORDERS + "/active-takeaway/123")).andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get(ApiRoutes.ORDERS + "/active-takeaway/123")
+                        .with(user("chef@qros.vn").roles("CHEF")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get(ApiRoutes.ORDERS + "/active-takeaway/not-a-number")
+                        .with(user("chef@qros.vn").roles("CHEF")))
+                .andExpect(status().isForbidden());
+        verify(orderService, org.mockito.Mockito.never()).getActiveTakeawayOrderById(any());
+
+        for (String allowedRole : java.util.List.of("STAFF", "CASHIER", "MANAGER", "ADMIN")) {
+            mockMvc.perform(get(ApiRoutes.ORDERS + "/active-takeaway/123")
+                            .with(user("u@qros.vn").roles(allowedRole)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+        }
+
+        verify(orderService, org.mockito.Mockito.times(4)).getActiveTakeawayOrderById(123L);
+    }
+
     @TestConfiguration
     @EnableConfigurationProperties({AppProperties.class, RateLimitProperties.class})
     static class PropertiesConfiguration {}

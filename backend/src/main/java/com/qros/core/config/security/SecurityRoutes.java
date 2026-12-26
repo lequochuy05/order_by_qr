@@ -101,6 +101,8 @@ public final class SecurityRoutes {
         ApiRoutes.TABLE_SERVICE_REQUESTS, ApiRoutes.TABLE_SERVICE_REQUESTS + "/**"
     };
 
+    public static final String[] STAFF_TAKEAWAY_DETAIL_GET = {ApiRoutes.ORDERS + "/active-takeaway/*"};
+
     public static final String[] MANAGER_POST = {
         ApiRoutes.USERS,
         ApiRoutes.USERS + "/*/avatar",
