@@ -3,7 +3,7 @@
 > **Mô-đun:** `blueprint.md`  
 > **Giai đoạn:** Business Architecture & Service Blueprint (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 

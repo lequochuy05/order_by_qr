@@ -1,7 +1,7 @@
 # Trình Bày Phần Design System & Prototype — QROS
 
 > **Phong cách:** *QROS Design System v4.0 (Lyly Edition · Consolidated `v1.2.0`)* — Ấm áp, đặc trưng ẩm thực, tập trung vào vận hành nhà hàng  
-> **Tài liệu chi tiết:** [DESIGN_SYSTEM.md](./knowledge/02-design/DESIGN_SYSTEM.md) · [PROTOTYPE_SCREEN_MAP.md](./knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-01..28`) · [figma-tokens.json](./knowledge/02-design/figma-tokens.json) · Figma (`26` màn Customer + `24` màn Admin + `13` Component Sets)
+> **Tài liệu chi tiết:** [DESIGN_SYSTEM.md](../../02-design/DESIGN_SYSTEM.md) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-01..28`) · [figma-tokens.json](../../02-design/figma-tokens.json) · Figma (`26` màn Customer + `24` màn Admin + `13` Component Sets)
 
 ---
 

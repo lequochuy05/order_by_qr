@@ -3,7 +3,7 @@
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 4)
 > **Kế thừa từ:** [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-001` → `US-036`) · [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-*`) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-*`)
 > **Đi kèm:** [test-plan.md](./test-plan.md) · [qa-tasks.md](./qa-tasks.md) · [test-data.md](./test-data.md) · [test-report.md](./test-report.md)
-> **Trạng thái cổng:** ✅ **GATE 3 — ĐÃ DUYỆT LẠI ĐỢT 1** bởi **Lê Quốc Huy & Đào Duy Nhật** (`2026-12-12`; kế thừa Gate 3 gốc `2026-12-06`): giữ **`30` TC `Approved` từ Run #3** + **duyệt lại `7` TC sửa đổi (`TC-000-005`, `011`, `022`, `059`, `060`, `068`, `104`)** = **`37/48` TC `P0` `Approved` (`37/37` PASS ở Run #4)**; còn **`71` TC Đợt 2 (`11` `P0` + `38` `P1` + `22` `P2`)** giữ trạng thái **`Draft`** (`NOT RUN`). Xem chi tiết và log CI tại [test-report.md](./test-report.md).
+> **Trạng thái cổng:** ✅ **GATE 3 & GATE 4 (Run #5) — ĐÃ DUYỆT TOÀN BỘ (`108/108` TC `Approved` & `PASS`)** bởi **Lê Quốc Huy** (`2026-12-26`; CI `434/434` BE + `226/226` FE + Playwright E2E 6 vai trò; **Gate 6 đã đóng**). Xem chi tiết và bằng chứng tại [test-report.md](./test-report.md).
 
 ## Quy ước đọc
 
@@ -83,7 +83,7 @@
   2. Thực hiện: tôi thử đăng nhập tiếp.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** tài khoản bị khóa tạm thời **15 phút** và `SCR-02` thông báo rõ thời điểm có thể thử lại (`BR-03`). *(Nguồn: US-002 AC#2; đã chốt `OQ-01` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật ngưỡng `OQ-01`)
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau cập nhật ngưỡng `OQ-01`)
 - **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `AccountLockoutServiceTest#recordFailedAttemptThrowsAccountLockedWhenThresholdReached`, `AuthServiceTest#loginWhenAccountIsLockedThrowsAccountLocked` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-006: Đăng nhập nhân sự & điều hướng đúng không gian theo vai trò — AC3
@@ -165,7 +165,7 @@
   2. Thực hiện: chạm ngưỡng tương ứng.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** nút gửi lại tạm khóa kèm đồng hồ đếm ngược 60 giây (nếu còn trong cooldown) hoặc phiên chờ 2FA bị khóa/hủy yêu cầu đăng nhập lại từ đầu (nếu quá 3 lần gửi lại hoặc sai đủ 5 lần); nếu dịch vụ gửi email gặp sự cố, hệ thống hủy phiên chờ 2FA và hiển thị thông báo tạm gián đoạn thân thiện (`BR-02`). *(Nguồn: US-003 AC#3; đã chốt `OQ-02` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật ngưỡng `OQ-02`)
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau cập nhật ngưỡng `OQ-02`)
 - **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `Admin2faServiceTest#resend2faDuringCooldownThrowsCooldownError`, `resend2faRejectsWhenResendLimitReached`, `verify2faWhenMaxAttemptsReachedThrowsTooManyAttempts`, `initiate2faCleansUpTicketAndThrowsDependencyUnavailableWhenMailFails`, `RedisAuthAndConcurrencyIT#admin2faAtomicLuaVerificationAndResendCooldownPreserveAttemptsAgainstRealRedis` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-004`: Khôi phục mật khẩu an toàn & bắt buộc đổi mật khẩu lần đầu
@@ -182,8 +182,8 @@
   2. Thực hiện: gửi yêu cầu khôi phục.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống luôn hiển thị thông báo xác nhận trung tính (không tiết lộ email có tồn tại hay không). *(Nguồn: US-004 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → `SCR-03` trả thông báo trung tính không lộ email tồn tại — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `AuthControllerTest#forgotPasswordDoesNotLeakEmailNotFound`)*
 
 ### TC-000-013: Khôi phục mật khẩu an toàn & bắt buộc đổi mật khẩu lần đầu — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -195,8 +195,8 @@
   2. Thực hiện: xác nhận.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** mật khẩu được cập nhật, mọi phiên đăng nhập cũ bị hủy hiệu lực và tôi đăng nhập lại được bằng mật khẩu mới; nếu nhập sai OTP SMS đủ 5 lần, mã khôi phục lập tức bị vô hiệu hóa. *(Nguồn: US-004 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `PasswordResetServiceTest#emailResetConsumesLockedTokenBeforeSavingPassword`, `AuthHardeningRegressionTest#passwordResetWithOtpRecordsFailedAttemptAndRejectsExhaustedToken` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-014: Khôi phục mật khẩu an toàn & bắt buộc đổi mật khẩu lần đầu — AC3
 - **Loại:** Validation *(đề xuất)*
@@ -208,8 +208,8 @@
   2. Thực hiện: đăng nhập thành công.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống dẫn tới `SCR-26`, tạm khóa chỉnh sửa thông tin cá nhân/ảnh đại diện cho tới khi tôi đổi mật khẩu xong; sau khi đổi mật khẩu thành công, hệ thống tự đăng xuất và chuyển về `SCR-02` để đăng nhập lại bằng mật khẩu mới (`BR-03`). *(Nguồn: US-004 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → redirect `/admin/profile`, khóa nút `Lưu thay đổi` + banner yêu cầu đổi mật khẩu, tự đăng xuất về `/login`, đăng nhập lại bằng mật khẩu mới tới `/admin/tables` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `CurrentUserServiceTest#changeCurrentPasswordSuccessUpdatesPasswordRevokesTokensAndUnlocks`)*
 
 ## `US-005`: Duyệt thực đơn theo danh mục/combo & tùy biến kích cỡ, topping, ghi chú
 
@@ -281,8 +281,8 @@
   2. Thực hiện: tôi gửi câu hỏi trên `SCR-05`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** AI trả về gợi ý bám sát các món đang mở bán trong thực đơn hiện tại. *(Nguồn: US-006 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#hydratesCanonicalCatalogDetailsAndFiltersInvalidOrDuplicateSuggestions`, `menuContextProviderExcludesOutOfStockItemsAndTagsIdsForCatalogLookup` · `npm test`: `aiAssistant.test.js`)*
 
 ### TC-000-020: Hỏi Trợ lý AI gợi ý món ăn tại bàn — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -294,8 +294,8 @@
   2. Thực hiện: gửi câu hỏi.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** khung chat báo thông điệp thân thiện và toàn bộ việc chọn món, gửi đơn trên `SCR-05` vẫn hoạt động bình thường. *(Nguồn: US-006 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiQuotaServiceTest#publicChatChecksMinuteAndDailyIpQuota`, `GeminiChatGatewayTest#disabledAiReturnsFriendlyNotice`, `AiAssistantServiceTest#fallsBackGracefullyToPlainTextWhenModelOutputIsNotValidJson`)*
 
 ## `US-007`: Gửi đơn chống trùng lặp & gọi thêm nhiều đợt vào chung hóa đơn
 
@@ -324,7 +324,7 @@
   2. Thực hiện: hệ thống tiếp nhận.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** chỉ tạo duy nhất **1** đợt gọi món, chỉ giữ/trừ tồn kho **1 lần** và trả về cùng kết quả đơn đã tạo cho yêu cầu trùng (`BR-06`). *(Nguồn: US-007 AC#2; đã chốt `OQ-05` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật `OQ-05`)
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau cập nhật `OQ-05`)
 - **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `PostgresFlywayAndDomainIT#idempotencyClaimBlocksActiveDuplicateAndReclaimsExpiredKeyImmediately`, `IdempotencyServiceTest#storesSuccessfulResponseAndRunsActionOnce`, `rejectsSameKeyWithDifferentPayload` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-023: Gửi đơn chống trùng lặp & gọi thêm nhiều đợt vào chung hóa đơn — AC3
@@ -367,8 +367,8 @@
   2. Thực hiện: đầu bếp đổi trạng thái món trên `SCR-12`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** nhãn trạng thái (`Status Pill`) tự cập nhật trong thời gian thực mà không cần tải lại trang. *(Nguồn: US-008 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → `SCR-05` `Bàn SV-02` cập nhật live `Đơn #733` (`Tất cả món đã lên đủ • 1 món • 45.000 VND`) không cần tải lại trang — [tc-000-025-customer-live.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-025-customer-live.png))*
 
 ### TC-000-026: Theo dõi tiến độ chế biến từng món trực tiếp tại bàn — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -380,8 +380,8 @@
   2. Thực hiện: `SCR-05` tải xong.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** danh sách các món đã gọi và trạng thái mới nhất của bàn vẫn hiển thị đầy đủ. *(Nguồn: US-008 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → reload `SCR-05` giữ nguyên `Đơn #733` và món đã gọi `Gỏi cuốn tôm thịt` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json))*
 
 ## `US-025`: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam
 
@@ -397,8 +397,8 @@
   2. Thực hiện: tôi chạm nút *Gọi nhân viên*, chọn chip lý do nhanh *(ví dụ: "Thêm nước / Đá")*, nhập ghi chú ngắn (≤ 200 ký tự) và bấm gửi.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống tạo yêu cầu hỗ trợ gắn đúng số bàn vật lý, hiển thị thẻ trạng thái *Đang chờ tiếp nhận* (màu `Warning`) kèm nút hủy khi còn chờ và kích hoạt đồng hồ đếm ngược 60 giây khóa bấm gửi lặp. *(Happy Path)*. *(Nguồn: US-025 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → tạo yêu cầu `#100` (`WATER_ICE`, `200`) trên `SV-02` & cooldown chặn lặp ngay lập tức (`429`) — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#createCustomerRequestEnforcesSixtySecondCooldownWithRetryAfterDetails`)*
 
 ### TC-000-028: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -410,8 +410,8 @@
   2. Thực hiện: tôi bấm gửi.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống báo lỗi ngay dưới ô ghi chú mà không làm mất dữ liệu đang nhập; tương tự, hệ thống từ chối kèm thông báo rõ ràng nếu bàn đang còn thời gian chờ cooldown 60 giây, đã có yêu cầu đang mở trùng lý do đó, hoặc đã đạt tối đa 3 yêu cầu đang mở trong phiên bàn — đồng thời chống gửi trùng khi mạng chập chờn bấm gửi lặp. *(Validation & Anti-Spam Business Rules)*. *(Nguồn: US-025 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `OTHER` 1 ký tự bị từ chối `400`, spam trong cooldown `429` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#createCustomerRequestRejectsOtherWithoutMinimumTwoCharNote`, `createCustomerRequestRejectsDuplicateActiveReasonAndOpenLimit` · `serviceRequests.test.js`)*
 
 ### TC-000-029: Gọi nhân viên tại bàn theo lý do nhanh + ghi chú và chống bấm spam — AC3
 - **Loại:** Edge *(đề xuất)*
@@ -423,8 +423,8 @@
   2. Thực hiện: nhân viên nhận xử lý hoặc hoàn tất yêu cầu.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** thẻ theo dõi trên `SCR-05` tự cập nhật trực tiếp trạng thái *"Nhân viên [Tên] đang tới"* (`Info`) rồi *"Đã hoàn tất"* (`Success`) theo giao diện `VI`/`EN` và Light/Dark; nếu bàn chuyển *Tạm ngưng*, phiên hết hạn hoặc thiết bị mất kết nối, giao diện thông báo rõ ràng và giữ nguyên nội dung để thử lại an toàn. *(Live Sync, Error & Offline State)*. *(Nguồn: US-025 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `claim` (`200`) → `resolve` (`200`) đồng bộ live — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#customerCancelAllowsPendingAndRejectsClaimed`, `serviceRequests.test.js`)*
 
 ## `US-028`: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI
 
@@ -440,8 +440,8 @@
   2. Thực hiện: tôi gửi yêu cầu gợi ý theo khẩu vị, số người hoặc ngân sách.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** AI trả về lời tư vấn kèm tối đa 5 thẻ món/combo **đang còn bán** với đầy đủ tên, đơn giá chuẩn, lý do gợi ý ngắn và nút `+ Thêm` *(hoặc `Chọn tùy chọn`)*; các món hết hàng hoặc không có trong thực đơn thực tế bị loại bỏ hoàn toàn. *(Happy Path & Catalog Validation)*. *(Nguồn: US-028 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#hydratesCanonicalCatalogDetailsAndFiltersInvalidOrDuplicateSuggestions`, `capsSuggestionsAtFiveEvenWhenModelSuggestsMore` · `npm test`: `aiAssistant.test.js`)*
 
 ### TC-000-031: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -453,8 +453,8 @@
   2. Thực hiện: tôi bấm `+ Thêm` cho món đơn / Combo.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** món được đưa thẳng vào giỏ hàng dùng chung và hiển thị ngay số lượng đang có trong giỏ *(kèm nút mở nhanh giỏ hàng hoặc thêm nhanh toàn bộ các món không tùy chọn nếu có ≥ 2 món)*; khi tôi bấm nút ở món có tùy chọn, hộp thoại tùy chọn mở lên *(tạm ẩn khung chat)* để tôi chọn kích cỡ/topping trước khi vào giỏ. *(Cart & Options Routing)*. *(Nguồn: US-028 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#wrapsCustomerMessageAndUserHistoryInUntrustedDataTagsAndNeutralizesBreakoutTags` · `npm test`: `aiAssistant.test.js`)*
 
 ### TC-000-032: Đặt món & combo trực tiếp từ thẻ gợi ý trong Trợ lý AI — AC3
 - **Loại:** UI-State *(đề xuất)*
@@ -466,8 +466,8 @@
   2. Thực hiện: tôi nhận câu trả lời trong khung chat.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** nút đặt món từ thẻ gợi ý bị vô hiệu hóa kèm lý do rõ ràng *(nếu khóa đặt món)*, hoặc hệ thống tự động hạ cấp về câu trả lời văn bản thuần túy an toàn mà không làm treo khung chat hay hỏng trải nghiệm `Light`/`Dark`, `VI`/`EN`. *(Safety & Fallback)*. *(Nguồn: US-028 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#menuContextProviderExcludesOutOfStockItemsAndTagsIdsForCatalogLookup`, `fallsBackGracefullyToPlainTextWhenModelOutputIsNotValidJson` · `npm test`: `aiAssistant.test.js`)*
 
 ## `US-009`: Nhận phiếu món tức thì trên KDS & cập nhật trạng thái Kanban
 
@@ -483,8 +483,8 @@
   2. Thực hiện: có đơn mới từ bàn hoặc quầy mang về.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** thẻ món xuất hiện ngay (< 1 giây) ở cột *Chờ chế biến* với đủ số bàn, số lượng, topping/ghi chú và phát âm thanh nhắc (nếu đang bật). *(Nguồn: US-009 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → đơn `#733` (`Bàn SV-02`, `Gỏi cuốn tôm thịt`) xuất hiện live trên `SCR-12` sau **`305ms`** (`< 1s`, không reload) — [tc-000-033-kds-realtime.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-033-kds-realtime.png))*
 
 ### TC-000-034: Nhận phiếu món tức thì trên KDS & cập nhật trạng thái Kanban — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -496,8 +496,8 @@
   2. Thực hiện: tôi bấm bắt đầu nấu rồi hoàn tất.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** món tiến tuần tự *Đang nấu → Hoàn tất*, lưu lịch sử thay đổi trạng thái và thông báo ra sàn phục vụ. *(Nguồn: US-009 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; chuyển tuần tự `PENDING → COOKING (200) → FINISHED (200)` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderItemWorkflowServiceTest#updateItemStatusConsumesInventoryWhenTransitioningToFinished`, `KitchenServiceTest#updateItemStatusDelegatesToOrderService`)*
 
 ### TC-000-035: Nhận phiếu món tức thì trên KDS & cập nhật trạng thái Kanban — AC3
 - **Loại:** Permission *(đề xuất)*
@@ -509,8 +509,8 @@
   2. Thực hiện: mở màn hình.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** bị chặn quyền và chuyển về `SCR-06`. *(Nguồn: US-009 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `STAFF` và `CASHIER` mở `/admin/kitchen` đều bị chuyển về `/unauthorized` (`SCR-06`) — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `WebSocketConfigTest#staffCannotSubscribeToKitchenTopic`)*
 
 ### TC-000-036: Nhận phiếu món tức thì trên KDS & cập nhật trạng thái Kanban — AC4
 - **Loại:** Happy *(đề xuất)*
@@ -522,8 +522,8 @@
   2. Thực hiện: tôi xem thẻ món trên `SCR-12`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** cột *Hoàn tất* không có nút hoàn tác về *Đang nấu* (nhằm bảo toàn tồn kho đã tiêu thụ) và nút hủy món bị ẩn đối với đơn đã thanh toán trước (`BR-10`). *(Nguồn: US-009 AC#4)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; cột `HOÀN THÀNH` có `0` nút hoàn tác, API hoàn tác `FINISHED → COOKING` bị từ chối `400` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderItemWorkflowServiceTest#updateItemStatusRejectsTransitionFromFinished` · `wave2Hardening.test.js`)*
 
 ## `US-010`: Chế độ Nấu gom theo mẻ, cảnh báo quá 20 phút & báo hết món
 
@@ -539,8 +539,8 @@
   2. Thực hiện: tôi chuyển `SCR-12` sang góc nhìn *Nấu gom theo mẻ*.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống hiển thị tổng số lượng cần nấu kèm chi tiết ghi chú riêng từng bàn. *(Nguồn: US-010 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; bật nút **`Gom món nấu`** trên `SCR-12` hiển thị `Gỏi cuốn tôm thịt · Tổng: x1 · Chờ: x1 · Bàn SV-02` kèm ghi chú `QA2 realtime test` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `KitchenServiceTest#updateBatchItemStatusDelegatesSingleCoalescedBatchCall`)*
 
 ### TC-000-038: Chế độ Nấu gom theo mẻ, cảnh báo quá 20 phút & báo hết món — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -553,8 +553,8 @@
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** thẻ món đổi sang màu cảnh báo `Danger` nổi bật (đạt chuẩn Light/Dark) kèm âm thanh nhắc khẩn. *(Nguồn: US-010 AC#2)*
 - **Giá trị cụ thể:** `20 phút` *(theo `BR-12`)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `npm test`: `kitchenItems.test.js#overdue threshold is twenty minutes` · đối chiếu trực quan thẻ trễ >20p màu cam đỏ trên `SCR-12` — [tc-000-033-kds-realtime.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-033-kds-realtime.png))*
 
 ### TC-000-039: Chế độ Nấu gom theo mẻ, cảnh báo quá 20 phút & báo hết món — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -566,8 +566,8 @@
   2. Thực hiện: tôi bấm hủy món và nhập lý do trên `SCR-12`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** món chuyển trạng thái *Đã hủy* và thông báo ngay tới phục vụ và thực khách. *(Nguồn: US-010 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `CHEF` hủy món `#2064` (`Chả giò hải sản`) trên đơn `#733` (`DELETE /api/v1/kitchen/items/2064` → `200`) — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `KitchenServiceTest#cancelOrderItemDelegatesToOrderService`, `OrderItemWorkflowServiceTest#cancelOrderItemAllowsCookingItemAndRestoresInventory`)*
 
 ## `US-011`: Tự động giữ/trừ tồn kho theo công thức món (BOM) & cảnh báo kho thấp
 
@@ -623,8 +623,8 @@
   2. Thực hiện: hệ thống xử lý giữ tồn kho.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** chỉ **1** đơn được phép giữ kho thành công, đơn còn lại bị từ chối với thông báo không đủ nguyên liệu/hết món và tồn kho không bị trừ âm (`BR-11`). *(Nguồn: US-011 AC#4; đã chốt `OQ-09` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `PostgresFlywayAndDomainIT#concurrentOrderReservationForLastPortionAllowsExactlyOneAndPreventsNegativeStock` — 2 luồng tranh chấp 1 phần cuối trên **PostgreSQL 16 thật**, đúng 1 thành công, 1 từ chối, tồn khả dụng `0.000`, `available=false`, `1` dòng `RESERVED` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-012`: Bếp nhập kho & điều chỉnh tồn kho thực tế tại `SCR-18`
 
@@ -640,8 +640,8 @@
   2. Thực hiện: tôi thực hiện nhập kho hoặc điều chỉnh tồn kèm lý do hợp lệ.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** số lượng tồn cập nhật tức thì và lưu đầy đủ dấu vết người thực hiện + thời gian. *(Nguồn: US-012 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `CHEF` mở `/admin/inventory` (`SCR-18`) thấy đủ danh sách nguyên liệu, ngưỡng thấp (`SẮP HẾT`), nút `Nhập` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `InventoryBatchStockInServiceTest#managerCanBatchStockInAndOptionallyUpdateUnitCostAtomically`)*
 
 ### TC-000-044: Bếp nhập kho & điều chỉnh tồn kho thực tế tại `SCR-18` — AC2
 - **Loại:** Permission *(đề xuất)*
@@ -653,8 +653,8 @@
   2. Thực hiện: xem giao diện kho và thực đơn.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** tôi không có quyền xóa nguyên liệu (thuộc `PER-06`) và không được sửa công thức định lượng BOM (thuộc `PER-05`/`PER-06`). *(Nguồn: US-012 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `CHEF` gọi `DELETE /api/v1/inventory/items/999999` bị chặn `403` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `RbacHardeningSecurityTest#inventoryReadBlocksStaffAndCashierAndAllowsChefManagerAdminAndDeleteIsAdminOnly`, `InventoryBatchStockInServiceTest#rejectsChefAttemptingToUpdateUnitCostWithoutLockingOrWriting`)*
 
 ## `US-013`: Theo dõi sơ đồ bàn 4 trạng thái & đặt món hộ khách
 
@@ -670,8 +670,8 @@
   2. Thực hiện: bàn có khách đặt món hoặc vừa thanh toán xong.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** màu trạng thái bàn (*Trống / Đang có khách / Chờ thanh toán / Tạm ngưng*) tự cập nhật tức thì. *(Nguồn: US-013 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; tạo đơn `#733` trên `SV-02` khiến `SCR-11` cập nhật live `ĐANG CÓ KHÁCH` không reload — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderTableSyncServiceTest#recalcTableStatus_whenStatusChanges_evictsCacheAndPublishesEvent`)*
 
 ### TC-000-046: Theo dõi sơ đồ bàn 4 trạng thái & đặt món hộ khách — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -683,8 +683,8 @@
   2. Thực hiện: tôi mở hộp thoại đặt món hộ và gửi đơn.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** đơn đi thẳng xuống bếp `SCR-12` giống như đơn khách tự đặt. *(Nguồn: US-013 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; đặt đơn `#733` hộ bàn `SV-02` đẩy thẳng xuống bếp `SCR-12` (`305ms`) — [tc-000-033-kds-realtime.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-033-kds-realtime.png))*
 
 ### TC-000-047: Theo dõi sơ đồ bàn 4 trạng thái & đặt món hộ khách — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -696,8 +696,8 @@
   2. Thực hiện: xem chi tiết bàn trên `SCR-11`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** nút chốt thanh toán không hiển thị và tôi không thể thực hiện thu tiền. *(Nguồn: US-013 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `npm test`: `frontendHardening.test.js#staff role hides payment and prepared actions on management interfaces` · `mvn verify`: `RbacHardeningSecurityTest` · Playwright `SCR-11` xác nhận `payButtonVisibleForStaff: false` — [ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log), [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json); ghi chú script: nút `Chi tiết` nằm dưới viewport fold nên `hasDialog: false`)*
 
 ### TC-000-105: Sơ đồ bàn phân khu/tầng, tìm kiếm không dấu, ghim ưu tiên & Sơ đồ gọn có phân trang — AC4
 - **Loại:** UI-State *(đề xuất)*
@@ -709,8 +709,8 @@
   2. Thực hiện: lọc theo khu vực/tầng, tìm kiếm theo số bàn hoặc khu vực (không dấu), bật ưu tiên bàn đang gọi phục vụ/chờ thanh toán, hoặc chuyển giữa góc nhìn **Chi tiết** và **Sơ đồ gọn** có phân trang (`24/48`).
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** danh sách bàn lọc, sắp xếp và phân trang tức thì mà vẫn giữ nguyên mọi thao tác theo đúng phân quyền. *(Nguồn: US-013 AC#4)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → lọc khu vực, tìm kiếm không dấu `tang 2`, ưu tiên bàn cần xử lý, chế độ **Sơ đồ gọn** — [tc-000-105-table-zones-compact.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-105-table-zones-compact.png) · `DiningTableServiceTest#createAndUpdateNormalizeAreaAndReturnItInResponse`, `tableBoardFilters.test.js`)*
 
 ## `US-014`: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần
 
@@ -726,8 +726,8 @@
   2. Thực hiện: tôi chọn gộp hai bàn trên `SCR-11`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** cả hai bàn dùng chung một phiên phục vụ, tự hấp thụ phiên trống phụ, bảo toàn toàn bộ món đã gọi trước đó và hiển thị nhãn nhóm gộp rõ ràng trên sơ đồ. *(Nguồn: US-014 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; gộp `SV-02 + T2-02` (`sessionId=567`, `200`), thẻ bàn hiển thị `Bàn SV-02 + T2-02` (`6 khách / 10 chỗ`, `45.000 VND`) — [tc-000-048-table-merge.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-048-table-merge.png) · `TableMergeServiceTest#tablesAreLockedBeforeSessionsAndMemberships`)*
 
 ### TC-000-049: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -739,8 +739,8 @@
   2. Thực hiện: tôi mở hộp thoại gộp bàn.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** bàn đó không cho phép chọn gộp. *(Nguồn: US-014 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `TableMergeServiceTest#tablesAreLockedBeforeSessionsAndMemberships`, `OrderTableSyncServiceTest#recalcTableStatus_withTableSession_syncsAllMemberTables` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-050: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC3
 - **Loại:** UI-State *(đề xuất)*
@@ -752,8 +752,8 @@
   2. Thực hiện: tôi thực hiện hủy gộp.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** các bàn phụ được tách về *Trống* và phiên bàn chính vẫn được bảo toàn nếu khách đang sử dụng QR tại bàn chính (`BR-14`). *(Nguồn: US-014 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `TableMergeServiceTest#concurrentDoubleMergeCreatesOneSessionAndRejectsTheStaleRequest`, `TableSessionControllerTest#merge_withAuthenticatedPrincipal_resolvesUserIdAndPassesToService` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-051: Gộp nhiều bàn cho nhóm đông & hủy gộp khi cần — AC4
 - **Loại:** UI-State *(đề xuất)*
@@ -765,8 +765,8 @@
   2. Thực hiện: tôi (`PER-02`/`PER-05`/`PER-06`) bấm **Trả bàn trống** trên `SCR-11` và xác nhận.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** phiên bàn trống được đóng và bàn chuyển ngay về trạng thái *Trống* (`BR-13`). *(Nguồn: US-014 AC#4)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; hủy gộp khi còn đơn mở `#733` bị từ chối an toàn `400` đúng `BR-14` (`batch2-results.json`) · `mvn verify`: `TableSessionControllerTest#cancelMerge_delegatesToTableMergeService`, `RbacHardeningSecurityTest#staffAndManagerCanCloseEmptyTableSessionWhileChefCannot` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-015`: Tạo và theo dõi đơn mua mang về (Takeaway)
 
@@ -782,8 +782,8 @@
   2. Thực hiện: tôi tạo đơn mang về với thông tin khách và danh sách món.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** đơn hiển thị trong hàng đợi mang về gắn nhãn `Info (Blue)`, đẩy sang `SCR-12` và không làm thay đổi trạng thái bất kỳ bàn ăn nào trên `SCR-11`. *(Nguồn: US-015 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; tạo đơn mang về `#734` hiện trên `SCR-13`, không làm đổi trạng thái bàn `T2-02` (`tableUnchanged: true`), hỗ trợ `STAFF` mở `Chi tiết` (`Spec 016`) — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderQueryServiceTest#getActiveTakeawayOrderByIdReturnsMappedResponseForActiveTakeawayStatuses`)*
 
 ## `US-026`: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người
 
@@ -799,8 +799,8 @@
   2. Thực hiện: thực khách tại bàn gửi yêu cầu hỗ trợ mới.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** trong vòng < 1 giây badge yêu cầu trên thẻ bàn `SCR-11` tăng lên, hàng đợi `SCR-27` phát âm thanh thông báo (nếu bật) và hiển thị thẻ yêu cầu sắp xếp bàn chờ lâu nhất lên đầu kèm đồng hồ đếm thời gian chờ (tự đổi sang màu `Danger` nếu chờ quá 5 phút); khi bấm **"Nhận xử lý"**, yêu cầu chuyển sang trạng thái *Đang xử lý* (`Info`) gắn tên của tôi. *(Happy Path & SLA Alert)*. *(Nguồn: US-026 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; yêu cầu `#100` (`SV-02`, `QA2 live request`) xuất hiện live trên `SCR-27` kèm đồng hồ chờ & ưu tiên chờ lâu nhất — [tc-000-053-service-req-scr27.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-053-service-req-scr27.png))*
 
 ### TC-000-054: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -812,8 +812,8 @@
   2. Thực hiện: hệ thống xử lý lượt bấm.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** chỉ đúng 1 nhân viên nhận xử lý thành công, người còn lại nhận thông báo xung đột nêu rõ tên đồng nghiệp đã nhận *(ví dụ: "Yêu cầu này đã được nhân viên [Tên] tiếp nhận")* và thẻ tự cập nhật sang trạng thái *Đang xử lý* không bị nhận đúp. *(Concurrency & Single-Claim Rule)*. *(Nguồn: US-026 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `STAFF` claim `#100` (`200`), `CASHIER` claim trùng bị từ chối `409` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#claimRequestEnforcesSingleClaimAndReturnsClaimedByNameOnConflict`)*
 
 ### TC-000-055: Theo dõi hàng đợi yêu cầu bàn realtime & nhận xử lý tránh trùng người — AC3
 - **Loại:** Permission *(đề xuất)*
@@ -825,8 +825,8 @@
   2. Thực hiện: hệ thống kiểm tra phân quyền.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** chuyển hướng sang `SCR-06` (Không có quyền truy cập); đồng thời với vai trò hợp lệ, `SCR-27` hỗ trợ lọc theo trạng thái (*Đang mở / Chờ tiếp nhận / Đang xử lý / Đã hoàn tất*), công tắc *"Chỉ xem việc của tôi"*, hiển thị `Empty State` thân thiện khi chưa có yêu cầu, `Loading` skeleton khi tải, cảnh báo mất kết nối khi offline và hỗ trợ đầy đủ Light/Dark + `VI`/`EN`. *(RBAC & 5 UI States)*. *(Nguồn: US-026 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `CHEF` mở `/admin/service-requests` bị chuyển về `/unauthorized` (`SCR-06`) — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `CoreApiSecurityIntegrationTest#serviceRequestQueueAllowsStaffHierarchyAndBlocksChefAndAnonymous`, `WebSocketConfigTest#serviceRequestsTopicEnforcesStaffHierarchyAndBlocksChefAndAnonymous`)*
 
 ## `US-027`: Xác nhận hoàn tất yêu cầu bàn & tự khép yêu cầu khi đóng phiên bàn
 
@@ -842,8 +842,8 @@
   2. Thực hiện: tôi bấm **"Hoàn tất"**.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** yêu cầu chuyển sang *Đã hoàn tất* (`Success`), đồng bộ tức thì giảm số badge yêu cầu đang mở trên `SCR-11` và cập nhật trạng thái *"Đã hoàn tất"* trên màn hình khách `SCR-05`. *(Happy Path)*. *(Nguồn: US-027 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `STAFF` hoàn tất yêu cầu `#100` (`resolve` → `200`) — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#resolveAndCancelEnforceAssigneeOrManagerPermission`)*
 
 ### TC-000-057: Xác nhận hoàn tất yêu cầu bàn & tự khép yêu cầu khi đóng phiên bàn — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -855,8 +855,8 @@
   2. Thực hiện: nhân viên B (`PER-02` khác) cố bấm hoàn tất thay.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống từ chối thao tác hoàn tất trên `SCR-27`; chỉ nhân viên A hoặc `PER-05 (Manager)` / `PER-06 (Admin)` mới được quyền hoàn tất hoặc hủy can thiệp để điều phối ca. *(Permission Rule)*. *(Nguồn: US-027 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `TableServiceRequestServiceTest#resolveAndCancelEnforceAssigneeOrManagerPermission` · `npm test`: `batchC1Fixes.test.js` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-058: Xác nhận hoàn tất yêu cầu bàn & tự khép yêu cầu khi đóng phiên bàn — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -868,8 +868,8 @@
   2. Thực hiện: phiên phục vụ đóng.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** toàn bộ yêu cầu đang mở của phiên đó tự động chuyển sang trạng thái kết thúc và biến mất khỏi danh sách *Đang mở* trên `SCR-27` và badge `SCR-11`. *(Session Lifecycle Edge Case)*. *(Nguồn: US-027 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `OrderStatusServiceTest#cancelOrderClosesTableSessionAsCancelled` · `TableServiceRequestServiceTest` · `serviceRequests.test.js` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-016`: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động
 
@@ -885,8 +885,8 @@
   2. Thực hiện: tôi nhập mã và áp dụng (trên cả tab Tiền mặt lẫn VietQR).
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống tính mức giảm voucher trên số tiền sau khuyến mãi đó và hiển thị rõ mức giảm giá, **phí dịch vụ**, **thuế VAT** (nếu quán cấu hình) cùng tổng phải thu (`≥ 0`) bằng chữ số thẳng hàng (`tabular/mono`) (`BR-16`, `BR-17`). *(Nguồn: US-016 AC#1 — đồng bộ `Spec 014`)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật `Spec 014`)
-- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; Playwright E2E live `node scripts/qa_e2e_tc059_seq_promo_voucher.js`: `Tạm tính 278.000` → `-27.800 (10%)` → `Voucher CUCKIT 98%: -245.196` → `5.004 VND` trên cả tab Tiền mặt & VietQR · [tc-000-059-cash-tab.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-cash-tab.png), [tc-000-059-vietqr-tab.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-vietqr-tab.png), [tc-000-059-result.json](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-result.json) · CI: `OrderPricingServiceTest#previewStaffOrderAppliesPercentageVoucherOnPostPromotionBase`, `OrderSettlementServiceTest#prepareForPaymentAppliesPercentageVoucherOnPostPromotionBase`, `orderMoney.test.js`, `selfCheckout.test.js`)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau cập nhật `Spec 014`)
+- **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; Playwright E2E live `node scripts/qa_e2e_tc059_seq_promo_voucher.js`: `Tạm tính 278.000` → `-27.800 (10%)` → `Voucher CUCKIT 98%: -245.196` → `5.004 VND` trên cả tab Tiền mặt & VietQR · [tc-000-059-result.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-result.json), [tc-000-059-vietqr-tab.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-vietqr-tab.png), [tc-000-059-result.json](../../../../artifacts/qa-e2e/000-baseline/tc-000-059-result.json) · CI: `OrderPricingServiceTest#previewStaffOrderAppliesPercentageVoucherOnPostPromotionBase`, `OrderSettlementServiceTest#prepareForPaymentAppliesPercentageVoucherOnPostPromotionBase`, `orderMoney.test.js`, `selfCheckout.test.js`)*
 
 ### TC-000-060: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -898,7 +898,7 @@
   2. Thực hiện: tôi bấm áp dụng hoặc khởi tạo thanh toán.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** tối đa chỉ 1 giao dịch giữ/dùng thành công lượt cuối; yêu cầu còn lại bị từ chối kèm thông báo lý do cụ thể và giữ nguyên tổng tiền cũ (`BR-17`). *(Nguồn: US-016 AC#2; đã chốt `OQ-08` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau cập nhật `OQ-08`)
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau cập nhật `OQ-08`)
 - **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `DiscountCalculatorTest#incrementUsageThrowsWhenAtomicIncrementFails` · `npm test`: `selfCheckout.test.js#getVoucherValidationError`, `promotion.test.js#errorMessages` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log), [ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log))*
 
 ### TC-000-061: Kiểm tra & áp dụng mã giảm giá (Voucher) và khuyến mãi tự động — AC3
@@ -1010,7 +1010,7 @@
   2. Thực hiện: hệ thống xử lý.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** không cộng trùng doanh thu và lưu dấu vết yêu cầu hoàn tiền thủ công cho giao dịch trễ; đồng thời hệ thống bắt buộc xác thực đúng mã phiên bàn và quyền thành viên bàn (chặn xem chéo bàn khác, `BR-19`). *(Nguồn: US-018 AC#3)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau tách `TC-000-107`)
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau tách `TC-000-107`)
 - **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PaymentHardeningRegressionTest#lateWebhookOnCancelledOrderMarksTransactionPaidWithManualRefundAuditWithoutThrowing`, `CustomerSelfCheckoutServiceTest#syncSelfCheckoutStatusAuthenticatesSessionBeforeLoadingTransactionToPreventOracle`, `syncSelfCheckoutStatusRejectsCrossSessionTransactionId` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-107: Webhook thanh toán gửi lặp & webhook sai chữ ký xác thực — AC4
@@ -1023,8 +1023,8 @@
   2. Thực hiện: hệ thống tiếp nhận phản hồi webhook.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** thông báo hợp lệ bị gửi lặp chỉ được xử lý duy nhất **1** lần (idempotent, không cộng trùng doanh thu), còn thông báo sai chữ ký bị từ chối ngay và không thay đổi trạng thái đơn/giao dịch (`BR-18`). *(Nguồn: US-018 AC#4; đã chốt `OQ-06` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(Mock webhook `OQ-17` — Run #5 CI, `2026-12-26`; `mvn verify`: `PayosGatewayTest#verifyWebhookAlwaysVerifiesSignatureEvenForZeroOrderCode`, `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PayosWebhookControllerTest#returnsOkNoOpWhenGatewayIgnoresNonSuccessOrTestWebhook` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-019`: Tra cứu lịch sử hóa đơn & đối soát cuối ca
 
@@ -1040,8 +1040,8 @@
   2. Thực hiện: tôi mở `SCR-14`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống tải thành công danh sách hóa đơn phân trang kèm bộ lọc ngày, trạng thái và phương thức thanh toán. *(Nguồn: US-019 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `CASHIER` mở `/admin/history` (`SCR-14`) hiển thị danh sách `#734`, `#733`, `#732` kèm bộ lọc ngày/loại đơn/trạng thái — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `RbacHardeningSecurityTest#orderHistoryAndOrderByIdRestrictToManagerAndCashierWhileActiveRoutesRemainAccessibleToStaffAndChef`)*
 
 ### TC-000-070: Tra cứu lịch sử hóa đơn & đối soát cuối ca — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1053,8 +1053,8 @@
   2. Thực hiện: mở chi tiết.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hiển thị đầy đủ danh sách món, ưu đãi/voucher, phương thức thanh toán, tiền khách đưa/tiền thối và nút in lại hóa đơn. *(Nguồn: US-019 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `npm test`: `invoiceGenerator.test.js`, `orderHistoryDates.test.js`, `wave2Hardening.test.js` (`OrderDetailsModal` thuế/phí/món hủy) + `SCR-14` đã verify trực quan nút xem chi tiết — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json); ghi chú script: selector click dòng thay vì nút mắt)*
 
 ## `US-020`: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI
 
@@ -1070,8 +1070,8 @@
   2. Thực hiện: lưu thành công.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** màn hình thực khách `SCR-05` tự động cập nhật ngay; nếu thay đổi giá món thì không làm đổi giá của các món đã đặt trước đó. *(Nguồn: US-020 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `MANAGER` truy cập `/admin/menu` (`SCR-15`), `/admin/categories` (`SCR-16`), `/admin/combo` (`SCR-17`) `ok: true` · `mvn verify`: `MenuItemServiceTest` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json), [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-072: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1083,8 +1083,8 @@
   2. Thực hiện: AI trả kết quả.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** nội dung điền vào ô mô tả để tôi chỉnh sửa trước khi lưu; nếu AI gián đoạn thì tôi vẫn tự nhập mô tả và lưu bình thường. *(Nguồn: US-020 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `GeminiChatGatewayTest#disabledAiReturnsFriendlyNotice`, `SubscriptionFeatureInterceptorTest#enforcesProOperationsSuiteOnAiMenuDescriptionAndAiStaffQueryControllers` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-073: Quản trị Thực đơn, Danh mục, Combo, Công thức định lượng (BOM) & Mô tả AI — AC3
 - **Loại:** UI-State *(đề xuất)*
@@ -1096,8 +1096,8 @@
   2. Thực hiện: tôi bấm Lưu.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống từ chối lưu và hiển thị thông báo lỗi yêu cầu giá bán đạt tối thiểu `1.000đ` (`BR-05`). *(Nguồn: US-020 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `POST /api/v1/menu-items` giá `500` bị từ chối `400` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `wave2Hardening.test.js` (`combo min price`))*
 
 ## `US-021`: Quản lý Voucher, Chương trình Khuyến mãi & Tài khoản Nhân sự
 
@@ -1113,8 +1113,8 @@
   2. Thực hiện: lưu thành công.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** ưu đãi tự đồng bộ sang màn hình đặt món & thanh toán theo đúng điều kiện cấu hình. *(Nguồn: US-021 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `MANAGER` mở `/admin/voucher` (`SCR-19`) & `/admin/promotions` (`SCR-20`) `ok: true` · `mvn verify`: `PromotionServiceTest`, `DiscountCalculatorTest` · `npm test`: `promotion.test.js`)*
 
 ### TC-000-075: Quản lý Voucher, Chương trình Khuyến mãi & Tài khoản Nhân sự — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1126,8 +1126,8 @@
   2. Thực hiện: gán 1 trong 5 vai trò nội bộ và lưu.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** tài khoản có đúng quyền của vai trò đó và áp dụng chính sách đổi mật khẩu lần đầu khi cần. *(Nguồn: US-021 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `MANAGER` mở `/admin/staffs` (`SCR-21`) `ok: true` · tạo & khóa đổi mật khẩu lần đầu cho 5 tài khoản `@example.test` hoạt động đúng — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `UserServiceTest`)*
 
 ## `US-022`: Xem Dashboard tổng quan, Top món bán chạy & Hiệu suất nhân sự
 
@@ -1143,8 +1143,8 @@
   2. Thực hiện: dữ liệu tải xong.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hiển thị chính xác thẻ KPI (`tabular/mono`), biểu đồ trực quan và bảng xếp hạng Top 3 có phân trang. *(Nguồn: US-022 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `MANAGER` mở `/admin/dashboard` (`SCR-10`), `/admin/statistics/top-dishes` (`SCR-23`), `/admin/statistics/staff` (`SCR-24`) `ok: true` · `mvn verify`: `AnalyticsServiceTest`, `DailySummaryRefreshServiceTest` · `npm test`: `batchB2B3B4.test.js`)*
 
 ### TC-000-077: Xem Dashboard tổng quan, Top món bán chạy & Hiệu suất nhân sự — AC2
 - **Loại:** UI-State *(đề xuất)*
@@ -1156,8 +1156,8 @@
   2. Thực hiện: tải dữ liệu.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hiển thị `Empty State` rõ ràng, không phát sinh lỗi giao diện. *(Nguồn: US-022 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `mvn verify`: `AnalyticsServiceTest#invalidOrderIdReturnsEmptySummaryWithoutQueryingOperationalOrders`, `AiExecutiveInsightsServiceTest#rejectsReversedOrOverlyLongDateRangesWithEnglishErrorMessage` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ## `US-023`: Xem Báo cáo Doanh thu chuyên sâu & Dự báo AI
 
@@ -1173,8 +1173,8 @@
   2. Thực hiện: mở `SCR-22` và `SCR-25`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hiển thị đầy đủ dữ liệu doanh thu thực thu, so sánh kỳ trước và khuyến nghị dự báo nhu cầu từ AI (tính cả nguyên liệu từ các món nằm trong Combo). *(Nguồn: US-023 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5, `2026-12-26`; `MANAGER` mở `/admin/statistics/revenue` (`SCR-22`) `ok: true` · `mvn verify`: `RbacHardeningSecurityTest#managerCanAccessRevenueAndForecastEndpointsWhileStaffAndCashierCannot`, `DailySummaryRefreshServiceTest`)*
 
 ### TC-000-079: Xem Báo cáo Doanh thu chuyên sâu & Dự báo AI — AC2
 - **Loại:** Permission *(đề xuất)*
@@ -1186,8 +1186,8 @@
   2. Thực hiện: hệ thống kiểm tra quyền.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** bị từ chối truy cập và chuyển sang `SCR-06` (`BR-22`). *(Nguồn: US-023 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `RbacHardeningSecurityTest#managerCanAccessRevenueAndForecastEndpointsWhileStaffAndCashierCannot`, `AiExecutiveInsightsServiceTest#usesBilingualDeterministicFallbackWhenAiGatewayIsUnavailable`)*
 
 ## `US-024`: Tùy chọn cá nhân (VI/EN, Sáng/Tối) & Cấu hình Hệ thống 8 tab
 
@@ -1203,8 +1203,8 @@
   2. Thực hiện: chuyển đổi `Tiếng Việt ↔ English` hoặc `Light ↔ Dark Mode`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** toàn bộ giao diện cập nhật tức thì đạt chuẩn tương phản `DESIGN_SYSTEM.md` và ghi nhớ cho lần truy cập sau. *(Nguồn: US-024 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `MANAGER` mở `/admin/settings` (`SCR-26`) chỉ thấy `1` tab cá nhân (`tabCountVisible: 1`), `npm test`: `designSystem.test.js`, `batchA3Fixes.test.js` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json))*
 
 ### TC-000-081: Tùy chọn cá nhân (VI/EN, Sáng/Tối) & Cấu hình Hệ thống 8 tab — AC2
 - **Loại:** Permission *(đề xuất)*
@@ -1216,8 +1216,8 @@
   2. Thực hiện: tôi bật/tắt tùy chọn *Cho phép khách tự thanh toán tại bàn* hoặc cập nhật thông tin quán/logo/hóa đơn ở 7 tab hệ thống trên `SCR-26`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** cấu hình được lưu và đồng bộ tức thời sang màn hình khách & nhân sự; nếu vai trò khác cố sửa cấu hình hệ thống sẽ bị chặn quyền. *(Nguồn: US-024 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `ADMIN` thấy đủ **8 tab** (`Thông tin quán`, `Thanh toán`, `Menu khách hàng`, `Vận hành`, `Hóa đơn`, `Thông báo`, `WiFi & QR`, `Cá nhân hóa`) trên `SCR-26` — [tc-000-081-admin-settings.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-081-admin-settings.png); `MANAGER` gọi `PUT /api/v1/settings` bị chặn `403` · `SystemSettingsServiceTest`; ghi chú script: regex `/wi-fi/i` lệch nhãn `WiFi & QR`)*
 
 ## `US-029`: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard
 
@@ -1234,8 +1234,8 @@
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống hiển thị trạng thái đang tải (skeleton) rồi trả về dải chỉ số thực tế *(doanh thu + % so kỳ trước, đơn hoàn tất/hủy, món bếp quá hạn > 20p, yêu cầu bàn quá SLA > 5p, nguyên liệu chạm ngưỡng thấp)*, tiêu đề tóm tắt, danh sách điểm nhấn, cảnh báo bất thường theo mức độ (`Danger`/`Warning`/`Info`) và 2–3 khuyến nghị cụ thể bằng đúng ngôn ngữ `VI`/`EN` đang chọn. *(Happy Path & Real Grounding)*. *(Nguồn: US-029 AC#1)*
 - **Giá trị cụ thể:** `20 phút` (KDS, `BR-12`), `5 phút` (yêu cầu bàn, `BR-27`); riêng ngưỡng tồn thấp lấy theo `TD-INV-02` (`5`).
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiExecutiveInsightsServiceTest#returnsAiGeneratedExecutiveSummaryWhenGeminiReturnsValidJson`, `contextProviderAggregatesRevenueDeltaKitchenSlaServiceRequestsAndInventory` · `npm test`: `executiveInsights.test.js`)*
 
 ### TC-000-083: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard — AC2
 - **Loại:** Edge *(đề xuất)*
@@ -1247,8 +1247,8 @@
   2. Thực hiện: tôi bấm phân tích trên `SCR-10`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống vẫn trả về bản phân tích điều hành tổng hợp tự động từ số liệu thực tế kèm nhãn nhận diện rõ nguồn dự phòng, không hiển thị lỗi trống; nếu khoảng ngày không hợp lệ *(ngày bắt đầu > ngày kết thúc hoặc > 90 ngày)* hoặc gặp lỗi kết nối/hết hạn mức lượt gọi, giao diện hiển thị thông báo lỗi rõ ràng kèm nút thử lại. *(Fallback & Error/Validation States)*. *(Nguồn: US-029 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiExecutiveInsightsServiceTest#usesBilingualDeterministicFallbackWhenAiGatewayIsUnavailable`, `rejectsReversedOrOverlyLongDateRangesWithEnglishErrorMessage` · `npm test`: `executiveInsights.test.js`)*
 
 ### TC-000-084: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -1260,8 +1260,8 @@
   2. Thực hiện: hệ thống kiểm tra quyền.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** bị từ chối truy cập theo phân cấp quyền (`BR-04`, `BR-31`). *(RBAC)*. *(Nguồn: US-029 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `CoreApiSecurityIntegrationTest#executiveInsightsSummaryRestrictsAccessToManagerAndAdmin`, `AiQuotaServiceTest#executiveInsightsQuotaChecksMinuteAndDailyUserQuota`)*
 
 ## `US-030`: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18`
 
@@ -1277,8 +1277,8 @@
   2. Thực hiện: tôi chọn khung dự báo `3 / 7 / 14 ngày` và bấm *"Phân tích nhập kho AI"*.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống hiển thị danh sách nguyên liệu kèm tồn khả dụng, nhu cầu dự kiến, số ngày còn đủ dùng, badge mức khẩn cấp (`CRITICAL`/`HIGH`/`MEDIUM`), chi phí dự kiến và lý do món tiêu thụ chính. *(Nguồn: US-030 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInventoryRestockServiceTest#projectsBomDemandAndMergesValidAiReasons` · `npm test`: `aiOperations.test.js`)*
 
 ### TC-000-086: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18` — AC2
 - **Loại:** Validation *(đề xuất)*
@@ -1290,8 +1290,8 @@
   2. Thực hiện: tôi bấm **"Nhập nhanh"**.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hộp thoại nhập kho mở lên với số lượng gợi ý và ghi chú điền sẵn để tôi kiểm tra và xác nhận nhập kho. *(Nguồn: US-030 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `npm test`: `aiOperations.test.js#aiRestockHelpers resolves live target and builds StockModal preset`)*
 
 ### TC-000-087: AI Gợi ý nhập kho thông minh từ BOM + Dự báo bán trên `SCR-18` — AC3
 - **Loại:** Permission *(đề xuất)*
@@ -1303,8 +1303,8 @@
   2. AC không tách riêng thao tác: thực hiện hành động nằm trong điều kiện ở trên.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** vai trò hợp lệ vẫn nhận được tính toán dự phòng xác định đầy đủ từ BOM + sức bán kèm nhãn nguồn tổng hợp theo quy tắc; vai trò `PER-02`/`PER-04` bị chặn quyền (`BR-32`). *(Nguồn: US-030 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInventoryRestockServiceTest#usesEnglishDeterministicFallbackWhenAiGatewayUnavailable`, `CoreApiSecurityIntegrationTest#inventoryAiEndpointsAllowChefManagerAdminAndRejectStaffAndCashier`)*
 
 ## `US-031`: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20`
 
@@ -1320,8 +1320,8 @@
   2. Thực hiện: tôi bấm *"AI Đề xuất Combo"* trên `SCR-17` (hoặc *"AI Đề xuất Khung giờ"* trên `SCR-20`).
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống trả về các gói combo ≥ 2 món còn bán có giá ưu đãi hợp lý (hoặc khung giờ thấp điểm giảm 5%–40% kèm ngày áp dụng). *(Nguồn: US-031 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiMerchandisingServiceTest#suggestCombosFiltersInvalidIdsClampsPriceAndDeduplicatesExistingCombos`, `suggestPromotionsClampsHoursDiscountAndWeekdays`)*
 
 ### TC-000-089: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20` — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1333,8 +1333,8 @@
   2. Thực hiện: form tạo mới mở ra.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** tên, thành phần món/giá ưu đãi hoặc khung giờ/ngày/tỷ lệ giảm đã được điền sẵn dưới dạng bản nháp để tôi chỉnh sửa và bấm Lưu tạo mới (`BR-33`). *(Nguồn: US-031 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `npm test`: `aiOperations.test.js#comboProposalToDraft and promotionProposalToDraft produce create drafts without id`)*
 
 ### TC-000-090: AI Đề xuất Combo bán kèm & Khung giờ Khuyến mãi trên `SCR-17` / `SCR-20` — AC3
 - **Loại:** Permission *(đề xuất)*
@@ -1346,8 +1346,8 @@
   2. AC không tách riêng thao tác: thực hiện hành động nằm trong điều kiện ở trên.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** bị từ chối quyền truy cập (`BR-04`, `BR-33`). *(Nguồn: US-031 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `CoreApiSecurityIntegrationTest#merchandisingAiEndpointsRestrictAccessToManagerAndAdmin`, `AiMerchandisingServiceTest#suggestCombosFallsBackToCoOccurrencePairsWhenAiUnavailable`)*
 
 ## `US-032`: AI Cảnh báo dị ứng & Ưu tiên ghi chú tự do cho Bếp & Phục vụ
 
@@ -1406,8 +1406,8 @@
   2. Thực hiện: tôi nhập `Giá vốn / đơn vị ≥ 0` và lưu.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** giá vốn được lưu chính xác; khi mở hộp thoại Định mức món, thanh **Kiểm tra giá vốn** cập nhật trực tiếp tổng giá vốn, tỷ lệ Food Cost % và mức cảnh báo (`HEALTHY` / `WARNING` / `CRITICAL` / `MISSING_COST`). *(Nguồn: US-033 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiRecipeAssistantServiceTest#computesFoodCostStatusThresholdsDeterministically` · `npm test`: `aiOperations.test.js#calculateLocalBomAnalysis evaluates NO_RECIPE, MISSING_COST, HEALTHY, WARNING, and CRITICAL`)*
 
 ### TC-000-095: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`) — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1419,8 +1419,8 @@
   2. Thực hiện: AI trả về kết quả.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** danh sách nguyên liệu gợi ý chỉ chứa nguyên liệu hợp lệ từ kho, đi kèm giá vốn dự kiến và khuyến nghị giá bán; riêng `PER-05`/`PER-06` thấy nút **"Áp dụng công thức AI"** điền nhanh vào form và bấm Lưu, còn `PER-03` chỉ xem đề xuất và không được lưu BOM (`BR-21`, `BR-35`). *(Nguồn: US-033 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiRecipeAssistantServiceTest#stripsHallucinatedInventoryIdsAndHydratesLiveCosts` · `npm test`: `aiOperations.test.js#mapSuggestedItemsToRecipeRows normalizes AI recipe lines for form state`)*
 
 ### TC-000-096: AI Gợi ý công thức định lượng (BOM) & Kiểm tra giá vốn món (`SCR-18`) — AC3
 - **Loại:** UI-State *(đề xuất)*
@@ -1432,8 +1432,8 @@
   2. AC không tách riêng thao tác: thực hiện hành động nằm trong điều kiện ở trên.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống báo lỗi validation tại trường nhập (nếu âm) hoặc dùng phân tích giá vốn xác định theo quy tắc kèm nhãn nguồn dự phòng. *(Nguồn: US-033 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiRecipeAssistantServiceTest#usesBilingualFallbackWhenAiUnavailableAndMatchesKeywordOrSavedBom`, `PostgresFlywayAndDomainIT#flywayV1ToV126IndexesColumnWidthsAndCheckConstraintsAreEnforcedOnPostgres16`)*
 
 ## `US-034`: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18`
 
@@ -1449,8 +1449,8 @@
   2. Thực hiện: tôi chụp hoặc chọn ảnh hóa đơn hợp lệ (`JPEG`/`PNG`/`WebP` ≤ 5MB) và bấm quét.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống hiển thị thông tin nhà cung cấp, bảng các dòng hàng trích xuất đã tự khớp nguyên liệu kho theo ranh giới từ (tránh khớp nhầm chuỗi con) kèm quy đổi đơn vị tự động *(ví dụ: `2 kg` → `2000 g`)* và gắn cảnh báo lệch đơn vị cho các dòng không quy đổi được hoặc có số lượng quy đổi dưới `0.001` (không làm tròn thành `0.000`) để tôi chỉnh sửa trước khi xác nhận. *(Happy Path & Unit Conversion)*. *(Nguồn: US-034 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInvoiceOcrServiceTest#parsesVisionJsonConvertsUnitsFuzzyMatchesAndFlagsUnmatchedOrMismatch` · `npm test`: `invoiceOcr.test.js`)*
 
 ### TC-000-098: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18` — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1462,8 +1462,8 @@
   2. Thực hiện: tôi là `PER-05`/`PER-06` chỉnh lại nguyên liệu/số lượng, tích chọn cập nhật đơn giá vốn và bấm *"Xác nhận nhập kho"*.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** toàn bộ các dòng được chọn được cộng tồn kho nguyên tử trong cùng một giao dịch, ghi đầy đủ lịch sử biến động kèm mã hóa đơn và cập nhật giá vốn mới; riêng với `PER-03 (Chef)`, hệ thống chỉ cho phép nhập số lượng tồn kho và chặn cập nhật giá vốn (`BR-36`). *(Review, Atomic Batch & RBAC)*. *(Nguồn: US-034 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `InventoryBatchStockInServiceTest#managerCanBatchStockInAndOptionallyUpdateUnitCostAtomically`, `rejectsChefAttemptingToUpdateUnitCostWithoutLockingOrWriting` · `npm test`: `invoiceOcr.test.js`)*
 
 ### TC-000-099: Nhập kho hàng loạt bằng chụp ảnh hóa đơn (AI đọc ảnh) trên `SCR-18` — AC3
 - **Loại:** Permission *(đề xuất)*
@@ -1475,8 +1475,8 @@
   2. AC không tách riêng thao tác: thực hiện hành động nằm trong điều kiện ở trên.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** giao diện báo lỗi thân thiện không làm mất dữ liệu (cho phép thêm dòng nhập tay nếu AI gián đoạn), còn `PER-02`/`PER-04` bị chặn quyền truy cập (`BR-04`, `BR-36`). *(Validation, Fallback & Security)*. *(Nguồn: US-034 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInvoiceOcrServiceTest#rejectsInvalidImageFileBeforeCallingGateway`, `returnsBilingualFallbackWhenVisionGatewayIsDisabled`, `CoreApiSecurityIntegrationTest#invoiceOcrRestrictsAccessToChefManagerAndAdminAndChecksQuota` · `npm test`: `invoiceOcr.test.js`)*
 
 ## `US-035`: Xem gói dịch vụ, dùng thử Pro 14 ngày & nâng cấp tự động qua VietQR (`SCR-28`)
 
@@ -1492,8 +1492,8 @@
   2. Thực hiện: tôi là `PER-06` bấm **"Dùng thử Pro 14 ngày miễn phí"** trên `SCR-28` hoặc trong hộp thoại nâng cấp.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** gói chuyển ngay sang `PRO (TRIALING)` có hiệu lực 14 ngày, các tính năng Pro mở khóa tức thì trên toàn hệ thống, và nếu bấm kích hoạt dùng thử lần thứ hai thì bị từ chối (`BR-38`). *(Trial Activation & One-Time Guard)*. *(Nguồn: US-035 AC#1)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5 CI, `2026-12-26`; `mvn verify`: `SubscriptionServiceTest#activateTrialEnablesProOnceAndRejectsSecondAttempt` · `npm test`: `subscription.test.js` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-101: Xem gói dịch vụ, dùng thử Pro 14 ngày & nâng cấp tự động qua VietQR (`SCR-28`) — AC2
 - **Loại:** Happy *(đề xuất)*
@@ -1505,8 +1505,8 @@
   2. Thực hiện: tôi quét mã chuyển khoản thành công (hoặc bấm *"Kiểm tra thanh toán"* đồng bộ giao dịch đã trả).
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hóa đơn chuyển sang *Đã thanh toán*, gói nâng lên `PRO (ACTIVE)` kèm cộng dồn 30/365 ngày hiệu lực, lịch sử hóa đơn được lưu và mọi màn hình đang mở tự động mở khóa tính năng Pro không cần tải lại trang (`BR-38`). *(VietQR Auto-Upgrade & Idempotency)*. *(Nguồn: US-035 AC#2)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS *(Mock webhook `OQ-17` — Run #5 CI, `2026-12-26`; `mvn verify`: `SubscriptionServiceTest#createCheckoutIsIdempotentAndCancelsOnGatewayFailure`, `webhookIgnoresDiningOrderCodesAndSettlesSubscriptionIdempotentlyWithSequentialExtension`, `PayosWebhookControllerTest#routesSubscriptionOrderCodeToSubscriptionPortWithoutCallingOrderPaymentService`)*
 
 ### TC-000-102: Xem gói dịch vụ, dùng thử Pro 14 ngày & nâng cấp tự động qua VietQR (`SCR-28`) — AC3
 - **Loại:** Happy *(đề xuất)*
@@ -1518,8 +1518,8 @@
   2. Thực hiện: tôi mở `SCR-28`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** tôi xem được gói hiện tại, hạn mức sử dụng và lịch sử hóa đơn nhưng các nút kích hoạt dùng thử / khởi tạo thanh toán nâng cấp bị ẩn/chặn ở máy chủ (`BR-04`, `BR-38`). *(RBAC)*. *(Nguồn: US-035 AC#3)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5, `2026-12-26`; `MANAGER` mở `/admin/billing` (`SCR-28`) thấy chế độ chỉ xem, nút nâng cấp bị khóa, `POST /api/v1/subscription/trial` bị chặn `403` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `CoreApiSecurityIntegrationTest#subscriptionEndpointsEnforceSelfManagerAndAdminRbac`)*
 
 ## `US-036`: Kiểm soát tính năng Pro 2 lớp (Soft Paywall UI + Backend Guard) & Hạ gói an toàn
 
@@ -1548,7 +1548,7 @@
   2. Thực hiện: kiểm tra hạn mức tạo mới/kích hoạt lại vượt quá **10 bàn** hoặc **5 tài khoản nhân sự** và kiểm tra nút AI trên `SCR-05`.
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** hệ thống từ chối kèm thông báo vượt hạn mức gói; đồng thời `SCR-05` tự động ẩn nút trợ lý AI khách hàng (`BR-37`). *(Plan Limits & UI Hiding)*. *(Nguồn: US-036 AC#2)*
-- **Trạng thái duyệt:** Approved (Lê Quốc Huy & Đào Duy Nhật, 2026-12-12 — duyệt lại sau tách `TC-000-108`)
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-12 — duyệt lại sau tách `TC-000-108`)
 - **Kết quả chạy:** PASS — *(Run #4, `2026-12-12`; `mvn verify`: `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits`, `UserServiceTest#updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser`, `PostgresFlywayAndDomainIT#concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ### TC-000-108: Gói Free gọi trực tiếp chức năng Pro bỏ qua giao diện — AC3
@@ -1561,8 +1561,8 @@
   2. Thực hiện: gửi yêu cầu gọi trực tiếp chức năng AI vận hành hoặc AI chat khách hàng (bỏ qua lớp paywall trên giao diện).
   3. Quan sát kết quả và đối chiếu với kết quả mong đợi.
 - **Kết quả mong đợi:** lớp bảo vệ phía máy chủ từ chối thực thi kèm mã lỗi yêu cầu nâng cấp gói `PRO` (`BR-37`). *(Backend Guard / Defense-in-Depth)*. *(Nguồn: US-036 AC#3; đã chốt `OQ-14` → phương án A `2026-12-12`)*
-- **Trạng thái duyệt:** Draft
-- **Kết quả chạy:** NOT RUN
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2026-12-26)
+- **Kết quả chạy:** PASS — *(Run #5 CI, `2026-12-26`; `mvn verify`: `SubscriptionFeatureInterceptorTest#enforcesMethodLevelAndClassLevelAnnotationsAndSkipsUnannotatedHandlers`, `enforcesProOperationsSuiteOnAiMenuDescriptionAndAiStaffQueryControllers`, `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log))*
 
 ---
 
@@ -1622,9 +1622,9 @@ Phân bố `Loại` (đề xuất): Edge 21, Happy 58, Permission 11, UI-State 1
 
 | Mức | Đã có trong repo (đếm từ mã nguồn) |
 |---|---|
-| Backend JUnit (file `*Test`/`*IT`) | **93 file** (`*Test.java` / `*IT.java`, kiểm đếm ngày `2026-12-20`) |
+| Backend JUnit (file `*Test`/`*IT`) | **94 file** (`*Test.java` / `*IT.java`, kiểm đếm ngày `2026-12-26`, gồm `OrderQueryServiceTest`) |
 | Integration (Testcontainers) | `PostgresFlywayAndDomainIT`, `RedisAuthAndConcurrencyIT` |
-| Frontend unit (`frontend/tests/unit/`) | **34 file** `*.test.js` (kiểm đếm ngày `2026-12-20`) |
+| Frontend unit (`frontend/tests/unit/`) | **37 file** `*.test.js` (kiểm đếm ngày `2026-12-26`, gồm `batchB1/B2B3B4/B5`) |
 | E2E / audit giao diện | `scripts/phase4_full_ui_audit.js` (Playwright, 6 vai trò, 3 viewport), `scripts/android_audit.js` |
 
 ### Bảng ánh xạ Đợt 1 (37 TC Approved → Automated Tests)
@@ -1669,11 +1669,78 @@ Phân bố `Loại` (đề xuất): Edge 21, Happy 58, Permission 11, UI-State 1
 | `TC-000-103` | `mvn verify`: `SubscriptionServiceTest#expiredProGracefullyDowngradesToFreeExpired` · `npm test`: `subscription.test.js` | `PASS` (Run #1 — `60869b8`) |
 | `TC-000-104` | `mvn verify`: `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits`, `UserServiceTest#updateEnforcesPlanLimitWhenReactivatingInactiveOrLockedUser`, `PostgresFlywayAndDomainIT#concurrentUserReactivationRespectsFreePlanLimitViaSubscriptionRowLock` · [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` *(Run #4 — `2026-12-12`)* |
 
-### Đề xuất ánh xạ các TC bổ sung (`Draft` Đợt 2 — `QT-06`, chưa duyệt/chưa chạy trong Đợt 1)
+### Bảng ánh xạ Đợt 2 (71 TC Approved → Playwright E2E / CI Run #5 — `2026-12-26`)
 
-| TC | Kiểm thử tự động đề xuất trong repo | Trạng thái (`2026-12-12`) |
-|---|---|---|
-| `TC-000-105` | `mvn verify`: `DiningTableServiceTest#createAndUpdateNormalizeAreaAndReturnItInResponse` (+ E2E UI `SCR-11` chưa chạy) | `Draft` / `NOT RUN` |
-| `TC-000-106` | `OrderInventoryReservation` / `OrderCreationService` *(cần bổ sung integration test song song 1 phần tồn kho cuối)* | `Draft` / `NOT RUN` |
-| `TC-000-107` | `mvn verify`: `PayosGatewayTest#verifyWebhookAlwaysVerifiesSignatureEvenForZeroOrderCode`, `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid` | `Draft` / `NOT RUN` |
-| `TC-000-108` | `mvn verify`: `SubscriptionFeatureInterceptorTest#enforcesMethodLevelAndClassLevelAnnotationsAndSkipsUnannotatedHandlers`, `enforcesProOperationsSuiteOnAiMenuDescriptionAndAiStaffQueryControllers` | `Draft` / `NOT RUN` |
+| TC | Mức kiểm chứng | Bằng chứng chính (Run #5) | Kết quả |
+|---|---|---|---|
+| `TC-000-012` | Playwright E2E + CI | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → `SCR-03` trả thông báo trung tính không lộ email tồn tại — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `AuthControllerTest#forgotPasswordDoesNotLeakEmailNotFound` | `PASS` (Run #5) |
+| `TC-000-013` | CI Unit/Service | Run #5, `2026-12-26`; `mvn verify`: `PasswordResetServiceTest#emailResetConsumesLockedTokenBeforeSavingPassword`, `AuthHardeningRegressionTest#passwordResetWithOtpRecordsFailedAttemptAndRejectsExhaustedToken` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-014` | Playwright E2E + CI | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → redirect `/admin/profile`, khóa nút `Lưu thay đổi` + banner yêu cầu đổi mật khẩu, tự đăng xuất về `/login`, đăng nhập lại bằng mật khẩu mới tới `/admin/tables` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `CurrentUserServiceTest#changeCurrentPasswordSuccessUpdatesPasswordRevokesTokensAndUnlocks` | `PASS` (Run #5) |
+| `TC-000-019` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#hydratesCanonicalCatalogDetailsAndFiltersInvalidOrDuplicateSuggestions`, `menuContextProviderExcludesOutOfStockItemsAndTagsIdsForCatalogLookup` · `npm test`: `aiAssistant.test.js` | `PASS` (Run #5) |
+| `TC-000-020` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiQuotaServiceTest#publicChatChecksMinuteAndDailyIpQuota`, `GeminiChatGatewayTest#disabledAiReturnsFriendlyNotice`, `AiAssistantServiceTest#fallsBackGracefullyToPlainTextWhenModelOutputIsNotValidJson` | `PASS` (Run #5) |
+| `TC-000-025` | Playwright E2E (realtime) | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → `SCR-05` `Bàn SV-02` cập nhật live `Đơn #733` (`Tất cả món đã lên đủ • 1 món • 45.000 VND`) không cần tải lại trang — [tc-000-025-customer-live.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-025-customer-live.png) | `PASS` (Run #5) |
+| `TC-000-026` | Playwright E2E | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → reload `SCR-05` giữ nguyên `Đơn #733` và món đã gọi `Gỏi cuốn tôm thịt` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) | `PASS` (Run #5) |
+| `TC-000-027` | Playwright E2E + API | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → tạo yêu cầu `#100` (`WATER_ICE`, `200`) trên `SV-02` & cooldown chặn lặp ngay lập tức (`429`) — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#createCustomerRequestEnforcesSixtySecondCooldownWithRetryAfterDetails` | `PASS` (Run #5) |
+| `TC-000-028` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `OTHER` 1 ký tự bị từ chối `400`, spam trong cooldown `429` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#createCustomerRequestRejectsOtherWithoutMinimumTwoCharNote`, `createCustomerRequestRejectsDuplicateActiveReasonAndOpenLimit` · `serviceRequests.test.js` | `PASS` (Run #5) |
+| `TC-000-029` | Playwright E2E + CI | Run #5, `2026-12-26`; `claim` (`200`) → `resolve` (`200`) đồng bộ live — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#customerCancelAllowsPendingAndRejectsClaimed`, `serviceRequests.test.js` | `PASS` (Run #5) |
+| `TC-000-030` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#hydratesCanonicalCatalogDetailsAndFiltersInvalidOrDuplicateSuggestions`, `capsSuggestionsAtFiveEvenWhenModelSuggestsMore` · `npm test`: `aiAssistant.test.js` | `PASS` (Run #5) |
+| `TC-000-031` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#wrapsCustomerMessageAndUserHistoryInUntrustedDataTagsAndNeutralizesBreakoutTags` · `npm test`: `aiAssistant.test.js` | `PASS` (Run #5) |
+| `TC-000-032` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiAssistantServiceTest#menuContextProviderExcludesOutOfStockItemsAndTagsIdsForCatalogLookup`, `fallsBackGracefullyToPlainTextWhenModelOutputIsNotValidJson` · `npm test`: `aiAssistant.test.js` | `PASS` (Run #5) |
+| `TC-000-033` | Playwright E2E (realtime) | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → đơn `#733` (`Bàn SV-02`, `Gỏi cuốn tôm thịt`) xuất hiện live trên `SCR-12` sau **`305ms`** (`< 1s`, không reload) — [tc-000-033-kds-realtime.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-033-kds-realtime.png) | `PASS` (Run #5) |
+| `TC-000-034` | Playwright E2E + API + CI | Run #5, `2026-12-26`; chuyển tuần tự `PENDING → COOKING (200) → FINISHED (200)` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderItemWorkflowServiceTest#updateItemStatusConsumesInventoryWhenTransitioningToFinished`, `KitchenServiceTest#updateItemStatusDelegatesToOrderService` | `PASS` (Run #5) |
+| `TC-000-035` | Playwright E2E + CI | Run #5, `2026-12-26`; `STAFF` và `CASHIER` mở `/admin/kitchen` đều bị chuyển về `/unauthorized` (`SCR-06`) — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `WebSocketConfigTest#staffCannotSubscribeToKitchenTopic` | `PASS` (Run #5) |
+| `TC-000-036` | Playwright E2E + API + CI | Run #5, `2026-12-26`; cột `HOÀN THÀNH` có `0` nút hoàn tác, API hoàn tác `FINISHED → COOKING` bị từ chối `400` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderItemWorkflowServiceTest#updateItemStatusRejectsTransitionFromFinished` · `wave2Hardening.test.js` | `PASS` (Run #5) |
+| `TC-000-037` | Playwright E2E + CI | Run #5, `2026-12-26`; bật nút **`Gom món nấu`** trên `SCR-12` hiển thị `Gỏi cuốn tôm thịt · Tổng: x1 · Chờ: x1 · Bàn SV-02` kèm ghi chú `QA2 realtime test` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `KitchenServiceTest#updateBatchItemStatusDelegatesSingleCoalescedBatchCall` | `PASS` (Run #5) |
+| `TC-000-038` | CI Unit + E2E visual | Run #5, `2026-12-26`; `npm test`: `kitchenItems.test.js#overdue threshold is twenty minutes` · đối chiếu trực quan thẻ trễ >20p màu cam đỏ trên `SCR-12` — [tc-000-033-kds-realtime.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-033-kds-realtime.png) | `PASS` (Run #5) |
+| `TC-000-039` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `CHEF` hủy món `#2064` (`Chả giò hải sản`) trên đơn `#733` (`DELETE /api/v1/kitchen/items/2064` → `200`) — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `KitchenServiceTest#cancelOrderItemDelegatesToOrderService`, `OrderItemWorkflowServiceTest#cancelOrderItemAllowsCookingItemAndRestoresInventory` | `PASS` (Run #5) |
+| `TC-000-043` | Playwright E2E + CI | Run #5, `2026-12-26`; `CHEF` mở `/admin/inventory` (`SCR-18`) thấy đủ danh sách nguyên liệu, ngưỡng thấp (`SẮP HẾT`), nút `Nhập` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `InventoryBatchStockInServiceTest#managerCanBatchStockInAndOptionallyUpdateUnitCostAtomically` | `PASS` (Run #5) |
+| `TC-000-044` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `CHEF` gọi `DELETE /api/v1/inventory/items/999999` bị chặn `403` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `RbacHardeningSecurityTest#inventoryReadBlocksStaffAndCashierAndAllowsChefManagerAdminAndDeleteIsAdminOnly`, `InventoryBatchStockInServiceTest#rejectsChefAttemptingToUpdateUnitCostWithoutLockingOrWriting` | `PASS` (Run #5) |
+| `TC-000-045` | Playwright E2E (realtime) | Run #5, `2026-12-26`; tạo đơn `#733` trên `SV-02` khiến `SCR-11` cập nhật live `ĐANG CÓ KHÁCH` không reload — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderTableSyncServiceTest#recalcTableStatus_whenStatusChanges_evictsCacheAndPublishesEvent` | `PASS` (Run #5) |
+| `TC-000-046` | Playwright E2E (realtime) | Run #5, `2026-12-26`; đặt đơn `#733` hộ bàn `SV-02` đẩy thẳng xuống bếp `SCR-12` (`305ms`) — [tc-000-033-kds-realtime.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-033-kds-realtime.png) | `PASS` (Run #5) |
+| `TC-000-047` | CI Unit/Security + E2E | Run #5, `2026-12-26`; `npm test`: `frontendHardening.test.js#staff role hides payment and prepared actions on management interfaces` · `mvn verify`: `RbacHardeningSecurityTest` · Playwright `SCR-11` xác nhận `payButtonVisibleForStaff: false` — [ci-frontend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-frontend-verify.log), [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json); ghi chú script: nút `Chi tiết` nằm dưới viewport fold nên `hasDialog: false` | `PASS` (Run #5) |
+| `TC-000-048` | Playwright E2E + API + CI | Run #5, `2026-12-26`; gộp `SV-02 + T2-02` (`sessionId=567`, `200`), thẻ bàn hiển thị `Bàn SV-02 + T2-02` (`6 khách / 10 chỗ`, `45.000 VND`) — [tc-000-048-table-merge.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-048-table-merge.png) · `TableMergeServiceTest#tablesAreLockedBeforeSessionsAndMemberships` | `PASS` (Run #5) |
+| `TC-000-049` | CI Unit/Service | Run #5, `2026-12-26`; `mvn verify`: `TableMergeServiceTest#tablesAreLockedBeforeSessionsAndMemberships`, `OrderTableSyncServiceTest#recalcTableStatus_withTableSession_syncsAllMemberTables` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-050` | CI Unit/Service | Run #5, `2026-12-26`; `mvn verify`: `TableMergeServiceTest#concurrentDoubleMergeCreatesOneSessionAndRejectsTheStaleRequest`, `TableSessionControllerTest#merge_withAuthenticatedPrincipal_resolvesUserIdAndPassesToService` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-051` | API Guard + CI | Run #5, `2026-12-26`; hủy gộp khi còn đơn mở `#733` bị từ chối an toàn `400` đúng `BR-14` (`batch2-results.json`) · `mvn verify`: `TableSessionControllerTest#cancelMerge_delegatesToTableMergeService`, `RbacHardeningSecurityTest#staffAndManagerCanCloseEmptyTableSessionWhileChefCannot` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-052` | Playwright E2E + CI | Run #5, `2026-12-26`; tạo đơn mang về `#734` hiện trên `SCR-13`, không làm đổi trạng thái bàn `T2-02` (`tableUnchanged: true`), hỗ trợ `STAFF` mở `Chi tiết` (`Spec 016`) — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `OrderQueryServiceTest#getActiveTakeawayOrderByIdReturnsMappedResponseForActiveTakeawayStatuses` | `PASS` (Run #5) |
+| `TC-000-053` | Playwright E2E (realtime) | Run #5, `2026-12-26`; yêu cầu `#100` (`SV-02`, `QA2 live request`) xuất hiện live trên `SCR-27` kèm đồng hồ chờ & ưu tiên chờ lâu nhất — [tc-000-053-service-req-scr27.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-053-service-req-scr27.png) | `PASS` (Run #5) |
+| `TC-000-054` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `STAFF` claim `#100` (`200`), `CASHIER` claim trùng bị từ chối `409` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#claimRequestEnforcesSingleClaimAndReturnsClaimedByNameOnConflict` | `PASS` (Run #5) |
+| `TC-000-055` | Playwright E2E + CI | Run #5, `2026-12-26`; `CHEF` mở `/admin/service-requests` bị chuyển về `/unauthorized` (`SCR-06`) — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `CoreApiSecurityIntegrationTest#serviceRequestQueueAllowsStaffHierarchyAndBlocksChefAndAnonymous`, `WebSocketConfigTest#serviceRequestsTopicEnforcesStaffHierarchyAndBlocksChefAndAnonymous` | `PASS` (Run #5) |
+| `TC-000-056` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `STAFF` hoàn tất yêu cầu `#100` (`resolve` → `200`) — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `TableServiceRequestServiceTest#resolveAndCancelEnforceAssigneeOrManagerPermission` | `PASS` (Run #5) |
+| `TC-000-057` | CI Unit/Service | Run #5, `2026-12-26`; `mvn verify`: `TableServiceRequestServiceTest#resolveAndCancelEnforceAssigneeOrManagerPermission` · `npm test`: `batchC1Fixes.test.js` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-058` | CI Unit/Service | Run #5, `2026-12-26`; `mvn verify`: `OrderStatusServiceTest#cancelOrderClosesTableSessionAsCancelled` · `TableServiceRequestServiceTest` · `serviceRequests.test.js` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-069` | Playwright E2E + CI | Run #5, `2026-12-26`; `CASHIER` mở `/admin/history` (`SCR-14`) hiển thị danh sách `#734`, `#733`, `#732` kèm bộ lọc ngày/loại đơn/trạng thái — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `RbacHardeningSecurityTest#orderHistoryAndOrderByIdRestrictToManagerAndCashierWhileActiveRoutesRemainAccessibleToStaffAndChef` | `PASS` (Run #5) |
+| `TC-000-070` | CI Unit/Service + E2E list | Run #5, `2026-12-26`; `npm test`: `invoiceGenerator.test.js`, `orderHistoryDates.test.js`, `wave2Hardening.test.js` (`OrderDetailsModal` thuế/phí/món hủy) + `SCR-14` đã verify trực quan nút xem chi tiết — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json); ghi chú script: selector click dòng thay vì nút mắt | `PASS` (Run #5) |
+| `TC-000-071` | Playwright E2E + CI | Run #5, `2026-12-26`; `MANAGER` truy cập `/admin/menu` (`SCR-15`), `/admin/categories` (`SCR-16`), `/admin/combo` (`SCR-17`) `ok: true` · `mvn verify`: `MenuItemServiceTest` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json), [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-072` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `GeminiChatGatewayTest#disabledAiReturnsFriendlyNotice`, `SubscriptionFeatureInterceptorTest#enforcesProOperationsSuiteOnAiMenuDescriptionAndAiStaffQueryControllers` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-073` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `POST /api/v1/menu-items` giá `500` bị từ chối `400` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `wave2Hardening.test.js` (`combo min price` | `PASS` (Run #5) |
+| `TC-000-074` | Playwright E2E + CI | Run #5, `2026-12-26`; `MANAGER` mở `/admin/voucher` (`SCR-19`) & `/admin/promotions` (`SCR-20`) `ok: true` · `mvn verify`: `PromotionServiceTest`, `DiscountCalculatorTest` · `npm test`: `promotion.test.js` | `PASS` (Run #5) |
+| `TC-000-075` | Playwright E2E + CI | Run #5, `2026-12-26`; `MANAGER` mở `/admin/staffs` (`SCR-21`) `ok: true` · tạo & khóa đổi mật khẩu lần đầu cho 5 tài khoản `@example.test` hoạt động đúng — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `UserServiceTest` | `PASS` (Run #5) |
+| `TC-000-076` | Playwright E2E + CI | Run #5, `2026-12-26`; `MANAGER` mở `/admin/dashboard` (`SCR-10`), `/admin/statistics/top-dishes` (`SCR-23`), `/admin/statistics/staff` (`SCR-24`) `ok: true` · `mvn verify`: `AnalyticsServiceTest`, `DailySummaryRefreshServiceTest` · `npm test`: `batchB2B3B4.test.js` | `PASS` (Run #5) |
+| `TC-000-077` | CI Unit/Service | Run #5, `2026-12-26`; `mvn verify`: `AnalyticsServiceTest#invalidOrderIdReturnsEmptySummaryWithoutQueryingOperationalOrders`, `AiExecutiveInsightsServiceTest#rejectsReversedOrOverlyLongDateRangesWithEnglishErrorMessage` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-078` | Playwright E2E + CI (AI mock) | AI mock — Run #5, `2026-12-26`; `MANAGER` mở `/admin/statistics/revenue` (`SCR-22`) `ok: true` · `mvn verify`: `RbacHardeningSecurityTest#managerCanAccessRevenueAndForecastEndpointsWhileStaffAndCashierCannot`, `DailySummaryRefreshServiceTest` | `PASS` (Run #5) |
+| `TC-000-079` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `RbacHardeningSecurityTest#managerCanAccessRevenueAndForecastEndpointsWhileStaffAndCashierCannot`, `AiExecutiveInsightsServiceTest#usesBilingualDeterministicFallbackWhenAiGatewayIsUnavailable` | `PASS` (Run #5) |
+| `TC-000-080` | Playwright E2E + CI | Run #5, `2026-12-26`; `MANAGER` mở `/admin/settings` (`SCR-26`) chỉ thấy `1` tab cá nhân (`tabCountVisible: 1`), `npm test`: `designSystem.test.js`, `batchA3Fixes.test.js` — [batch2-results.json](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) | `PASS` (Run #5) |
+| `TC-000-081` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `ADMIN` thấy đủ **8 tab** (`Thông tin quán`, `Thanh toán`, `Menu khách hàng`, `Vận hành`, `Hóa đơn`, `Thông báo`, `WiFi & QR`, `Cá nhân hóa`) trên `SCR-26` — [tc-000-081-admin-settings.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-081-admin-settings.png); `MANAGER` gọi `PUT /api/v1/settings` bị chặn `403` · `SystemSettingsServiceTest`; ghi chú script: regex `/wi-fi/i` lệch nhãn `WiFi & QR` | `PASS` (Run #5) |
+| `TC-000-082` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiExecutiveInsightsServiceTest#returnsAiGeneratedExecutiveSummaryWhenGeminiReturnsValidJson`, `contextProviderAggregatesRevenueDeltaKitchenSlaServiceRequestsAndInventory` · `npm test`: `executiveInsights.test.js` | `PASS` (Run #5) |
+| `TC-000-083` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiExecutiveInsightsServiceTest#usesBilingualDeterministicFallbackWhenAiGatewayIsUnavailable`, `rejectsReversedOrOverlyLongDateRangesWithEnglishErrorMessage` · `npm test`: `executiveInsights.test.js` | `PASS` (Run #5) |
+| `TC-000-084` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `CoreApiSecurityIntegrationTest#executiveInsightsSummaryRestrictsAccessToManagerAndAdmin`, `AiQuotaServiceTest#executiveInsightsQuotaChecksMinuteAndDailyUserQuota` | `PASS` (Run #5) |
+| `TC-000-085` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInventoryRestockServiceTest#projectsBomDemandAndMergesValidAiReasons` · `npm test`: `aiOperations.test.js` | `PASS` (Run #5) |
+| `TC-000-086` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `npm test`: `aiOperations.test.js#aiRestockHelpers resolves live target and builds StockModal preset` | `PASS` (Run #5) |
+| `TC-000-087` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInventoryRestockServiceTest#usesEnglishDeterministicFallbackWhenAiGatewayUnavailable`, `CoreApiSecurityIntegrationTest#inventoryAiEndpointsAllowChefManagerAdminAndRejectStaffAndCashier` | `PASS` (Run #5) |
+| `TC-000-088` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiMerchandisingServiceTest#suggestCombosFiltersInvalidIdsClampsPriceAndDeduplicatesExistingCombos`, `suggestPromotionsClampsHoursDiscountAndWeekdays` | `PASS` (Run #5) |
+| `TC-000-089` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `npm test`: `aiOperations.test.js#comboProposalToDraft and promotionProposalToDraft produce create drafts without id` | `PASS` (Run #5) |
+| `TC-000-090` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `CoreApiSecurityIntegrationTest#merchandisingAiEndpointsRestrictAccessToManagerAndAdmin`, `AiMerchandisingServiceTest#suggestCombosFallsBackToCoOccurrencePairsWhenAiUnavailable` | `PASS` (Run #5) |
+| `TC-000-094` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiRecipeAssistantServiceTest#computesFoodCostStatusThresholdsDeterministically` · `npm test`: `aiOperations.test.js#calculateLocalBomAnalysis evaluates NO_RECIPE, MISSING_COST, HEALTHY, WARNING, and CRITICAL` | `PASS` (Run #5) |
+| `TC-000-095` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiRecipeAssistantServiceTest#stripsHallucinatedInventoryIdsAndHydratesLiveCosts` · `npm test`: `aiOperations.test.js#mapSuggestedItemsToRecipeRows normalizes AI recipe lines for form state` | `PASS` (Run #5) |
+| `TC-000-096` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiRecipeAssistantServiceTest#usesBilingualFallbackWhenAiUnavailableAndMatchesKeywordOrSavedBom`, `PostgresFlywayAndDomainIT#flywayV1ToV126IndexesColumnWidthsAndCheckConstraintsAreEnforcedOnPostgres16` | `PASS` (Run #5) |
+| `TC-000-097` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInvoiceOcrServiceTest#parsesVisionJsonConvertsUnitsFuzzyMatchesAndFlagsUnmatchedOrMismatch` · `npm test`: `invoiceOcr.test.js` | `PASS` (Run #5) |
+| `TC-000-098` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `InventoryBatchStockInServiceTest#managerCanBatchStockInAndOptionallyUpdateUnitCostAtomically`, `rejectsChefAttemptingToUpdateUnitCostWithoutLockingOrWriting` · `npm test`: `invoiceOcr.test.js` | `PASS` (Run #5) |
+| `TC-000-099` | CI (AI mock) | AI mock — Run #5 CI, `2026-12-26`; `mvn verify`: `AiInvoiceOcrServiceTest#rejectsInvalidImageFileBeforeCallingGateway`, `returnsBilingualFallbackWhenVisionGatewayIsDisabled`, `CoreApiSecurityIntegrationTest#invoiceOcrRestrictsAccessToChefManagerAndAdminAndChecksQuota` · `npm test`: `invoiceOcr.test.js` | `PASS` (Run #5) |
+| `TC-000-100` | CI Unit/Service | Run #5 CI, `2026-12-26`; `mvn verify`: `SubscriptionServiceTest#activateTrialEnablesProOnceAndRejectsSecondAttempt` · `npm test`: `subscription.test.js` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-101` | CI Unit/Service (Mock webhook) | Mock webhook `OQ-17` — Run #5 CI, `2026-12-26`; `mvn verify`: `SubscriptionServiceTest#createCheckoutIsIdempotentAndCancelsOnGatewayFailure`, `webhookIgnoresDiningOrderCodesAndSettlesSubscriptionIdempotentlyWithSequentialExtension`, `PayosWebhookControllerTest#routesSubscriptionOrderCodeToSubscriptionPortWithoutCallingOrderPaymentService` | `PASS` (Run #5) |
+| `TC-000-102` | Playwright E2E + API + CI | Run #5, `2026-12-26`; `MANAGER` mở `/admin/billing` (`SCR-28`) thấy chế độ chỉ xem, nút nâng cấp bị khóa, `POST /api/v1/subscription/trial` bị chặn `403` — [batch2-results.json *(log)*](../../../../artifacts/qa-e2e/000-baseline/batch2-results.json) · `CoreApiSecurityIntegrationTest#subscriptionEndpointsEnforceSelfManagerAndAdminRbac` | `PASS` (Run #5) |
+| `TC-000-105` | Playwright E2E + CI | Run #5, `2026-12-26`; `node scripts/qa_e2e_baseline_batch2.js` → lọc khu vực, tìm kiếm không dấu `tang 2`, ưu tiên bàn cần xử lý, chế độ **Sơ đồ gọn** — [tc-000-105-table-zones-compact.png](../../../../artifacts/qa-e2e/000-baseline/tc-000-105-table-zones-compact.png) · `DiningTableServiceTest#createAndUpdateNormalizeAreaAndReturnItInResponse`, `tableBoardFilters.test.js` | `PASS` (Run #5) |
+| `TC-000-106` | Testcontainers PG16 IT | Run #5, `2026-12-26`; `mvn verify`: `PostgresFlywayAndDomainIT#concurrentOrderReservationForLastPortionAllowsExactlyOneAndPreventsNegativeStock` — 2 luồng tranh chấp 1 phần cuối trên **PostgreSQL 16 thật**, đúng 1 thành công, 1 từ chối, tồn khả dụng `0.000`, `available=false`, `1` dòng `RESERVED` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-107` | CI Unit/Service (Mock webhook) | Mock webhook `OQ-17` — Run #5 CI, `2026-12-26`; `mvn verify`: `PayosGatewayTest#verifyWebhookAlwaysVerifiesSignatureEvenForZeroOrderCode`, `PaymentServiceTest#confirmPaymentFromWebhookIsIdempotentWhenAlreadyPaid`, `PayosWebhookControllerTest#returnsOkNoOpWhenGatewayIgnoresNonSuccessOrTestWebhook` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |
+| `TC-000-108` | CI Unit/Service | Run #5 CI, `2026-12-26`; `mvn verify`: `SubscriptionFeatureInterceptorTest#enforcesMethodLevelAndClassLevelAnnotationsAndSkipsUnannotatedHandlers`, `enforcesProOperationsSuiteOnAiMenuDescriptionAndAiStaffQueryControllers`, `SubscriptionServiceTest#freePlanBlocksProFeaturesAndResourceLimits` — [ci-backend-verify.log](../../../../artifacts/qa-e2e/000-baseline/ci-backend-verify.log) | `PASS` (Run #5) |

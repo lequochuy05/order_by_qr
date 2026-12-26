@@ -3,7 +3,7 @@
 > **Mô-đun:** `journey-features.md`  
 > **Giai đoạn:** Product Journey & Feature Scope (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team  
+> **Chủ dự án:** Lê Quốc Huy  
 > **Bàn giao cho:** Design (`02-design/`) & BA (`03-ba/`)
 
 ---
@@ -108,7 +108,7 @@ Báo cáo doanh thu & dự báo AI.      hoặc VietQR tự chốt, giải phón
 
 ## 4. Phân tầng Ưu tiên Phát hành cấp PO (`P0` / `P1` / `P2`)
 
-> **Xác nhận bởi Product Owner:** **Nguyễn Thị Thanh Thảo** (`2026-12-12`) — Thống nhất phân tầng 3 mức cho toàn bộ 38 tính năng (`F1.1..F6.8`) khi bàn giao sang các tầng đặc tả nghiệp vụ và kiểm thử tiếp theo, tránh dồn quá 50% phạm vi vào `P0`:
+> **Xác nhận bởi Product Owner:** **Lê Quốc Huy** (`2026-12-12`) — Thống nhất phân tầng 3 mức cho toàn bộ 38 tính năng (`F1.1..F6.8`) khi bàn giao sang các tầng đặc tả nghiệp vụ và kiểm thử tiếp theo, tránh dồn quá 50% phạm vi vào `P0`:
 > - **`P0` (Bắt buộc cho vận hành cốt lõi & an toàn tiền/kho/phân quyền):** Quét QR & bảo mật đăng nhập/2FA (`F1.1`, `F6.4`), duyệt menu & gửi đơn chống trùng (`F1.2`–`F1.4`), KDS Kanban & trừ kho BOM/cảnh báo dị ứng (`F2.1`, `F2.6`, `F5.2`–`F5.3`, `F5.5`), sơ đồ bàn & đặt món hộ (`F4.1`–`F4.2`), thanh toán tiền mặt/VietQR/khuyến mãi & mã giảm giá (`F3.1`–`F3.4`), và kiểm soát giới hạn gói Free/Pro (`F6.8`).
 > - **`P1` (Ưu tiên cao — Vận hành cao điểm & quản trị hàng ngày):** Khôi phục mật khẩu (`F6.4`), theo dõi tiến độ món tại bàn (`F1.4`), nấu gom mẻ & báo hết món (`F2.2`–`F2.5`), gọi nhân viên & hàng đợi hỗ trợ (`F1.6`, `F4.5`), gộp/hủy gộp bàn (`F4.3`), đơn mang về (`F4.4`), nhập/điều chỉnh kho thủ công (`F5.1`, `F5.4`), tra cứu hóa đơn (`F3.5`), quản trị thực đơn/khuyến mãi/nhân sự/cấu hình & dashboard (`F6.1`, `F6.3`–`F6.5`), nâng cấp gói Pro qua VietQR (`F6.8`).
 > - **`P2` (Mở rộng giá trị gia tăng — Trợ lý AI & dự báo chuyên sâu):** Trợ lý AI tư vấn/đặt món từ chat (`F1.5`), báo cáo doanh thu chuyên sâu & dự báo AI (`F6.2`–`F6.3`), AI tóm tắt ca (`F6.6`), AI gợi ý nhập kho BOM (`F5.6`), AI đề xuất combo/khuyến mãi (`F6.7`), AI gợi ý BOM & giá vốn (`F5.7`), và AI quét hóa đơn nhập kho (`F5.8`).

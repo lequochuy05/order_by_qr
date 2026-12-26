@@ -165,20 +165,24 @@ node scripts/phase4_full_ui_audit.js
 
 ## 7. TRIỂN KHAI PRODUCTION & DOCKER
 
-### Kiến trúc Production (Render + Vercel)
+### Kiến trúc Production (Cloudflare + Vercel + Render)
+- **Cloudflare DNS (`wqros.app`):** `wqros.app` và `app.wqros.app` đặt `DNS only` trỏ tới Vercel; `api.wqros.app` bật `Proxied` trỏ tới origin Render `wqros-backend.onrender.com`.
 - **Backend (Render):** tự động build từ [Dockerfile](Dockerfile) theo [render.yaml](render.yaml) trên nhánh `master` (`SPRING_PROFILES_ACTIVE=prod`, health check `/actuator/health/liveness`).
-- **Frontend (Vercel):** tự động build từ `frontend/` theo [frontend/vercel.json](frontend/vercel.json) với **Node.js 22.x**.
+- **Frontend (Vercel):** tự động build từ `frontend/` theo [frontend/vercel.json](frontend/vercel.json) với **Node.js 22.x**, domain chính thức `https://app.wqros.app` *(domain cũ `wqros.vercel.app` vẫn hoạt động)*.
 
 ### Checklist biến môi trường trên Render (`prod`)
 - `SPRING_PROFILES_ACTIVE=prod`
-- `DB_URL` (**không** bọc dấu nháy kép), `DB_USERNAME`, `DB_PASSWORD` (DB đã có bảng `flyway_schema_history` khớp `V1`–`V1.29` — 30 migrations)
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` *(Blueprint `render.yaml` tự bơm từ `qros-db`; có thể ghi đè tùy chọn bằng chuỗi JDBC `DB_URL` **không** bọc dấu nháy kép; DB đã có bảng `flyway_schema_history` khớp `V1`–`V1.29` — 30 migrations)*
 - `REDIS_HOST`, `REDIS_PORT=6379`, `REDIS_SSL_ENABLED=false` *(đặt `true` nếu dùng Redis TLS ngoài)*
 - `JWT_SECRET` và `QR_SIGNING_SECRET` *(2 chuỗi 64 ký tự hex riêng biệt sinh bằng `openssl rand -hex 32`)*
-- `APP_BASE_URL=https://order-by-qr.onrender.com`
-- `APP_FRONTEND_BASE_URL=https://wqros.vercel.app`
-- `APP_CORS_ALLOWED_ORIGINS=https://wqros.vercel.app,https://localhost,capacitor://localhost` *(bắt buộc HTTPS + `capacitor://localhost` cho iOS; không dùng `http://localhost` ở `prod`)*
+- `APP_BASE_URL=https://api.wqros.app`
+- `APP_FRONTEND_BASE_URL=https://app.wqros.app` *(dùng sinh link QR bàn, return URL PayOS, link email)*
+- `APP_CORS_ALLOWED_ORIGINS=https://app.wqros.app,https://wqros.app,https://wqros.vercel.app,https://localhost,capacitor://localhost` *(bắt buộc HTTPS + `capacitor://localhost` cho iOS; không dùng `http://localhost` ở `prod`)*
 - `APP_TRUST_PROXY_HEADERS=true`
+- `APP_TRUST_CLOUDFLARE_HEADER=false` *(chưa bật cho tới khi kiểm chứng luồng header IP qua Cloudflare và khóa truy cập trực tiếp vào origin `*.onrender.com`)*
 - `BREVO_API_KEY` + `MAIL_USERNAME` *(sender đã xác minh trên Brevo)*
+
+Chi tiết: [docs/DEPLOYMENT_PRODUCTION.md](docs/DEPLOYMENT_PRODUCTION.md)
 
 ### Build Docker Images & Chạy cụm Docker Compose (tùy chọn cho demo / VPS)
 ```bash
@@ -199,16 +203,15 @@ Toàn bộ tài liệu sản phẩm và kỹ thuật được quản lý tập t
 - **Tầng 2 — Design (`02-design/`):** [DESIGN_SYSTEM.md](docs/knowledge/02-design/DESIGN_SYSTEM.md), [figma-tokens.json](docs/knowledge/02-design/figma-tokens.json), [PROTOTYPE_SCREEN_MAP.md](docs/knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) · Skill: `design-system-prototype`
 - **Tầng 3 — BA (`03-ba/`):** [PRD_BY_USER_STAGE.md](docs/knowledge/03-ba/PRD_BY_USER_STAGE.md), [USER_STORIES.md](docs/knowledge/03-ba/USER_STORIES.md) · Skills: `ba-prd`, `ba-user-story`
 - **Tầng 4 — System Design (`04-tech/`):** [SYSTEM_DESIGN.md](docs/knowledge/04-tech/SYSTEM_DESIGN.md) · Skill: `se-system-design`
-- **Tầng 5 — SDD Coding & Spec (`05-specs/`):** [CONSTITUTION.md](docs/knowledge/05-specs/CONSTITUTION.md) & Feature Specs (`004`–`015`, hồ sơ demo cũ lưu trữ tại `_archive/baseline-demo/`) · Skill: `sdd-coding-sync` *(Spec-Driven Development chiều thuận)*
+- **Tầng 5 — SDD Coding & Spec (`05-specs/`):** [CONSTITUTION.md](docs/knowledge/05-specs/CONSTITUTION.md) & Feature Specs (`004`–`016`, hồ sơ demo cũ lưu trữ tại `_archive/baseline-demo/`) · Skill: `sdd-coding-sync` *(Spec-Driven Development chiều thuận)*
 - **Tầng 6 — QA (`06-qa/`):** [test-plan.md](docs/knowledge/06-qa/000-baseline/test-plan.md), [test-cases.md](docs/knowledge/06-qa/000-baseline/test-cases.md), [test-report.md](docs/knowledge/06-qa/000-baseline/test-report.md) · Skill: `qa-test-design`
 
-### Tài liệu Phát hành, Hướng dẫn & Tổng kết (`Agile 6-Week Deliverables`)
+### Tài liệu Phát hành, Hướng dẫn & Nghiệm thu
 - [RELEASE_NOTES.md](RELEASE_NOTES.md) — Ghi chú phát hành `v1.0.0`, `v1.1.0`, `v1.2.0` & known issues
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Hướng dẫn sử dụng sản phẩm cho 6 vai trò (`PER-01..06`)
-- [docs/PR_AND_CODE_REVIEW_RECORDS.md](docs/PR_AND_CODE_REVIEW_RECORDS.md) — Lịch sử Pull Requests (`#2`–`#22`) & hồ sơ code review
 - [docs/UAT_RESULTS.md](docs/UAT_RESULTS.md) — Biên bản kiểm thử chấp nhận người dùng (`UAT`)
 - [docs/PRODUCT_VALUE_ASSESSMENT.md](docs/PRODUCT_VALUE_ASSESSMENT.md) — Đánh giá giá trị sản phẩm (*Outcome vs. Output*)
-- [docs/TEAM_RETROSPECTIVE.md](docs/TEAM_RETROSPECTIVE.md) — Tổng kết nhóm (*What went well / didn't go well / Action items*)
+- [docs/DEPLOYMENT_PRODUCTION.md](docs/DEPLOYMENT_PRODUCTION.md) — Kiến trúc triển khai Production (Cloudflare · Vercel · Render), biến môi trường & checklist
 - [reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md](reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md) — Báo cáo hợp nhất Design System & Figma (`13/12/2026`)
 
 ### Báo cáo audit hiện hành (`reports/frontend-refactor-audit/`)

@@ -3,7 +3,7 @@
 > **Mô-đun:** `market.md`  
 > **Giai đoạn:** Market Intelligence & Strategic Positioning (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 

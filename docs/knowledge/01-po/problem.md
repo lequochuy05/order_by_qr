@@ -3,7 +3,7 @@
 > **Mô-đun:** `problem.md`  
 > **Giai đoạn:** Problem Space Exploration (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 

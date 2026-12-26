@@ -3,7 +3,7 @@
 > **Mô-đun:** `opportunity-backlog.md`  
 > **Giai đoạn:** Discover & Validate (`01-po` · Tuần 1)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 

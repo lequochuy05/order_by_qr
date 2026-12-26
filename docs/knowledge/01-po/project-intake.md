@@ -3,7 +3,7 @@
 > **Mô-đun:** `project-intake.md`  
 > **Giai đoạn:** Discovery & Foundation (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 
@@ -44,7 +44,7 @@ Khác với các giải pháp QR tĩnh (chỉ mở tệp ảnh/PDF để xem) ha
 | Hạng mục | Chi tiết tiếp nhận |
 |---|---|
 | **Tên sản phẩm** | **QROS (Smart QR Order & Restaurant Operating System)** |
-| **Nhóm thực hiện** | Alpha Team |
+| **Chủ dự án** | Lê Quốc Huy |
 | **Hình thức sản phẩm** | Nền tảng Web đa thiết bị (Mobile cho thực khách, Tablet/Desktop cho nhân sự & bếp) và ứng dụng di động hỗ trợ vận hành |
 | **Thời điểm khởi động** | `[Chưa có dữ liệu — xem lịch sử Git từ 2025-07-21]` |
 | **Phân khúc mục tiêu** | Nhà hàng, quán ăn, quán cafe phục vụ tại bàn quy mô vừa và nhỏ (`20 – 50 bàn`) |

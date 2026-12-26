@@ -1,7 +1,7 @@
 # Trình Bày Phần BA: PRD & User Stories trong Dự Án QROS
 
 > **Mục tiêu:** Chuyển hóa ý tưởng sản phẩm (PO) và bản mẫu màn hình (Design) thành **đặc tả nghiệp vụ rõ ràng** và **User Stories kiểm thử được** trước khi thiết kế kỹ thuật và lập trình.  
-> **Tài liệu chi tiết:** [PRD_BY_USER_STAGE.md](./knowledge/03-ba/PRD_BY_USER_STAGE.md) · [USER_STORIES.md](./knowledge/03-ba/USER_STORIES.md)
+> **Tài liệu chi tiết:** [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) · [USER_STORIES.md](../../03-ba/USER_STORIES.md)
 
 ---
 
@@ -60,7 +60,7 @@ Trong mỗi giai đoạn, BA không chỉ mô tả "luồng đẹp" mà làm rõ
    - Khách bấm gửi đơn 2 lần khi Wi-Fi chập chờn → *không tạo đơn trùng*.
    - Hai nhân viên cùng bấm nhận 1 yêu cầu hỗ trợ bàn → *chỉ một người nhận thành công*.
    - Khách bấm gọi nhân viên liên tục → *chặn spam bằng thời gian chờ 60 giây, chống trùng lý do và tối đa 3 yêu cầu mở*.
-   - Áp đồng thời Khuyến mãi tự động & Voucher (`BR-16`, `BR-17` · [Spec 014](./knowledge/05-specs/014-sequential-promotion-voucher-pricing/spec.md)) → *Khuyến mãi tự động tính trước trên Tạm tính; Voucher kiểm tra đơn tối thiểu và tính mức giảm trên Giá trị sau khuyến mãi* *(ví dụ minh họa trong `Spec 014` giả định 0% phí dịch vụ & 0% VAT: `557.000 → -55.700 (10%) → 501.300 → -451.170 (90%) → 50.130 VND`; hoặc E2E thật `TC-000-059`: `278.000 → 5.004 VND`)*.
+   - Áp đồng thời Khuyến mãi tự động & Voucher (`BR-16`, `BR-17` · [Spec 014](../../05-specs/014-sequential-promotion-voucher-pricing/spec.md)) → *Khuyến mãi tự động tính trước trên Tạm tính; Voucher kiểm tra đơn tối thiểu và tính mức giảm trên Giá trị sau khuyến mãi* *(ví dụ minh họa trong `Spec 014` giả định 0% phí dịch vụ & 0% VAT: `557.000 → -55.700 (10%) → 501.300 → -451.170 (90%) → 50.130 VND`; hoặc E2E thật `TC-000-059`: `278.000 → 5.004 VND`)*.
    - Quản lý đổi giá món khi đang có khách ăn → *không làm sai lệch giá những món đã đặt trước đó*.
    - Gói Pro hết hạn → *hạ gói an toàn, giữ nguyên toàn bộ dữ liệu và thao tác kho/BOM thủ công đã có*.
 

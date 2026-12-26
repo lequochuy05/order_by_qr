@@ -1,7 +1,7 @@
 # Trình Bày Phần PO: Định Hướng Sản Phẩm QROS
 
 > **Vai trò:** Product Owner — Khám phá bài toán, định vị thị trường, chân dung người dùng, tầm nhìn và phạm vi sản phẩm  
-> **Nguồn tài liệu gốc:** [docs/knowledge/01-po/](./knowledge/01-po/) *(10 tài liệu Product Discovery, gồm `opportunity-backlog.md` & `VAL-01..04`)*
+> **Nguồn tài liệu gốc:** [docs/knowledge/01-po/](../../01-po/) *(10 tài liệu Product Discovery, gồm `opportunity-backlog.md` & `VAL-01..04`)*
 
 ---
 
@@ -91,7 +91,7 @@ flowchart LR
 
 ## 6. Phạm vi sản phẩm & Lộ trình phát triển (Scope & Roadmap)
 
-Toàn bộ sản phẩm được gom thành **6 Epics / 38 tính năng (`F1.1` → `F6.8`)** phân tầng ưu tiên phát hành (`P0 / P1 / P2`) và triển khai tăng trưởng qua **4 giai đoạn** ([roadmap.md](./knowledge/01-po/roadmap.md)):
+Toàn bộ sản phẩm được gom thành **6 Epics / 38 tính năng (`F1.1` → `F6.8`)** phân tầng ưu tiên phát hành (`P0 / P1 / P2`) và triển khai tăng trưởng qua **4 giai đoạn** ([roadmap.md](../../01-po/roadmap.md)):
 
 1. **Phase 1 — First Usable Scope / MVP *(Giai đoạn 1)*:** Quét QR gọi món tại bàn, bếp KDS 3 trạng thái, sơ đồ bàn, thanh toán tiền mặt/VietQR và quản trị thực đơn.
 2. **Phase 2 — Operational Hardening *(Giai đoạn 2)*:** Gộp/tách bàn nhóm đông, nấu gom mẻ & cảnh báo quá giờ 20 phút, trừ kho tự động theo BOM, đơn mang về, hàng đợi gọi nhân viên, voucher & bảo mật 2FA OTP.

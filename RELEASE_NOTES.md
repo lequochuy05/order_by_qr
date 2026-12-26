@@ -4,6 +4,19 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ---
 
+## Unreleased *(local — chưa commit/phát hành)*
+- **Tên miền Production chính thức (`d5e27b1`):** Chuyển hướng tài liệu và cấu hình sang `app.wqros.app` / `wqros.app` (Frontend Vercel, `DNS only`) và `api.wqros.app` (Backend qua Cloudflare `Proxied` → Render origin `wqros-backend.onrender.com`).
+- **Đồng bộ `render.yaml` & tài liệu triển khai (local):** Cập nhật `APP_FRONTEND_BASE_URL=https://app.wqros.app`, mở rộng `APP_CORS_ALLOWED_ORIGINS` (vẫn giữ `https://wqros.vercel.app` để tương thích ngược các link/QR cũ), đồng bộ `README.md`, `frontend/README.md`, `.env.example`, `docs/USER_GUIDE.md`, `docs/DEPLOYMENT_PRODUCTION.md`.
+- **Giữ nguyên `APP_TRUST_CLOUDFLARE_HEADER=false`:** Chưa bật do chưa kiểm chứng luồng header IP qua Cloudflare và chưa khóa truy cập trực tiếp vào origin `*.onrender.com`.
+- **Hoàn tất & kiểm live Group B (`BD-01..05` · `2026-12-26`, duyệt bởi Lê Quốc Huy):**
+  - **`B1` (`Spec 016` `Archived`, `BUG-FE-026`):** Mở endpoint chuyên biệt `GET /api/v1/orders/active-takeaway/{id}` (`STAFF_TAKEAWAY_DETAIL_GET`, guard `TAKEAWAY` + `ACTIVE_STATUSES`, không cache `ORDER_ID_CACHE`) và chuyển `TakeawayManagement.jsx` (`handleDetail` + `OrderDetailModal.onOrderUpdate`) sang endpoint mới; giữ nguyên `GET /api/v1/orders/{id}` cho `CASHIER+` (`433/433` BE + live `22/22` API & Playwright `STAFF`/`CASHIER`/`MANAGER` `PASS`).
+  - **`B2` (`BD-02`, `BUG-FE-006`):** Tách rõ nhãn/chú thích **Doanh thu thuần** (`Net revenue`) và **Doanh thu gộp theo món** (`Gross item revenue`) trên `RevenueStats`, `TopDishesStats`, `TopDishesTableSection` (`DailySummaryRepository` & `AnalyticsQueryRepository` đã xác nhận lọc nhất quán `COMPLETED + PAID` theo `business_date`).
+  - **`B3` (`BD-03`, `EV-034`):** Đổi nhãn cột tồn trong `BomRecipeTable` sang **`Khả dụng (đã trừ giữ chỗ)`** / **`Available (excl. reserved)`** kèm tooltip `onHand - reserved`.
+  - **`B4` (`BD-04`, `EV-036`):** Đồng bộ `role="switch"` (`aria-checked`, `aria-label`, `title`) theo trạng thái hiện tại (**`Đang mở bán` / `Hết món` / `Đang ẩn`**, EN tương ứng) trên cả `MenuListView` và `MenuCard`.
+  - **`B5` (`BD-05`, `EV-039`):** Giữ giới hạn `tableNumber` tối đa `10` ký tự, bổ sung `maxLength={10}`, helper text VI/EN, validate client, map `VALIDATION_ERROR` theo field (`getErrorDetails` hỗ trợ `must not exceed`) và giữ nguyên `TABLE_NUMBER_EXISTS` (`226/226` FE tests + Playwright `REG-B2..B5` `PASS`).
+
+---
+
 ## Release `v1.2.0` *(Tag `v1.2.0` · `master` `7e42c16` · Cập nhật `2026-12-13`)*
 
 > **Trạng thái:** Đã hợp nhất vào nhánh `master` qua PR `#22` (`7e42c16`, gắn tag `v1.2.0`) cùng đợt hợp nhất **Design System Consolidation (`2026-12-13`)**; **`BUG-AG-007`** và **`BUG-AG-005`** đã được sửa trong mã nguồn (`Batch C1/C2`), còn `BD-01..05` đã chốt hướng Option A (chưa triển khai code).
@@ -23,12 +36,12 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ### Lưu ý nâng cấp & Triển khai
 - **Database Migration:** Cần chạy Flyway tới phiên bản **`V1.29__Add_Table_Area.sql`** (tổng 30 file migration, `ddl-auto: validate`).
-- **Môi trường Production:** Backend triển khai trên Render (`https://order-by-qr.onrender.com`), Frontend trên Vercel (`https://wqros.vercel.app`) + hỗ trợ Capacitor Android (`build:capacitor`).
+- **Môi trường Production:** Backend triển khai trên Render (`https://order-by-qr.onrender.com`), Frontend trên Vercel (`https://wqros.vercel.app`) + hỗ trợ Capacitor Android (`build:capacitor`). *(domain tại thời điểm phát hành; domain hiện hành xem mục Unreleased & [docs/DEPLOYMENT_PRODUCTION.md](docs/DEPLOYMENT_PRODUCTION.md))*
 
 ### Giới hạn hiện tại & Các mục đang theo dõi (Known Issues)
-- **Hạng mục đang chờ triển khai (`Group B`):** 5 quyết định nghiệp vụ `BD-01..05` (gồm quyền xem chi tiết đơn Mang về cho `STAFF` — `BUG-FE-026`) đã được duyệt hướng Option A trong hồ sơ lập kế hoạch nhưng **chưa sửa code**.
+- **Hạng mục đang chờ triển khai (`Group B`):** 5 quyết định nghiệp vụ `BD-01..05` (gồm quyền xem chi tiết đơn Mang về cho `STAFF` — `BUG-FE-026`) đã được duyệt hướng Option A trong hồ sơ lập kế hoạch nhưng **chưa sửa code**. *(Tại mốc `v1.2.0`; đã triển khai & kiểm live toàn bộ `B1`–`B5` ngày `2026-12-26` — xem mục **Unreleased** và [11_GROUP_B_COMPLETION_REPORT.md](reports/group-b-planning/11_GROUP_B_COMPLETION_REPORT.md).)*
 - **Chưa kiểm thử live:** Callback webhook thật từ PayOS sandbox (mới kiểm thử chữ ký webhook không hợp lệ trả `400` + luồng tiền mặt E2E) và thêm món có `itemOptions` trực tiếp trên DB chưa có seed topping.
-- **QA Baseline (`06-qa/000-baseline/`):** Đợt 1 (`37/48` TC `P0` `Approved`) đã `PASS` (`Run #4`, `2026-12-12`); Đợt 2 (**`71` TC**: `11` `P0` + `38` `P1` + `22` `P2`) vẫn ở trạng thái `Draft`.
+- **QA Baseline (`06-qa/000-baseline/`):** Toàn bộ **`108/108` TC `Approved`** (`48/48 P0`, `38/38 P1`, `22/22 P2` AI mock) đã đạt **`PASS`** (`Run #5`, `2026-12-26`; CI `434/434` BE + `226/226` FE + Playwright E2E 6 vai trò; **Gate 6 đã đóng** bởi **Lê Quốc Huy**; PayOS dùng Mock webhook `OQ-17`).
 
 ---
 
