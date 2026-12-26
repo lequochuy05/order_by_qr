@@ -4,9 +4,12 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ---
 
-## Unreleased *(local — chưa commit/phát hành)*
-- **Tên miền Production chính thức (`d5e27b1`):** Chuyển hướng tài liệu và cấu hình sang `app.wqros.app` / `wqros.app` (Frontend Vercel, `DNS only`) và `api.wqros.app` (Backend qua Cloudflare `Proxied` → Render origin `wqros-backend.onrender.com`).
-- **Đồng bộ `render.yaml` & tài liệu triển khai (local):** Cập nhật `APP_FRONTEND_BASE_URL=https://app.wqros.app`, mở rộng `APP_CORS_ALLOWED_ORIGINS` (vẫn giữ `https://wqros.vercel.app` để tương thích ngược các link/QR cũ), đồng bộ `README.md`, `frontend/README.md`, `.env.example`, `docs/USER_GUIDE.md`, `docs/DEPLOYMENT_PRODUCTION.md`.
+## Release `v1.3.0` *(Tag `v1.3.0` · `master` · `2026-12-26`)*
+
+> **Trạng thái:** Đã phát hành từ nhánh `master` (nền mã nguồn `a840d59`), hoàn tất **`Gate 1 → Gate 6`**, kiểm chứng CI đầy đủ (**`434/434` BE + `226/226` FE**) và smoke-test Production luồng **Public** (`UAT-15`, `2026-12-26`).
+
+- **Tên miền Production chính thức (`d5e27b1`):** `app.wqros.app` (primary) & `wqros.app` (`HTTP/2 308 → https://app.wqros.app/`, Vercel `DNS only`), `api.wqros.app` (Backend qua Cloudflare `Proxied` → Render origin `wqros-backend.onrender.com`).
+- **Đồng bộ `render.yaml` & tài liệu triển khai:** Cập nhật `APP_FRONTEND_BASE_URL=https://app.wqros.app`, mở rộng `APP_CORS_ALLOWED_ORIGINS` (vẫn giữ `https://wqros.vercel.app` để tương thích ngược các link/QR cũ), đồng bộ `README.md`, `frontend/README.md`, `.env.example`, `docs/USER_GUIDE.md`, `docs/DEPLOYMENT_PRODUCTION.md`.
 - **Giữ nguyên `APP_TRUST_CLOUDFLARE_HEADER=false`:** Chưa bật do chưa kiểm chứng luồng header IP qua Cloudflare và chưa khóa truy cập trực tiếp vào origin `*.onrender.com`.
 - **Hoàn tất & kiểm live Group B (`BD-01..05` · `2026-12-26`, duyệt bởi Lê Quốc Huy):**
   - **`B1` (`Spec 016` `Archived`, `BUG-FE-026`):** Mở endpoint chuyên biệt `GET /api/v1/orders/active-takeaway/{id}` (`STAFF_TAKEAWAY_DETAIL_GET`, guard `TAKEAWAY` + `ACTIVE_STATUSES`, không cache `ORDER_ID_CACHE`) và chuyển `TakeawayManagement.jsx` (`handleDetail` + `OrderDetailModal.onOrderUpdate`) sang endpoint mới; giữ nguyên `GET /api/v1/orders/{id}` cho `CASHIER+` (`433/433` BE + live `22/22` API & Playwright `STAFF`/`CASHIER`/`MANAGER` `PASS`).
@@ -14,6 +17,9 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
   - **`B3` (`BD-03`, `EV-034`):** Đổi nhãn cột tồn trong `BomRecipeTable` sang **`Khả dụng (đã trừ giữ chỗ)`** / **`Available (excl. reserved)`** kèm tooltip `onHand - reserved`.
   - **`B4` (`BD-04`, `EV-036`):** Đồng bộ `role="switch"` (`aria-checked`, `aria-label`, `title`) theo trạng thái hiện tại (**`Đang mở bán` / `Hết món` / `Đang ẩn`**, EN tương ứng) trên cả `MenuListView` và `MenuCard`.
   - **`B5` (`BD-05`, `EV-039`):** Giữ giới hạn `tableNumber` tối đa `10` ký tự, bổ sung `maxLength={10}`, helper text VI/EN, validate client, map `VALIDATION_ERROR` theo field (`getErrorDetails` hỗ trợ `must not exceed`) và giữ nguyên `TABLE_NUMBER_EXISTS` (`226/226` FE tests + Playwright `REG-B2..B5` `PASS`).
+- **Đóng Gate 6 — QA Baseline Run #5 (`2026-12-26`):** **`108/108` TC `Approved` đạt `PASS`** (`48/48 P0`, `38/38 P1`, `22/22 P2` AI mock; `0` bug Critical/Major mở; PayOS dùng Mock webhook `OQ-17`). Kiểm chứng lại trước release: Backend **`434/434` PASS** (`425` Surefire + `9` Failsafe Testcontainers PG16/Redis 7, Spotless clean `635` Java + `1` POM) và Frontend **`226/226` PASS** (ESLint clean, Vite + PWA build `3.88s`, precache `78 entries / 1332.63 KiB`).
+- **Tối ưu Render Docker & Ops (`7b247b1`, `a7228a8`, `a840d59`):** Bổ sung cache Maven offline layer, dùng Google Maven Central mirror trong `Dockerfile` (tránh HTTP `429` khi build trên Render), mở rộng `.dockerignore`, thêm `buildFilter` trong `render.yaml`, và chuẩn hóa skill `.agents/skills/release-deploy-ops/`.
+- **Smoke-Test Production Public Live (`UAT-15`, `2026-12-26`):** Xác minh live `https://api.wqros.app/actuator/health` (`UP`, Cloudflare → Render), CORS preflight `HTTP/2 200` cho cả 3 origin (`app.wqros.app`, `wqros.app`, `wqros.vercel.app`), route `Spec 016` (`/api/v1/orders/active-takeaway/1` → `401 UNAUTHORIZED`), `GET /api/v1/public/catalog` (`200`), `/sw.js` (`no-store`, `Service-Worker-Allowed: /`, CSP `api.wqros.app`), Vercel rewrite `/api/v1/public/settings` (`200`), `https://wqros.app` (`308 → https://app.wqros.app/`), cùng luồng trình duyệt công khai (`Landing`, `/login`, `SCR-05` QR không hợp lệ khóa đặt món/`Gọi NV`, `SCR-07` `404`) với `0` console error và `0` page error. *Phạm vi Public-only: chưa bao gồm kiểm tra đăng nhập/WebSocket/QR hợp lệ trên Production và chưa kiểm live PayOS sandbox callback (`UAT-11`).*
 
 ---
 
