@@ -118,8 +118,8 @@ VITE_WS_URL=
 Mobile Capacitor (`frontend/.env.capacitor` — dùng qua `npm run build:capacitor` / `npm run build:android`):
 
 ```text
-VITE_API_URL=https://order-by-qr.onrender.com
-VITE_WS_URL=https://order-by-qr.onrender.com/ws
+VITE_API_URL=https://api.wqros.app
+VITE_WS_URL=https://api.wqros.app/ws
 ```
 
 Nếu không đặt `VITE_API_URL`, Axios sẽ gọi relative path `/api/v1/...`; Vite dev server đã proxy `/api/v1` và `/ws` sang `http://localhost:8080`.

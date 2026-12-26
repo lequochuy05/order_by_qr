@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.qros.modules.analytics.service.DailySummaryRefreshService;
+import com.qros.modules.inventory.model.InventoryItem;
+import com.qros.modules.inventory.model.RecipeItem;
+import com.qros.modules.inventory.repository.InventoryItemRepository;
+import com.qros.modules.inventory.repository.RecipeItemRepository;
 import com.qros.modules.menu.model.Category;
 import com.qros.modules.menu.model.Combo;
 import com.qros.modules.menu.model.ComboItem;
@@ -11,6 +15,8 @@ import com.qros.modules.menu.model.MenuItem;
 import com.qros.modules.menu.repository.CategoryRepository;
 import com.qros.modules.menu.repository.ComboRepository;
 import com.qros.modules.menu.repository.MenuItemRepository;
+import com.qros.modules.order.dto.request.OrderItemRequest;
+import com.qros.modules.order.dto.request.StaffCreateOrderRequest;
 import com.qros.modules.order.model.Order;
 import com.qros.modules.order.model.OrderItem;
 import com.qros.modules.order.model.enums.OrderItemStatus;
@@ -19,6 +25,7 @@ import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.OrderType;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.service.OrderCreationService;
 import com.qros.modules.promotion.model.Voucher;
 import com.qros.modules.promotion.model.enums.VoucherType;
 import com.qros.modules.promotion.repository.VoucherRepository;
@@ -133,6 +140,15 @@ class PostgresFlywayAndDomainIT {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private InventoryItemRepository inventoryItemRepository;
+
+    @Autowired
+    private RecipeItemRepository recipeItemRepository;
+
+    @Autowired
+    private OrderCreationService orderCreationService;
 
     @Test
     void flywayV1ToV126IndexesColumnWidthsAndCheckConstraintsAreEnforcedOnPostgres16() {
@@ -417,6 +433,90 @@ class PostgresFlywayAndDomainIT {
             List<String> outcomes = List.of(resA.get(), resB.get());
             assertThat(outcomes).containsExactlyInAnyOrder("OK", ErrorCode.PLAN_LIMIT_EXCEEDED.name());
             assertThat(userRepository.countByStatus(UserStatus.ACTIVE)).isEqualTo(5L);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void concurrentOrderReservationForLastPortionAllowsExactlyOneAndPreventsNegativeStock() throws Exception {
+        long suffix = System.nanoTime();
+        Category category = categoryRepository.saveAndFlush(Category.builder()
+                .name("IT Last Portion Cat " + suffix)
+                .active(true)
+                .build());
+        MenuItem dish = menuItemRepository.saveAndFlush(MenuItem.builder()
+                .name("IT Last Portion Dish " + suffix)
+                .price(BigDecimal.valueOf(75000))
+                .available(true)
+                .category(category)
+                .build());
+        InventoryItem ingredient = inventoryItemRepository.saveAndFlush(InventoryItem.builder()
+                .name("IT Last Portion Beef " + suffix)
+                .unit("kg")
+                .quantityOnHand(new BigDecimal("0.500"))
+                .reservedQuantity(BigDecimal.ZERO)
+                .lowStockThreshold(new BigDecimal("0.100"))
+                .unitCost(new BigDecimal("120000"))
+                .active(true)
+                .build());
+        recipeItemRepository.saveAndFlush(RecipeItem.builder()
+                .menuItem(dish)
+                .inventoryItem(ingredient)
+                .quantityRequired(new BigDecimal("0.500"))
+                .build());
+
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(2);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            java.util.concurrent.Callable<String> orderAttempt = () -> {
+                ready.countDown();
+                start.await();
+                try {
+                    orderCreationService.createStaffOrder(new StaffCreateOrderRequest(
+                            null,
+                            List.of(),
+                            List.of(new OrderItemRequest(dish.getId(), 1, null, List.of())),
+                            null,
+                            OrderType.TAKEAWAY,
+                            "it-last-portion-" + Thread.currentThread().threadId() + "-" + System.nanoTime()));
+                    return "OK";
+                } catch (BusinessException ex) {
+                    return ex.getErrorCode().name();
+                }
+            };
+
+            java.util.concurrent.Future<String> resA = pool.submit(orderAttempt);
+            java.util.concurrent.Future<String> resB = pool.submit(orderAttempt);
+
+            ready.await();
+            start.countDown();
+
+            List<String> outcomes = List.of(resA.get(), resB.get());
+            long okCount = outcomes.stream().filter("OK"::equals).count();
+            long rejectedCount = outcomes.stream()
+                    .filter(code ->
+                            ErrorCode.INVENTORY_INSUFFICIENT_STOCK.name().equals(code)
+                                    || ErrorCode.MENU_ITEM_NOT_FOUND.name().equals(code))
+                    .count();
+            assertThat(okCount).as("Outcomes: %s", outcomes).isEqualTo(1L);
+            assertThat(rejectedCount).as("Outcomes: %s", outcomes).isEqualTo(1L);
+
+            InventoryItem reloadedIngredient =
+                    inventoryItemRepository.findById(ingredient.getId()).orElseThrow();
+            assertThat(reloadedIngredient.getQuantityOnHand()).isEqualByComparingTo("0.500");
+            assertThat(reloadedIngredient.getReservedQuantity()).isEqualByComparingTo("0.500");
+            assertThat(reloadedIngredient.availableQuantity()).isEqualByComparingTo("0.000");
+
+            MenuItem reloadedDish = menuItemRepository.findById(dish.getId()).orElseThrow();
+            assertThat(reloadedDish.getAvailable()).isFalse();
+
+            Integer reservedRows = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM order_item_inventory_reservations WHERE inventory_item_id = ? AND status = 'RESERVED'",
+                    Integer.class,
+                    ingredient.getId());
+            assertThat(reservedRows).isEqualTo(1);
         } finally {
             pool.shutdownNow();
         }

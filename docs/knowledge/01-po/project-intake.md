@@ -3,7 +3,7 @@
 > **Mô-đun:** `project-intake.md`  
 > **Giai đoạn:** Discovery & Foundation (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 
@@ -44,28 +44,28 @@ Khác với các giải pháp QR tĩnh (chỉ mở tệp ảnh/PDF để xem) ha
 | Hạng mục | Chi tiết tiếp nhận |
 |---|---|
 | **Tên sản phẩm** | **QROS (Smart QR Order & Restaurant Operating System)** |
-| **Nhóm thực hiện** | Alpha Team |
+| **Chủ dự án** | Lê Quốc Huy |
 | **Hình thức sản phẩm** | Nền tảng Web đa thiết bị (Mobile cho thực khách, Tablet/Desktop cho nhân sự & bếp) và ứng dụng di động hỗ trợ vận hành |
-| **Thời điểm khởi động** | Tháng 8 / 2026 |
-| **Phân khúc mục tiêu** | Nhà hàng, quán ăn, quán cafe phục vụ tại bàn quy mô vừa và nhỏ (20 – 50 bàn) |
+| **Thời điểm khởi động** | `[Chưa có dữ liệu — xem lịch sử Git từ 2025-07-21]` |
+| **Phân khúc mục tiêu** | Nhà hàng, quán ăn, quán cafe phục vụ tại bàn quy mô vừa và nhỏ (`20 – 50 bàn`) |
 
 ### 3.2 Bài toán & Cơ hội kinh doanh
-- **Vấn đề tiếp nhận:** Vào hai khung giờ cao điểm (11h30 – 13h30 và 18h30 – 20h30), thực khách mất từ **9 – 15 phút** chỉ để chờ gọi món; tỷ lệ đơn sai sót/nhầm ghi chú lên tới **4.8%**; thất thoát nguyên liệu và chênh lệch tồn kho chưa giải trình chiếm **~3.2% giá vốn hàng bán (tương đương 2.5% – 4.0% doanh thu tháng)**.
-- **Cơ hội kinh doanh:** Số hóa khâu gọi món và đồng bộ tức thời giữa Bàn – Bếp – Thu ngân – Kho giúp giảm tối thiểu **50% khối lượng di chuyển ghi chép thủ công** của nhân viên phục vụ, tăng vòng quay bàn giờ cao điểm và minh bạch hoàn toàn dòng tiền.
+- **Vấn đề tiếp nhận:** Vào hai khung giờ cao điểm (trưa `11h30 – 13h30` và tối `18h30 – 20h30`), mô hình gọi món/ghi giấy truyền thống thường gây chờ đợi lâu, dễ sai sót ghi chú/topping, tắc nghẽn phiếu bếp và khó giải trình chênh lệch tồn kho nguyên liệu *(chưa có số liệu baseline thực địa — sẽ đo trong đợt thử nghiệm tại quán)*.
+- **Cơ hội kinh doanh:** Số hóa khâu gọi món và đồng bộ tức thời giữa Bàn – Bếp – Thu ngân – Kho nhằm giảm đáng kể công di chuyển ghi chép thủ công của nhân viên phục vụ, cải thiện tốc độ quay vòng bàn giờ cao điểm và minh bạch dòng tiền.
 
 ### 3.3 Danh sách các bên liên quan (Stakeholder Matrix)
 
 | Nhóm liên quan | Mã Persona | Kỳ vọng chính | Tiêu chí thành công |
 |---|---|---|---|
-| **Thực khách tại bàn (Customer)** | `PER-01` | Xem menu có ảnh & giá ngay, gọi đúng khẩu vị không phải vẫy gọi nhiều lần, thanh toán nhanh gọn. | Thời gian từ quét QR tới gửi đơn < 90 giây; nhận đúng món 100%. |
-| **Nhân viên phục vụ (Staff)** | `PER-02` | Giảm chạy bàn ghi chép tay, dễ dàng đặt hộ khách lớn tuổi, gộp bàn nhóm đông không nhầm bill, biết ngay khi bếp xong món. | Giảm ≥ 50% bước chân ghi chép thủ công; 0 nhầm bàn khi gộp bàn. |
-| **Đầu bếp (Chef)** | `PER-03` | Nhận đơn rõ ràng không rách/mất phiếu giấy, gom nấu nhiều phần cùng món, có cảnh báo món sắp trễ. | Thời gian lên món giảm; tỷ lệ món trễ > 20 phút dưới 1%. |
-| **Thu ngân (Cashier)** | `PER-04` | Chốt bill nhanh cả tiền mặt lẫn chuyển khoản QR tự động khớp tiền, không sai lệch két cuối ca. | Thời gian thanh toán < 30 giây; đối soát cuối ca khớp 100%. |
-| **Quản lý cửa hàng (Manager)** | `PER-05` | Cập nhật thực đơn/giá/khuyến mãi tức thời, kiểm soát định lượng kho và nắm rõ hiệu suất nhân sự ca làm. | Rút ngắn thời gian kiểm kê kho từ 2 giờ xuống 15 phút; giảm khiếu nại vận hành. |
-| **Chủ nhà hàng (Admin / Owner)** | `PER-06` | Minh bạch doanh thu, kiểm soát thất thoát nguyên liệu, bảo mật dữ liệu tài chính và có dự báo nhu cầu để nhập hàng. | Báo cáo lãi/lỗ tức thời; ngăn chặn gian lận nội bộ; tăng 15–25% doanh thu thuần. |
+| **Thực khách tại bàn (Customer)** | `PER-01` | Xem menu có ảnh & giá ngay, gọi đúng khẩu vị không phải vẫy gọi nhiều lần, thanh toán nhanh gọn. | Mục tiêu thiết kế: quét QR tới gửi đơn `< 90 giây`; hạn chế tối đa sai món *(chưa đo thực địa)*. |
+| **Nhân viên phục vụ (Staff)** | `PER-02` | Giảm chạy bàn ghi chép tay, dễ dàng đặt hộ khách lớn tuổi, gộp bàn nhóm đông không nhầm bill, biết ngay khi bếp xong món. | Mục tiêu thiết kế: giảm `≥ 50%` bước ghi chép thủ công; không nhầm bàn khi gộp bàn. |
+| **Đầu bếp (Chef)** | `PER-03` | Nhận đơn rõ ràng không rách/mất phiếu giấy, gom nấu nhiều phần cùng món, có cảnh báo món sắp trễ. | Mục tiêu thiết kế: tỷ lệ món trễ `> 20 phút` ở mức `< 1%`. |
+| **Thu ngân (Cashier)** | `PER-04` | Chốt bill nhanh cả tiền mặt lẫn chuyển khoản QR tự động khớp tiền, không sai lệch két cuối ca. | Mục tiêu thiết kế: chốt thanh toán `< 30 giây`; đối soát cuối ca khớp `100%`. |
+| **Quản lý cửa hàng (Manager)** | `PER-05` | Cập nhật thực đơn/giá/khuyến mãi tức thời, kiểm soát định lượng kho và nắm rõ hiệu suất nhân sự ca làm. | Mục tiêu thiết kế: rút ngắn mạnh thời gian kiểm kê kho cuối ngày và giảm khiếu nại vận hành. |
+| **Chủ nhà hàng (Admin / Owner)** | `PER-06` | Minh bạch doanh thu, kiểm soát thất thoát nguyên liệu, bảo mật dữ liệu tài chính và có dự báo nhu cầu để nhập hàng. | Báo cáo doanh thu kịp thời; kiểm soát chặt phân quyền; hỗ trợ cải thiện hiệu quả doanh thu *(chưa đo thực địa)*. |
 
 ### 3.4 Kỳ vọng chất lượng & Ràng buộc phi chức năng (Product Constraints)
-1. **Tốc độ & Khả năng chịu tải giờ cao điểm:** Thao tác tải menu và gửi đơn phản hồi mượt mà (**trung bình < 300ms**); đáp ứng tốt đồng thời **tối thiểu 30–50 phiên bàn/thiết bị hoạt động song song** trong giờ ăn chính tại một nhà hàng.
+1. **Tốc độ & Khả năng chịu tải giờ cao điểm:** Thao tác tải menu và gửi đơn phản hồi mượt mà, vận hành ổn định khi nhiều phiên bàn/thiết bị hoạt động song song trong giờ ăn chính tại một nhà hàng.
 2. **Đồng bộ thời gian thực:** Đơn hàng từ bàn tới màn hình bếp và trạng thái thanh toán đồng bộ tức thì (**độ trễ mục tiêu < 1 giây**); tự động kết nối lại khi mạng chập chờn.
 3. **An toàn & Chống gian lận vận hành:**
    - Mã QR gắn định danh bàn có cơ chế xác thực chống người ngoài quán quét/đặt đơn phá hoại.

@@ -1,0 +1,41 @@
+{
+  "executedAt": "2026-12-26T05:36:09.356Z",
+  "apiChecks": {
+    "existingTableNumberUsed": "SV-01",
+    "tooLongStatus": 400,
+    "tooLongCode": "VALIDATION_ERROR",
+    "tooLongDetails": {
+      "tableNumber": "Table number must not exceed 10 characters"
+    },
+    "duplicateStatus": 409,
+    "duplicateCode": "TABLE_NUMBER_EXISTS"
+  },
+  "uiChecks": {
+    "maxLengthAttr": "10",
+    "ariaDescribedBy": "tableNumberHelp",
+    "helperTextVi": "Tối đa 10 ký tự (VD: 01, A1, VIP01)",
+    "valueAfter12Chars": "1234567890",
+    "valueAfter12CharsLen": 10,
+    "emptyErrorVisible": true,
+    "mappedFieldErrorVisible": true,
+    "vagueToastVisible": false,
+    "clearedAfterEdit": true,
+    "duplicateErrorVisible": true,
+    "helperTextEn": "",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 409 ()"
+    ],
+    "pageErrors": [],
+    "screenshots": [
+      "artifacts/qa-e2e/batch-b5-table-validation/reg-b5-01-validation-error.png",
+      "artifacts/qa-e2e/batch-b5-table-validation/reg-b5-01-duplicate-error.png",
+      "artifacts/qa-e2e/batch-b5-table-validation/reg-b5-01-en-helper.png"
+    ]
+  },
+  "cleanup": {
+    "id": 17,
+    "status": 200,
+    "deleted": true
+  }
+}

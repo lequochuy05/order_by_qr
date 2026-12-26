@@ -1,8 +1,8 @@
 # Spec `<NNN>`: `<Tên tính năng>`
 
-- **Type:** `New Feature` *(hoặc `Baseline Spec (dựng ngược từ code có sẵn)`)*
-- **Branch / Track:** `Nhánh A (Full SDD)` *(hoặc `Nhánh C (Brownfield Baseline)`)*
-- **Status:** `Draft` *(Draft → In Progress → Implemented (Pending Sync-Back Review) → Archived)*
+- **Type:** `New Feature`
+- **Branch / Track:** `Nhánh A (Full SDD)`
+- **Status:** `Draft` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F*.*`)
   - Design: [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-*`)
@@ -21,4 +21,4 @@
 - [ ] `<Câu hỏi mở cần chốt trước khi lập plan — hoặc ghi "Không có câu hỏi mở">`
 
 ## 3. Ràng buộc bổ sung (nếu có ngoài `03-ba/`)
-- `<Nêu ngắn gọn ràng buộc kỹ thuật/vận hành mới phát hiện để đưa vào Sync-Back Proposal>`
+- `<Nêu ngắn gọn ràng buộc kỹ thuật/vận hành mới phát sinh (nếu có) để đưa vào Change Proposal>`

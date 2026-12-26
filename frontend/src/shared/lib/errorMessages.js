@@ -232,6 +232,7 @@ const FIELD_LABELS = {
   newPassword: 'Mật khẩu mới',
   tableNumber: 'Số bàn',
   capacity: 'Sức chứa',
+  area: 'Khu vực',
   status: 'Trạng thái',
   code: 'Mã',
   validFrom: 'Thời gian bắt đầu',
@@ -307,8 +308,8 @@ const translateValidationDetail = (field, detail) => {
       /^(?:.+) must be at least (\d+) characters?(?: long)?$/i,
       `${label} phải có ít nhất $1 ký tự.`,
     ],
-    [/^(?:.+) cannot exceed (\d+) characters?$/i, `${label} không được vượt quá $1 ký tự.`],
-    [/^(?:.+) cannot exceed (\d+)$/i, `${label} không được vượt quá $1.`],
+    [/^(?:.+) (?:cannot|must not) exceed (\d+) characters?$/i, `${label} không được vượt quá $1 ký tự.`],
+    [/^(?:.+) (?:cannot|must not) exceed (\d+)$/i, `${label} không được vượt quá $1.`],
     [
       /^(?:.+) must be between (\d+) and (\d+) characters?$/i,
       `${label} phải có từ $1 đến $2 ký tự.`,

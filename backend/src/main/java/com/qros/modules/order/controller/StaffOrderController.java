@@ -79,6 +79,12 @@ public class StaffOrderController {
         return ApiResponse.success(orderService.getActiveTakeawayOrders());
     }
 
+    @GetMapping("/active-takeaway/{id}")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF')")
+    public ApiResponse<OrderResponse> getActiveTakeawayOrderById(@PathVariable @NonNull Long id) {
+        return ApiResponse.success(orderService.getActiveTakeawayOrderById(id));
+    }
+
     @GetMapping("/takeaway-today-summary")
     @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<TakeawayTodaySummaryResponse> getTakeawayTodaySummary() {

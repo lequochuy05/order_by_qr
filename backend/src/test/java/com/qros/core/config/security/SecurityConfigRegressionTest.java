@@ -187,6 +187,35 @@ class SecurityConfigRegressionTest {
         assertThat(webMvcSource).contains("ApiRoutes.PREFIX + \"/**\"").doesNotContain("\"/api/v1/**\"");
     }
 
+    @Test
+    void activeTakeawayDetailIsRestrictedToManagerAndStaff() throws Exception {
+        Path securityRoutesPath = Files.walk(Path.of("src/main/java"))
+                .filter(path -> path.getFileName().toString().equals("SecurityRoutes.java"))
+                .findFirst()
+                .orElseThrow();
+        String securityRoutesSource = Files.readString(securityRoutesPath);
+        String detailBlock = securityRoutesSource.substring(
+                securityRoutesSource.indexOf("public static final String[] STAFF_TAKEAWAY_DETAIL_GET"),
+                securityRoutesSource.indexOf("public static final String[] MANAGER_POST"));
+        assertThat(detailBlock)
+                .contains("ApiRoutes.ORDERS + \"/active-takeaway/*\"")
+                .doesNotContain("\"/api/");
+
+        Path securityConfigPath = Files.walk(Path.of("src/main/java"))
+                .filter(path -> path.getFileName().toString().equals("SecurityConfig.java"))
+                .findFirst()
+                .orElseThrow();
+        String securityConfigSource = Files.readString(securityConfigPath);
+        assertThat(securityConfigSource)
+                .contains(
+                        ".requestMatchers(HttpMethod.GET, STAFF_TAKEAWAY_DETAIL_GET)\n                        .hasAnyRole(\"MANAGER\", \"STAFF\")");
+
+        String staffOrderController = readController(Path.of("src/main/java"), "StaffOrderController.java");
+        assertThat(staffOrderController)
+                .contains("@GetMapping(\"/active-takeaway/{id}\")")
+                .contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'STAFF')\")");
+    }
+
     private String readController(Path mainSource, String filename) throws Exception {
         Path controllerPath = Files.walk(mainSource)
                 .filter(path -> path.getFileName().toString().equals(filename))

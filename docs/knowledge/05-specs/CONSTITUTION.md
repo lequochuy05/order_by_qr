@@ -30,10 +30,10 @@ Mọi thay đổi code trước khi hoàn tất phải vượt qua đúng bộ l
   ```bash
   mvn -f backend/pom.xml --batch-mode verify
   ```
-  *(Bao gồm `spotless:check`, `ArchUnit` 11 rules, `HibernateEntityMetadataTest`, `BackendMessageLanguageTest`, **357** Surefire unit/MVC tests + **7** Failsafe Testcontainers PG16 & Redis 7 `*IT.java` = **364 test cases**)*
+  *(Bao gồm `spotless:check`, `ArchUnit` 11 rules, `HibernateEntityMetadataTest`, `BackendMessageLanguageTest`, toàn bộ Surefire unit/MVC tests và Failsafe Testcontainers PG16 & Redis 7 `*IT.java`)*
 - **Frontend** *(CI chạy trên Node 22)*:
   ```bash
   npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build
   ```
-  *(Bao gồm **160 test cases** `node:test`, ESLint FSD strict rules, và Vite production build + Capacitor `build:capacitor`)*
-- **Knowledge Alignment:** Nếu thay đổi đụng bất kỳ ID nào (`F*.*`, `SCR-*`, `BR-*`, `US-*`, API, WebSocket, bảng DB) → bắt buộc tạo **Sync-Back Proposal** chờ người dùng duyệt trước khi ghi vào `02-design/`, `03-ba/`, `04-tech/` và `KNOWLEDGE_HUB.md`.
+  *(Bao gồm toàn bộ unit tests `node:test`, ESLint FSD strict rules, và Vite production build + Capacitor `build:capacitor`)*
+- **Knowledge Alignment:** Nếu thay đổi đụng bất kỳ ID nào (`F*.*`, `SCR-*`, `BR-*`, `US-*`, API, WebSocket, bảng DB) → cập nhật đề xuất thay đổi (**Change Proposal**) chờ người dùng duyệt trước khi ghi vào `01-po/`, `02-design/`, `03-ba/`, `04-tech/` và `KNOWLEDGE_HUB.md`.

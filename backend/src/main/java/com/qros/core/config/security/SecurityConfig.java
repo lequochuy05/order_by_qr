@@ -110,6 +110,8 @@ public class SecurityConfig {
                         .hasAnyRole("MANAGER", "CHEF")
                         .requestMatchers(HttpMethod.GET, STAFF_SERVICE_REQUEST_GET)
                         .hasAnyRole("MANAGER", "STAFF")
+                        .requestMatchers(HttpMethod.GET, STAFF_TAKEAWAY_DETAIL_GET)
+                        .hasAnyRole("MANAGER", "STAFF")
                         .requestMatchers(HttpMethod.GET, KITCHEN_GET)
                         .hasAnyRole("MANAGER", "CHEF")
                         .requestMatchers(HttpMethod.PATCH, KITCHEN_PATCH)

@@ -3,7 +3,7 @@
 Tài liệu hướng dẫn thao tác cho **6 vai trò người dùng** của hệ thống **QROS (Smart QR Order & Restaurant Operating System)** trên web di động, tablet và máy tính tại quầy.
 
 > **Địa chỉ truy cập mặc định (Production):**  
-> - Giao diện Web (Khách & Nhân sự): `https://wqros.vercel.app`  
+> - Giao diện Web (Khách & Nhân sự): `https://app.wqros.app` *(domain cũ `https://wqros.vercel.app` vẫn truy cập được)*  
 > - Cổng đăng nhập nhân sự: `/login` · Menu khách (khi có mã bàn): `/:tableCode/menu?sig=...`
 
 ---

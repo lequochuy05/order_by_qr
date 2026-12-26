@@ -82,7 +82,7 @@ Toàn bộ token được chuẩn hóa đồng bộ với [figma-tokens.json](./
 Hệ thống chỉ sử dụng **3 kiểu chữ chuẩn** hỗ trợ đầy đủ dấu tiếng Việt (`subset=vietnamese`):
 
 - **Tiêu đề (`--qros-font-head`):** **Anton** (trọng lượng duy nhất `400`, chữ hoa `UPPERCASE`, giãn chữ nhẹ `+0.01em` → `+0.06em`) — tuyệt đối **không** áp dụng in đậm giả (faux-bold `700/800/900`) lên font Anton.
-- **Phụ đề viết tay (`--qros-font-script`):** **Lobster** (trọng lượng `400`) — dùng cho dòng dẫn cảm xúc/thời điểm (*"Ăn cùng nhau"*, *"Buổi chiều"*, *"Đúng như bài mẫu"*). Không dùng font viết tay khác ngoài Lobster.
+- **Phụ đề viết tay (`--qros-font-script`):** **Lobster** (trọng lượng `400`) — dùng cho dòng dẫn cảm xúc/thời điểm (*"Ăn cùng nhau"*, *"Buổi chiều"*). Không dùng font viết tay khác ngoài Lobster.
 - **Thân bài & Giá (`--qros-font-body`):** **Montserrat** (`400 Regular`, `500 Medium`, `600 SemiBold`, `700 Bold`, `800 ExtraBold`) — dùng cho mô tả món, điều khiển nhập liệu và bảng số liệu; giá tiền dùng **`Montserrat 800` + `tabular-nums`** để số thẳng cột không rung giật khi cập nhật trực tiếp.
 
 | Cấp độ chữ | Kiểu chữ | Kích thước | Độ dày | Đặc tả | Ứng dụng |
@@ -94,7 +94,7 @@ Hệ thống chỉ sử dụng **3 kiểu chữ chuẩn** hỗ trợ đầy đ�
 | **Card Title** | `Montserrat` | `14–16px` | `600–700` | Line-height `1.25` | Tên món ăn, số bàn, tên tài khoản |
 | **Body Standard** | `Montserrat` | `13–16px` | `400–500` | Line-height `1.35–1.5` | Mô tả món ăn, nội dung bảng, văn bản hướng dẫn |
 | **Micro Label / Badge** | `Montserrat` | `10–12px` | `700–800` | Chữ hoa (cho label/badge) | Nhãn trạng thái, label trường nhập liệu, tiêu đề cột |
-| **Price & Financial** | `Montserrat` | `15–26px` | `800` | `tabular-nums` | Giá bán món (`65.000`), tổng dự kiến (`35.100 VND`), số liệu KPI |
+| **Price & Financial** | `Montserrat` | `15–26px` | `800` | `tabular-nums` | Giá bán món (`65.000 VND`), tổng dự kiến (`35.100 VND`), số liệu KPI |
 
 ---
 
@@ -112,7 +112,7 @@ Hệ thống chỉ sử dụng **3 kiểu chữ chuẩn** hỗ trợ đầy đ�
 - **`20px`:** Thẻ món ăn, thẻ Combo, thẻ thông tin bàn, banner khuyến mãi, hộp tóm tắt hóa đơn, thông báo Toast
 - **`28px`:** Khay nội dung (panel/tray), khung hộp thoại (Modal), ngăn kéo đáy (Bottom Sheet), thẻ đăng nhập, thanh bên bo cạnh
 - **`999px` (Viên thuốc):** Toàn bộ nút bấm chính/phụ, nhãn lọc danh mục (`Tất cả`, `Khai Vị & Ăn Vặt`), badge trạng thái (`Hết món`, `Tùy chọn`, `+ Thêm`), thanh điều hướng nổi
-*(Lưu ý thiết kế: Các thành phần kế thừa hoặc thẻ đặc thù trên mobile trước đây có dùng `18px`/`24px` sẽ quy chuẩn dần về `20px` trong thang 4 mức trên.)*
+*(Ghi chú thang mở rộng: [figma-tokens.json](./figma-tokens.json) có thêm các mức trung gian `16px` cho thẻ nhỏ/nút điều hướng, `18px` cho thẻ chọn/nút gọi nhân viên và `24px` cho bảng/khung trống; 4 mức `12 / 20 / 28 / 999px` vẫn là quy chuẩn chính.)*
 
 ### 4.3 Vùng chạm, Độ sâu & Chuyển động
 - **Vùng chạm tối thiểu:** Mọi nút tương tác (bao gồm nút đóng `×`, nút chuyển sáng/tối, chuyển ngôn ngữ `VI/EN`, nút tăng giảm số lượng) phải đạt vùng chạm tối thiểu **`44×44px`**.
@@ -123,7 +123,7 @@ Hệ thống chỉ sử dụng **3 kiểu chữ chuẩn** hỗ trợ đầy đ�
 ### 4.4 Họa tiết Nền (Background Food Pattern)
 - Họa tiết line-art đồ ăn nét mảnh (tô, muỗng nĩa, chanh, lá, bánh, tôm, burger, há cảo) trên ô lặp `150×150px`.
 - **Light Mode:** Màu Xanh Rừng `#17482A` độ mờ **`12%`** trên nền Kem `#FBF5E6`.
-- **Dark Mode:** Màu Xanh Chanh `#C3D62F` độ mờ **`12–14%`** trên nền Dark Forest `#102016`.
+- **Dark Mode:** Màu Xanh Chanh `#C3D62F` độ mờ **`14%`** trên nền Dark Forest `#102016`.
 - **Quy tắc đặt:** Chỉ đặt ở nền trang / nền khay trống, **không đặt phía sau chữ nhỏ** làm giảm độ dễ đọc.
 
 ---

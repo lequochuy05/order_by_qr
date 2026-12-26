@@ -37,6 +37,8 @@ Hệ sinh thái QROS được thiết kế xoay quanh mối liên kết chặt c
 
 ## 2. Chi tiết 6 Nhóm Persona Đại diện (`PER-01` → `PER-06`)
 
+> *Lưu ý: Tên, tuổi, nghề nghiệp và các trích dẫn JTBD dưới đây là **chân dung giả định minh họa (archetype)** phục vụ thiết kế trải nghiệm, không phải biên bản phỏng vấn định danh.*
+
 ### `PER-01` — Customer (Thực khách tại bàn)
 - **Đại diện:** *Nguyễn Hải Nam, 26 tuổi, Chuyên viên Marketing — thường ăn trưa gấp với đồng nghiệp hoặc liên hoan nhóm cuối tuần.*
 - **Bối cảnh sử dụng:** Cầm điện thoại 1 tay tại bàn ăn đông đúc, không muốn cài thêm ứng dụng hay điền form đăng ký tài khoản.
@@ -51,12 +53,12 @@ Hệ sinh thái QROS được thiết kế xoay quanh mối liên kết chặt c
   - Gọi nhân viên hỗ trợ theo lý do nhanh kèm ghi chú ngắn và thấy rõ khi có nhân viên đang tới bàn.
   - Theo dõi trạng thái món theo thời gian thực (*Đang chờ / Đang nấu / Đã xong*).
   - Hỗ trợ giao diện song ngữ Việt – Anh cho khách nước ngoài.
-- **Tiêu chí hài lòng:** Từ lúc quét QR đến khi gửi đơn < 90 giây; nhận đúng món theo ghi chú 100%.
+- **Tiêu chí hài lòng (mục tiêu):** Từ lúc quét QR đến khi gửi đơn `< 90 giây`; hạn chế tối đa sai sót theo ghi chú.
 
 ---
 
 ### `PER-02` — Staff (Nhân viên phục vụ sàn)
-- **Đại diện:** *Trần Thị Mai, 21 tuổi, Nhân viên phục vụ ca trưa/tối phụ trách khu vực 10–15 bàn.*
+- **Đại diện:** *Trần Thị Mai, 21 tuổi, Nhân viên phục vụ ca trưa/tối phụ trách một khu vực bàn.*
 - **Bối cảnh sử dụng:** Di chuyển liên tục trên sàn phục vụ, cần thao tác nhanh bằng điện thoại hoặc máy tính bảng.
 - **Jobs-to-be-Done (JTBD):**
   - *"Khi gặp khách lớn tuổi hoặc không dùng smartphone, tôi muốn đặt món hộ ngay theo đúng số bàn để đơn vẫn vào bếp đồng bộ."*
@@ -85,7 +87,7 @@ Hệ sinh thái QROS được thiết kế xoay quanh mối liên kết chặt c
   - Đồng hồ đếm thời gian chờ và cảnh báo âm thanh + màu sắc khi quá giờ.
   - Nút báo hết món / hủy món kèm lý do để thông báo ngay ra sàn và cho khách.
   - Theo dõi cảnh báo thiếu nguyên liệu và cập nhật nhập/điều chỉnh tồn kho.
-- **Tiêu chí hài lòng:** Thời gian ra món trung bình < 10 phút; tỷ lệ món quá hạn 20 phút dưới 1%; không mất phiếu đơn.
+- **Tiêu chí hài lòng (mục tiêu):** Tỷ lệ món quá hạn `20 phút` ở mức `< 1%`; không mất phiếu đơn.
 
 ---
 
@@ -115,7 +117,7 @@ Hệ sinh thái QROS được thiết kế xoay quanh mối liên kết chặt c
   - Quản trị trọn gói Danh mục, Thực đơn, Combo, Tùy chọn/Topping, Voucher, Chương trình khuyến mãi và tài khoản nhân sự.
   - Quản lý định lượng món (BOM) và kiểm soát cảnh báo tồn kho.
   - Trợ lý AI hỗ trợ soạn mô tả món hấp dẫn và gợi ý combo bán kèm.
-- **Tiêu chí hài lòng:** Giảm thời gian kiểm kê kho cuối ngày từ 2 giờ xuống 15 phút; cập nhật thực đơn tức thời không cần in lại menu.
+- **Tiêu chí hài lòng (mục tiêu):** Rút ngắn mạnh thời gian kiểm kê kho cuối ngày; cập nhật thực đơn tức thời không cần in lại menu.
 
 ---
 

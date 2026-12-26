@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, Eye, EyeOff, MoreVertical, Pencil, Trash2, UtensilsCrossed } from 'lucide-react';
 import { formatCurrency } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
 
 const MenuListRow = ({
   item,
@@ -13,10 +14,17 @@ const MenuListRow = ({
   onToggleAvailable,
   onDelete,
   isEditing,
+  copy,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const isListed = item.active !== false;
   const isAvailable = item.available !== false;
+  const isSwitchOn = isListed && isAvailable;
+  const statusLabel = !isListed
+    ? copy.hiddenStatus
+    : isSwitchOn
+      ? copy.availableStatus
+      : copy.outOfStockStatus;
 
   return (
     <div
@@ -97,21 +105,20 @@ const MenuListRow = ({
         <button
           type="button"
           role="switch"
-          aria-checked={isListed && isAvailable}
+          aria-checked={isSwitchOn}
+          aria-label={`${item.name}: ${statusLabel}`}
           disabled={!isListed}
           onClick={() => onToggleAvailable?.(item.id, item.version)}
-          title={isAvailable ? 'Đánh dấu hết món' : 'Mở bán lại'}
+          title={statusLabel}
           className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-            isListed && isAvailable
+            isSwitchOn
               ? 'bg-[var(--qros-forest)]'
               : 'bg-[var(--qros-cream)] ring-1 ring-[var(--qros-line)]'
           }`}
         >
           <span
             className={`inline-block h-6 w-6 rounded-full shadow-xs transition-transform ${
-              isListed && isAvailable
-                ? 'translate-x-5 bg-[var(--qros-lime)]'
-                : 'translate-x-0 bg-white'
+              isSwitchOn ? 'translate-x-5 bg-[var(--qros-lime)]' : 'translate-x-0 bg-white'
             }`}
           />
         </button>
@@ -195,24 +202,28 @@ const MenuListView = ({
   onToggleAvailable,
   onDelete,
   detailLoadingId,
-}) => (
-  <div className="space-y-2.5">
-    {items.map((item) => (
-      <MenuListRow
-        key={item.id}
-        item={item}
-        selectMode={selectMode}
-        selected={selectedIds.includes(item.id)}
-        onToggleSelect={onToggleSelect}
-        onEdit={onEdit}
-        onDuplicate={onDuplicate}
-        onToggleActive={onToggleActive}
-        onToggleAvailable={onToggleAvailable}
-        onDelete={onDelete}
-        isEditing={detailLoadingId === item.id}
-      />
-    ))}
-  </div>
-);
+}) => {
+  const { copy } = useTranslation('menu');
+  return (
+    <div className="space-y-2.5">
+      {items.map((item) => (
+        <MenuListRow
+          key={item.id}
+          item={item}
+          selectMode={selectMode}
+          selected={selectedIds.includes(item.id)}
+          onToggleSelect={onToggleSelect}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onToggleActive={onToggleActive}
+          onToggleAvailable={onToggleAvailable}
+          onDelete={onDelete}
+          isEditing={detailLoadingId === item.id}
+          copy={copy}
+        />
+      ))}
+    </div>
+  );
+};
 
 export default MenuListView;

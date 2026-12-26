@@ -3,25 +3,25 @@
 > **Mô-đun:** `source-preparation.md`  
 > **Giai đoạn:** Discovery & Evidence Preparation (`01-po`)  
 > **Dự án:** QROS (Smart QR Order & Restaurant Operating System)  
-> **Nhóm thực hiện:** Alpha Team
+> **Chủ dự án:** Lê Quốc Huy
 
 ---
 
 ## 1. Mục tiêu thu thập dữ liệu đầu vào (Discovery Inputs)
 
-> **Tuyên bố minh bạch nguồn dữ liệu:** Giai đoạn Discovery hiện tại **dựa trên phân tích nghiệp vụ ngành F&B, quan sát vận hành tại điểm bán và mô phỏng tập dữ liệu tham chiếu 30 ngày**; phần **phỏng vấn thực địa định danh (Field Interviews) đang được triển khai ở mục `3C`** (chưa coi là bằng chứng khảo sát định lượng hoàn tất).
+> **Tuyên bố minh bạch nguồn dữ liệu:** Giai đoạn Discovery hiện tại **dựa trên phân tích nghiệp vụ ngành F&B và giả thuyết vận hành**. Chưa có bộ số liệu khảo sát định lượng hay phỏng vấn thực địa định danh hoàn tất; toàn bộ mục đo đạc thực tế được ghi nhận rõ là **`[chưa có dữ liệu]`** để bổ sung khi triển khai pilot (mục `3C`).
 
-Product Owner tổng hợp đầu vào từ **3 nguồn**:
+Product Owner tổng hợp đầu vào từ **2 nguồn chính** và **1 đầu mục đang chờ thu thập**:
 
-1. **Quan sát vận hành tại điểm bán (Field Observation):** Quan sát quy trình phục vụ vào 2 khung giờ cao điểm (trưa 11h30–13h30, tối 18h30–20h30) tại mô hình quán ăn, nhà hàng casual dining 20–40 bàn.
-2. **Tổng hợp giả thuyết nỗi đau theo vai trò (Role-based Discovery & Validation đang thực hiện):** Đối chiếu khó khăn phổ biến của thực khách, nhân viên chạy bàn, bếp trưởng, thu ngân và chủ quán; các điểm cần xác thực thực địa tiếp tục được theo dõi qua `VAL-01..04`.
-3. **Mô phỏng dữ liệu vận hành mẫu (30 ngày tham chiếu — Baseline Giả định):** Xây dựng kịch bản tham chiếu cho một nhà hàng tiêu chuẩn (~1.200 đơn hàng/tháng) để làm cơ sở xếp hạng ưu tiên tính năng.
+1. **Bối cảnh vận hành mục tiêu:** Nhà hàng, quán ăn phục vụ tại bàn quy mô `20–50 bàn`, tập trung vào 2 khung giờ cao điểm (trưa `11h30–13h30`, tối `18h30–20h30`).
+2. **Tổng hợp giả thuyết nỗi đau theo vai trò:** Đối chiếu các điểm nghẽn phổ biến của thực khách, nhân viên phục vụ, bếp trưởng, thu ngân và chủ quán; các điểm cần xác thực thực địa theo dõi qua `VAL-01..04`.
+3. **Đo lường thực địa (chờ thu thập):** `[chưa có dữ liệu — cần chạy khảo sát/pilot thực tế tại điểm bán để ghi nhận baseline định lượng]`.
 
 ---
 
 ## 2. Bản đồ thực thể nghiệp vụ cốt lõi (Conceptual Domain Model)
 
-Dưới góc nhìn sản phẩm, toàn bộ hoạt động của một nhà hàng vận hành quanh **8 khái niệm nghiệp vụ trung tâm** và mối liên kết giữa chúng (làm đầu vào để Design dựng màn hình, BA viết quy tắc và SE thiết kế cơ sở dữ liệu sau này):
+Dưới góc nhìn sản phẩm, toàn bộ hoạt động của một nhà hàng vận hành quanh **8 khái niệm nghiệp vụ trung tâm** và mối liên kết giữa chúng (làm đầu vào cho các tầng thiết kế và đặc tả nghiệp vụ tiếp theo):
 
 ```text
 [Bàn ăn vật lý] ──(gộp/mở)──► [Phiên phục vụ] ──► [Đơn hàng (Nhiều đợt gọi món)]
@@ -46,17 +46,17 @@ Dưới góc nhìn sản phẩm, toàn bộ hoạt động của một nhà hàn
 
 ---
 
-## 3. Chỉ số Vận hành Tham chiếu / Giả định (Operational Baseline Summary)
+## 3. Chỉ số Vận hành Cần Đo Thực Địa (Operational Baseline)
 
-Tổng hợp từ kịch bản vận hành giả định/tham chiếu trong 30 ngày (~1.200 lượt đơn của nhà hàng 25–35 bàn — *chưa phải số liệu khảo sát diện rộng; cần tiếp tục kiểm chứng qua `VAL-01..04`*):
+Các chỉ số định lượng baseline trước khi triển khai hiện **chưa có dữ liệu đo thực địa** (mô hình nhà hàng mục tiêu `20–50 bàn`, giờ cao điểm `11h30–13h30` và `18h30–20h30`):
 
-| Chỉ số tham chiếu / giả định | Mức giả định baseline | Hàm ý định hướng sản phẩm cho QROS |
+| Chỉ số cần đo | Số liệu baseline hiện tại | Hàm ý định hướng sản phẩm cho QROS |
 |---|---|---|
-| **Tập trung lưu lượng giờ cao điểm** | **68%** tổng lượng đơn dồn vào 2 khung giờ: `11h45–13h15` và `19h00–20h45` | Cần tối ưu tốc độ đặt món tự phục vụ và màn hình bếp gom mẻ để không bị vỡ trận vào giờ vàng. |
-| **Xu hướng thanh toán không tiền mặt** | **72%** khách ưu tiên chuyển khoản QR; **28%** trả tiền mặt | Thanh toán VietQR tự động đối soát (kèm tùy chọn khách tự thanh toán tại bàn) là tính năng lõi, không phải tính năng phụ. |
-| **Tần suất ghép bàn nhóm đông** | **4–6 nhóm/ngày** (~12% số lượt khách nhưng đóng góp tới **31% doanh thu**) | Tính năng **Gộp bàn dùng chung phiên & hóa đơn** là yêu cầu sống còn đối với nhà hàng Việt Nam. |
-| **Tỷ lệ món chờ quá 20 phút** | **8.4%** khi dùng phiếu giấy (mục tiêu sau khi có KDS + cảnh báo âm thanh: **< 1.2%**) | Màn hình bếp cần đồng hồ đếm thời gian chờ và cảnh báo trực quan + âm thanh cho món quá hạn. |
-| **Sai sót order & thất thoát kho** | **4.8%** đơn sai/thiếu ghi chú; **~3.2% giá vốn** thất thoát không giải trình | Khách tự chọn topping/ghi chú trên điện thoại kết hợp trừ kho tự động theo định lượng (BOM) là đòn bẩy lợi nhuận lớn nhất. |
+| **Tập trung lưu lượng giờ cao điểm** | `[chưa có dữ liệu — cần đo qua pilot]` | Cần tối ưu tốc độ đặt món tự phục vụ và màn hình bếp gom mẻ để không bị quá tải vào giờ vàng. |
+| **Tỷ trọng thanh toán không tiền mặt** | `[chưa có dữ liệu — cần đo qua pilot]` | Thanh toán VietQR tự động đối soát (kèm tùy chọn khách tự thanh toán tại bàn) cần sẵn sàng như luồng lõi. |
+| **Tần suất ghép bàn nhóm đông** | `[chưa có dữ liệu — cần đo qua pilot]` | Tính năng **Gộp bàn dùng chung phiên & hóa đơn** là yêu cầu đặc thù quan trọng với nhà hàng Việt Nam. |
+| **Tỷ lệ món chờ quá 20 phút** | `[chưa có dữ liệu]` *(mục tiêu sau khi có KDS: **`< 1%`**)* | Màn hình bếp cần đồng hồ đếm thời gian chờ và cảnh báo trực quan + âm thanh cho món quá hạn. |
+| **Sai sót order & thất thoát kho** | `[chưa có dữ liệu]` *(mục tiêu chênh lệch kho: **`< 1%`**)* | Khách tự chọn topping/ghi chú trên điện thoại kết hợp trừ kho tự động theo định lượng (BOM) là đòn bẩy kiểm soát chính. |
 
 ---
 
@@ -75,19 +75,18 @@ Tổng hợp các giả thuyết về hành vi, suy nghĩ và cảm xúc từ qu
 
 ## 3C. Hồ sơ Bằng chứng Xác thực Vấn đề (Problem Validation Evidence Log)
 
-> **Trạng thái xác thực hiện tại:** **Discovery dựa trên baseline và quan sát, validation đang thực hiện.**  
-> Các số liệu định lượng ở mục 3 là **Operational Baseline tham chiếu** từ mô hình nhà hàng mẫu 25–35 bàn (~1.200 đơn/tháng) kết hợp quan sát vận hành tại điểm bán. Nhóm chưa thực hiện bộ phỏng vấn thực địa định danh đầy đủ; bảng dưới đây ghi nhận các giả thuyết vấn đề đang được kiểm chứng dần trong quá trình thử nghiệm:
+> **Trạng thái xác thực hiện tại:** **Chưa có biên bản phỏng vấn thực địa và chưa có số liệu baseline định lượng.**  
+> Bảng dưới đây ghi nhận các giả thuyết sản phẩm cần kiểm chứng khi chạy phỏng vấn / pilot thực tế tại nhà hàng mục tiêu (`20–50 bàn`):
 
-| Mã theo dõi | Đối tượng quan sát / Xác thực | Giả thuyết cần kiểm chứng | Ghi nhận vấn đề từ baseline & quan sát | Trạng thái Validation |
+| Mã theo dõi | Đối tượng quan sát / Xác thực | Giả thuyết cần kiểm chứng | Bằng chứng thực địa hiện tại | Trạng thái Validation |
 |---|---|---|---|---|
-| `VAL-01` | Thực khách đi ăn trưa/tối theo nhóm (`PER-01`) | Khách ngại cài app, muốn quét QR gọi món nhanh trên trình duyệt kèm xem ảnh/giá và tùy biến topping. | Phù hợp với nhu cầu trải nghiệm nhanh giờ cao điểm (`11h45–13h15`, `19h00–20h45`). | 🔄 **Validation đang thực hiện** *(chưa có biên bản phỏng vấn thực địa)* |
-| `VAL-02` | Nhân viên phục vụ & Thu ngân (`PER-02`, `PER-04`) | Gộp bàn nhóm đông tính chung hóa đơn và kiểm tra ảnh chụp chuyển khoản QR là điểm nghẽn chính giờ đông. | Phù hợp với dữ liệu baseline (`12%` lượt khách ghép bàn đóng góp `31%` doanh thu; `72%` thanh toán không tiền mặt). | 🔄 **Validation đang thực hiện** *(chưa có biên bản phỏng vấn thực địa)* |
-| `VAL-03` | Bếp trưởng / Phụ bếp (`PER-03`) | Phiếu giấy dễ sót/mờ khi đông đơn; cần gom món theo mẻ, cảnh báo quá 20 phút và báo hết món tức thì. | Phù hợp với tỷ lệ món chờ > 20 phút ở baseline (`8.4%`) và sai sót ghi chú (`4.8%`). | 🔄 **Validation đang thực hiện** *(chưa có biên bản phỏng vấn thực địa)* |
-| `VAL-04` | Chủ quán / Quản lý (`PER-05`, `PER-06`) | Cần định lượng nguyên liệu (BOM) gắn từng món, phân quyền chặt và báo cáo doanh thu tức thời để giảm thất thoát. | Phù hợp với mức hao hụt giá vốn tham chiếu (`~3.2%`) khi chưa có trừ kho BOM tự động. | 🔄 **Validation đang thực hiện** *(chưa có biên bản phỏng vấn thực địa)* |
+| `VAL-01` | Thực khách đi ăn trưa/tối theo nhóm (`PER-01`) | Khách ngại cài app, muốn quét QR gọi món nhanh trên trình duyệt kèm xem ảnh/giá và tùy biến topping. | `[chưa có dữ liệu phỏng vấn]` | 🔄 **Chờ khảo sát thực địa** |
+| `VAL-02` | Nhân viên phục vụ & Thu ngân (`PER-02`, `PER-04`) | Gộp bàn nhóm đông tính chung hóa đơn và kiểm tra ảnh chụp chuyển khoản QR là điểm nghẽn chính giờ đông. | `[chưa có dữ liệu phỏng vấn]` | 🔄 **Chờ khảo sát thực địa** |
+| `VAL-03` | Bếp trưởng / Phụ bếp (`PER-03`) | Phiếu giấy dễ sót/mờ khi đông đơn; cần gom món theo mẻ, cảnh báo quá 20 phút và báo hết món tức thì. | `[chưa có dữ liệu phỏng vấn]` | 🔄 **Chờ khảo sát thực địa** |
+| `VAL-04` | Chủ quán / Quản lý (`PER-05`, `PER-06`) | Cần định lượng nguyên liệu (BOM) gắn từng món, phân quyền chặt và báo cáo doanh thu tức thời để giảm thất thoát. | `[chưa có dữ liệu phỏng vấn]` | 🔄 **Chờ khảo sát thực địa** |
 
 ---
 
 ## 4. Ràng buộc chuyển giao sang các khâu tiếp theo
-- **Bàn giao cho Design (`02-design`):** Giao diện phải được thiết kế theo đặc thù bối cảnh sử dụng (khách cầm 1 tay trên điện thoại, bếp nhìn từ xa trong môi trường ánh sáng yếu/dầu mỡ, thu ngân thao tác nhanh trên tablet), có hệ thống màu trạng thái nhất quán và hỗ trợ song ngữ + sáng/tối.
-- **Bàn giao cho BA (`03-ba`):** Cần cụ thể hóa toàn bộ ngoại lệ thực tế (mất mạng, bấm gửi đơn 2 lần, hết nguyên liệu giữa chừng, hủy món, gộp bàn đang có đơn, khách đổi voucher khi đang mở mã QR).
-- **Bàn giao cho Kỹ thuật (`04-tech`):** Mọi lựa chọn kiến trúc, nền tảng công nghệ, thiết kế cơ sở dữ liệu và cơ chế đồng bộ thời gian thực sẽ được đặc tả chuyên sâu tại [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md).
+- **Bàn giao cho Thiết kế (`02-design`):** Giao diện phải được thiết kế theo đặc thù bối cảnh sử dụng (khách cầm 1 tay trên điện thoại, bếp nhìn từ xa trong môi trường ánh sáng yếu/dầu mỡ, thu ngân thao tác nhanh trên tablet), có hệ thống màu trạng thái nhất quán và hỗ trợ song ngữ + sáng/tối.
+- **Bàn giao cho Phân tích nghiệp vụ (`03-ba`):** Cần cụ thể hóa toàn bộ ngoại lệ thực tế (mất mạng, bấm gửi đơn 2 lần, hết nguyên liệu giữa chừng, hủy món, gộp bàn đang có đơn, khách đổi voucher khi đang mở mã QR).

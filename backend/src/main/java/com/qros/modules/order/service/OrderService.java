@@ -120,6 +120,10 @@ public class OrderService {
         return orderQueryService.getOrderById(id);
     }
 
+    public OrderResponse getActiveTakeawayOrderById(@NonNull Long id) {
+        return orderQueryService.getActiveTakeawayOrderById(id);
+    }
+
     public Optional<OrderResponse> getCurrentOrderByTable(@NonNull Long tableId) {
         return orderQueryService.getCurrentOrderByTable(tableId);
     }

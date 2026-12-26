@@ -10,6 +10,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { formatCurrency } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
 
 const PLACEHOLDER_TONES = [
   'bg-[#e6f0a8]',
@@ -30,6 +31,7 @@ const MenuCard = ({
   onDelete,
   isEditing = false,
 }) => {
+  const { copy } = useTranslation('menu');
   const [menuOpen, setMenuOpen] = useState(false);
   const isListed = item.active !== false;
   const isAvailable = item.available !== false;
@@ -37,7 +39,11 @@ const MenuCard = ({
   const toneClass = PLACEHOLDER_TONES[Number(item.id || 0) % PLACEHOLDER_TONES.length];
 
   const statusBadge = !isListed ? 'ĐANG ẨN' : !isAvailable ? 'HẾT MÓN' : null;
-  const statusLabel = !isListed ? 'Đang ẩn' : isAvailable ? 'Đang bán' : 'Hết món';
+  const statusLabel = !isListed
+    ? copy.hiddenStatus
+    : isAvailable
+      ? copy.availableStatus
+      : copy.outOfStockStatus;
 
   const renderThumbnail = (sizeClass) => (
     <div
@@ -156,6 +162,7 @@ const MenuCard = ({
         disabled={!isListed}
         onClick={() => onToggleAvailable?.(item.id, item.version)}
         aria-label={`${item.name}: ${statusLabel}`}
+        title={statusLabel}
         className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
           isListed && isAvailable
             ? 'bg-[var(--qros-forest)]'

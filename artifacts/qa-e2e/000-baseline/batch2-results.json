@@ -1,0 +1,343 @@
+{
+  "executedAt": "2026-12-26T06:16:35.333Z",
+  "baseUrl": "http://localhost:5173",
+  "apiBaseUrl": "http://localhost:8080",
+  "rolesLogin": {
+    "STAFF": {
+      "ok": true,
+      "landedAt": "/admin/tables"
+    },
+    "CHEF": {
+      "ok": true,
+      "landedAt": "/admin/kitchen"
+    },
+    "CASHIER": {
+      "ok": true,
+      "landedAt": "/admin/tables"
+    },
+    "MANAGER": {
+      "ok": true,
+      "landedAt": "/admin/dashboard"
+    },
+    "ADMIN": {
+      "ok": true,
+      "landedAt": "/admin/dashboard",
+      "via2faVerifiedSession": true
+    },
+    "CUSTOMER": {
+      "ok": true,
+      "table": "SV-02"
+    }
+  },
+  "cases": {
+    "TC-000-012": {
+      "status": "PASS",
+      "messageSnippet": "YÊU CẦU ĐÃ GỬI Kiểm tra hộp thư của bạn Nếu địa chỉ email unknown.795333@example.test tồn tại trong hệ thống QROS, liên kết đặt lại mật khẩu đã được gửi về hộp thư của bạn. Vui lòn"
+    },
+    "TC-000-014": {
+      "status": "PASS",
+      "firstLoginRedirect": "/admin/profile",
+      "profileLocked": true,
+      "autoLoggedOutTo": "/login",
+      "reloginPath": "/admin/tables",
+      "pageErrors": []
+    },
+    "TC-000-035": {
+      "status": "PASS",
+      "staffRedirect": "/unauthorized",
+      "cashierRedirect": "/unauthorized"
+    },
+    "TC-000-055": {
+      "status": "PASS",
+      "chefRedirect": "/unauthorized"
+    },
+    "TC-000-105": {
+      "status": "PASS",
+      "hasSearch": true,
+      "foundAccentInsensitive": true,
+      "hasCompact": true,
+      "hasAreaFilter": true,
+      "hasPriorityToggle": true
+    },
+    "TC-000-033": {
+      "status": "PASS",
+      "orderId": 733,
+      "table": "SV-02",
+      "dish": "Gỏi cuốn tôm thịt",
+      "liveLatencyMs": 305,
+      "appearedWithoutReload": true
+    },
+    "TC-000-045": {
+      "status": "PASS",
+      "table": "SV-02",
+      "updatedLiveWithoutReload": true
+    },
+    "TC-000-046": {
+      "status": "PASS",
+      "orderId": 733,
+      "table": "SV-02",
+      "reachedKds": true
+    },
+    "TC-000-047": {
+      "status": "FAIL",
+      "hasDialog": false,
+      "payButtonVisibleForStaff": false,
+      "dialogSnippet": ""
+    },
+    "TC-000-037": {
+      "status": "PASS",
+      "hasBatchToggle": true,
+      "showsDishInBatch": true
+    },
+    "TC-000-034": {
+      "status": "PASS",
+      "toCookingStatus": 200,
+      "toFinishedStatus": 200,
+      "guestSawCookingLive": false
+    },
+    "TC-000-036": {
+      "status": "PASS",
+      "revertApiStatus": 400,
+      "revertButtonCount": 0,
+      "finishedVisible": true
+    },
+    "TC-000-025": {
+      "status": "PASS",
+      "table": "SV-02",
+      "liveSnippet": "Kéo để làm mới Xin chào, mời bạn ghé QROS RESTAURANT VI Gọi NV Bàn SV-02 22°C Lạnh Trực tuyến Đơn #733 Chờ thanh toán Tất cả món đã lên đủ • 1 món 45.000 VND Tất cả Khai vị Món chí"
+    },
+    "TC-000-026": {
+      "status": "PASS",
+      "persistedAfterReload": true,
+      "dishInView": true
+    },
+    "TC-000-039": {
+      "status": 200,
+      "cancelledItemId": 2064,
+      "dish": "Chả giò hải sản"
+    },
+    "TC-000-028": {
+      "status": "PASS",
+      "otherOneCharStatus": 400,
+      "cooldownBlockStatus": 429
+    },
+    "TC-000-027": {
+      "status": 200,
+      "srId": 100,
+      "cooldownBlocked": true,
+      "cooldownStatus": 429
+    },
+    "TC-000-053": {
+      "status": "PASS",
+      "table": "SV-02",
+      "appearedLiveOnScr27": true
+    },
+    "TC-000-054": {
+      "status": "PASS",
+      "firstClaimStatus": 200,
+      "secondClaimConflictStatus": 409
+    },
+    "TC-000-056": {
+      "status": "PASS",
+      "resolveStatus": 200
+    },
+    "TC-000-029": {
+      "status": "PASS",
+      "claimedAndResolvedLive": true
+    },
+    "TC-000-048": {
+      "status": 200,
+      "mergedSessionId": 567,
+      "tables": [
+        "SV-02",
+        "T2-02"
+      ],
+      "boardShowsGroup": false
+    },
+    "TC-000-051": {
+      "status": "FAIL",
+      "cancelMergeStatus": 400
+    },
+    "TC-000-052": {
+      "status": "PASS",
+      "takeawayOrderId": 734,
+      "visibleInScr13": true,
+      "tableUnchanged": true
+    },
+    "TC-000-043": {
+      "status": "PASS",
+      "landedAt": "/admin/inventory"
+    },
+    "TC-000-044": {
+      "status": "PASS",
+      "chefDeleteInventoryStatus": 403
+    },
+    "TC-000-069": {
+      "status": "PASS",
+      "hasRows": true
+    },
+    "TC-000-070": {
+      "status": "FAIL",
+      "hasDetailOrPrint": true
+    },
+    "TC-000-073": {
+      "status": "PASS",
+      "lowPriceStatus": 400
+    },
+    "TC-000-080": {
+      "status": "PASS",
+      "managerSettingsLanded": "/admin/settings",
+      "tabCountVisible": 1
+    },
+    "TC-000-102": {
+      "status": "PASS",
+      "managerTrialApiStatus": 403,
+      "managerSysSettingsApiStatus": 403
+    },
+    "TC-000-081": {
+      "status": "FAIL",
+      "adminHasSystemTabs": false,
+      "managerBlockedFromPutSettings": true
+    }
+  },
+  "cleanup": {
+    "ordersCancelled": [
+      {
+        "id": 734,
+        "ok": true,
+        "status": 200
+      },
+      {
+        "id": 733,
+        "ok": true,
+        "status": 200
+      }
+    ],
+    "sessionsClosed": [
+      {
+        "id": 567,
+        "status": 400
+      },
+      {
+        "id": 567,
+        "status": 400
+      }
+    ],
+    "tablesRestored": [
+      {
+        "id": 12,
+        "num": "SV-02",
+        "status": 200
+      },
+      {
+        "id": 8,
+        "num": "T2-02",
+        "status": 200
+      }
+    ],
+    "usersDeleted": [
+      {
+        "id": 24,
+        "status": 200
+      },
+      {
+        "id": 25,
+        "status": 200
+      },
+      {
+        "id": 26,
+        "status": 200
+      },
+      {
+        "id": 27,
+        "status": 200
+      },
+      {
+        "id": 28,
+        "status": 200
+      }
+    ]
+  },
+  "managerScreens": {
+    "SCR-15": {
+      "route": "/admin/menu",
+      "ok": true
+    },
+    "SCR-16": {
+      "route": "/admin/categories",
+      "ok": true
+    },
+    "SCR-17": {
+      "route": "/admin/combo",
+      "ok": true
+    },
+    "SCR-19": {
+      "route": "/admin/voucher",
+      "ok": true
+    },
+    "SCR-20": {
+      "route": "/admin/promotions",
+      "ok": true
+    },
+    "SCR-21": {
+      "route": "/admin/staffs",
+      "ok": true
+    },
+    "SCR-10": {
+      "route": "/admin/dashboard",
+      "ok": true
+    },
+    "SCR-23": {
+      "route": "/admin/statistics/top-dishes",
+      "ok": true
+    },
+    "SCR-24": {
+      "route": "/admin/statistics/staff",
+      "ok": true
+    },
+    "SCR-22": {
+      "route": "/admin/statistics/revenue",
+      "ok": true
+    }
+  },
+  "runtimeErrors": {
+    "guest": {
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 ()"
+      ],
+      "pageErrors": [],
+      "httpErrors": [
+        {
+          "status": 400,
+          "method": "GET",
+          "url": "http://localhost:8080/api/v1/public/tables/code/tbl-sv02/current-order?sessionToken=A3SJLkObJO8cGCrIL1n58mCPuSbJPH2UcFchylsOhjo"
+        }
+      ]
+    },
+    "staff": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "chef": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "cashier": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "manager": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "admin": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  }
+}

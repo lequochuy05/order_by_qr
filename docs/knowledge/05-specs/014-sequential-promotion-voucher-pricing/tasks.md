@@ -5,4 +5,4 @@
 - [x] Step 3: Update Frontend `selfCheckoutHelpers.js` and `useCustomerSelfCheckout.js`
 - [x] Step 4: Update & add unit tests (`OrderPricingServiceTest`, `OrderSettlementServiceTest`, `selfCheckout.test.js`, `frontendHardening.test.js`)
 - [x] Step 5: Run Spotless, Backend `verify`, Frontend `test` / `lint` / `build`
-- [x] Step 6: Output Sync-Back Proposal `SB-014-01` for user approval
+- [x] Step 6: Output Change Proposal `SB-014-01` for user approval

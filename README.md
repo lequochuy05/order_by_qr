@@ -8,7 +8,7 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 
 ## 1. TÍNH NĂNG CHÍNH & KIẾN TRÚC MODULE
 
-### Backend — 15 Module nghiệp vụ (38 REST Controllers, 3 Infrastructure Adapters, chuẩn ArchUnit 11 rules)
+### Backend — 16 Module nghiệp vụ (38 REST Controllers trong `modules/` + 1 `ApiErrorController`, 3 Infrastructure Adapters, chuẩn ArchUnit 11 rules)
 | Module | Tính năng cốt lõi |
 |---|---|
 | `auth` | JWT Access Token + HttpOnly Refresh Token rotation **đa thiết bị** (tối đa 10 thiết bị/user; đăng xuất thu hồi thiết bị hiện tại, đổi/reset mật khẩu hoặc khóa tài khoản thu hồi toàn bộ), **Admin 2FA OTP** (cooldown 60s nguyên tử bảo toàn `attempts`, giới hạn lần thử), khóa tài khoản chống brute-force, bắt buộc đổi mật khẩu lần đầu, quên/đặt lại mật khẩu qua Email (Brevo HTTPS API / SMTP) & SMS (Twilio, chặn tài khoản `INACTIVE`/`BANNED`). |
@@ -26,8 +26,9 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 | `publicapi` | Facade tổng hợp (`PublicCatalogService`) cho API công khai tối ưu hiệu năng có cache đa tầng & rate-limit cho khách quét QR. |
 | `notification` | Đồng bộ realtime qua **STOMP over WebSocket / SockJS** (12 topics gồm `/topic/service-requests`) phân quyền theo Role Hierarchy. |
 | `settings` | Cấu hình thông tin nhà hàng, logo, mẫu hóa đơn in (Wifi, lời cảm ơn, chống XSS), cờ bật/tắt tự thanh toán, âm thanh/thông báo vận hành. |
+| `subscription` | Quản lý gói dịch vụ `FREE`/`PRO` (dùng thử 14 ngày 1 lần, hạn mức bàn/nhân sự gói Free, khóa tính năng AI theo `@RequiresPlanFeature`, hóa đơn nâng cấp PayOS VietQR qua `SubscriptionWebhookPort`). |
 
-### Frontend — 19 Feature Modules, 16 Entities, 2 Widgets, 28 Named Routes (+ `*`), Đa nền tảng
+### Frontend — 20 Feature Modules, 17 Entities, 2 Widgets, 29 Named Routes (+ `*`), Đa nền tảng
 - **Kiến trúc FSD nghiêm ngặt:** Tách rõ `app → pages → widgets → features → entities → shared` (`admin-layout` & `order-modals` tại `widgets/`, `session`/`settings`/`ai` tại `entities/`), tự động kiểm soát bằng ESLint (0 upward imports, 0 cross-slice imports, bắt buộc Public API barrels `index.js`).
 - **Trải nghiệm đa nền tảng:** Web SPA (`Vercel`), **PWA** (Service Worker, chế độ offline `/offline`, trang trạng thái lỗi `/error/:statusCode`), và **Mobile App (Capacitor 8.6)** cho Android (`https://localhost`, `cleartext: false`, `allowBackup: false`) & iOS (`capacitor://localhost`).
 - **Song ngữ (i18n Việt / Anh) & Dark Mode:** Chuyển đổi ngôn ngữ và giao diện sáng/tối mượt mà, đồng bộ trạng thái đa tab qua Zustand (`useAdminPreferences`).
@@ -54,7 +55,7 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 
 | Phân hệ | Công nghệ sử dụng | Chi tiết kỹ thuật |
 |---|---|---|
-| **Backend** | Java **25 LTS** (Virtual Threads + `G1GC`), Spring Boot **4.1.2** | Spring Security 7, Jackson 3 (`tools.jackson`), Hibernate **7.4**, MapStruct 1.6, Lombok 1.18, Spotless **3.11** |
+| **Backend** | Java **25 LTS** (Virtual Threads; `Dockerfile` mặc định `SerialGC` + `TieredStopAtLevel=1` cho 512 MiB, ghi đè được `G1GC` trên `>= 2 GiB`), Spring Boot **4.1.2** | Spring Security 7, Jackson 3 (`tools.jackson`), Hibernate **7.4**, MapStruct 1.6, Lombok 1.18, Spotless **3.11** |
 | **Database** | PostgreSQL **16+**, Flyway **12.4** | `spring-boot-starter-flyway` (Flyway migrations `V1` -> `V1.29+`), `ddl-auto: validate`, `baseline-on-migrate: false` |
 | **Cache & Security** | Caffeine (Dev) & Redis 7 (Prod) | Redis JSON serializer Jackson 3 (`qros:v4:`), Lua rate limiter, Token Blacklist, 2FA & Multi-device Refresh Token Store |
 | **Realtime** | Spring STOMP over WebSocket, SockJS | 12 topics (gồm `/topic/service-requests`), phân quyền subscribe theo Role Hierarchy, tự động invalidate cache React Query |
@@ -71,12 +72,12 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 .
 ├── .agents/                  # Workspace Rules & 7 Role/SDD/QA Skills (PO → Design → BA → SE → SDD → QA)
 ├── backend/                  # Spring Boot Modular Monolith (16 domain modules, 3 infra adapters, Flyway migrations)
-├── frontend/                 # React 19 FSD (19 features, 16 entities, 2 widgets) + Capacitor 8 Android (`frontend/android/`)
+├── frontend/                 # React 19 FSD (20 features, 17 entities, 2 widgets) + Capacitor 8 Android (`frontend/android/`)
 │   ├── vercel.json           # Cấu hình deploy Vercel (rewrites API/WS, CSP, cache headers)
 │   ├── nginx.conf            # Cấu hình Nginx cho Docker (SPA, proxy API/WS, CSP, cổng 8080 non-root)
 │   └── Dockerfile            # Multi-stage Node 22 -> nginxinc/nginx-unprivileged:stable-alpine (port 8080 + HEALTHCHECK)
 ├── .github/workflows/ci.yml  # CI & push Docker images lên GHCR
-├── docs/knowledge/           # Centralized Knowledge Hub (01-po → 02-design → 03-ba → 04-tech → 05-specs)
+├── docs/knowledge/           # Centralized Knowledge Hub (01-po → 02-design → 03-ba → 04-tech → 05-specs → 06-qa)
 ├── reports/                  # Báo cáo audit hiện hành (10 phần trong frontend-refactor-audit/)
 ├── scripts/                  # Playwright E2E/Android audit, backup/restore Postgres, deploy, run_checks
 ├── Dockerfile                # Multi-stage build backend production
@@ -164,20 +165,24 @@ node scripts/phase4_full_ui_audit.js
 
 ## 7. TRIỂN KHAI PRODUCTION & DOCKER
 
-### Kiến trúc Production (Render + Vercel)
+### Kiến trúc Production (Cloudflare + Vercel + Render)
+- **Cloudflare DNS (`wqros.app`):** `wqros.app` và `app.wqros.app` đặt `DNS only` trỏ tới Vercel; `api.wqros.app` bật `Proxied` trỏ tới origin Render `wqros-backend.onrender.com`.
 - **Backend (Render):** tự động build từ [Dockerfile](Dockerfile) theo [render.yaml](render.yaml) trên nhánh `master` (`SPRING_PROFILES_ACTIVE=prod`, health check `/actuator/health/liveness`).
-- **Frontend (Vercel):** tự động build từ `frontend/` theo [frontend/vercel.json](frontend/vercel.json) với **Node.js 22.x**.
+- **Frontend (Vercel):** tự động build từ `frontend/` theo [frontend/vercel.json](frontend/vercel.json) với **Node.js 22.x**, domain chính thức `https://app.wqros.app` *(domain cũ `wqros.vercel.app` vẫn hoạt động)*.
 
 ### Checklist biến môi trường trên Render (`prod`)
 - `SPRING_PROFILES_ACTIVE=prod`
-- `DB_URL` (**không** bọc dấu nháy kép), `DB_USERNAME`, `DB_PASSWORD` (DB đã có bảng `flyway_schema_history` khớp `V1`–`V1.26`)
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` *(Blueprint `render.yaml` tự bơm từ `qros-db`; có thể ghi đè tùy chọn bằng chuỗi JDBC `DB_URL` **không** bọc dấu nháy kép; DB đã có bảng `flyway_schema_history` khớp `V1`–`V1.29` — 30 migrations)*
 - `REDIS_HOST`, `REDIS_PORT=6379`, `REDIS_SSL_ENABLED=false` *(đặt `true` nếu dùng Redis TLS ngoài)*
 - `JWT_SECRET` và `QR_SIGNING_SECRET` *(2 chuỗi 64 ký tự hex riêng biệt sinh bằng `openssl rand -hex 32`)*
-- `APP_BASE_URL=https://order-by-qr.onrender.com`
-- `APP_FRONTEND_BASE_URL=https://wqros.vercel.app`
-- `APP_CORS_ALLOWED_ORIGINS=https://wqros.vercel.app,https://localhost,capacitor://localhost` *(bắt buộc HTTPS + `capacitor://localhost` cho iOS; không dùng `http://localhost` ở `prod`)*
+- `APP_BASE_URL=https://api.wqros.app`
+- `APP_FRONTEND_BASE_URL=https://app.wqros.app` *(dùng sinh link QR bàn, return URL PayOS, link email)*
+- `APP_CORS_ALLOWED_ORIGINS=https://app.wqros.app,https://wqros.app,https://wqros.vercel.app,https://localhost,capacitor://localhost` *(bắt buộc HTTPS + `capacitor://localhost` cho iOS; không dùng `http://localhost` ở `prod`)*
 - `APP_TRUST_PROXY_HEADERS=true`
+- `APP_TRUST_CLOUDFLARE_HEADER=false` *(chưa bật cho tới khi kiểm chứng luồng header IP qua Cloudflare và khóa truy cập trực tiếp vào origin `*.onrender.com`)*
 - `BREVO_API_KEY` + `MAIL_USERNAME` *(sender đã xác minh trên Brevo)*
+
+Chi tiết: [docs/DEPLOYMENT_PRODUCTION.md](docs/DEPLOYMENT_PRODUCTION.md)
 
 ### Build Docker Images & Chạy cụm Docker Compose (tùy chọn cho demo / VPS)
 ```bash
@@ -198,16 +203,15 @@ Toàn bộ tài liệu sản phẩm và kỹ thuật được quản lý tập t
 - **Tầng 2 — Design (`02-design/`):** [DESIGN_SYSTEM.md](docs/knowledge/02-design/DESIGN_SYSTEM.md), [figma-tokens.json](docs/knowledge/02-design/figma-tokens.json), [PROTOTYPE_SCREEN_MAP.md](docs/knowledge/02-design/PROTOTYPE_SCREEN_MAP.md) · Skill: `design-system-prototype`
 - **Tầng 3 — BA (`03-ba/`):** [PRD_BY_USER_STAGE.md](docs/knowledge/03-ba/PRD_BY_USER_STAGE.md), [USER_STORIES.md](docs/knowledge/03-ba/USER_STORIES.md) · Skills: `ba-prd`, `ba-user-story`
 - **Tầng 4 — System Design (`04-tech/`):** [SYSTEM_DESIGN.md](docs/knowledge/04-tech/SYSTEM_DESIGN.md) · Skill: `se-system-design`
-- **Tầng 5 — SDD Coding & Sync (`05-specs/`):** [CONSTITUTION.md](docs/knowledge/05-specs/CONSTITUTION.md) & Baseline/Feature Specs · Skill: `sdd-coding-sync` *(phương pháp Spec-Driven Development, có Sync-Back duyệt thủ công)*
+- **Tầng 5 — SDD Coding & Spec (`05-specs/`):** [CONSTITUTION.md](docs/knowledge/05-specs/CONSTITUTION.md) & Feature Specs (`004`–`016`, hồ sơ demo cũ lưu trữ tại `_archive/baseline-demo/`) · Skill: `sdd-coding-sync` *(Spec-Driven Development chiều thuận)*
 - **Tầng 6 — QA (`06-qa/`):** [test-plan.md](docs/knowledge/06-qa/000-baseline/test-plan.md), [test-cases.md](docs/knowledge/06-qa/000-baseline/test-cases.md), [test-report.md](docs/knowledge/06-qa/000-baseline/test-report.md) · Skill: `qa-test-design`
 
-### Tài liệu Phát hành, Hướng dẫn & Tổng kết (`Agile 6-Week Deliverables`)
+### Tài liệu Phát hành, Hướng dẫn & Nghiệm thu
 - [RELEASE_NOTES.md](RELEASE_NOTES.md) — Ghi chú phát hành `v1.0.0`, `v1.1.0`, `v1.2.0` & known issues
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Hướng dẫn sử dụng sản phẩm cho 6 vai trò (`PER-01..06`)
-- [docs/PR_AND_CODE_REVIEW_RECORDS.md](docs/PR_AND_CODE_REVIEW_RECORDS.md) — Lịch sử Pull Requests (`#2`–`#22`) & hồ sơ code review
 - [docs/UAT_RESULTS.md](docs/UAT_RESULTS.md) — Biên bản kiểm thử chấp nhận người dùng (`UAT`)
 - [docs/PRODUCT_VALUE_ASSESSMENT.md](docs/PRODUCT_VALUE_ASSESSMENT.md) — Đánh giá giá trị sản phẩm (*Outcome vs. Output*)
-- [docs/TEAM_RETROSPECTIVE.md](docs/TEAM_RETROSPECTIVE.md) — Tổng kết nhóm (*What went well / didn't go well / Action items*)
+- [docs/DEPLOYMENT_PRODUCTION.md](docs/DEPLOYMENT_PRODUCTION.md) — Kiến trúc triển khai Production (Cloudflare · Vercel · Render), biến môi trường & checklist
 - [reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md](reports/design-system/FINAL_DESIGN_SYSTEM_CONSOLIDATION_REPORT.md) — Báo cáo hợp nhất Design System & Figma (`13/12/2026`)
 
 ### Báo cáo audit hiện hành (`reports/frontend-refactor-audit/`)

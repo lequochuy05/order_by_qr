@@ -14,11 +14,11 @@
 - [x] Siết chặt `PayosGateway.verifyWebhook`, `PayosWebhookController` và xóa PK fallback ở `PaymentPersistenceService`.
 - [x] Cập nhật `SubscriptionProperties`, `SubscriptionService`, `SubscriptionStartupValidator`, `application*.yml`, `.env.example` và `render.yaml`.
 - [x] Viết & cập nhật unit tests (`PayosGatewayTest`, `PayosWebhookControllerTest`, `PaymentHardeningRegressionTest`, `PaymentServiceTest`, `SubscriptionStartupValidatorTest`, `SubscriptionServiceTest`).
-- [x] Chạy pass `mvn -f backend/pom.xml --batch-mode verify` (396 Surefire + 8 Failsafe ITs).
+- [x] Chạy pass `mvn -f backend/pom.xml --batch-mode verify` *(không giữ số test tĩnh cũ; xem log CI mới nhất tại `06-qa/000-baseline/test-report.md`)*.
 
 ## Nhóm 3 — Frontend Implementation
-- [x] Không yêu cầu thay đổi Frontend (đã verify `164/164` tests, lint & build).
+- [x] Không yêu cầu thay đổi Frontend (đã verify unit tests, lint & build).
 
-## Nhóm 4 — Verification & Sync-Back Proposal
+## Nhóm 4 — Verification & Change Proposal
 - [x] Đối chiếu AC của `US-018`, `US-035` và chạy trọn bộ DoD cuối Đợt 1.
-- [x] Đưa đề xuất cập nhật `BR-18`, `BR-38` và `SYSTEM_DESIGN.md` vào Sync-Back Proposal cuối Đợt 1 (chờ người dùng duyệt).
+- [x] Đã đưa đề xuất cập nhật `BR-18`, `BR-38` và `SYSTEM_DESIGN.md` vào hồ sơ & đóng trạng thái `Archived` (`2026-12-07` tại `KNOWLEDGE_HUB.md`).

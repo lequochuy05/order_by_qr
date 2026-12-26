@@ -1,0 +1,298 @@
+{
+  "executedAt": "2026-12-26T05:18:18.732Z",
+  "baseUrl": "http://localhost:5173",
+  "apiBase": "http://localhost:8080/api/v1",
+  "ordersUsed": {
+    "activeTakeaway": 730,
+    "activeDineIn": 731,
+    "completedTakeaway": 721,
+    "cancelledTakeaway": 720,
+    "nonExistent": 999999
+  },
+  "apiMatrix": {
+    "STAFF /orders/active-takeaway": {
+      "role": "STAFF",
+      "path": "/orders/active-takeaway",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "STAFF /orders/active-takeaway/730": {
+      "role": "STAFF",
+      "path": "/orders/active-takeaway/730",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null,
+      "orderId": 730,
+      "orderType": "TAKEAWAY",
+      "orderStatus": "SERVING",
+      "finalAmount": 228000,
+      "itemCount": 2
+    },
+    "STAFF /orders/active-takeaway/721": {
+      "role": "STAFF",
+      "path": "/orders/active-takeaway/721",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "STAFF /orders/active-takeaway/720": {
+      "role": "STAFF",
+      "path": "/orders/active-takeaway/720",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "STAFF /orders/active-takeaway/731": {
+      "role": "STAFF",
+      "path": "/orders/active-takeaway/731",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "STAFF /orders/active-takeaway/999999": {
+      "role": "STAFF",
+      "path": "/orders/active-takeaway/999999",
+      "expected": 404,
+      "actual": 404,
+      "pass": true,
+      "errorCode": "ORDER_NOT_FOUND"
+    },
+    "STAFF /orders/730": {
+      "role": "STAFF",
+      "path": "/orders/730",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "STAFF /orders/721": {
+      "role": "STAFF",
+      "path": "/orders/721",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "STAFF /orders": {
+      "role": "STAFF",
+      "path": "/orders",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "STAFF /analytics/orders/history": {
+      "role": "STAFF",
+      "path": "/analytics/orders/history",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "CHEF /orders/active-takeaway": {
+      "role": "CHEF",
+      "path": "/orders/active-takeaway",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "CHEF /orders/active-takeaway/730": {
+      "role": "CHEF",
+      "path": "/orders/active-takeaway/730",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "CHEF /orders/active-takeaway/not-a-number": {
+      "role": "CHEF",
+      "path": "/orders/active-takeaway/not-a-number",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "CHEF /orders/730": {
+      "role": "CHEF",
+      "path": "/orders/730",
+      "expected": 403,
+      "actual": 403,
+      "pass": true,
+      "errorCode": "FORBIDDEN"
+    },
+    "CASHIER /orders/active-takeaway/730": {
+      "role": "CASHIER",
+      "path": "/orders/active-takeaway/730",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null,
+      "orderId": 730,
+      "orderType": "TAKEAWAY",
+      "orderStatus": "SERVING",
+      "finalAmount": 228000,
+      "itemCount": 2
+    },
+    "CASHIER /orders/730": {
+      "role": "CASHIER",
+      "path": "/orders/730",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "CASHIER /orders/721": {
+      "role": "CASHIER",
+      "path": "/orders/721",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "CASHIER /orders": {
+      "role": "CASHIER",
+      "path": "/orders",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "CASHIER /analytics/orders/history": {
+      "role": "CASHIER",
+      "path": "/analytics/orders/history",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "MANAGER /orders/active-takeaway/730": {
+      "role": "MANAGER",
+      "path": "/orders/active-takeaway/730",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null,
+      "orderId": 730,
+      "orderType": "TAKEAWAY",
+      "orderStatus": "SERVING",
+      "finalAmount": 228000,
+      "itemCount": 2
+    },
+    "MANAGER /orders/730": {
+      "role": "MANAGER",
+      "path": "/orders/730",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    },
+    "MANAGER /analytics/orders/history": {
+      "role": "MANAGER",
+      "path": "/analytics/orders/history",
+      "expected": 200,
+      "actual": 200,
+      "pass": true,
+      "errorCode": null
+    }
+  },
+  "uiChecks": {
+    "staff": {
+      "card730Visible": true,
+      "payButtonVisibleOnStaffCard": false,
+      "modalOpened": true,
+      "modalSnippet": "Mang về#730 - Chi tiết đơn MÃ ĐƠN: #730 Cơm tấm sườn bì chả x2 Đã phục vụ Topping thêm: Trứng ốp la Ghi chú: Để riêng nước mắm CẢNH BÁO DỊ ỨNG Hải sản Cà phê sữa đá x2 Mức đường: 50% đường Kích cỡ: Lớn (L)",
+      "orderDetailNetworkCalls": [
+        {
+          "method": "GET",
+          "path": "/api/v1/orders/active-takeaway/730",
+          "status": 200
+        }
+      ],
+      "historyUrlAfterNavigate": "http://localhost:5173/unauthorized",
+      "historyBodySnippet": "THÔNG BÁO 403 KHÔNG CÓ QUYỀN TRUY CẬP Tài khoản của bạn chưa được cấp quyền để mở khu vực này. Về trang quản trị Quay lại",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshots": [
+        "artifacts/qa-e2e/016-staff-active-takeaway-detail/reg-b1-01-staff-takeaway-detail.png",
+        "artifacts/qa-e2e/016-staff-active-takeaway-detail/reg-b1-02-staff-history-blocked.png"
+      ]
+    },
+    "cashier": {
+      "card730Visible": true,
+      "payBtnVisible": true,
+      "detailModalOpened": true,
+      "detailCalls": [
+        {
+          "method": "GET",
+          "path": "/api/v1/orders/active-takeaway/730",
+          "status": 200
+        }
+      ],
+      "payModalOpened": true,
+      "payCalls": [
+        {
+          "method": "GET",
+          "path": "/api/v1/orders/730",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/orders/preview",
+          "status": 200
+        }
+      ],
+      "historyUrlAfter": "http://localhost:5173/admin/history",
+      "historyCalls": [
+        {
+          "method": "GET",
+          "path": "/api/v1/analytics/orders/history?from=2026-12-20&to=2026-12-26&page=0&size=100",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/analytics/orders/summary?from=2026-12-20&to=2026-12-26",
+          "status": 200
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshots": [
+        "artifacts/qa-e2e/016-staff-active-takeaway-detail/reg-b1-03-cashier-takeaway-pay.png",
+        "artifacts/qa-e2e/016-staff-active-takeaway-detail/reg-b1-03-cashier-history.png"
+      ]
+    }
+  },
+  "cleanup": [
+    {
+      "id": 12,
+      "role": "STAFF",
+      "status": 200,
+      "deleted": true
+    },
+    {
+      "id": 13,
+      "role": "CASHIER",
+      "status": 200,
+      "deleted": true
+    },
+    {
+      "id": 14,
+      "role": "CHEF",
+      "status": 200,
+      "deleted": true
+    },
+    {
+      "id": 15,
+      "role": "MANAGER",
+      "status": 200,
+      "deleted": true
+    }
+  ]
+}

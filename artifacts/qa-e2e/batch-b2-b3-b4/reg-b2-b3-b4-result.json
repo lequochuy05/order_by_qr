@@ -1,0 +1,193 @@
+{
+  "executedAt": "2026-12-26T05:41:08.900Z",
+  "b2Analytics": {
+    "api": {
+      "range": "2026-11-27..2026-12-26",
+      "netRevenueSum": 131610000,
+      "revenueOrderCount": 0,
+      "grossItemRevenueSum": 0,
+      "totalQtySold": 0,
+      "dishCount": 0
+    },
+    "uiRevenue": {
+      "hasNetRevenueLabel": true,
+      "hasNetRevenueHelp": true,
+      "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b2-01-revenue-net.png"
+    },
+    "uiTopDishes": {
+      "hasGrossItemRevenueLabel": true,
+      "hasGrossHelp": true,
+      "hasGrossColumnHeader": true,
+      "grossColumnTooltip": "Tính theo đơn giá × số lượng của đơn đã hoàn tất & thanh toán (trước giảm giá, voucher, thuế/phí) nên có thể lớn hơn Doanh thu thuần.",
+      "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b2-01-top-dishes-gross.png"
+    }
+  },
+  "b3InventorySemantics": {
+    "vi": {
+      "modalVisible": true,
+      "headerVisible": true,
+      "headerText": "KHẢ DỤNG (ĐÃ TRỪ GIỮ CHỖ)",
+      "headerTooltip": "Tồn khả dụng = tồn thực tế trừ phần đang giữ chỗ cho đơn mở",
+      "rowCount": 2,
+      "sampleRow": "Hạt cà phê rang 0,025 kg 0,05 kg 9,741 kg Đủ dùng",
+      "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b3-01-kitchen-recipe-vi.png"
+    },
+    "en": {
+      "modalVisible": true,
+      "headerVisible": true,
+      "headerText": "AVAILABLE (EXCL. RESERVED)",
+      "headerTooltip": "Available stock = on-hand minus reserved for active orders",
+      "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b3-01-kitchen-recipe-en.png"
+    }
+  },
+  "b4MenuSwitchSemantics": {
+    "vi": {
+      "gridSwitchesSample": [
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Gỏi cuốn tôm thịt: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Chả giò hải sản: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Khoai tây chiên phô mai: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Salad ức gà nướng: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Cơm tấm sườn bì chả: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Cơm gà xối mỡ: Đang mở bán",
+          "title": "Đang mở bán"
+        }
+      ],
+      "listSwitchesSample": [
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Gỏi cuốn tôm thịt: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Chả giò hải sản: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Khoai tây chiên phô mai: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Salad ức gà nướng: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Cơm tấm sườn bì chả: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Cơm gà xối mỡ: Đang mở bán",
+          "title": "Đang mở bán"
+        }
+      ],
+      "toggleCycle": {
+        "before": {
+          "checked": "true",
+          "ariaLabel": "Gỏi cuốn tôm thịt: Đang mở bán",
+          "title": "Đang mở bán"
+        },
+        "afterOff": {
+          "checked": "false",
+          "ariaLabel": "Gỏi cuốn tôm thịt: Hết món",
+          "title": "Hết món"
+        },
+        "restored": {
+          "checked": "true",
+          "ariaLabel": "Gỏi cuốn tôm thịt: Đang mở bán",
+          "title": "Đang mở bán"
+        }
+      },
+      "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b4-01-menu-list-vi.png"
+    },
+    "en": {
+      "switchesSample": [
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Gỏi cuốn tôm thịt: Available",
+          "title": "Available"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Chả giò hải sản: Available",
+          "title": "Available"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Khoai tây chiên phô mai: Available",
+          "title": "Available"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Salad ức gà nướng: Available",
+          "title": "Available"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Cơm tấm sườn bì chả: Available",
+          "title": "Available"
+        },
+        {
+          "checked": "true",
+          "disabled": false,
+          "ariaLabel": "Cơm gà xối mỡ: Available",
+          "title": "Available"
+        }
+      ],
+      "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b4-01-menu-list-en.png"
+    }
+  },
+  "b5EnHelper": {
+    "helperTextEn": "Max 10 characters (e.g., 01, A1, VIP01)",
+    "screenshot": "artifacts/qa-e2e/batch-b2-b3-b4/reg-b5-01-en-helper.png"
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "cleanup": {
+    "id": 18,
+    "status": 200,
+    "deleted": true
+  }
+}

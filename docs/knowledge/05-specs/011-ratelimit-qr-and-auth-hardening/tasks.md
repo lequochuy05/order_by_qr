@@ -20,8 +20,8 @@
 - [x] Chạy pass `mvn -f backend/pom.xml --batch-mode verify` và các bước `frontend test / lint / build`.
 
 ## Nhóm 3 — Frontend Implementation
-- [x] Không yêu cầu thay đổi Frontend (đã verify `164/164` tests, lint & build).
+- [x] Không yêu cầu thay đổi Frontend (đã verify unit tests, lint & build).
 
-## Nhóm 4 — Verification & Sync-Back Proposal
+## Nhóm 4 — Verification & Change Proposal
 - [x] Đối chiếu AC của `US-001`..`US-004`, `US-018`, `US-019`.
-- [x] Lập **Sync-Back Proposal** tổng hợp cả 3 spec (`009`, `010`, `011`) trình người dùng duyệt.
+- [x] Đã tổng hợp đề xuất cho cả 3 spec (`009`, `010`, `011`) và đóng trạng thái `Archived` (`2026-12-07` tại `KNOWLEDGE_HUB.md`).

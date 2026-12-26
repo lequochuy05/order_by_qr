@@ -37,6 +37,9 @@ export const en = {
     deleteTableSuccess: 'Table deleted',
     saveSuccess: 'Table saved successfully',
     tableNumber: 'Table number',
+    tableNumberHelp: 'Max 10 characters (e.g., 01, A1, VIP01)',
+    tableNumberRequired: 'Table number is required',
+    tableNumberMaxLength: 'Table number must not exceed 10 characters',
     capacity: 'Capacity',
     capacityHelp: 'Maximum seating capacity',
     area: 'Area / Floor',
@@ -480,5 +483,19 @@ export const en = {
       'Invalid or expired table QR code. Ordering is disabled, please contact staff for assistance.',
     inactiveTableNotice:
       'This table is temporarily unavailable. Please contact staff for assistance.',
+  },
+  analytics: {
+    netRevenueLabel: 'Net revenue',
+    netRevenueHelp:
+      'Actual final amount from completed & paid orders (after promotions, vouchers, tax/fees).',
+    grossItemRevenueLabel: 'Gross item revenue',
+    grossItemRevenueHelp:
+      'Calculated from unit price × quantity on completed & paid orders (before discounts, vouchers, tax/fees), so it may exceed Net revenue.',
+    grossRevenueCol: 'Gross revenue',
+  },
+  menu: {
+    availableStatus: 'Available',
+    outOfStockStatus: 'Out of stock',
+    hiddenStatus: 'Hidden',
   },
 };

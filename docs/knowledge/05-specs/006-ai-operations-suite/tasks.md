@@ -26,8 +26,8 @@
 - [x] Kitchen & Staff (`SCR-12`, `SCR-27`, `SCR-11`): `kitchenItems.js`, `KitchenCard`, `BatchCookingView`, `KitchenFilters` (`ALLERGEN`), `@shared/ui/AiNoteTriageCard`, `ServiceRequestQueue`, `ServiceRequestCard`, `OrderDetailModal`.
 - [x] Tạo `noteSafety.test.js`, `aiOperations.test.js`, cập nhật `inventory.test.js`, `kitchenItems.test.js`, `run-tests.js`.
 
-## Nhóm 4 — Verification & Pending Sync-Back Review
+## Nhóm 4 — Verification & Archive Closure
 - [x] Chạy `mvn -f backend/pom.xml spotless:apply && mvn -f backend/pom.xml --batch-mode verify` → pass 100%.
 - [x] Chạy `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build` → pass 100%.
-- [x] Chuyển `spec.md` sang `Implemented (Pending Sync-Back Review)`, cập nhật `tasks.md` và `KNOWLEDGE_HUB.md`.
+- [x] Đã cập nhật hồ sơ và đóng trạng thái `Archived` trong `KNOWLEDGE_HUB.md`.
 - [x] *(Sau khi người dùng duyệt Gate 5)* Đóng trạng thái `Archived` trong `spec.md` và `KNOWLEDGE_HUB.md`.

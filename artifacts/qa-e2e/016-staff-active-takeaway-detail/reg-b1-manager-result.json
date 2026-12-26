@@ -1,0 +1,44 @@
+{
+  "executedAt": "2026-12-26T05:20:04.309Z",
+  "managerUi": {
+    "detailModalOpened": true,
+    "detailCalls": [
+      {
+        "method": "GET",
+        "path": "/api/v1/orders/active-takeaway/730",
+        "status": 200
+      }
+    ],
+    "historyUrlAfter": "http://localhost:5173/admin/history",
+    "historyCalls": [
+      {
+        "method": "GET",
+        "path": "/api/v1/analytics/orders/summary?from=2026-12-20&to=2026-12-26",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/analytics/orders/history?from=2026-12-20&to=2026-12-26&page=0&size=100",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/analytics/orders/summary?from=2026-11-27&to=2026-12-26",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/analytics/orders/history?from=2026-11-27&to=2026-12-26&page=0&size=100",
+        "status": 200
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "screenshot": "artifacts/qa-e2e/016-staff-active-takeaway-detail/reg-b1-03-manager-history.png"
+  },
+  "cleanup": {
+    "id": 16,
+    "status": 200,
+    "deleted": true
+  }
+}

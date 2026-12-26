@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, UtensilsCrossed } from 'lucide-react';
 import { formatCurrency, formatItemCount, formatNumber, formatPercent } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
 import { DataTable, StatusBadge } from '@shared/ui';
 
 const RANK_COLORS = [
@@ -18,6 +19,7 @@ const TopDishesTableSection = ({
   itemsPerPage,
   onPageChange,
 }) => {
+  const { copy: analyticsCopy } = useTranslation('analytics');
   const header = (
     <div className="flex items-center justify-between border-b border-[var(--qros-line)] p-6">
       <div className="flex items-center gap-2.5">
@@ -29,7 +31,7 @@ const TopDishesTableSection = ({
             Bảng xếp hạng toàn bộ món ăn
           </h3>
           <p className="text-xs text-[var(--qros-muted)]">
-            Danh sách tổng hợp sản lượng và doanh thu từng món
+            Danh sách tổng hợp sản lượng và doanh thu gộp từng món (đơn đã hoàn tất &amp; thanh toán)
           </p>
         </div>
       </div>
@@ -45,7 +47,13 @@ const TopDishesTableSection = ({
     { key: 'name', label: 'Tên món', className: 'p-4' },
     { key: 'category', label: 'Danh mục', className: 'p-4' },
     { key: 'qty', label: 'Số lượng đã bán', align: 'center', className: 'p-4' },
-    { key: 'revenue', label: 'Doanh thu', align: 'right', className: 'p-4' },
+    {
+      key: 'revenue',
+      label: analyticsCopy.grossRevenueCol,
+      title: analyticsCopy.grossItemRevenueHelp,
+      align: 'right',
+      className: 'p-4',
+    },
     { key: 'share', label: 'Tỉ trọng bán', className: 'w-44 p-4 pr-6' },
   ];
 

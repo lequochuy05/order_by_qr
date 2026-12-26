@@ -24,16 +24,16 @@ Không vai trò nào được phép làm việc độc lập mà bỏ qua nguồ
 3. **BA User Story Skill** (`ba-user-story`) **BẮT BUỘC** đọc `01-po/` + `02-design/PROTOTYPE_SCREEN_MAP.md` + `03-ba/PRD_BY_USER_STAGE.md`.
 4. **System Design / SE Skill** (`se-system-design`) **BẮT BUỘC** đọc `01-po/` + `02-design/` + `03-ba/` trước khi thiết kế kỹ thuật hoặc sinh code.
 5. **QA Skill** (`qa-test-design`) **BẮT BUỘC** đọc `01-po/` + `02-design/PROTOTYPE_SCREEN_MAP.md` + `03-ba/` (`PRD_BY_USER_STAGE.md`, `USER_STORIES.md`) + `04-tech/SYSTEM_DESIGN.md` trước khi lập plan/viết test case; mọi test case truy vết về `US-*`/`BR-*`/`SCR-*` và phải qua **4 cổng người duyệt** trước khi chạy chính thức.
-6. **SDD Coding & Sync Skill** (`sdd-coding-sync`) **BẮT BUỘC** khai báo rõ nhánh ngay đầu phiên:
+6. **SDD Coding Skill** (`sdd-coding-sync`) **BẮT BUỘC** khai báo rõ nhánh ngay đầu phiên (thuần chiều thuận `Gate 1 → Gate 6`):
    - **Nhánh A (Tính năng mới / đụng vùng nhạy cảm):** Bắt buộc có `US/BR` tối thiểu ở `03-ba/` (và `SCR` nếu có UI) trước khi vào `specify`. Thay đổi đụng **auth, thanh toán/webhook, phân quyền RBAC, kho/locking hoặc idempotency** không được đi đường nhẹ; khi phân vân mặc định chọn Nhánh A.
    - **Nhánh B (Fast Track):** Chỉ áp dụng cho bugfix nhỏ/style/refactor nội bộ không đổi API, DB, `BR-*`, `SCR-*` và không đụng vùng nhạy cảm.
-   - **Nhánh C (Brownfield Baseline / Sync-Back):** Áp dụng Just-in-Time cho tính năng đã có code sẵn (*chạm đến module nào thì dựng module đó*), ghi rõ là *Baseline Spec dựng ngược từ code*.
 
 > Nếu phát hiện thiếu tài liệu đầu vào của khâu trước, agent phải **DỪNG LẠI**, liệt kê file còn thiếu và yêu cầu bổ sung thay vì tự suy đoán.
 
-## 3. Quy tắc Sync-Back có kiểm duyệt (Human-in-the-Loop)
-- Agent **TUYỆT ĐỐI KHÔNG tự ý ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/` hay `KNOWLEDGE_HUB.md` khi đồng bộ ngược từ code.
-- Thay vào đó, agent phải xuất **Sync-Back Proposal** liệt kê các ID bị ảnh hưởng và diff đề xuất; chỉ ghi sau khi người dùng duyệt, đồng thời bổ sung **1 dòng vào bảng `Sync Changelog`** trong `docs/knowledge/KNOWLEDGE_HUB.md`.
+## 3. Quy tắc Cập nhật Tài liệu Nguồn có kiểm duyệt (Human-in-the-Loop)
+- Agent **TUYỆT ĐỐI KHÔNG tự ý ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/` hay `KNOWLEDGE_HUB.md`.
+- Nếu có thay đổi yêu cầu, thiết kế hoặc hợp đồng trong quá trình thực thi/kiểm thử, agent phải xuất **Change Proposal** liệt kê các ID bị ảnh hưởng và diff đề xuất; chỉ ghi sau khi người dùng duyệt, đồng thời bổ sung **1 dòng vào bảng `Sync Changelog`** trong `docs/knowledge/KNOWLEDGE_HUB.md`.
+- **Quyền sở hữu hiện hành:** Dự án do một chủ sở hữu duy nhất quản lý và duyệt mọi cổng/Change Proposal là **Lê Quốc Huy** (không sử dụng lại cơ cấu nhóm môn học cũ trong tài liệu hoặc dòng `Sync Changelog` mới).
 
 ## 4. Quy ước Mã Truy Vết (Traceability IDs)
 Mọi tài liệu mới hoặc chỉnh sửa phải duy trì chuỗi truy vết xuyên suốt (tra chỉ mục hiện hành tại `docs/knowledge/KNOWLEDGE_HUB.md`):

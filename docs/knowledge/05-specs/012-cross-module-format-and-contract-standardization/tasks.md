@@ -25,5 +25,5 @@
 
 ## Nhóm 4 — Verification & Sync-Back (Đã hoàn tất)
 - [x] Đối chiếu toàn bộ Acceptance Criteria & chạy `npm run check`
-- [x] Lập **Sync-Back Proposal** (`04-tech/SYSTEM_DESIGN.md`, `02-design/DESIGN_SYSTEM.md`, `KNOWLEDGE_HUB.md`) chờ người dùng duyệt
+- [x] Đã lập và duyệt **Change Proposal (`SB-25` → `SB-29`)** (`04-tech/SYSTEM_DESIGN.md`, `02-design/DESIGN_SYSTEM.md`, `KNOWLEDGE_HUB.md`) và đóng `Archived` (`2026-12-02`).
 - [x] *(Đã duyệt `2026-12-02`)* Ghi diff `SB-25` → `SB-29` vào `docs/knowledge/`, thêm 1 dòng `Sync Changelog` tại `KNOWLEDGE_HUB.md`, chuyển `spec.md` sang `Status: Archived`

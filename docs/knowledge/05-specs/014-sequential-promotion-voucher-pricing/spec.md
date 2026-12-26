@@ -19,7 +19,7 @@ Previously, when an order qualified for an automatic time/weekday Promotion (e.g
    `totalDiscount = min(subtotal, promotionDiscount + voucherDiscount)`
    Then compute Service Charge & VAT from `taxableBase = subtotal - totalDiscount`.
 
-### Reference Calculation Example
+### Reference Calculation Example *(ví dụ minh họa giả định 0% phí dịch vụ & 0% VAT — khác dữ liệu E2E thật `TC-000-059`: `278.000 → -27.800 → -245.196 → 5.004 VND`)*
 - `subtotal` = `557.000 VND`
 - Active promotion `10%` → `promotionDiscount` = `55.700 VND`
 - `voucherBase` = `557.000 - 55.700 = 501.300 VND`
