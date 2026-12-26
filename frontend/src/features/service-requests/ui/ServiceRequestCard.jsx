@@ -18,6 +18,7 @@ import {
 } from '@entities/service-request';
 import { formatDateTime, formatTime } from '@shared/lib';
 import { analyzeCustomerNote, NoteSafetyBadges, RISK_LEVELS } from '@entities/ai';
+import { extractTableNumberLabel, getTableLabelSizeClass } from '../lib/tableLabel.js';
 
 const REASON_ICONS = {
   Droplets,
@@ -37,13 +38,6 @@ const formatTimerClock = (createdAt, nowMs) => {
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
-
-const extractTableNumberLabel = (request) => {
-  const raw = String(request?.tableNumber ?? request?.tableCode ?? request?.tableId ?? '--');
-  const digits = raw.replace(/\D+/g, '');
-  if (digits) return digits.padStart(2, '0');
-  return raw;
 };
 
 const ServiceRequestCard = ({
@@ -78,7 +72,8 @@ const ServiceRequestCard = ({
   const noteSafety = analyzeCustomerNote(request.note);
   const hasAllergyNote = noteSafety.riskLevel === RISK_LEVELS.CRITICAL;
   const timerClock = formatTimerClock(request.createdAt, nowMs);
-  const tableDigits = extractTableNumberLabel(request);
+  const tableLabel = extractTableNumberLabel(request);
+  const tableLabelSizeClass = getTableLabelSizeClass(tableLabel);
 
   const leftStripeClass =
     overdue || hasAllergyNote
@@ -125,12 +120,15 @@ const ServiceRequestCard = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Left: Table Badge + Icon + Request Details */}
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <div className="flex w-11 shrink-0 flex-col items-center text-center sm:w-12">
+          <div className="flex min-w-[56px] max-w-[92px] shrink-0 flex-col items-center text-center sm:min-w-[68px]">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--qros-muted)]">
               {isEn ? 'TBL' : 'BÀN'}
             </span>
-            <span className="[font-family:var(--qros-font-head)] text-3xl leading-none text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
-              {tableDigits}
+            <span
+              title={tableLabel}
+              className={`[font-family:var(--qros-font-head)] whitespace-nowrap leading-none text-[var(--qros-forest)] dark:text-[var(--qros-lime)] ${tableLabelSizeClass}`}
+            >
+              {tableLabel}
             </span>
           </div>
 

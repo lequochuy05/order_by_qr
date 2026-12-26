@@ -57,3 +57,5 @@ export const getTimeContext = (date = new Date()) => {
 };
 
 export const getSessionStorageKey = (tableCode) => `qros:table-session:${tableCode}`;
+
+export const getSessionIdStorageKey = (tableCode) => `qros:table-session-id:${tableCode}`;

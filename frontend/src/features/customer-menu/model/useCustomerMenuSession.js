@@ -7,7 +7,7 @@ import {
   useTableSessionQuery,
   useStartTableSessionMutation,
 } from '@entities/table';
-import { getSessionStorageKey } from '../lib/restaurantSettings.js';
+import { getSessionIdStorageKey, getSessionStorageKey } from '../lib/restaurantSettings.js';
 
 const getSigStorageKey = (code) => `qros_qr_sig_${code}`;
 
@@ -15,16 +15,25 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   const [sessionToken, setSessionToken] = useState(() =>
     tableCode ? sessionStorage.getItem(getSessionStorageKey(tableCode)) || '' : '',
   );
+  const [storedSessionId, setStoredSessionId] = useState(() =>
+    tableCode ? sessionStorage.getItem(getSessionIdStorageKey(tableCode)) || '' : '',
+  );
   const [paymentInProgress, setPaymentInProgress] = useState(false);
   const effectiveSig =
     sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
   const { mutateAsync: startTableSession } = useStartTableSessionMutation();
-  const query = useTableSessionQuery(tableCode, sessionToken, { sig: effectiveSig });
+  const query = useTableSessionQuery(tableCode, sessionToken, {
+    sig: effectiveSig,
+    expectedSessionId: storedSessionId || null,
+  });
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       setSessionToken(
         tableCode ? sessionStorage.getItem(getSessionStorageKey(tableCode)) || '' : '',
+      );
+      setStoredSessionId(
+        tableCode ? sessionStorage.getItem(getSessionIdStorageKey(tableCode)) || '' : '',
       );
       setPaymentInProgress(false);
     }, 0);
@@ -46,10 +55,15 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   const autoJoinAttemptedRef = useRef(null);
 
   const persistSessionToken = useCallback(
-    (token) => {
+    (token, sessionId = null) => {
       if (!tableCode || !token) return;
       sessionStorage.setItem(getSessionStorageKey(tableCode), token);
       setSessionToken(token);
+      if (sessionId != null && sessionId !== '') {
+        const normalizedId = String(sessionId);
+        sessionStorage.setItem(getSessionIdStorageKey(tableCode), normalizedId);
+        setStoredSessionId(normalizedId);
+      }
     },
     [tableCode],
   );
@@ -57,8 +71,10 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
   const clearSessionToken = useCallback(() => {
     if (tableCode) {
       sessionStorage.removeItem(getSessionStorageKey(tableCode));
+      sessionStorage.removeItem(getSessionIdStorageKey(tableCode));
     }
     setSessionToken('');
+    setStoredSessionId('');
   }, [tableCode]);
 
   const ensureSessionToken = useCallback(async () => {
@@ -70,7 +86,7 @@ const useCustomerMenuSession = (tableCode, { onSessionEnded, sig } = {}) => {
     const currentSig =
       sig || (tableCode ? sessionStorage.getItem(getSigStorageKey(tableCode)) : null);
     const startedSession = await startTableSession({ tableCode, sig: currentSig });
-    persistSessionToken(startedSession.sessionToken);
+    persistSessionToken(startedSession.sessionToken, startedSession.sessionId);
     return startedSession.sessionToken;
   }, [persistSessionToken, sessionToken, startTableSession, tableCode, sig]);
 
