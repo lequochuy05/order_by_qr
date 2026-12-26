@@ -2,6 +2,19 @@
 FROM maven:3.9.16-eclipse-temurin-25-alpine AS builder
 WORKDIR /app
 
+# Dùng mirror chính thức của Google cho Maven Central để tránh lỗi 429 Too Many Requests từ repo.maven.apache.org trên IP build dùng chung (Render)
+RUN mkdir -p /root/.m2 && printf '%s\n' \
+    '<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">' \
+    '  <mirrors>' \
+    '    <mirror>' \
+    '      <id>google-maven-central</id>' \
+    '      <name>GCS Maven Central mirror</name>' \
+    '      <url>https://maven-central.storage-download.googleapis.com/maven2</url>' \
+    '      <mirrorOf>central</mirrorOf>' \
+    '    </mirror>' \
+    '  </mirrors>' \
+    '</settings>' > /root/.m2/settings.xml
+
 # Chỉ copy file cấu hình để cache toàn bộ dependencies, plugins và annotation processors
 # (dependency:go-offline không tự tải annotationProcessorPaths như mapstruct/lombok-mapstruct-binding)
 COPY backend/pom.xml ./backend/
@@ -9,7 +22,7 @@ RUN mkdir -p backend/src/main/java && \
     printf 'public class _Warmup {}\n' > backend/src/main/java/_Warmup.java && \
     mvn -f backend/pom.xml dependency:go-offline compile \
         -DskipTests -Dspotless.check.skip=true \
-        -Daether.connector.basic.threads=2 \
+        -Daether.connector.basic.threads=4 \
         -Daether.transport.http.retryHandler.count=5 \
         -B && \
     rm -rf backend/src backend/target
