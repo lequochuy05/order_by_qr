@@ -69,6 +69,12 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 - Mỗi lỗi → Bug Report (`BUG-xxx`) theo mẫu bên dưới, kèm bằng chứng, truy vết `TC/US/BR`.
 - Không sửa test case để "cho pass". Muốn đổi test case phải quay lại Gate 3.
 
+### Lưu ý thực thi Playwright E2E trên Local
+- Luôn dùng **`http://localhost:5173`** và **`http://localhost:8080`** (không dùng `127.0.0.1` tránh bị CORS chặn).
+- Tôn trọng giới hạn tần suất đăng nhập Redis (`/api/v1/auth/login`: `10 req/phút/IP`): giãn nhịp giữa các đợt đăng nhập hoặc tái sử dụng cookie `refreshToken` đã xác thực (đặc biệt với tài khoản `ADMIN` có 2FA).
+- Bắt buộc dọn sạch trong `finally`: hủy/xóa đơn test, đóng phiên bàn mở, trả bàn test về `AVAILABLE`, xóa mềm tài khoản tạm `@example.test`, và xóa mọi file `/tmp/qros_*`.
+- **Không** chạy `mvn verify` ghi đè `backend/target/*.jar` khi backend local đang chạy từ file JAR đó (cần dừng/khởi động lại backend sau khi build).
+
 ### Pha 6 — Report  →  `06-qa/<NNN-feature>/test-report.md`
 - Tóm tắt: số TC `PASS / FAIL / BLOCKED / NOT RUN`, độ bao phủ AC, lỗi theo mức độ.
 - Đối chiếu **Exit Criteria** của test plan → kết luận `Đạt / Không đạt / Đạt có điều kiện` **chỉ mang tính đề xuất**.
