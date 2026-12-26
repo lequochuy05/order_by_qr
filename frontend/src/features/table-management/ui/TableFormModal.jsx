@@ -73,8 +73,11 @@ const TableFormModal = ({
 
   const validateForm = () => {
     const newErrors = {};
-    if (!formData.tableNumber || !formData.tableNumber.trim()) {
-      newErrors.tableNumber = 'Số bàn không được để trống';
+    const trimmedTableNumber = (formData.tableNumber || '').trim();
+    if (!trimmedTableNumber) {
+      newErrors.tableNumber = copy.tableNumberRequired;
+    } else if (trimmedTableNumber.length > 10) {
+      newErrors.tableNumber = copy.tableNumberMaxLength;
     }
     if (formData.capacity <= 0) {
       newErrors.capacity = 'Sức chứa phải lớn hơn 0';
@@ -120,19 +123,31 @@ const TableFormModal = ({
         onSubmit={handleSave}
         className="custom-scrollbar flex-1 space-y-5 overflow-y-auto bg-[var(--qros-cream)]/60 p-5 sm:p-7"
       >
-        <TextField
-          label="Số bàn"
-          required
-          value={formData.tableNumber}
-          onChange={(value) => {
-            setFormData({ ...formData, tableNumber: value });
-            if (errors.tableNumber) setErrors({ ...errors, tableNumber: null });
-            onClearServerError?.('tableNumber');
-          }}
-          error={fieldErrors.tableNumber}
-          placeholder="VD: 01, 02, A1..."
-          disabled={Boolean(formData.id)}
-        />
+        <div>
+          <TextField
+            label={copy.tableNumber}
+            required
+            value={formData.tableNumber}
+            onChange={(value) => {
+              setFormData({ ...formData, tableNumber: value });
+              if (errors.tableNumber) setErrors({ ...errors, tableNumber: null });
+              onClearServerError?.('tableNumber');
+            }}
+            error={fieldErrors.tableNumber}
+            placeholder="VD: 01, 02, A1..."
+            maxLength={10}
+            aria-describedby={!formData.id ? 'tableNumberHelp' : undefined}
+            disabled={Boolean(formData.id)}
+          />
+          {!formData.id && (
+            <p
+              id="tableNumberHelp"
+              className="mt-1 px-1 text-[11px] font-medium text-[var(--qros-muted)]"
+            >
+              {copy.tableNumberHelp}
+            </p>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <TextField
@@ -145,6 +160,7 @@ const TableFormModal = ({
             onChange={(value) => {
               setFormData({ ...formData, capacity: parseInt(value) || 0 });
               if (errors.capacity) setErrors({ ...errors, capacity: null });
+              onClearServerError?.('capacity');
             }}
             error={fieldErrors.capacity}
           />

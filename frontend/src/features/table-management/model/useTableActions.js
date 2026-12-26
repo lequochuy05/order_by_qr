@@ -13,6 +13,7 @@ import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 import { useStatusModal } from '@shared/hooks/useStatusModal.js';
+import { getErrorDetails } from '@shared/lib/errorMessages.js';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 import { normalizeAreaName } from '../lib/tableBoardFilters.js';
 
@@ -192,6 +193,28 @@ export const useTableActions = ({ boardTables, userRole, canManageTables, settin
         setFormErrors({
           tableNumber: isEn ? 'This table number already exists' : 'Số bàn này đã tồn tại',
         });
+      } else if (e?.code === 'VALIDATION_ERROR') {
+        const details = getErrorDetails(e);
+        const rawDetails = e?.details || e?.data?.details || {};
+        const nextFieldErrors = {};
+        if (details.tableNumber) {
+          nextFieldErrors.tableNumber = isEn
+            ? rawDetails.tableNumber || details.tableNumber
+            : details.tableNumber;
+        }
+        if (details.capacity) {
+          nextFieldErrors.capacity = isEn
+            ? rawDetails.capacity || details.capacity
+            : details.capacity;
+        }
+        if (details.area) {
+          nextFieldErrors.area = isEn ? rawDetails.area || details.area : details.area;
+        }
+        if (Object.keys(nextFieldErrors).length > 0) {
+          setFormErrors(nextFieldErrors);
+        } else {
+          showErrorToast(e);
+        }
       } else {
         showErrorToast(e);
       }

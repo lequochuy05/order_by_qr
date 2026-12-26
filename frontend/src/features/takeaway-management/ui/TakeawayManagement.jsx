@@ -89,9 +89,16 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
 
   const handleDetail = async (order) => {
     try {
-      const fullOrder = order?.id ? await orderService.getOrderById(order.id) : null;
+      const fullOrder = order?.id
+        ? await orderService.getActiveTakeawayOrderById(order.id)
+        : null;
       setDetailModal({ open: true, order: fullOrder || order });
     } catch (e) {
+      const status = e?.status ?? e?.response?.status;
+      if (status === 403 || status === 404) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.activeTakeaway });
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.takeawayTodaySummary });
+      }
       showErrorToast(e);
     }
   };
@@ -390,15 +397,24 @@ const TakeawayManagement = ({ AddItemModal, OrderDetailModal, PaymentModal } = {
         onClose={() => setDetailModal({ open: false, order: null })}
         table={{ orderType: ORDER_TYPES.TAKEAWAY }}
         order={detailModal.order}
-        onOrderUpdate={async () => {
-          if (detailModal.order?.id) {
-            const res = await orderService.getOrderById(detailModal.order.id);
-            setDetailModal((prev) => ({ ...prev, order: res }));
-            await Promise.all([
-              queryClient.invalidateQueries({ queryKey: queryKeys.orders.activeTakeaway }),
-              queryClient.invalidateQueries({ queryKey: queryKeys.orders.takeawayTodaySummary }),
-            ]);
+        onOrderUpdate={async ({ reloadOrder = true } = {}) => {
+          if (reloadOrder && detailModal.order?.id) {
+            try {
+              const res = await orderService.getActiveTakeawayOrderById(detailModal.order.id);
+              setDetailModal((prev) => ({ ...prev, order: res }));
+            } catch (e) {
+              const status = e?.status ?? e?.response?.status;
+              if (status === 403 || status === 404) {
+                setDetailModal({ open: false, order: null });
+              } else {
+                showErrorToast(e);
+              }
+            }
           }
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: queryKeys.orders.activeTakeaway }),
+            queryClient.invalidateQueries({ queryKey: queryKeys.orders.takeawayTodaySummary }),
+          ]);
         }}
       />
 

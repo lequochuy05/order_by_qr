@@ -87,6 +87,7 @@ const DataTable = ({
                     {columns.map((col, idx) => (
                       <th
                         key={col.key || col.label || `col-${idx}`}
+                        title={col.title}
                         className={`${col.className || 'px-4 py-3'} ${ALIGN_CLASSES[col.align] || ''}`}
                       >
                         {col.label}

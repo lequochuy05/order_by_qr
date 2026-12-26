@@ -12,10 +12,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Calendar, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { Calendar, ChevronDown, ChevronUp, Info, Loader2 } from 'lucide-react';
 import { analyticsService } from '@entities/analytics';
 import { getOrderFinalAmount, getOrderStatusMeta, ORDER_STATUSES } from '@entities/order';
 import { queryKeys } from '@shared/api/queryKeys.js';
+import { useTranslation } from '@shared/lib/i18n';
 import {
   addDaysToBusinessDate,
   formatBusinessDate,
@@ -81,6 +82,7 @@ const RevenueChartTooltip = ({ active, payload }) => {
 };
 
 const RevenueStats = () => {
+  const { copy: analyticsCopy } = useTranslation('analytics');
   const [preset, setPreset] = useState('7days');
   const [customRange, setCustomRange] = useState(() => getPresetRange('7days'));
   const [txExpanded, setTxExpanded] = useState(true);
@@ -275,7 +277,13 @@ const RevenueStats = () => {
           {/* Mobile Hero + 3-Stat Strip */}
           <div className="space-y-3 lg:hidden">
             <section className="rounded-[24px] bg-[var(--qros-forest)] p-5 text-white shadow-sm">
-              <p className="text-sm font-bold italic text-[var(--qros-lime)]">Tổng doanh thu</p>
+              <p
+                className="inline-flex items-center gap-1.5 text-sm font-bold italic text-[var(--qros-lime)]"
+                title={analyticsCopy.netRevenueHelp}
+              >
+                <span>{analyticsCopy.netRevenueLabel}</span>
+                <Info size={13} aria-hidden="true" />
+              </p>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="font-['Anton'] text-5xl leading-none tracking-wide text-white">
                   {formatNumber(kpi.totalRev)}
@@ -331,13 +339,22 @@ const RevenueStats = () => {
             {/* Desktop Left Summary Panel */}
             <aside className="hidden flex-col justify-between rounded-[24px] border border-[var(--qros-line)] bg-[var(--qros-cream)]/65 p-5 lg:flex">
               <div>
-                <p className="text-sm font-bold italic text-[var(--qros-orange)]">Tổng doanh thu</p>
+                <p
+                  className="inline-flex items-center gap-1.5 text-sm font-bold italic text-[var(--qros-orange)]"
+                  title={analyticsCopy.netRevenueHelp}
+                >
+                  <span>{analyticsCopy.netRevenueLabel}</span>
+                  <Info size={13} aria-hidden="true" />
+                </p>
                 <div className="mt-1 font-['Anton'] text-5xl leading-none tracking-wide text-[var(--qros-forest)]">
                   {formatNumber(kpi.totalRev)}
                 </div>
                 <div className="mt-1 text-xs font-extrabold uppercase text-[var(--qros-ink)]">
                   VND
                 </div>
+                <p className="mt-2 text-[11px] leading-snug text-[var(--qros-muted)]">
+                  {analyticsCopy.netRevenueHelp}
+                </p>
 
                 {kpi.deltaPct !== null && (
                   <div className="mt-3 flex flex-wrap items-center gap-2">

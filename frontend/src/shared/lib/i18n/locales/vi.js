@@ -37,6 +37,9 @@ export const vi = {
     deleteTableSuccess: 'Đã xóa bàn',
     saveSuccess: 'Lưu thông tin bàn thành công',
     tableNumber: 'Số bàn',
+    tableNumberHelp: 'Tối đa 10 ký tự (VD: 01, A1, VIP01)',
+    tableNumberRequired: 'Số bàn không được để trống',
+    tableNumberMaxLength: 'Số bàn không được vượt quá 10 ký tự',
     capacity: 'Sức chứa',
     capacityHelp: 'Số lượng khách tối đa',
     area: 'Khu vực / Tầng',
@@ -482,5 +485,19 @@ export const vi = {
       'Mã QR bàn không hợp lệ hoặc đã hết hạn. Thao tác đặt món đã tạm khóa, vui lòng liên hệ nhân viên để được hỗ trợ.',
     inactiveTableNotice:
       'Bàn hiện đang tạm ngưng phục vụ. Vui lòng liên hệ nhân viên để được hỗ trợ.',
+  },
+  analytics: {
+    netRevenueLabel: 'Doanh thu thuần',
+    netRevenueHelp:
+      'Tổng thanh toán thực tế của đơn đã hoàn tất & thanh toán (sau khuyến mãi, voucher, thuế/phí).',
+    grossItemRevenueLabel: 'Doanh thu gộp theo món',
+    grossItemRevenueHelp:
+      'Tính theo đơn giá × số lượng của đơn đã hoàn tất & thanh toán (trước giảm giá, voucher, thuế/phí) nên có thể lớn hơn Doanh thu thuần.',
+    grossRevenueCol: 'Doanh thu gộp',
+  },
+  menu: {
+    availableStatus: 'Đang mở bán',
+    outOfStockStatus: 'Hết món',
+    hiddenStatus: 'Đang ẩn',
   },
 };

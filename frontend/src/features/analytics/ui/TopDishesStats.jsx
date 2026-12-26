@@ -1,9 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-import { Calendar, ChevronDown, ChevronUp, Download, Loader2, UtensilsCrossed } from 'lucide-react';
+import {
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Info,
+  Loader2,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { analyticsService } from '@entities/analytics';
 import { queryKeys } from '@shared/api/queryKeys.js';
+import { useTranslation } from '@shared/lib/i18n';
 import {
   addDaysToBusinessDate,
   formatBusinessDate,
@@ -57,6 +66,7 @@ const CategoryPieTooltip = ({ active, payload, sortBy }) => {
 };
 
 const TopDishesStats = () => {
+  const { copy: analyticsCopy } = useTranslation('analytics');
   const [preset, setPreset] = useState('7days');
   const [customRange, setCustomRange] = useState(() => getPresetRange('7days'));
   const [sortBy, setSortBy] = useState('qty'); // 'qty' | 'revenue'
@@ -185,19 +195,28 @@ const TopDishesStats = () => {
 
       {/* Summary + Date Presets */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs font-medium text-[var(--qros-muted)]">
-          <span className="font-extrabold text-[var(--qros-ink)]">
-            {formatNumber(kpi.totalDishes)}
-          </span>{' '}
-          món có đơn ·{' '}
-          <span className="font-extrabold text-[var(--qros-ink)]">
-            {formatNumber(kpi.totalQty)}
-          </span>{' '}
-          phần đã bán ·{' '}
-          <span className="font-extrabold text-[var(--qros-ink)]">
-            {formatCurrency(kpi.totalRev)}
-          </span>
-        </p>
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-[var(--qros-muted)]">
+            <span className="font-extrabold text-[var(--qros-ink)]">
+              {formatNumber(kpi.totalDishes)}
+            </span>{' '}
+            món có đơn ·{' '}
+            <span className="font-extrabold text-[var(--qros-ink)]">
+              {formatNumber(kpi.totalQty)}
+            </span>{' '}
+            phần đã bán ·{' '}
+            <span
+              className="inline-flex items-center gap-1 font-extrabold text-[var(--qros-ink)]"
+              title={analyticsCopy.grossItemRevenueHelp}
+            >
+              {analyticsCopy.grossItemRevenueLabel}: {formatCurrency(kpi.totalRev)}
+              <Info size={12} className="text-[var(--qros-muted)]" aria-hidden="true" />
+            </span>
+          </p>
+          <p className="text-[11px] leading-snug text-[var(--qros-muted)]">
+            {analyticsCopy.grossItemRevenueHelp}
+          </p>
+        </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
           {DATE_PRESETS.map((item) => (
@@ -497,7 +516,7 @@ const TopDishesStats = () => {
                         : formatNumber(kpi.totalQty)}
                     </span>
                     <span className="mt-1 text-[11px] font-semibold text-[var(--qros-muted)]">
-                      {sortBy === 'revenue' ? 'doanh thu' : 'lượt bán'}
+                      {sortBy === 'revenue' ? analyticsCopy.grossRevenueCol : 'lượt bán'}
                     </span>
                   </div>
                 </div>

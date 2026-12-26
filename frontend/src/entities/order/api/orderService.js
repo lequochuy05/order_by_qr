@@ -50,6 +50,7 @@ export const orderService = {
     return getCurrentOrderDeduped(tableId, options);
   },
   getOrderById: (id) => api.get(`/orders/${id}`),
+  getActiveTakeawayOrderById: (id) => api.get(`/orders/active-takeaway/${id}`),
   updateOrderStatus: (orderId, status) => api.patch(`/orders/${orderId}/status`, { status }),
   addItemsToOrder: (data) => api.post('/orders', data),
   updateOrderItem: (itemId, data) => api.patch(`/orders/items/${itemId}`, data),

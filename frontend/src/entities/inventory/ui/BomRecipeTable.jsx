@@ -22,7 +22,10 @@ const BomRecipeTable = ({ rows, multiplier, isEn }) => {
     },
     {
       key: 'stock',
-      label: isEn ? 'In Stock' : 'Tồn khả dụng',
+      label: isEn ? 'Available (excl. reserved)' : 'Khả dụng (đã trừ giữ chỗ)',
+      title: isEn
+        ? 'Available stock = on-hand minus reserved for active orders'
+        : 'Tồn khả dụng = tồn thực tế trừ phần đang giữ chỗ cho đơn mở',
       align: 'right',
       className: 'px-4 py-3',
     },
