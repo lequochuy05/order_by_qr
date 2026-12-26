@@ -2,13 +2,21 @@
 FROM maven:3.9.16-eclipse-temurin-25-alpine AS builder
 WORKDIR /app
 
-# Chỉ copy file cấu hình để cache dependencies
+# Chỉ copy file cấu hình để cache toàn bộ dependencies, plugins và annotation processors
+# (dependency:go-offline không tự tải annotationProcessorPaths như mapstruct/lombok-mapstruct-binding)
 COPY backend/pom.xml ./backend/
-RUN mvn -f backend/pom.xml dependency:go-offline -B
+RUN mkdir -p backend/src/main/java && \
+    printf 'public class _Warmup {}\n' > backend/src/main/java/_Warmup.java && \
+    mvn -f backend/pom.xml dependency:go-offline compile \
+        -DskipTests -Dspotless.check.skip=true \
+        -Daether.connector.basic.threads=2 \
+        -Daether.transport.http.retryHandler.count=5 \
+        -B && \
+    rm -rf backend/src backend/target
 
-# Copy mã nguồn và build jar
+# Copy mã nguồn và build jar hoàn toàn offline từ cache layer phía trên
 COPY backend/src ./backend/src
-RUN mvn -f backend/pom.xml clean package -DskipTests -Dspotless.check.skip=true -B
+RUN mvn -f backend/pom.xml clean package -Dmaven.test.skip=true -Dspotless.check.skip=true -B -o
 
 # Giải nén jar thành các layer
 RUN java -Djarmode=tools -jar backend/target/*.jar extract --layers --launcher --destination /app/extracted

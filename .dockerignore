@@ -1,6 +1,12 @@
 target
+backend/target
 .git
 .env
+.codegraph
+.agents
+.vscode
+docs
+scripts
 Dockerfile
 docker-compose.yml
 frontend
