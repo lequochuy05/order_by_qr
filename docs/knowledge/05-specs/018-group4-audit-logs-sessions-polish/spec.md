@@ -1,7 +1,7 @@
 # Spec 018 — Group 4 Security Audit Logs, Active Sessions & Hardening Polish
 
 - **Type:** `Security Hardening / Auditability & Session Management (Nhánh A — Full SDD)`
-- **Status:** `Implemented (Pending Review)`
+- **Status:** `Archived` *(Docs approved by Lê Quốc Huy `2026-12-27` — pending merge to `master`)*
 - **Source of Truth:** [SYSTEM_DESIGN.md](../../04-tech/SYSTEM_DESIGN.md) · [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-02`, `BR-03`, `BR-04`, `BR-19`) · [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-002`, `US-003`, `US-024`) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-25`, `SCR-26`) · `SECURITY_AUDIT.md` (`SEC-09`, `SEC-10`, `SEC-13`, `SEC-14`)
 
 ## Scope (Part A)
