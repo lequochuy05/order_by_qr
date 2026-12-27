@@ -74,6 +74,7 @@ Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục 
 ## 4. Scoped Rules theo Vùng Code (`.agents/rules/`)
 
 - `.agents/rules/knowledge-governance.md` (`always_on`) — Quản trị `docs/knowledge/`, Input Gates và quy tắc Sync-Back.
+- `.agents/rules/git-branching-rules.md` (`always_on`) — Không tự ý tạo nhánh mới khi chưa có lệnh từ chủ dự án; cấm push trực tiếp lên `master`/`main` khi chưa verify local sạch và chưa có xác nhận từ chủ dự án.
 - `.agents/rules/backend-core-patterns.md` (`glob`: `backend/src/main/**`) — Order State Machine, Port/Mapper/DTO, checklist `SecurityRoutes` & `RuntimeEndpointValidator`, Flyway & Idempotency/Locking.
 - `.agents/rules/ai-module-rules.md` (`glob`: `backend/src/main/java/com/qros/modules/ai/**`) — Quy chuẩn `AiChatGateway`, `AiQuotaService`, `AiPromptBuilder`, `*ContextProvider`.
 - `.agents/rules/frontend-fsd.md` (`glob`: `frontend/src/**`) — Quy tắc import một chiều, Public API barrel, anti-cross-slice của FSD, UI Tokens (`tokens.css` / `index.css`) & i18n (`VI`/`EN`).

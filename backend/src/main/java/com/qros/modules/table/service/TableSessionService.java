@@ -138,6 +138,7 @@ public class TableSessionService {
         return getPublicState(tableCode, null);
     }
 
+    @Transactional(readOnly = true)
     public TableSessionStateResponse getPublicState(@NonNull String tableCode, String signature) {
         DiningTable table = tableRepository
                 .findByTableCode(tableCode)

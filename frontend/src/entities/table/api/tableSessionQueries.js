@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import { tableService } from './tableService.js';
-import { isTerminalSessionError } from '../lib/sessionErrors.js';
+import { isTableSessionIdMismatch, isTerminalSessionError } from '../lib/sessionErrors.js';
 
 export const useTableSessionQuery = (tableCode, sessionToken, options = {}) => {
-  const { sig, ...queryOptions } = options;
+  const { sig, expectedSessionId, ...queryOptions } = options;
 
   return useQuery({
     queryKey: queryKeys.tableSession.detail(tableCode, sessionToken, sig),
@@ -15,7 +15,13 @@ export const useTableSessionQuery = (tableCode, sessionToken, options = {}) => {
       let currentOrder = null;
       let sessionError = null;
 
-      if (sessionToken && state?.hasOpenSession) {
+      const sessionIdMismatch = isTableSessionIdMismatch({
+        sessionToken,
+        state,
+        expectedSessionId,
+      });
+
+      if (sessionToken && state?.hasOpenSession && !sessionIdMismatch) {
         try {
           currentOrder = await tableService.getCurrentOrderByTableCode(tableCode, sessionToken);
         } catch (error) {
@@ -44,7 +50,9 @@ export const useTableSessionQuery = (tableCode, sessionToken, options = {}) => {
           : null,
         sessionState: state,
         currentOrder,
-        sessionEnded: Boolean(sessionToken && state && !state.hasOpenSession),
+        sessionEnded: Boolean(
+          sessionToken && state && (!state.hasOpenSession || sessionIdMismatch),
+        ),
         sessionError,
       };
     },

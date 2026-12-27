@@ -87,8 +87,11 @@ const CompactTableTile = ({
 
       <div className="flex flex-1 flex-col justify-between p-3">
         <div>
-          <div className="flex items-center justify-between gap-1.5">
-            <h4 className="min-w-0 truncate font-['Anton'] text-lg leading-none tracking-wide text-[var(--qros-ink)]">
+          <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
+            <h4
+              title={tableTitle}
+              className="min-w-0 max-w-full truncate font-['Anton'] text-lg leading-tight tracking-wide text-[var(--qros-ink)]"
+            >
               {tableTitle}
             </h4>
             <div className="flex shrink-0 items-center gap-1">
