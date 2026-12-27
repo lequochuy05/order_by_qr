@@ -7,17 +7,6 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const CACHEABLE_PUBLIC_API_PATHS = new Set([
-  '/api/v1/public/catalog',
-  '/api/v1/public/settings',
-]);
-
-const isCacheablePublicApiGetRequest = ({ request, url }) =>
-  request.method === 'GET' &&
-  (CACHEABLE_PUBLIC_API_PATHS.has(url.pathname) ||
-    url.pathname.startsWith('/api/v1/recommendations/')) &&
-  !url.searchParams.has('sessionToken');
-
 export default defineConfig({
   plugins: [
     react(),
@@ -73,7 +62,13 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: isCacheablePublicApiGetRequest,
+            // Keep urlPattern fully self-contained because Workbox serializes it via .toString() into sw.js.
+            urlPattern: ({ request, url }) =>
+              request.method === 'GET' &&
+              (url.pathname === '/api/v1/public/catalog' ||
+                url.pathname === '/api/v1/public/settings' ||
+                url.pathname.startsWith('/api/v1/recommendations/')) &&
+              !url.searchParams.has('sessionToken'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'public-catalog-cache-v2',

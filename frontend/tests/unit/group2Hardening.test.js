@@ -55,7 +55,9 @@ test('frontend removes dead third-party domains, Google Fonts CDN, and SockJS', 
   }
 
   const viteConfig = readRoot('vite.config.js');
-  assert.doesNotMatch(viteConfig, /ui-avatars|sockjs-client/);
+  assert.doesNotMatch(viteConfig, /ui-avatars|sockjs-client|CACHEABLE_PUBLIC_API_PATHS/);
+  assert.doesNotMatch(readRoot('vercel.json'), /navigate-to/);
+  assert.doesNotMatch(readRoot('nginx.conf'), /navigate-to/);
 
   const tableService = readRoot('src/entities/table/api/tableService.js');
   const srService = readRoot('src/entities/service-request/api/serviceRequestService.js');
