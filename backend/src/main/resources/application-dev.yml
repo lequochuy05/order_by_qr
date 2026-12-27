@@ -24,11 +24,6 @@ spring:
       ssl:
         enabled: false
 
-auth:
-  password-reset:
-    phone-enabled: true
-    dev-log-otp: true
-
 security:
   jwt:
     refresh-cookie-secure: false

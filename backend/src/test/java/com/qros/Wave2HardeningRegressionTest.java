@@ -21,7 +21,6 @@ import com.qros.modules.ai.support.AiPromptBuilder;
 import com.qros.modules.analytics.repository.AnalyticsQueryRepository;
 import com.qros.modules.analytics.service.AnalyticsForecastService;
 import com.qros.modules.analytics.service.AnalyticsService;
-import com.qros.modules.auth.config.PasswordResetProperties;
 import com.qros.modules.auth.repository.PasswordResetTokenRepository;
 import com.qros.modules.auth.service.AccountLockoutService;
 import com.qros.modules.auth.service.PasswordResetService;
@@ -95,7 +94,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.core.env.Environment;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.databind.json.JsonMapper;
@@ -497,9 +495,6 @@ class Wave2HardeningRegressionTest {
                 userLookup,
                 tokenRepo,
                 mock(com.qros.infrastructure.mail.EmailService.class),
-                mock(com.qros.infrastructure.sms.SmsService.class),
-                new PasswordResetProperties(),
-                mock(Environment.class),
                 mock(PasswordEncoder.class),
                 mock(TransactionSideEffectService.class),
                 mock(RefreshTokenService.class),

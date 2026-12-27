@@ -92,11 +92,6 @@ auth:
   lockout:
     max-failed-attempts: 5
     duration: 15m
-  password-reset:
-    phone-enabled: false
-    dev-log-otp: false
-    sms:
-      otp-message-template: "${SMS_OTP_MESSAGE_TEMPLATE:Your QROS password reset OTP is %s. It expires in 5 minutes.}"
   rate-limit:
     login-ip:
       max-requests: 10

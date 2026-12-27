@@ -4,7 +4,6 @@ import com.qros.modules.auth.dto.internal.LoginResult;
 import com.qros.modules.auth.dto.internal.RefreshResult;
 import com.qros.modules.auth.dto.request.EmailPasswordResetRequest;
 import com.qros.modules.auth.dto.request.LoginRequest;
-import com.qros.modules.auth.dto.request.PhonePasswordResetRequest;
 import com.qros.modules.auth.dto.request.Resend2faRequest;
 import com.qros.modules.auth.dto.request.Verify2faRequest;
 import com.qros.modules.auth.dto.response.LoginResponse;
@@ -203,23 +202,6 @@ public class AuthController {
         return ApiResponse.success("Password reset successfully.", null);
     }
 
-    @PostMapping("/forgot-password-phone")
-    public ApiResponse<Void> forgotPasswordPhone(
-            @RequestParam(required = false) String phone,
-            @RequestBody(required = false) java.util.Map<String, String> body,
-            HttpServletRequest request) {
-        String resolvedPhone =
-                com.qros.shared.validation.PhoneUtils.normalizeVnPhone(resolveContactField(phone, body, "phone"));
-        String clientAddress = clientAddressResolver.resolve(request);
-        authRateLimitService.checkForgotPassword(clientAddress, resolvedPhone);
-        try {
-            passwordResetService.createOtpAndSendOtp(resolvedPhone);
-        } catch (BusinessException e) {
-            if (e.getErrorCode() == ErrorCode.FEATURE_DISABLED) throw e;
-        }
-        return ApiResponse.success("If the phone number exists, an OTP code has been sent.", null);
-    }
-
     private String resolveContactField(String queryValue, java.util.Map<String, String> body, String fieldName) {
         String candidate = queryValue != null && !queryValue.isBlank()
                 ? queryValue.trim()
@@ -230,16 +212,6 @@ public class AuthController {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, fieldName + " is required");
         }
         return candidate;
-    }
-
-    @PostMapping("/reset-password-phone")
-    public ApiResponse<Void> resetPasswordPhone(
-            @Valid @RequestBody @NonNull PhonePasswordResetRequest req, HttpServletRequest request) {
-        String normalizedPhone = com.qros.shared.validation.PhoneUtils.normalizeVnPhone(req.phone());
-        String clientAddress = clientAddressResolver.resolve(request);
-        authRateLimitService.checkPasswordReset(clientAddress, normalizedPhone);
-        passwordResetService.resetPasswordWithOtp(normalizedPhone, req.otp(), req.newPassword());
-        return ApiResponse.success("Password reset successfully.", null);
     }
 
     private String extractRefreshToken(HttpServletRequest request) {

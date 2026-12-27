@@ -1,34 +1,24 @@
 package com.qros.modules.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.matches;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.qros.infrastructure.mail.EmailService;
-import com.qros.infrastructure.sms.SmsService;
-import com.qros.modules.auth.config.PasswordResetProperties;
 import com.qros.modules.auth.model.PasswordResetToken;
 import com.qros.modules.auth.repository.PasswordResetTokenRepository;
 import com.qros.modules.user.model.User;
 import com.qros.modules.user.service.UserLookupService;
 import com.qros.shared.event.DomainEvents.UserAuthChangeEvent;
-import com.qros.shared.exception.BusinessException;
-import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.time.AppTime;
 import com.qros.shared.transaction.TransactionSideEffectService;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class PasswordResetServiceTest {
@@ -61,9 +51,6 @@ class PasswordResetServiceTest {
                 userRepository,
                 tokenRepository,
                 mock(EmailService.class),
-                mock(SmsService.class),
-                new PasswordResetProperties(),
-                mock(Environment.class),
                 passwordEncoder,
                 mock(TransactionSideEffectService.class),
                 refreshTokenService,
@@ -85,74 +72,38 @@ class PasswordResetServiceTest {
     }
 
     @Test
-    void phoneResetRegistersSmsAfterCommitWhenGatewayIsAvailable() {
+    void emailResetRegistersEmailAfterCommitAndInvalidatesPriorTokens() {
         UserLookupService userRepository = mock(UserLookupService.class);
         PasswordResetTokenRepository tokenRepository = mock(PasswordResetTokenRepository.class);
-        SmsService smsService = mock(SmsService.class);
-        Environment environment = mock(Environment.class);
+        EmailService emailService = mock(EmailService.class);
         TransactionSideEffectService sideEffects = mock(TransactionSideEffectService.class);
-        PasswordResetProperties properties = new PasswordResetProperties();
-        properties.setPhoneEnabled(true);
-        User user = User.builder().id(7L).phone("0912345678").build();
+        User user = User.builder().id(7L).email("manager@example.com").build();
 
-        when(environment.acceptsProfiles(any(Profiles.class))).thenReturn(false);
-        when(userRepository.findByPhone("0912345678")).thenReturn(Optional.of(user));
-        when(smsService.isAvailable()).thenReturn(true);
+        when(userRepository.findByEmailIgnoreCase("manager@example.com")).thenReturn(Optional.of(user));
 
         PasswordResetService service = new PasswordResetService(
                 userRepository,
                 tokenRepository,
-                mock(EmailService.class),
-                smsService,
-                properties,
-                environment,
+                emailService,
                 mock(PasswordEncoder.class),
                 sideEffects,
                 mock(RefreshTokenService.class),
                 mock(AccountLockoutService.class),
                 mock(ApplicationEventPublisher.class));
 
-        service.createOtpAndSendOtp("0912345678");
+        service.createPasswordResetToken("Manager@Example.com");
 
-        ArgumentCaptor<Runnable> sendOtp = ArgumentCaptor.forClass(Runnable.class);
-        verify(sideEffects).afterCommit(sendOtp.capture(), eq("send password reset OTP SMS"));
+        verify(tokenRepository).markAllActiveTokensUsedByUserId(7L);
+        ArgumentCaptor<PasswordResetToken> savedToken = ArgumentCaptor.forClass(PasswordResetToken.class);
+        verify(tokenRepository).save(savedToken.capture());
+        assertThat(savedToken.getValue().getVia()).isEqualTo(PasswordResetToken.Via.EMAIL);
+        assertThat(savedToken.getValue().getToken()).hasSize(64);
+        assertThat(savedToken.getValue().isUsed()).isFalse();
 
-        sendOtp.getValue().run();
-        verify(smsService).sendOtp(eq("+84912345678"), matches("\\d{6}"));
-    }
+        ArgumentCaptor<Runnable> sendEmail = ArgumentCaptor.forClass(Runnable.class);
+        verify(sideEffects).afterCommit(sendEmail.capture(), eq("send reset password email"));
 
-    @Test
-    void phoneResetFailsBeforeCreatingTokenWhenSmsIsUnavailable() {
-        UserLookupService userRepository = mock(UserLookupService.class);
-        PasswordResetTokenRepository tokenRepository = mock(PasswordResetTokenRepository.class);
-        SmsService smsService = mock(SmsService.class);
-        Environment environment = mock(Environment.class);
-        PasswordResetProperties properties = new PasswordResetProperties();
-        properties.setPhoneEnabled(true);
-        User user = User.builder().id(7L).phone("0912345678").build();
-
-        when(environment.acceptsProfiles(any(Profiles.class))).thenReturn(false);
-        when(userRepository.findByPhone("0912345678")).thenReturn(Optional.of(user));
-        when(smsService.isAvailable()).thenReturn(false);
-
-        PasswordResetService service = new PasswordResetService(
-                userRepository,
-                tokenRepository,
-                mock(EmailService.class),
-                smsService,
-                properties,
-                environment,
-                mock(PasswordEncoder.class),
-                mock(TransactionSideEffectService.class),
-                mock(RefreshTokenService.class),
-                mock(AccountLockoutService.class),
-                mock(ApplicationEventPublisher.class));
-
-        assertThatThrownBy(() -> service.createOtpAndSendOtp("0912345678"))
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.FEATURE_DISABLED));
-
-        verify(tokenRepository, never()).save(any());
+        sendEmail.getValue().run();
+        verify(emailService).sendResetPasswordEmail(eq("manager@example.com"), anyString());
     }
 }

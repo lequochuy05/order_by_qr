@@ -27,11 +27,6 @@ spring:
       ssl:
         enabled: ${REDIS_SSL_ENABLED:true}
 
-auth:
-  password-reset:
-    phone-enabled: false
-    dev-log-otp: false
-
 security:
   jwt:
     refresh-cookie-secure: true

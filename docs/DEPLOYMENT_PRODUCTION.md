@@ -18,7 +18,7 @@ flowchart LR
     RD["Render Web Service<br/>wqros-backend.onrender.com<br/>Docker · Spring Boot 4.1.4 / Java 25"]
     PG[("Render PostgreSQL<br/>qros-db · Flyway V1–V1.29")]
     RS[("Render Redis<br/>qros-redis · allkeys-lru")]
-    EXT["Dịch vụ ngoài<br/>PayOS · Gemini · Cloudinary · Brevo · Twilio"]
+    EXT["Dịch vụ ngoài<br/>PayOS · Gemini · Cloudinary · Brevo"]
 
     U --> CF_FE --> VC
     VC -->|"Rewrite /api/v1/* & /ws"| CF_API
@@ -87,7 +87,6 @@ flowchart LR
 ### 4.3 Chính sách bảo mật profile `prod` (`application-prod.yml`)
 
 - `enable-default-admin: false` · `bcrypt-strength: 12`
-- `auth.password-reset.phone-enabled: false` · `dev-log-otp: false`
 - `security.jwt.refresh-cookie-secure: true` · `refresh-cookie-same-site: None`
 - `spring.jpa.show-sql: false` · `logging.level.org.hibernate.SQL: WARN` · `spring.cache.type: redis`
 
