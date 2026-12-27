@@ -1,7 +1,7 @@
 # Spec 017 — Group 3 Security Hardening & Third-Party Reduction
 
 - **Type:** `Security Hardening / Architecture Refactor (Nhánh A — Full SDD)`
-- **Status:** `Implemented (Pending Review)`
+- **Status:** `Archived` *(Merged to `master` · approved by Lê Quốc Huy `2026-12-27`)*
 - **Source of Truth:** [SYSTEM_DESIGN.md](../../04-tech/SYSTEM_DESIGN.md) · [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-01`, `BR-02`, `BR-03`, `BR-13`) · [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-002`, `US-003`, `US-013`, `US-024`) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-07`, `SCR-11`, `SCR-25`) · `SECURITY_AUDIT.md` (`SEC-04`, `SEC-09`, `SEC-12`, `SEC-14`, `SEC-15`)
 
 ## Scope (Group 3)
