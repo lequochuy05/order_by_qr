@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -32,13 +31,11 @@ public class PublicTableServiceRequestController {
     @GetMapping("/tables/{tableCode}/service-requests")
     public ApiResponse<CustomerServiceRequestsStateResponse> getCustomerState(
             @PathVariable @NonNull String tableCode,
-            @RequestParam(value = "sessionToken", required = false) String sessionToken,
             @RequestHeader(value = "X-Session-Token", required = false) String headerSessionToken) {
-        String resolvedToken = StringUtils.hasText(sessionToken) ? sessionToken : headerSessionToken;
-        if (!StringUtils.hasText(resolvedToken)) {
+        if (!StringUtils.hasText(headerSessionToken)) {
             throw new BusinessException(ErrorCode.TABLE_SESSION_INVALID, "Session token is required");
         }
-        return ApiResponse.success(tableServiceRequestService.getCustomerState(tableCode, resolvedToken));
+        return ApiResponse.success(tableServiceRequestService.getCustomerState(tableCode, headerSessionToken));
     }
 
     @PostMapping("/tables/{tableCode}/service-requests")

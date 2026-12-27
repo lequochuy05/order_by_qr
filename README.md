@@ -58,7 +58,7 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 | **Backend** | Java **25 LTS** (Virtual Threads; `Dockerfile` mặc định `SerialGC` + `TieredStopAtLevel=1` cho 512 MiB, ghi đè được `G1GC` trên `>= 2 GiB`), Spring Boot **4.1.2** | Spring Security 7, Jackson 3 (`tools.jackson`), Hibernate **7.4**, MapStruct 1.6, Lombok 1.18, Spotless **3.11** |
 | **Database** | PostgreSQL **16+**, Flyway **12.4** | `spring-boot-starter-flyway` (Flyway migrations `V1` -> `V1.29+`), `ddl-auto: validate`, `baseline-on-migrate: false` |
 | **Cache & Security** | Caffeine (Dev) & Redis 7 (Prod) | Redis JSON serializer Jackson 3 (`qros:v4:`), Lua rate limiter, Token Blacklist, 2FA & Multi-device Refresh Token Store |
-| **Realtime** | Spring STOMP over WebSocket, SockJS | 12 topics (gồm `/topic/service-requests`), phân quyền subscribe theo Role Hierarchy, tự động invalidate cache React Query |
+| **Realtime** | Spring STOMP over native WebSocket | 12 topics (gồm `/topic/service-requests`), phân quyền subscribe theo Role Hierarchy, tự động invalidate cache React Query |
 | **Frontend** | React **19.2**, Vite **7.2.4** (7.3 runtime), Tailwind CSS **4** | TanStack React Query v5, Zustand v5, React Router v7, Recharts v3, Lucide Icons, `vite-plugin-pwa` (Workbox PWA precache, loại trừ chunk admin/chart) |
 | **Mobile** | Capacitor **8.6.2** | Android (`frontend/android/`, `build:capacitor`, Gradle 8.14 / SDK 36, `androidScheme: https`) & hỗ trợ iOS (`capacitor://localhost`) |
 | **Testing & CI** | JUnit 5, **Testcontainers (PG16 + Redis 7)**, ArchUnit 1.5.1 (11 rules), Node Test, ESLint 9 (FSD strict), Playwright | Backend Unit/MVC/ArchUnit/Hibernate + Testcontainers `*IT`, Frontend `node:test`, GitHub Actions CI/CD (**Java 25 + Node 22** + GHCR) |

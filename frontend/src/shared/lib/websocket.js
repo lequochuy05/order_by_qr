@@ -1,10 +1,25 @@
 import { Client } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
 import {
   getAccessToken,
   isAccessTokenExpiringSoon,
   refreshAccessToken,
 } from '@shared/api/httpClient.js';
+
+export const resolveBrokerUrl = (rawUrl, locationLike = typeof window !== 'undefined' ? window.location : null) => {
+  const candidate = String(rawUrl || '/ws').trim() || '/ws';
+  if (/^wss?:\/\//i.test(candidate)) {
+    return candidate;
+  }
+  if (/^https?:\/\//i.test(candidate)) {
+    return candidate.replace(/^http/i, 'ws');
+  }
+  if (!locationLike?.host) {
+    return candidate;
+  }
+  const protocol = locationLike.protocol === 'https:' ? 'wss:' : 'ws:';
+  const normalizedPath = candidate.startsWith('/') ? candidate : `/${candidate}`;
+  return `${protocol}//${locationLike.host}${normalizedPath}`;
+};
 
 export class WebSocketService {
   constructor({ name = 'websocket', authenticated = false, createClient = null } = {}) {
@@ -33,7 +48,7 @@ export class WebSocketService {
     const wsUrl = import.meta.env?.VITE_WS_URL || '/ws';
 
     const clientOptions = {
-      webSocketFactory: () => new SockJS(wsUrl),
+      brokerURL: resolveBrokerUrl(wsUrl),
       connectHeaders: this.getConnectHeaders(),
       beforeConnect: async (stompClient) => {
         if (this.authenticated && isAccessTokenExpiringSoon()) {

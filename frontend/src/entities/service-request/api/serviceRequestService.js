@@ -4,7 +4,6 @@ import { sessionHeaderConfig } from '@shared/api/sessionHeaders.js';
 export const serviceRequestService = {
   getCustomerRequests: (tableCode, sessionToken) =>
     api.get(`/public/tables/${tableCode}/service-requests`, {
-      params: { sessionToken },
       skipAuth: true,
       ...sessionHeaderConfig(sessionToken),
     }),

@@ -1,4 +1,5 @@
 import api from '@shared/api/httpClient.js';
+import { sessionHeaderConfig } from '@shared/api/sessionHeaders.js';
 
 export const tableService = {
   create: async (data) => {
@@ -38,5 +39,5 @@ export const tableService = {
       params: sig ? { sig } : undefined,
     }),
   getCurrentOrderByTableCode: (tableCode, sessionToken) =>
-    api.get(`/public/tables/code/${tableCode}/current-order`, { params: { sessionToken } }),
+    api.get(`/public/tables/code/${tableCode}/current-order`, sessionHeaderConfig(sessionToken)),
 };

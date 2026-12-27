@@ -10,6 +10,7 @@ export const publicMenuService = {
   getCombos: () => api.get('/public/combos'),
   getActivePromotions: () => api.get('/public/promotions/active'),
   getSettings: () => api.get('/public/settings'),
+  getWeather: () => api.get('/public/weather'),
   heartbeatSession: (sessionToken) =>
     api.post('/public/sessions/heartbeat', { sessionToken }, sessionHeaderConfig(sessionToken)),
   requestPayment: (tableCode, sessionToken) =>
@@ -33,10 +34,10 @@ export const publicMenuService = {
       sessionHeaderConfig(sessionToken),
     ),
   syncSelfCheckoutStatus: (tableCode, transactionId, sessionToken) =>
-    api.get(`/public/tables/${tableCode}/self-checkout/${transactionId}`, {
-      params: { sessionToken },
-      ...sessionHeaderConfig(sessionToken),
-    }),
+    api.get(
+      `/public/tables/${tableCode}/self-checkout/${transactionId}`,
+      sessionHeaderConfig(sessionToken),
+    ),
   getPopularItems: () => api.get('/recommendations/popular').then(recommendationItems),
   getPersonalizedRecommendations: (context) =>
     api.get('/recommendations/personalized', { params: { context } }).then(recommendationItems),

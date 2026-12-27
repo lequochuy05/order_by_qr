@@ -176,7 +176,47 @@ rate-limit:
       max-requests: 60
       window: 1m
     - scope: public:current-order
-      path: /api/v1/public/tables/*/current-order
+      path: /api/v1/public/tables/code/*/current-order
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:settings
+      path: /api/v1/public/settings
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:catalog
+      path: /api/v1/public/catalog
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:categories
+      path: /api/v1/public/categories
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:menu-items
+      path: /api/v1/public/menu-items
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:combos
+      path: /api/v1/public/combos
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:promotions-active
+      path: /api/v1/public/promotions/active
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:table-by-code
+      path: /api/v1/public/tables/by-code/*
+      method: GET
+      max-requests: 60
+      window: 1m
+    - scope: public:weather
+      path: /api/v1/public/weather
       method: GET
       max-requests: 60
       window: 1m
@@ -238,6 +278,12 @@ app:
     brand-name: QROS
     copyright: 2026 QROS
     brevo-api-key: ${BREVO_API_KEY:}
+  weather:
+    enabled: ${APP_WEATHER_ENABLED:true}
+    lat: ${APP_WEATHER_LAT:15.8468}
+    lon: ${APP_WEATHER_LON:108.1023}
+    cache-minutes: ${APP_WEATHER_CACHE_MINUTES:30}
+    api-base-url: https://api.open-meteo.com/v1/forecast
   subscription:
     enforcement-enabled: ${SUBSCRIPTION_ENFORCEMENT_ENABLED:true}
     monthly-price-vnd: ${SUBSCRIPTION_MONTHLY_PRICE_VND:49000}

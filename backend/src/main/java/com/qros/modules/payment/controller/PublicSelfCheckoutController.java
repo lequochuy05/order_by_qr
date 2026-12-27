@@ -6,18 +6,20 @@ import com.qros.modules.payment.dto.response.PaymentCreateResponse;
 import com.qros.modules.payment.dto.response.PaymentTransactionResponse;
 import com.qros.modules.payment.service.CustomerSelfCheckoutService;
 import com.qros.shared.constants.ApiRoutes;
+import com.qros.shared.exception.BusinessException;
+import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.response.ApiResponse;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.NonNull;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Validated
@@ -50,7 +52,10 @@ public class PublicSelfCheckoutController {
     public ApiResponse<PaymentTransactionResponse> syncSelfCheckoutStatus(
             @PathVariable @NonNull String tableCode,
             @PathVariable @NonNull Long transactionId,
-            @RequestParam @NotBlank(message = "Session token is required") String sessionToken) {
+            @RequestHeader(value = "X-Session-Token", required = false) String sessionToken) {
+        if (!StringUtils.hasText(sessionToken)) {
+            throw new BusinessException(ErrorCode.TABLE_SESSION_INVALID, "Session token is required");
+        }
         return ApiResponse.success(selfCheckoutService.syncSelfCheckoutStatus(tableCode, transactionId, sessionToken));
     }
 }

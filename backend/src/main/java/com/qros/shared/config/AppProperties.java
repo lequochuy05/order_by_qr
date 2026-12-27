@@ -16,6 +16,7 @@ public class AppProperties {
     private Qr qr = new Qr();
     private Cache cache = new Cache();
     private Email email = new Email();
+    private Weather weather = new Weather();
 
     public String getBaseUrl() {
         return baseUrl;
@@ -253,6 +254,56 @@ public class AppProperties {
 
         public void setCopyright(String copyright) {
             this.copyright = copyright;
+        }
+    }
+
+    @Getter
+    @Setter
+    public static class Weather {
+        private boolean enabled = true;
+        private double lat = 15.8468;
+        private double lon = 108.1023;
+        private int cacheMinutes = 30;
+        private String apiBaseUrl = "https://api.open-meteo.com/v1/forecast";
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public double getLat() {
+            return lat;
+        }
+
+        public void setLat(double lat) {
+            this.lat = lat;
+        }
+
+        public double getLon() {
+            return lon;
+        }
+
+        public void setLon(double lon) {
+            this.lon = lon;
+        }
+
+        public int getCacheMinutes() {
+            return cacheMinutes;
+        }
+
+        public void setCacheMinutes(int cacheMinutes) {
+            this.cacheMinutes = cacheMinutes;
+        }
+
+        public String getApiBaseUrl() {
+            return apiBaseUrl;
+        }
+
+        public void setApiBaseUrl(String apiBaseUrl) {
+            this.apiBaseUrl = apiBaseUrl;
         }
     }
 }
