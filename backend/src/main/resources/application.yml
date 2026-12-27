@@ -231,6 +231,8 @@ app:
   security:
     trust-cloudflare-header: ${APP_TRUST_CLOUDFLARE_HEADER:false}
     trusted-proxy-hops: ${APP_TRUSTED_PROXY_HOPS:0}
+    origin-verify-header: ${APP_ORIGIN_VERIFY_HEADER:X-Origin-Verify}
+    origin-verify-secret: ${APP_ORIGIN_VERIFY_SECRET:}
     qr-secret: ${QR_SIGNING_SECRET:}
   frontend:
     base-url: ${APP_FRONTEND_BASE_URL}

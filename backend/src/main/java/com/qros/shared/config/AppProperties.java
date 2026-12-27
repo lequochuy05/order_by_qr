@@ -110,6 +110,8 @@ public class AppProperties {
         private boolean trustProxyHeaders;
         private boolean trustCloudflareHeader;
         private int trustedProxyHops;
+        private String originVerifyHeader = "X-Origin-Verify";
+        private String originVerifySecret = "";
         private String qrSecret;
 
         public boolean isEnableDefaultAdmin() {
@@ -158,6 +160,22 @@ public class AppProperties {
 
         public void setTrustedProxyHops(int trustedProxyHops) {
             this.trustedProxyHops = trustedProxyHops;
+        }
+
+        public String getOriginVerifyHeader() {
+            return originVerifyHeader;
+        }
+
+        public void setOriginVerifyHeader(String originVerifyHeader) {
+            this.originVerifyHeader = originVerifyHeader;
+        }
+
+        public String getOriginVerifySecret() {
+            return originVerifySecret;
+        }
+
+        public void setOriginVerifySecret(String originVerifySecret) {
+            this.originVerifySecret = originVerifySecret;
         }
 
         public String getQrSecret() {
