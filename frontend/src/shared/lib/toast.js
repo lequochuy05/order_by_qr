@@ -7,6 +7,14 @@ export const showSuccessToast = (message, options = {}) =>
     ...options,
   });
 
+export const showWarningToast = (message, options = {}) =>
+  toast(message, {
+    duration: 5500,
+    icon: '⚠️',
+    className: 'qros-toast qros-toast--warning',
+    ...options,
+  });
+
 export const showErrorToast = (error, options = {}) =>
   toast.error(buildErrorMessage(error, { includeDetails: false }), {
     duration: 5000,

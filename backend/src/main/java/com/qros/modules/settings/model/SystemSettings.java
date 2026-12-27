@@ -99,6 +99,18 @@ public class SystemSettings {
     @Column(nullable = false)
     private Boolean showCombos;
 
+    @Column(name = "show_weather_widget", nullable = false)
+    private Boolean showWeatherWidget;
+
+    @Column(name = "weather_location_name", length = 100)
+    private String weatherLocationName;
+
+    @Column(name = "weather_latitude", precision = 9, scale = 6)
+    private BigDecimal weatherLatitude;
+
+    @Column(name = "weather_longitude", precision = 9, scale = 6)
+    private BigDecimal weatherLongitude;
+
     @Column(nullable = false, length = 100)
     private String billTitle;
 

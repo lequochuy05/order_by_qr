@@ -1,7 +1,11 @@
 package com.qros.modules.publicapi.service;
 
 import com.qros.modules.publicapi.dto.response.PublicWeatherResponse;
+import com.qros.modules.settings.model.SystemSettings;
+import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.shared.config.AppProperties;
+import com.qros.shared.event.DomainEvents.SettingsChangeEvent;
+import com.qros.shared.exception.BusinessException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,6 +19,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -33,24 +39,38 @@ public class PublicWeatherService {
 
     private final AppProperties appProperties;
     private final ObjectMapper objectMapper;
+    private final SystemSettingsService systemSettingsService;
     private final HttpClient httpClient;
     private final Clock clock;
     private final AtomicReference<CachedWeather> cache = new AtomicReference<>();
 
     @Autowired
-    public PublicWeatherService(AppProperties appProperties, ObjectMapper objectMapper) {
+    public PublicWeatherService(
+            AppProperties appProperties, ObjectMapper objectMapper, SystemSettingsService systemSettingsService) {
         this(
                 appProperties,
                 objectMapper,
+                systemSettingsService,
                 HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build(),
                 Clock.systemUTC());
     }
 
-    PublicWeatherService(AppProperties appProperties, ObjectMapper objectMapper, HttpClient httpClient, Clock clock) {
+    PublicWeatherService(
+            AppProperties appProperties,
+            ObjectMapper objectMapper,
+            SystemSettingsService systemSettingsService,
+            HttpClient httpClient,
+            Clock clock) {
         this.appProperties = appProperties;
         this.objectMapper = objectMapper;
+        this.systemSettingsService = systemSettingsService;
         this.httpClient = httpClient;
         this.clock = clock;
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onSettingsChange(SettingsChangeEvent event) {
+        cache.set(null);
     }
 
     public Optional<PublicWeatherResponse> getCurrentWeather() {
@@ -58,38 +78,57 @@ public class PublicWeatherService {
         if (weather == null || !weather.isEnabled()) {
             return Optional.empty();
         }
-        if (!isValidCoordinates(weather.getLat(), weather.getLon())) {
-            log.warn("Invalid weather coordinates configured: lat={}, lon={}", weather.getLat(), weather.getLon());
+
+        SystemSettings settings;
+        try {
+            settings = systemSettingsService.getSettingsEntity();
+        } catch (BusinessException ex) {
+            log.warn("Unable to load settings for weather widget: {}", ex.getMessage());
             return Optional.empty();
         }
 
+        if (!Boolean.TRUE.equals(settings.getShowWeatherWidget())
+                || settings.getWeatherLatitude() == null
+                || settings.getWeatherLongitude() == null) {
+            return Optional.empty();
+        }
+
+        double lat = settings.getWeatherLatitude().doubleValue();
+        double lon = settings.getWeatherLongitude().doubleValue();
+        if (!isValidCoordinates(lat, lon)) {
+            log.warn("Invalid weather coordinates configured: lat={}, lon={}", lat, lon);
+            return Optional.empty();
+        }
+
+        String coordKey = String.format(Locale.ROOT, "%.4f,%.4f", lat, lon);
         Instant now = clock.instant();
         CachedWeather current = cache.get();
-        if (current != null && now.isBefore(current.expiresAt())) {
+        if (current != null && coordKey.equals(current.coordKey()) && now.isBefore(current.expiresAt())) {
             return Optional.ofNullable(current.payload());
         }
 
         synchronized (this) {
             current = cache.get();
             now = clock.instant();
-            if (current != null && now.isBefore(current.expiresAt())) {
+            if (current != null && coordKey.equals(current.coordKey()) && now.isBefore(current.expiresAt())) {
                 return Optional.ofNullable(current.payload());
             }
 
-            Optional<PublicWeatherResponse> fetched = fetchFromProvider(weather);
+            Optional<PublicWeatherResponse> fetched = fetchFromProvider(weather, lat, lon);
             if (fetched.isPresent()) {
                 Duration ttl = Duration.ofMinutes(Math.max(5, weather.getCacheMinutes()));
-                cache.set(new CachedWeather(fetched.get(), now.plus(ttl)));
+                cache.set(new CachedWeather(coordKey, fetched.get(), now.plus(ttl)));
                 return fetched;
             }
 
-            PublicWeatherResponse stalePayload = current != null ? current.payload() : null;
-            cache.set(new CachedWeather(stalePayload, now.plus(ERROR_BACKOFF)));
+            PublicWeatherResponse stalePayload =
+                    (current != null && coordKey.equals(current.coordKey())) ? current.payload() : null;
+            cache.set(new CachedWeather(coordKey, stalePayload, now.plus(ERROR_BACKOFF)));
             return Optional.ofNullable(stalePayload);
         }
     }
 
-    private Optional<PublicWeatherResponse> fetchFromProvider(AppProperties.Weather weather) {
+    private Optional<PublicWeatherResponse> fetchFromProvider(AppProperties.Weather weather, double lat, double lon) {
         try {
             String baseUrl = weather.getApiBaseUrl();
             if (baseUrl == null || baseUrl.isBlank()) {
@@ -97,8 +136,8 @@ public class PublicWeatherService {
             }
 
             URI uri = UriComponentsBuilder.fromUriString(baseUrl)
-                    .queryParam("latitude", String.format(Locale.ROOT, "%.4f", weather.getLat()))
-                    .queryParam("longitude", String.format(Locale.ROOT, "%.4f", weather.getLon()))
+                    .queryParam("latitude", String.format(Locale.ROOT, "%.4f", lat))
+                    .queryParam("longitude", String.format(Locale.ROOT, "%.4f", lon))
                     .queryParam(
                             "current",
                             "temperature_2m,apparent_temperature,weather_code,is_day,precipitation,wind_speed_10m")
@@ -150,5 +189,5 @@ public class PublicWeatherService {
                 && lon <= 180.0;
     }
 
-    private record CachedWeather(PublicWeatherResponse payload, Instant expiresAt) {}
+    private record CachedWeather(String coordKey, PublicWeatherResponse payload, Instant expiresAt) {}
 }

@@ -43,6 +43,12 @@ export default defineConfig({
           '**/VoucherPage-*.js',
           '**/StaffAiAssistant-*.js',
           '**/AiInvoiceOcrModal-*.js',
+          '**/vendor-maplibre-*.js',
+          '**/vendor-maplibre-*.css',
+          '**/maplibre-gl-worker*.js',
+          '**/maplibre-gl-worker*.mjs',
+          '**/MapLibreLocationMap-*.js',
+          '**/MapLibreLocationMap-*.css',
         ],
         navigateFallbackDenylist: [/^\/api\//, /^\/ws\//],
         runtimeCaching: [
@@ -167,6 +173,7 @@ export default defineConfig({
             return 'vendor-charts';
           if (id.includes('/lucide-react/') || id.includes('/react-icons/')) return 'vendor-icons';
           if (id.includes('/qrcode.react/')) return 'vendor-qrcode';
+          if (id.includes('/maplibre-gl/')) return 'vendor-maplibre';
           if (id.includes('/axios/') || id.includes('/zustand/')) return 'vendor-data';
           return undefined;
         },

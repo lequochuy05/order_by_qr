@@ -41,8 +41,77 @@ class SystemSettingsUpdateRequestTest {
                 .contains("validTimeRange");
     }
 
+    @Test
+    void acceptsValidWeatherCoordinatesAndDisabledNullCoordinates() {
+        SystemSettingsUpdateRequest disabledNull =
+                request("VND", null, null, LocalTime.of(8, 0), LocalTime.of(22, 0), false, null, null, null);
+        assertThat(validator.validate(disabledNull)).isEmpty();
+
+        SystemSettingsUpdateRequest enabledValid = request(
+                "VND",
+                null,
+                null,
+                LocalTime.of(8, 0),
+                LocalTime.of(22, 0),
+                true,
+                "Đà Nẵng",
+                new BigDecimal("16.054400"),
+                new BigDecimal("108.202200"));
+        assertThat(validator.validate(enabledValid)).isEmpty();
+    }
+
+    @Test
+    void rejectsIncompleteOrOutOfRangeWeatherSettings() {
+        SystemSettingsUpdateRequest missingWhenEnabled =
+                request("VND", null, null, LocalTime.of(8, 0), LocalTime.of(22, 0), true, null, null, null);
+        assertThat(validator.validate(missingWhenEnabled))
+                .extracting(violation -> violation.getPropertyPath().toString())
+                .contains("weatherCoordinatesRequiredWhenEnabled");
+
+        SystemSettingsUpdateRequest halfSet = request(
+                "VND",
+                null,
+                null,
+                LocalTime.of(8, 0),
+                LocalTime.of(22, 0),
+                false,
+                null,
+                new BigDecimal("16.054400"),
+                null);
+        assertThat(validator.validate(halfSet))
+                .extracting(violation -> violation.getPropertyPath().toString())
+                .contains("validWeatherCoordinates");
+
+        SystemSettingsUpdateRequest outOfRange = request(
+                "VND",
+                null,
+                null,
+                LocalTime.of(8, 0),
+                LocalTime.of(22, 0),
+                true,
+                "Bad",
+                new BigDecimal("95.000000"),
+                new BigDecimal("-181.000000"));
+        assertThat(validator.validate(outOfRange))
+                .extracting(violation -> violation.getPropertyPath().toString())
+                .contains("weatherLatitude", "weatherLongitude");
+    }
+
     private SystemSettingsUpdateRequest request(
             String currency, String logoUrl, String phone, LocalTime openingTime, LocalTime closingTime) {
+        return request(currency, logoUrl, phone, openingTime, closingTime, false, null, null, null);
+    }
+
+    private SystemSettingsUpdateRequest request(
+            String currency,
+            String logoUrl,
+            String phone,
+            LocalTime openingTime,
+            LocalTime closingTime,
+            boolean showWeatherWidget,
+            String weatherLocationName,
+            BigDecimal weatherLatitude,
+            BigDecimal weatherLongitude) {
         return new SystemSettingsUpdateRequest(
                 "QROS Restaurant",
                 phone,
@@ -66,6 +135,10 @@ class SystemSettingsUpdateRequestTest {
                 false,
                 true,
                 true,
+                showWeatherWidget,
+                weatherLocationName,
+                weatherLatitude,
+                weatherLongitude,
                 "HÓA ĐƠN THANH TOÁN",
                 "CẢM ƠN QUÝ KHÁCH",
                 "80",

@@ -38,5 +38,7 @@ export const settingsService = {
     return response;
   },
 
+  geocodeAddress: async (query) => api.get('/settings/geocode', { params: { q: query } }),
+
   clearCache: clearSettingsCaches,
 };

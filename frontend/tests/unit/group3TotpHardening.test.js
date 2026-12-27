@@ -36,13 +36,16 @@ test('frontend exposes Admin TOTP 2FA endpoints and supports TOTP/recovery login
   assert.match(profileMgmt, /<ProfileTotpSection/);
 });
 
-test('CSP img-src allows local QR PNG endpoint without re-adding dead domains', () => {
+test('CSP img-src allows local QR PNG endpoint and map tiles without re-adding dead domains', () => {
   const vercel = readFrontend('vercel.json');
   const nginx = readFrontend('nginx.conf');
-  assert.match(vercel, /img-src 'self' data: blob: https:\/\/res\.cloudinary\.com https:\/\/api\.wqros\.app;/);
+  assert.match(
+    vercel,
+    /img-src 'self' data: blob: https:\/\/res\.cloudinary\.com https:\/\/api\.wqros\.app https:\/\/tiles\.openfreemap\.org;/,
+  );
   assert.match(
     nginx,
-    /img-src 'self' data: blob: https:\/\/res\.cloudinary\.com https:\/\/api\.wqros\.app http:\/\/localhost:8080;/,
+    /img-src 'self' data: blob: https:\/\/res\.cloudinary\.com https:\/\/api\.wqros\.app https:\/\/tiles\.openfreemap\.org http:\/\/localhost:8080;/,
   );
 });
 

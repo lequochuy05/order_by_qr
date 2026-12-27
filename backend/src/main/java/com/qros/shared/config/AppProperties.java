@@ -279,10 +279,10 @@ public class AppProperties {
     @Setter
     public static class Weather {
         private boolean enabled = true;
-        private double lat = 15.8468;
-        private double lon = 108.1023;
         private int cacheMinutes = 30;
         private String apiBaseUrl = "https://api.open-meteo.com/v1/forecast";
+        private String geocodeBaseUrl = "https://photon.komoot.io/api/";
+        private String geocodeFallbackBaseUrl = "https://geocoding-api.open-meteo.com/v1/search";
 
         public boolean isEnabled() {
             return enabled;
@@ -290,22 +290,6 @@ public class AppProperties {
 
         public void setEnabled(boolean enabled) {
             this.enabled = enabled;
-        }
-
-        public double getLat() {
-            return lat;
-        }
-
-        public void setLat(double lat) {
-            this.lat = lat;
-        }
-
-        public double getLon() {
-            return lon;
-        }
-
-        public void setLon(double lon) {
-            this.lon = lon;
         }
 
         public int getCacheMinutes() {
@@ -322,6 +306,22 @@ public class AppProperties {
 
         public void setApiBaseUrl(String apiBaseUrl) {
             this.apiBaseUrl = apiBaseUrl;
+        }
+
+        public String getGeocodeBaseUrl() {
+            return geocodeBaseUrl;
+        }
+
+        public void setGeocodeBaseUrl(String geocodeBaseUrl) {
+            this.geocodeBaseUrl = geocodeBaseUrl;
+        }
+
+        public String getGeocodeFallbackBaseUrl() {
+            return geocodeFallbackBaseUrl;
+        }
+
+        public void setGeocodeFallbackBaseUrl(String geocodeFallbackBaseUrl) {
+            this.geocodeFallbackBaseUrl = geocodeFallbackBaseUrl;
         }
     }
 }

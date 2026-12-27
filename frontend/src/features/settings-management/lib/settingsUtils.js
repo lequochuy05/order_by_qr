@@ -1,5 +1,6 @@
 import { normalizeSettings as normalizeBaseSettings } from '@entities/settings';
 import { defaultSettings } from './settingsConstants.js';
+import { formatCoordinate, parseCoordinate } from './vietnamLocations.js';
 
 export const normalizeSettings = (data = {}) => ({
   ...defaultSettings,
@@ -29,6 +30,10 @@ export const toSettingsPayload = (settings) => ({
   showUnavailableItems: Boolean(settings.showUnavailableItems),
   showRecommendations: Boolean(settings.showRecommendations),
   showCombos: Boolean(settings.showCombos),
+  showWeatherWidget: Boolean(settings.showWeatherWidget),
+  weatherLocationName: settings.weatherLocationName?.trim() || null,
+  weatherLatitude: parseCoordinate(settings.weatherLatitude),
+  weatherLongitude: parseCoordinate(settings.weatherLongitude),
   billTitle: settings.billTitle?.trim() || 'HÓA ĐƠN THANH TOÁN',
   billFooterMessage: settings.billFooterMessage?.trim() || 'CẢM ƠN QUÝ KHÁCH & HẸN GẶP LẠI!',
   billPaperSize: String(settings.billPaperSize || '80'),
@@ -50,6 +55,35 @@ export const hasSettingsChanges = (settings, serverSettings) => {
   void currentVersion;
   void savedVersion;
   return JSON.stringify(currentValues) !== JSON.stringify(savedValues);
+};
+
+export const applyCoordinatesToSettings = (prev, { lat, lon, locationName } = {}) => ({
+  ...prev,
+  weatherLatitude: formatCoordinate(lat, 6),
+  weatherLongitude: formatCoordinate(lon, 6),
+  weatherLocationName: locationName !== undefined ? locationName : prev.weatherLocationName,
+});
+
+export const evaluateGeolocationAccuracy = (accuracy) => {
+  if (Number.isFinite(accuracy) && accuracy > 1000) {
+    return {
+      level: 'rejected',
+      shouldApply: false,
+      accuracyKm: Number((accuracy / 1000).toFixed(1)),
+    };
+  }
+  if (Number.isFinite(accuracy) && accuracy > 200) {
+    return {
+      level: 'approximate',
+      shouldApply: true,
+      accuracyMeters: Math.round(accuracy),
+    };
+  }
+  return {
+    level: 'precise',
+    shouldApply: true,
+    accuracyMeters: Number.isFinite(accuracy) ? Math.round(accuracy) : null,
+  };
 };
 
 export const setSettingsValue = (setSettings, key, value) => {

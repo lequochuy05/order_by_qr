@@ -51,7 +51,10 @@ public final class SecurityRoutes {
     public static final String[] SELF_DELETE = {ApiRoutes.AUTH + "/sessions/*"};
 
     public static final String[] ADMIN_GET = {
-        "/actuator/prometheus", ApiRoutes.AUTH + "/2fa/status", ApiRoutes.SECURITY + "/audit-logs"
+        "/actuator/prometheus",
+        ApiRoutes.AUTH + "/2fa/status",
+        ApiRoutes.SECURITY + "/audit-logs",
+        ApiRoutes.SETTINGS + "/geocode"
     };
 
     public static final String[] ADMIN_POST = {
