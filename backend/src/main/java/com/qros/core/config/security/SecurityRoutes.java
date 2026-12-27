@@ -37,14 +37,22 @@ public final class SecurityRoutes {
     };
 
     public static final String[] SELF_GET = {
-        ApiRoutes.USERS + "/me", ApiRoutes.SUBSCRIPTION + "/current", ApiRoutes.SUBSCRIPTION + "/plans"
+        ApiRoutes.USERS + "/me",
+        ApiRoutes.AUTH + "/sessions",
+        ApiRoutes.SUBSCRIPTION + "/current",
+        ApiRoutes.SUBSCRIPTION + "/plans"
     };
 
     public static final String[] SELF_PATCH = {ApiRoutes.USERS + "/me", ApiRoutes.USERS + "/me/password"};
 
-    public static final String[] SELF_POST = {ApiRoutes.USERS + "/me/avatar"};
+    public static final String[] SELF_POST = {ApiRoutes.USERS + "/me/avatar", ApiRoutes.AUTH + "/sessions/revoke-others"
+    };
 
-    public static final String[] ADMIN_GET = {"/actuator/prometheus", ApiRoutes.AUTH + "/2fa/status"};
+    public static final String[] SELF_DELETE = {ApiRoutes.AUTH + "/sessions/*"};
+
+    public static final String[] ADMIN_GET = {
+        "/actuator/prometheus", ApiRoutes.AUTH + "/2fa/status", ApiRoutes.SECURITY + "/audit-logs"
+    };
 
     public static final String[] ADMIN_POST = {
         ApiRoutes.AUTH + "/2fa/totp/*",
@@ -57,7 +65,9 @@ public final class SecurityRoutes {
 
     public static final String[] ADMIN_PUT = {ApiRoutes.SETTINGS};
 
-    public static final String[] ADMIN_DELETE = {ApiRoutes.ORDERS + "/*", ApiRoutes.INVENTORY_ITEMS + "/*"};
+    public static final String[] ADMIN_DELETE = {
+        ApiRoutes.ORDERS + "/*", ApiRoutes.INVENTORY_ITEMS + "/*", ApiRoutes.SECURITY + "/users/*/sessions"
+    };
 
     public static final String[] MANAGER_GET = {
         ApiRoutes.USERS, ApiRoutes.USERS + "/*", ApiRoutes.SUBSCRIPTION + "/invoices"

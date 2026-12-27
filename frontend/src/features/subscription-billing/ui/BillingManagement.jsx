@@ -43,7 +43,7 @@ const BillingManagement = () => {
   } = useSubscriptionPlansQuery();
 
   const [invoicePage, setInvoicePage] = useState(0);
-  const invoicePageSize = 10;
+  const invoicePageSize = 24;
 
   const {
     data: invoicePageData,

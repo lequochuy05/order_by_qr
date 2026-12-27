@@ -19,6 +19,7 @@ import './unit/formatters.test.js';
 import './unit/frontendHardening.test.js';
 import './unit/group2Hardening.test.js';
 import './unit/group3TotpHardening.test.js';
+import './unit/group4SecurityHardening.test.js';
 import './unit/inventory.test.js';
 import './unit/invoiceGenerator.test.js';
 import './unit/invoiceOcr.test.js';

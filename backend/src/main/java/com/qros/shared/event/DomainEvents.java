@@ -34,4 +34,15 @@ public interface DomainEvents {
     record InventoryChangeEvent(String type, Object id) {}
 
     record ServiceRequestChangeEvent(String action, Long requestId, Long tableId) {}
+
+    record SecurityAuditEvent(
+            String eventType,
+            String severity,
+            Long actorUserId,
+            String actorEmail,
+            String actorRole,
+            String clientIp,
+            String targetType,
+            String targetId,
+            String details) {}
 }

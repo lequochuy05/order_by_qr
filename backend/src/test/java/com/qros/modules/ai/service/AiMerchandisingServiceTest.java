@@ -258,7 +258,7 @@ class AiMerchandisingServiceTest {
     private static PublicSettingsResponse settings(LocalTime open, LocalTime close) {
         return new PublicSettingsResponse(
                 "QROS", "", "", "", "", open, close, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
+                null, null, "VND", null, null);
     }
 
     private static TopSellingItemProjection topSellerWithNullId(String name, long qty) {

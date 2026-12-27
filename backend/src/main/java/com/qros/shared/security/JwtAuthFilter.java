@@ -84,7 +84,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 && jwtService.isValid(token)
                 && "access".equals(jwtService.extractTokenType(token))) {
 
-            if (tokenBlacklistService.isBlacklisted(token)) {
+            boolean blacklisted = isSensitiveBlacklistRequest(request)
+                    ? tokenBlacklistService.isBlacklisted(token, true)
+                    : tokenBlacklistService.isBlacklisted(token);
+            if (blacklisted) {
                 SecurityContextHolder.clearContext();
                 chain.doFilter(request, response);
                 return;
@@ -170,6 +173,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         objectMapper.writeValue(
                 response.getWriter(),
                 ApiResponse.error(status, ErrorCode.PASSWORD_CHANGE_REQUIRED.getDefaultMessage(), error));
+    }
+
+    private boolean isSensitiveBlacklistRequest(HttpServletRequest request) {
+        String method = request.getMethod();
+        if (HttpMethod.DELETE.matches(method) || HttpMethod.PUT.matches(method) || HttpMethod.PATCH.matches(method)) {
+            return true;
+        }
+        String path = request.getRequestURI();
+        String servletPath = request.getServletPath();
+        return isPathPrefix(path, servletPath, ApiRoutes.SECURITY)
+                || isPathPrefix(path, servletPath, ApiRoutes.AUTH + "/2fa")
+                || isPathPrefix(path, servletPath, ApiRoutes.PAYMENTS)
+                || isPathPrefix(path, servletPath, ApiRoutes.SETTINGS)
+                || isPathPrefix(path, servletPath, ApiRoutes.USERS);
     }
 
     private boolean isUsableAccount(UserDetails userDetails) {

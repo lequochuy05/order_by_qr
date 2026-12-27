@@ -148,6 +148,16 @@ public class SystemSettingsService {
 
         // Cache invalidation and notification listeners both consume this event after commit.
         eventPublisher.publishEvent(new SettingsChangeEvent(publicSettings));
+        eventPublisher.publishEvent(new SecurityAuditEvent(
+                "SETTINGS_UPDATED",
+                "WARN",
+                null,
+                actorEmail,
+                "ADMIN",
+                null,
+                "SETTINGS",
+                String.valueOf(SETTINGS_ID),
+                "Updated settings fields: " + (changedFields.isEmpty() ? List.of("none") : changedFields)));
         sideEffects.afterCommit(
                 () -> log.info(
                         "System settings updated by {}, changedFields={}",
@@ -181,6 +191,16 @@ public class SystemSettingsService {
                 }
 
                 eventPublisher.publishEvent(new SettingsChangeEvent(settingsMapper.toPublicResponse(saved)));
+                eventPublisher.publishEvent(new SecurityAuditEvent(
+                        "LOGO_UPDATED",
+                        "INFO",
+                        null,
+                        actorEmail,
+                        "ADMIN",
+                        null,
+                        "SETTINGS",
+                        String.valueOf(SETTINGS_ID),
+                        "Updated restaurant logo"));
                 sideEffects.afterCommit(
                         () -> log.info("Restaurant logo updated by {}", actorEmail), "write restaurant logo audit log");
                 return settingsMapper.toResponse(saved);

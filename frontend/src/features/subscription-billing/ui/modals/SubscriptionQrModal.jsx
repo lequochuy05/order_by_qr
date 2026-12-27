@@ -21,6 +21,19 @@ import { useTranslation } from '@shared/lib/i18n';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 import { ModalHeader, SharedModal } from '@shared/ui';
 
+const isAllowedPayosCheckoutUrl = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'pay.payos.vn' || parsed.hostname.endsWith('.payos.vn'))
+    );
+  } catch {
+    return false;
+  }
+};
+
 const SubscriptionQrModal = ({ invoice, onClose, onInvoiceUpdated }) => {
   const { language, isEn } = useTranslation();
   const [, setTick] = useState(0);
@@ -159,11 +172,11 @@ const SubscriptionQrModal = ({ invoice, onClose, onInvoiceUpdated }) => {
             </div>
           )}
 
-          {invoice.checkoutUrl && !isPaid && (
+          {isAllowedPayosCheckoutUrl(invoice.checkoutUrl) && !isPaid && (
             <a
-              href={invoice.checkoutUrl}
+              href={invoice.checkoutUrl.trim()}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--qros-orange)] hover:underline"
             >
               <span>{isEn ? 'Open PayOS Checkout Page' : 'Mở trang thanh toán PayOS'}</span>

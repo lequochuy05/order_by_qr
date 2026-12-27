@@ -204,7 +204,8 @@ class AuthControllerTest {
                 new LoginResponse(10L, "Admin", UserRole.ADMIN, "admin-jwt-token", null, "admin@qros.vn");
         when(authService.complete2faLogin("admin@qros.vn", "127.0.0.1"))
                 .thenReturn(new LoginResult(finalLoginResp, authUser));
-        when(refreshTokenService.createRefreshToken(authUser)).thenReturn("admin-refresh-token");
+        when(refreshTokenService.createRefreshToken(eq(authUser), eq("127.0.0.1"), any()))
+                .thenReturn("admin-refresh-token");
 
         AuthController controller = new AuthController(
                 authService,
@@ -224,7 +225,7 @@ class AuthControllerTest {
         assertThat(result.getData().accessToken()).isEqualTo("admin-jwt-token");
         assertThat(result.getData().requires2fa()).isFalse();
         verify(authRateLimitService).checkLogin("127.0.0.1", "admin@qros.vn");
-        verify(refreshTokenService).createRefreshToken(authUser);
+        verify(refreshTokenService).createRefreshToken(eq(authUser), eq("127.0.0.1"), any());
         verify(response).addHeader(eq("Set-Cookie"), anyString());
     }
 

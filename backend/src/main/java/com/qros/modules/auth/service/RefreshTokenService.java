@@ -2,6 +2,7 @@ package com.qros.modules.auth.service;
 
 import com.qros.modules.auth.dto.internal.AuthenticatedUser;
 import com.qros.modules.auth.dto.internal.RefreshResult;
+import com.qros.modules.auth.dto.response.ActiveSessionResponse;
 import com.qros.modules.auth.dto.response.TokenResponse;
 import com.qros.modules.auth.store.RefreshTokenStore;
 import com.qros.modules.user.model.User;
@@ -12,24 +13,64 @@ import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.security.JwtProperties;
 import com.qros.shared.security.JwtService;
 import com.qros.shared.time.AppTime;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class RefreshTokenService {
+
+    private static final Pattern SAFE_FAMILY_ID_PATTERN = Pattern.compile("^[A-Za-z0-9-]{8,64}$");
+    private static final int MAX_IP_LENGTH = 64;
+    private static final int MAX_USER_AGENT_LENGTH = 160;
 
     private final RefreshTokenStore refreshTokenStore;
     private final JwtService jwtService;
     private final UserLookupService userRepository;
     private final JwtProperties jwtProperties;
+    private final ObjectMapper objectMapper;
+
+    public RefreshTokenService(
+            RefreshTokenStore refreshTokenStore,
+            JwtService jwtService,
+            UserLookupService userRepository,
+            JwtProperties jwtProperties) {
+        this(
+                refreshTokenStore,
+                jwtService,
+                userRepository,
+                jwtProperties,
+                JsonMapper.builder().build());
+    }
+
+    @Autowired
+    public RefreshTokenService(
+            RefreshTokenStore refreshTokenStore,
+            JwtService jwtService,
+            UserLookupService userRepository,
+            JwtProperties jwtProperties,
+            ObjectMapper objectMapper) {
+        this.refreshTokenStore = refreshTokenStore;
+        this.jwtService = jwtService;
+        this.userRepository = userRepository;
+        this.jwtProperties = jwtProperties;
+        this.objectMapper =
+                objectMapper != null ? objectMapper : JsonMapper.builder().build();
+    }
 
     /**
      * Creates a new multi-device refresh token family for the authenticated user.
@@ -37,10 +78,21 @@ public class RefreshTokenService {
      * remain signed in concurrently while revoking all sessions on security events.
      */
     public String createRefreshToken(AuthenticatedUser authUser) {
-        return createRefreshTokenForFamily(authUser, UUID.randomUUID().toString());
+        return createRefreshToken(authUser, null, null);
     }
 
-    private String createRefreshTokenForFamily(AuthenticatedUser authUser, String familyId) {
+    public String createRefreshToken(AuthenticatedUser authUser, String clientIp, String userAgent) {
+        String nowIso = Instant.now().toString();
+        return createRefreshTokenForFamily(authUser, UUID.randomUUID().toString(), clientIp, userAgent, nowIso, nowIso);
+    }
+
+    private String createRefreshTokenForFamily(
+            AuthenticatedUser authUser,
+            String familyId,
+            String clientIp,
+            String userAgent,
+            String createdAtIso,
+            String lastRefreshedAtIso) {
         String userIndexKey = userSessionsIndexKey(authUser.userId());
         String sessionKey = sessionKey(authUser.userId(), familyId);
         String jti = UUID.randomUUID().toString();
@@ -49,7 +101,9 @@ public class RefreshTokenService {
                 authUser.email(),
                 Map.of("uid", authUser.userId(), "role", authUser.role().name(), "jti", jti, "fid", familyId));
 
-        refreshTokenStore.createSession(userIndexKey, sessionKey, jti, jwtProperties.getRefreshExpirationMs());
+        long ttlMs = jwtProperties.getRefreshExpirationMs();
+        refreshTokenStore.createSession(userIndexKey, sessionKey, jti, ttlMs);
+        saveMetadata(sessionKey, familyId, clientIp, userAgent, createdAtIso, lastRefreshedAtIso, ttlMs);
 
         return refreshToken;
     }
@@ -61,6 +115,10 @@ public class RefreshTokenService {
      * @return The result containing the new access token and refresh token
      */
     public RefreshResult refreshAccessToken(String refreshToken) {
+        return refreshAccessToken(refreshToken, null, null);
+    }
+
+    public RefreshResult refreshAccessToken(String refreshToken, String clientIp, String userAgent) {
         if (!jwtService.isRefreshToken(refreshToken)) {
             throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN);
         }
@@ -111,9 +169,135 @@ public class RefreshTokenService {
 
         AuthenticatedUser authUser = AuthenticatedUser.from(user);
         String nextFamilyId = familyId != null ? familyId : UUID.randomUUID().toString();
-        String newRefreshToken = createRefreshTokenForFamily(authUser, nextFamilyId);
+        String nowIso = Instant.now().toString();
+        Map<String, String> previousMeta = readMetadataMap(sessionKey(userId, nextFamilyId));
+        String createdAt = previousMeta.getOrDefault("createdAt", nowIso);
+        String effectiveIp = clientIp != null && !clientIp.isBlank() ? clientIp : previousMeta.get("ip");
+        String effectiveUa = userAgent != null && !userAgent.isBlank() ? userAgent : previousMeta.get("userAgent");
+        String newRefreshToken =
+                createRefreshTokenForFamily(authUser, nextFamilyId, effectiveIp, effectiveUa, createdAt, nowIso);
 
         return new RefreshResult(TokenResponse.of(user, newAccessToken), newRefreshToken);
+    }
+
+    public List<ActiveSessionResponse> listActiveSessions(Long userId, String currentRefreshToken) {
+        if (userId == null) {
+            return List.of();
+        }
+        String currentFamilyId = extractFamilyIdSafely(currentRefreshToken);
+        String prefix = "auth:refresh:user:" + userId + ":session:";
+        List<String> sessionKeys = refreshTokenStore.listUserSessionKeys(userSessionsIndexKey(userId));
+        List<ActiveSessionResponse> sessions = new ArrayList<>(sessionKeys.size());
+        for (String key : sessionKeys) {
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            String fid = key.substring(prefix.length());
+            Map<String, String> meta = readMetadataMap(key);
+            sessions.add(new ActiveSessionResponse(
+                    fid,
+                    meta.get("ip"),
+                    meta.get("userAgent"),
+                    meta.get("createdAt"),
+                    meta.get("lastRefreshedAt"),
+                    currentFamilyId != null && currentFamilyId.equals(fid)));
+        }
+        sessions.sort(Comparator.comparing(ActiveSessionResponse::current)
+                .reversed()
+                .thenComparing(s -> s.lastRefreshedAt() != null ? s.lastRefreshedAt() : "", Comparator.reverseOrder()));
+        return sessions;
+    }
+
+    public void revokeSessionByFamilyId(Long userId, String familyId) {
+        if (userId == null
+                || familyId == null
+                || !SAFE_FAMILY_ID_PATTERN.matcher(familyId.trim()).matches()) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Invalid session identifier");
+        }
+        String cleanId = familyId.trim();
+        refreshTokenStore.revokeSession(userSessionsIndexKey(userId), sessionKey(userId, cleanId));
+    }
+
+    public int revokeOtherSessions(Long userId, String currentRefreshToken) {
+        if (userId == null) {
+            return 0;
+        }
+        String currentFamilyId = extractFamilyIdSafely(currentRefreshToken);
+        String prefix = "auth:refresh:user:" + userId + ":session:";
+        List<String> sessionKeys = refreshTokenStore.listUserSessionKeys(userSessionsIndexKey(userId));
+        int revoked = 0;
+        for (String key : sessionKeys) {
+            if (!key.startsWith(prefix)) {
+                continue;
+            }
+            String fid = key.substring(prefix.length());
+            if (currentFamilyId != null && currentFamilyId.equals(fid)) {
+                continue;
+            }
+            refreshTokenStore.revokeSession(userSessionsIndexKey(userId), key);
+            revoked++;
+        }
+        return revoked;
+    }
+
+    private String extractFamilyIdSafely(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank() || !jwtService.isRefreshToken(refreshToken)) {
+            return null;
+        }
+        try {
+            return extractFamilyId(refreshToken);
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private void saveMetadata(
+            String sessionKey,
+            String familyId,
+            String clientIp,
+            String userAgent,
+            String createdAtIso,
+            String lastRefreshedAtIso,
+            long ttlMs) {
+        try {
+            Map<String, String> meta = new LinkedHashMap<>();
+            meta.put("familyId", familyId);
+            if (clientIp != null && !clientIp.isBlank()) {
+                meta.put("ip", truncate(clientIp.trim(), MAX_IP_LENGTH));
+            }
+            if (userAgent != null && !userAgent.isBlank()) {
+                meta.put("userAgent", truncate(userAgent.trim(), MAX_USER_AGENT_LENGTH));
+            }
+            meta.put("createdAt", createdAtIso);
+            meta.put("lastRefreshedAt", lastRefreshedAtIso);
+            refreshTokenStore.saveSessionMetadata(sessionKey + ":meta", objectMapper.writeValueAsString(meta), ttlMs);
+        } catch (RuntimeException ex) {
+            log.debug("Failed to serialize session metadata for familyId={}: {}", familyId, ex.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, String> readMetadataMap(String sessionKey) {
+        String raw = refreshTokenStore.getSessionMetadata(sessionKey + ":meta");
+        if (raw == null || raw.isBlank()) {
+            return Map.of();
+        }
+        try {
+            Map<String, Object> parsed = objectMapper.readValue(raw, Map.class);
+            Map<String, String> result = new LinkedHashMap<>();
+            parsed.forEach((k, v) -> {
+                if (k != null && v != null) {
+                    result.put(k, v.toString());
+                }
+            });
+            return result;
+        } catch (RuntimeException ex) {
+            return Map.of();
+        }
+    }
+
+    private static String truncate(String value, int maxLen) {
+        return value.length() <= maxLen ? value : value.substring(0, maxLen);
     }
 
     /**
