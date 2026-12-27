@@ -15,7 +15,10 @@ import '@fontsource/montserrat/vietnamese-700.css';
 import '@fontsource/montserrat/latin-800.css';
 import '@fontsource/montserrat/vietnamese-800.css';
 import App from './App.jsx';
+import { registerChunkLoadRecovery } from './lib/preloadRecovery.js';
 import './styles/index.css';
+
+registerChunkLoadRecovery();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

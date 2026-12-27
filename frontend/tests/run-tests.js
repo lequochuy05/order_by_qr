@@ -26,6 +26,7 @@ import './unit/kitchenItems.test.js';
 import './unit/noteSafety.test.js';
 import './unit/orderHistoryDates.test.js';
 import './unit/orderMoney.test.js';
+import './unit/preloadRecovery.test.js';
 import './unit/promotion.test.js';
 import './unit/qaRun5MinorPolish.test.js';
 import './unit/restaurantSettings.test.js';

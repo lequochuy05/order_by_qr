@@ -12,7 +12,7 @@
     { "source": "/api/v1/(.*)", "destination": "https://api.wqros.app/api/v1/$1" },
     { "source": "/ws", "destination": "https://api.wqros.app/ws" },
     { "source": "/ws/(.*)", "destination": "https://api.wqros.app/ws/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|api/v1/|ws(?:/|$)).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
