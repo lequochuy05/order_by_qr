@@ -140,6 +140,7 @@ backups/
 *.sql
 !backend/src/main/resources/db/migration/*.sql
 *.dump
+*.dump.enc
 *.tar
 *.zip
 *.gz

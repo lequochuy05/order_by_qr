@@ -4,13 +4,14 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 
 public record AiRecipeAssistantRequest(
         @NotNull(message = "Menu item id is required") Long menuItemId,
 
-        @Valid List<DraftRecipeLine> currentItems,
+        @Valid @Size(max = 50, message = "Current recipe items cannot exceed 50 items") List<DraftRecipeLine> currentItems,
 
         @Pattern(regexp = "^(vi|en)$", message = "Language must be vi or en")
         String language) {

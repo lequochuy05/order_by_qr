@@ -22,6 +22,7 @@ import {
   getBusinessToday,
   QROS_CHART_COLORS,
 } from '@shared/lib';
+import { escapeCsvValue } from '../lib/csvUtils.js';
 import TopDishesTableSection from './TopDishesTableSection.jsx';
 
 const ITEMS_PER_PAGE = 10;
@@ -146,7 +147,6 @@ const TopDishesStats = () => {
 
   const handleExport = () => {
     const header = 'Hạng,Tên món,Danh mục,Số lượng bán,Doanh thu';
-    const escapeCsvValue = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const rows = sortedDishes
       .map((d, i) =>
         [

@@ -33,6 +33,17 @@ export const authService = {
   resend2fa: async (preAuthToken) =>
     api.post('/auth/resend-2fa', { preAuthToken }, { skipAuth: true }),
 
+  get2faStatus: async () => api.get('/auth/2fa/status'),
+
+  setupTotp: async (currentPassword) =>
+    api.post('/auth/2fa/totp/setup', { currentPassword }),
+
+  confirmTotp: async (code) =>
+    api.post('/auth/2fa/totp/confirm', { code }),
+
+  disableTotp: async (currentPassword, code) =>
+    api.post('/auth/2fa/totp/disable', { currentPassword, code }),
+
   resetPassword: async (token, newPassword) =>
     api.post(
       '/auth/reset-password-email',

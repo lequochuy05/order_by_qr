@@ -123,4 +123,52 @@ class AccountLockoutServiceTest {
 
         verify(redisTemplate).delete(anyList());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void attackerIpLockoutDoesNotBlockLegitimateAdminOnDifferentIp() {
+        String email = "admin@qros.vn";
+        String attackerPairKey = "auth:lockout:locked:" + lockoutService.pairHash(email, "203.0.113.10");
+        String adminPairKey = "auth:lockout:locked:" + lockoutService.pairHash(email, "198.51.100.7");
+        String globalKey = "auth:lockout:locked:" + lockoutService.globalEmailHash(email);
+
+        when(redisTemplate.getExpire(attackerPairKey, TimeUnit.SECONDS)).thenReturn(600L);
+        when(redisTemplate.getExpire(adminPairKey, TimeUnit.SECONDS)).thenReturn(-2L);
+        when(redisTemplate.getExpire(globalKey, TimeUnit.SECONDS)).thenReturn(-2L);
+
+        assertThatThrownBy(() -> lockoutService.checkLocked(email, "203.0.113.10"))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_LOCKED));
+
+        assertThatCode(() -> lockoutService.checkLocked(email, "198.51.100.7")).doesNotThrowAnyException();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void distributedFailuresTriggerGlobalEmailCeiling() {
+        String email = "admin@qros.vn";
+        String pairAttemptsKey = "auth:lockout:failed:" + lockoutService.pairHash(email, "198.51.100.99");
+        String pairLockedKey = "auth:lockout:locked:" + lockoutService.pairHash(email, "198.51.100.99");
+        String globalAttemptsKey = "auth:lockout:failed:" + lockoutService.globalEmailHash(email);
+        String globalLockedKey = "auth:lockout:locked:" + lockoutService.globalEmailHash(email);
+
+        when(redisTemplate.execute(
+                        any(RedisScript.class),
+                        eq(java.util.List.of(pairAttemptsKey, pairLockedKey)),
+                        eq("900"),
+                        eq("5")))
+                .thenReturn(1L);
+        when(redisTemplate.execute(
+                        any(RedisScript.class),
+                        eq(java.util.List.of(globalAttemptsKey, globalLockedKey)),
+                        eq("900"),
+                        eq("25")))
+                .thenReturn(25L);
+
+        assertThatThrownBy(() -> lockoutService.recordFailedAttempt(email, "198.51.100.99"))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ACCOUNT_LOCKED));
+    }
 }

@@ -53,20 +53,18 @@ services:
         generateValue: true
       - key: QR_SIGNING_SECRET
         sync: false
+      - key: APP_TOTP_ENCRYPTION_KEY
+        sync: false
       - key: JWT_EXPIRATION_MS
         value: 900000
       - key: JWT_REFRESH_EXPIRATION_MS
         value: 604800000
-      - key: MAIL_HOST
-        value: smtp.gmail.com
-      - key: MAIL_PORT
-        value: 587
       - key: MAIL_USERNAME
-        sync: false
-      - key: MAIL_PASSWORD
         sync: false
       - key: BREVO_API_KEY
         sync: false
+      - key: APP_SMTP_FALLBACK_ENABLED
+        value: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

@@ -76,10 +76,18 @@ public class AuthService {
      * @return The result of the login attempt, including user info and access token (or 2FA ticket)
      */
     public LoginResult login(@NonNull LoginRequest req) {
+        return login(req, null);
+    }
+
+    public LoginResult login(@NonNull LoginRequest req, String clientIp) {
         String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
 
         try {
-            accountLockoutService.checkLocked(email);
+            if (clientIp == null || clientIp.isBlank()) {
+                accountLockoutService.checkLocked(email);
+            } else {
+                accountLockoutService.checkLocked(email, clientIp);
+            }
         } catch (BusinessException ex) {
             log.warn("Login denied because the account is locked email={}", maskEmail(email));
             throw ex;
@@ -102,7 +110,11 @@ public class AuthService {
 
         if (user == null || !passwordMatches) {
             log.warn("Login failed: invalid credentials email={}", maskEmail(email));
-            accountLockoutService.recordFailedAttempt(email);
+            if (clientIp == null || clientIp.isBlank()) {
+                accountLockoutService.recordFailedAttempt(email);
+            } else {
+                accountLockoutService.recordFailedAttempt(email, clientIp);
+            }
             throw new BusinessException(ErrorCode.INVALID_CREDENTIALS);
         }
 
@@ -111,15 +123,23 @@ public class AuthService {
             throw new BusinessException(ErrorCode.ACCOUNT_INACTIVE);
         }
 
-        // Đối với tài khoản ADMIN, bắt buộc xác thực 2 bước (2FA OTP qua Email)
+        // For ADMIN accounts, enforce 2FA (TOTP when enrolled, otherwise Email OTP).
         if (user.getRole() == UserRole.ADMIN && admin2faService != null) {
             String preAuthToken = admin2faService.initiate2fa(user);
-            LoginResponse response = LoginResponse.require2fa(maskEmail(user.getEmail()), preAuthToken);
-            log.info("Admin login requires 2FA userId={}", user.getId());
+            String method = admin2faService.resolvePreferredMethod(user);
+            LoginResponse response = LoginResponse.require2fa(
+                    maskEmail(user.getEmail()),
+                    preAuthToken,
+                    method != null ? method : Admin2faService.METHOD_EMAIL_OTP);
+            log.info("Admin login requires 2FA userId={} method={}", user.getId(), response.twoFactorMethod());
             return new LoginResult(response, null);
         }
 
-        accountLockoutService.recordSuccessfulLogin(email);
+        if (clientIp == null || clientIp.isBlank()) {
+            accountLockoutService.recordSuccessfulLogin(email);
+        } else {
+            accountLockoutService.recordSuccessfulLogin(email, clientIp);
+        }
 
         String accessToken = createAccessToken(user);
         LoginResponse response = LoginResponse.of(user, accessToken);
@@ -130,9 +150,13 @@ public class AuthService {
     }
 
     /**
-     * Completes login after successful 2FA OTP verification for ADMIN account.
+     * Completes login after successful 2FA verification for ADMIN account.
      */
     public LoginResult complete2faLogin(@NonNull String email) {
+        return complete2faLogin(email, null);
+    }
+
+    public LoginResult complete2faLogin(@NonNull String email, String clientIp) {
         User user = userRepository
                 .findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
@@ -141,7 +165,11 @@ public class AuthService {
             throw new BusinessException(ErrorCode.ACCOUNT_INACTIVE);
         }
 
-        accountLockoutService.recordSuccessfulLogin(email);
+        if (clientIp == null || clientIp.isBlank()) {
+            accountLockoutService.recordSuccessfulLogin(email);
+        } else {
+            accountLockoutService.recordSuccessfulLogin(email, clientIp);
+        }
 
         String accessToken = createAccessToken(user);
         LoginResponse response = LoginResponse.of(user, accessToken);

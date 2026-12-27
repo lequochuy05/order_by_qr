@@ -20,5 +20,6 @@ public record MenuItemRequest(
 
         @Min(value = 0, message = "Display order cannot be negative") Integer displayOrder,
 
-        @Valid List<ItemOptionRequest> itemOptions,
+        @Valid @Size(max = 30, message = "Maximum 30 option groups per menu item") List<ItemOptionRequest> itemOptions,
+
         Long version) {}

@@ -37,7 +37,7 @@ const LoginPage = () => {
 
   useEffect(() => {
     let timer;
-    if (twoFactorData && resendCooldown > 0) {
+    if (twoFactorData && twoFactorData.twoFactorMethod !== 'TOTP' && resendCooldown > 0) {
       timer = setInterval(() => {
         setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
       }, 1000);
@@ -97,12 +97,14 @@ const LoginPage = () => {
       }
 
       if (data?.requires2fa) {
+        const method = data.twoFactorMethod || 'EMAIL_OTP';
         setTwoFactorData({
           preAuthToken: data.preAuthToken,
           email: data.email,
+          twoFactorMethod: method,
         });
         setOtp('');
-        setResendCooldown(60);
+        setResendCooldown(method === 'TOTP' ? 0 : 60);
         return;
       }
 
@@ -131,8 +133,16 @@ const LoginPage = () => {
     setError('');
 
     const trimmedOtp = otp.trim();
-    if (!trimmedOtp || trimmedOtp.length !== 6) {
-      setError('Vui lòng nhập đủ 6 chữ số mã OTP');
+    const isTotpTicket = twoFactorData?.twoFactorMethod === 'TOTP';
+    const isValidFormat = isTotpTicket
+      ? /^([0-9]{6}|[A-Za-z0-9]{4}[\s-]?[A-Za-z0-9]{4})$/.test(trimmedOtp)
+      : /^[0-9]{6}$/.test(trimmedOtp);
+    if (!trimmedOtp || !isValidFormat) {
+      setError(
+        isTotpTicket
+          ? 'Vui lòng nhập mã 6 chữ số hoặc mã khôi phục hợp lệ (XXXX-XXXX)'
+          : 'Vui lòng nhập đủ 6 chữ số mã OTP',
+      );
       return;
     }
 
@@ -184,6 +194,7 @@ const LoginPage = () => {
   return twoFactorData ? (
     <LoginTwoFactorForm
       email={twoFactorData.email}
+      twoFactorMethod={twoFactorData.twoFactorMethod}
       otp={otp}
       onOtpChange={(nextOtp) => {
         setOtp(nextOtp);

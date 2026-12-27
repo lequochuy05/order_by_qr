@@ -20,4 +20,23 @@ class ResetPasswordTemplateBuilderTest {
                 .contains("#ea580c")
                 .contains("&copy; 2026 QROS");
     }
+
+    @Test
+    void escapesHtmlSpecialCharactersInBothEmailTemplates() {
+        String resetHtml = ResetPasswordTemplateBuilder.build(
+                "https://qros.example.com/reset?a=1&b=\"<script>", "<QROS>", "2026 <b>QROS</b>");
+        assertThat(resetHtml)
+                .doesNotContain("<script>")
+                .doesNotContain("<b>QROS</b>")
+                .contains("&lt;QROS&gt;")
+                .contains("&lt;b&gt;QROS&lt;/b&gt;")
+                .contains("a=1&amp;b=&quot;&lt;script&gt;");
+
+        String otpHtml = Admin2faTemplateBuilder.build("<123456>", "<QROS>", "2026 \"QROS\"");
+        assertThat(otpHtml)
+                .doesNotContain("<123456>")
+                .contains("&lt;123456&gt;")
+                .contains("&lt;QROS&gt;")
+                .contains("2026 &quot;QROS&quot;");
+    }
 }

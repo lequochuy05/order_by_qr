@@ -69,7 +69,7 @@ class AuthControllerTest {
         AuthenticatedUser authUser = new AuthenticatedUser(7L, "manager@example.com", UserRole.MANAGER);
         LoginResponse loginResponse =
                 new LoginResponse(7L, "Manager", UserRole.MANAGER, "access-token", null, "manager@example.com");
-        when(authService.login(request)).thenReturn(new LoginResult(loginResponse, authUser));
+        when(authService.login(request, "127.0.0.1")).thenReturn(new LoginResult(loginResponse, authUser));
 
         AuthController controller = new AuthController(
                 authService,
@@ -163,7 +163,7 @@ class AuthControllerTest {
         when(clientAddressResolver.resolve(any())).thenReturn("127.0.0.1");
         LoginRequest loginReq = new LoginRequest("admin@qros.vn", "password");
         LoginResponse loginResp = LoginResponse.require2fa("a***n@qros.vn", "ticket-uuid-123");
-        when(authService.login(loginReq)).thenReturn(new LoginResult(loginResp, null));
+        when(authService.login(loginReq, "127.0.0.1")).thenReturn(new LoginResult(loginResp, null));
 
         AuthController controller = new AuthController(
                 authService,
@@ -202,7 +202,8 @@ class AuthControllerTest {
         AuthenticatedUser authUser = new AuthenticatedUser(10L, "admin@qros.vn", UserRole.ADMIN);
         LoginResponse finalLoginResp =
                 new LoginResponse(10L, "Admin", UserRole.ADMIN, "admin-jwt-token", null, "admin@qros.vn");
-        when(authService.complete2faLogin("admin@qros.vn")).thenReturn(new LoginResult(finalLoginResp, authUser));
+        when(authService.complete2faLogin("admin@qros.vn", "127.0.0.1"))
+                .thenReturn(new LoginResult(finalLoginResp, authUser));
         when(refreshTokenService.createRefreshToken(authUser)).thenReturn("admin-refresh-token");
 
         AuthController controller = new AuthController(

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
 load_env_file() {
   local file="$1"
@@ -78,16 +79,51 @@ fi
 : "${DB_PASSWORD:?DB_PASSWORD is required}"
 
 PSQL_URL="$(sanitize_jdbc_url "$DB_URL")"
-OUTPUT="${1:-backups/qros-$(date +%Y%m%d-%H%M%S).dump}"
+REQUIRE_ENCRYPTION="${BACKUP_REQUIRE_ENCRYPTION:-false}"
+TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 
-mkdir -p "$(dirname "$OUTPUT")"
+if [[ -z "${BACKUP_PASSPHRASE:-}" && "${REQUIRE_ENCRYPTION}" == "true" ]]; then
+  echo "Refusing to create unencrypted backup while BACKUP_REQUIRE_ENCRYPTION=true (set BACKUP_PASSPHRASE)" >&2
+  exit 2
+fi
 
-PGPASSWORD="$DB_PASSWORD" pg_dump \
-  "$PSQL_URL" \
-  -U "$DB_USERNAME" \
-  --format=custom \
-  --no-owner \
-  --no-privileges \
-  --file "$OUTPUT"
+if [[ -n "${BACKUP_PASSPHRASE:-}" ]]; then
+  if ! command -v openssl >/dev/null 2>&1; then
+    echo "openssl is required when BACKUP_PASSPHRASE is set" >&2
+    exit 2
+  fi
+  DEFAULT_OUTPUT="backups/qros-${TIMESTAMP}.dump.enc"
+  OUTPUT="${1:-$DEFAULT_OUTPUT}"
+  mkdir -p "$(dirname "$OUTPUT")"
+  TEMP_DUMP="$(mktemp "${OUTPUT}.tmp.XXXXXX")"
+  trap 'rm -f "$TEMP_DUMP"' EXIT
 
-echo "Backup written to $OUTPUT"
+  PGPASSWORD="$DB_PASSWORD" pg_dump \
+    "$PSQL_URL" \
+    -U "$DB_USERNAME" \
+    --format=custom \
+    --no-owner \
+    --no-privileges \
+    --file "$TEMP_DUMP"
+
+  export BACKUP_PASSPHRASE
+  openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+    -pass env:BACKUP_PASSPHRASE \
+    -in "$TEMP_DUMP" \
+    -out "$OUTPUT"
+  chmod 600 "$OUTPUT"
+  echo "Encrypted backup written to $OUTPUT"
+else
+  OUTPUT="${1:-backups/qros-${TIMESTAMP}.dump}"
+  mkdir -p "$(dirname "$OUTPUT")"
+
+  PGPASSWORD="$DB_PASSWORD" pg_dump \
+    "$PSQL_URL" \
+    -U "$DB_USERNAME" \
+    --format=custom \
+    --no-owner \
+    --no-privileges \
+    --file "$OUTPUT"
+  chmod 600 "$OUTPUT"
+  echo "WARNING: Plaintext backup written to $OUTPUT (set BACKUP_PASSPHRASE to encrypt)" >&2
+fi

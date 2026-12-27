@@ -1,10 +1,15 @@
 package com.qros.infrastructure.mail.template;
 
+import org.springframework.web.util.HtmlUtils;
+
 public final class ResetPasswordTemplateBuilder {
 
     private ResetPasswordTemplateBuilder() {}
 
     public static String build(String resetLink, String brandName, String copyright) {
+        String safeBrandName = escapeHtml(brandName);
+        String safeResetLink = escapeHtml(resetLink);
+        String safeCopyright = escapeHtml(copyright);
         return """
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1e293b; line-height: 1.6; max-width: 540px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
               <div style="background: linear-gradient(135deg, #ea580c 0%%, #f97316 100%%); color: #ffffff; padding: 24px; text-align: center;">
@@ -32,6 +37,10 @@ public final class ResetPasswordTemplateBuilder {
                   <p style="margin: 0;">&copy; %s. Tất cả các quyền được bảo lưu.</p>
               </div>
             </div>
-            """.formatted(brandName, resetLink, copyright);
+            """.formatted(safeBrandName, safeResetLink, safeCopyright);
+    }
+
+    private static String escapeHtml(String value) {
+        return value == null ? "" : HtmlUtils.htmlEscape(value, "UTF-8");
     }
 }

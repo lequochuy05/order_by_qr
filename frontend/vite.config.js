@@ -101,20 +101,6 @@ export default defineConfig({
               },
             },
           },
-          {
-            urlPattern: /^https:\/\/ui-avatars\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'ui-avatars',
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 30,
-              },
-            },
-          },
         ],
       },
       manifest: {
@@ -160,9 +146,6 @@ export default defineConfig({
       '@shared': path.resolve(__dirname, './src/shared'),
     },
   },
-  define: {
-    global: 'window',
-  },
   build: {
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
@@ -179,7 +162,7 @@ export default defineConfig({
           )
             return 'vendor-react';
           if (id.includes('/@tanstack/')) return 'vendor-query';
-          if (id.includes('/@stomp/') || id.includes('/sockjs-client/')) return 'vendor-realtime';
+          if (id.includes('/@stomp/')) return 'vendor-realtime';
           if (
             id.includes('/recharts/') ||
             id.includes('/d3-') ||

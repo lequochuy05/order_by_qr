@@ -1,5 +1,5 @@
 # Stage 1: Build ứng dụng với Maven
-FROM maven:3.9.16-eclipse-temurin-25-alpine AS builder
+FROM maven:3.9.16-eclipse-temurin-25-alpine@sha256:781f1da87cd3d142e66e47cc149c4582a652fb7f574648206d1e956170c0dc90 AS builder
 WORKDIR /app
 
 # Dùng mirror chính thức của Google cho Maven Central để tránh lỗi 429 Too Many Requests từ repo.maven.apache.org trên IP build dùng chung (Render)
@@ -35,7 +35,7 @@ RUN mvn -f backend/pom.xml clean package -Dmaven.test.skip=true -Dspotless.check
 RUN java -Djarmode=tools -jar backend/target/*.jar extract --layers --launcher --destination /app/extracted
 
 # Stage 2: Runtime
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 WORKDIR /app
 
 # Tối ưu: chỉ cài đặt những gì cần thiết

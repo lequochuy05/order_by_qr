@@ -108,8 +108,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         });
         registry.addEndpoint("/ws")
                 .setAllowedOrigins(CorsOrigins.parse(appProperties.getCors().getAllowedOrigins())
-                        .toArray(String[]::new))
-                .withSockJS();
+                        .toArray(String[]::new));
     }
 
     /**
