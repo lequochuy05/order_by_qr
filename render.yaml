@@ -81,7 +81,13 @@ services:
         value: https://app.wqros.app,https://wqros.app,https://wqros.vercel.app,https://localhost,capacitor://localhost
       - key: APP_TRUST_PROXY_HEADERS
         value: true
-      # Keep false until Cloudflare IP headers are verified end-to-end and direct access to *.onrender.com origin is blocked (see docs/DEPLOYMENT_PRODUCTION.md §7).
+      # 2-step rollout (see docs/DEPLOYMENT_PRODUCTION.md §7):
+      # 1) Create Cloudflare Transform Rule on api.wqros.app injecting X-Origin-Verify, then set APP_ORIGIN_VERIFY_SECRET on Render Dashboard.
+      # 2) Only after APP_ORIGIN_VERIFY_SECRET is active, switch APP_TRUST_CLOUDFLARE_HEADER=true and APP_TRUSTED_PROXY_HOPS=1 (validated on startup in prod).
+      - key: APP_ORIGIN_VERIFY_HEADER
+        value: X-Origin-Verify
+      - key: APP_ORIGIN_VERIFY_SECRET
+        sync: false
       - key: APP_TRUST_CLOUDFLARE_HEADER
         value: false
       - key: APP_TRUSTED_PROXY_HOPS
