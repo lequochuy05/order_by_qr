@@ -36,6 +36,7 @@ public class PublicWeatherService {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration ERROR_BACKOFF = Duration.ofMinutes(2);
+    private static final String DEFAULT_USER_AGENT = "QROS/1.0 (https://app.wqros.app)";
 
     private final AppProperties appProperties;
     private final ObjectMapper objectMapper;
@@ -129,6 +130,14 @@ public class PublicWeatherService {
     }
 
     private Optional<PublicWeatherResponse> fetchFromProvider(AppProperties.Weather weather, double lat, double lon) {
+        Optional<PublicWeatherResponse> primary = fetchFromOpenMeteo(weather, lat, lon);
+        if (primary.isPresent()) {
+            return primary;
+        }
+        return fetchFromMetNorway(weather, lat, lon);
+    }
+
+    private Optional<PublicWeatherResponse> fetchFromOpenMeteo(AppProperties.Weather weather, double lat, double lon) {
         try {
             String baseUrl = weather.getApiBaseUrl();
             if (baseUrl == null || baseUrl.isBlank()) {
@@ -148,6 +157,7 @@ public class PublicWeatherService {
             HttpRequest request = HttpRequest.newBuilder(uri)
                     .timeout(REQUEST_TIMEOUT)
                     .header("Accept", "application/json")
+                    .header("User-Agent", resolveUserAgent(weather))
                     .GET()
                     .build();
 
@@ -178,6 +188,124 @@ public class PublicWeatherService {
             log.warn("Failed to fetch weather from provider: {}", e.getMessage());
             return Optional.empty();
         }
+    }
+
+    private Optional<PublicWeatherResponse> fetchFromMetNorway(AppProperties.Weather weather, double lat, double lon) {
+        try {
+            String baseUrl = weather.getFallbackApiBaseUrl();
+            if (baseUrl == null || baseUrl.isBlank()) {
+                return Optional.empty();
+            }
+
+            URI uri = UriComponentsBuilder.fromUriString(baseUrl)
+                    .queryParam("lat", String.format(Locale.ROOT, "%.4f", lat))
+                    .queryParam("lon", String.format(Locale.ROOT, "%.4f", lon))
+                    .build()
+                    .toUri();
+
+            HttpRequest request = HttpRequest.newBuilder(uri)
+                    .timeout(REQUEST_TIMEOUT)
+                    .header("Accept", "application/json")
+                    .header("User-Agent", resolveUserAgent(weather))
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                log.warn("Fallback weather provider returned HTTP {}", response.statusCode());
+                return Optional.empty();
+            }
+
+            JsonNode timeseries =
+                    objectMapper.readTree(response.body()).path("properties").path("timeseries");
+            if (!timeseries.isArray() || timeseries.isEmpty()) {
+                log.warn("Fallback weather provider response missing 'properties.timeseries'");
+                return Optional.empty();
+            }
+
+            JsonNode data = timeseries.get(0).path("data");
+            JsonNode details = data.path("instant").path("details");
+            JsonNode tempNode = details.path("air_temperature");
+            if (!tempNode.isNumber()) {
+                log.warn("Fallback weather provider response missing numeric 'air_temperature'");
+                return Optional.empty();
+            }
+
+            int temperature = (int) Math.round(tempNode.asDouble());
+            double windMs = details.path("wind_speed").asDouble(0.0);
+            double windKmh = Math.round(windMs * 3.6 * 10.0) / 10.0;
+
+            JsonNode period = firstPresentNode(data, "next_1_hours", "next_6_hours", "next_12_hours");
+            String symbolCode = period.path("summary").path("symbol_code").asText("");
+            int weatherCode = mapMetNorwaySymbolToWmoCode(symbolCode);
+            int isDay = symbolCode.toLowerCase(Locale.ROOT).endsWith("_night") ? 0 : 1;
+            double precipitation =
+                    period.path("details").path("precipitation_amount").asDouble(0.0);
+
+            return Optional.of(
+                    new PublicWeatherResponse(temperature, temperature, weatherCode, isDay, precipitation, windKmh));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("Interrupted while fetching weather from fallback provider");
+            return Optional.empty();
+        } catch (Exception e) {
+            log.warn("Failed to fetch weather from fallback provider: {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private static String resolveUserAgent(AppProperties.Weather weather) {
+        String ua = weather.getUserAgent();
+        return (ua == null || ua.isBlank()) ? DEFAULT_USER_AGENT : ua;
+    }
+
+    private static JsonNode firstPresentNode(JsonNode parent, String... fieldNames) {
+        for (String name : fieldNames) {
+            JsonNode candidate = parent.path(name);
+            if (!candidate.isMissingNode() && candidate.isObject()) {
+                return candidate;
+            }
+        }
+        return parent.path(fieldNames[0]);
+    }
+
+    static int mapMetNorwaySymbolToWmoCode(String symbolCode) {
+        if (symbolCode == null || symbolCode.isBlank()) {
+            return 0;
+        }
+        String normalized = symbolCode
+                .toLowerCase(Locale.ROOT)
+                .replace("_day", "")
+                .replace("_night", "")
+                .replace("_polartwilight", "");
+        if (normalized.contains("thunder")) {
+            return 95;
+        }
+        if (normalized.contains("fog")) {
+            return 45;
+        }
+        if (normalized.contains("showers")) {
+            return 80;
+        }
+        if (normalized.contains("heavyrain")) {
+            return 65;
+        }
+        if (normalized.contains("lightrain")) {
+            return 51;
+        }
+        if (normalized.contains("rain") || normalized.contains("sleet") || normalized.contains("snow")) {
+            return 61;
+        }
+        if (normalized.equals("cloudy")) {
+            return 3;
+        }
+        if (normalized.equals("partlycloudy") || normalized.equals("fair")) {
+            return 2;
+        }
+        if (normalized.equals("clearsky")) {
+            return 0;
+        }
+        return 0;
     }
 
     private static boolean isValidCoordinates(double lat, double lon) {

@@ -24,10 +24,11 @@ public class PublicWeatherController {
 
     @GetMapping("/weather")
     public ResponseEntity<ApiResponse<PublicWeatherResponse>> getCurrentWeather() {
-        ApiResponse<PublicWeatherResponse> body = publicWeatherService
+        return publicWeatherService
                 .getCurrentWeather()
-                .map(ApiResponse::success)
-                .orElseGet(() -> ApiResponse.success(null));
-        return ResponseEntity.ok().cacheControl(WEATHER_CACHE_CONTROL).body(body);
+                .map(weather ->
+                        ResponseEntity.ok().cacheControl(WEATHER_CACHE_CONTROL).body(ApiResponse.success(weather)))
+                .orElseGet(() ->
+                        ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(ApiResponse.success(null)));
     }
 }

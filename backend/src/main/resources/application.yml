@@ -294,6 +294,8 @@ app:
     enabled: ${APP_WEATHER_ENABLED:true}
     cache-minutes: ${APP_WEATHER_CACHE_MINUTES:30}
     api-base-url: https://api.open-meteo.com/v1/forecast
+    fallback-api-base-url: https://api.met.no/weatherapi/locationforecast/2.0/compact
+    user-agent: QROS/1.0 (https://app.wqros.app)
     geocode-base-url: https://photon.komoot.io/api/
     geocode-fallback-base-url: https://geocoding-api.open-meteo.com/v1/search
   subscription:

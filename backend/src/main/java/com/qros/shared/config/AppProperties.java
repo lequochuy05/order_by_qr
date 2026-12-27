@@ -281,6 +281,8 @@ public class AppProperties {
         private boolean enabled = true;
         private int cacheMinutes = 30;
         private String apiBaseUrl = "https://api.open-meteo.com/v1/forecast";
+        private String fallbackApiBaseUrl = "https://api.met.no/weatherapi/locationforecast/2.0/compact";
+        private String userAgent = "QROS/1.0 (https://app.wqros.app)";
         private String geocodeBaseUrl = "https://photon.komoot.io/api/";
         private String geocodeFallbackBaseUrl = "https://geocoding-api.open-meteo.com/v1/search";
 
@@ -306,6 +308,22 @@ public class AppProperties {
 
         public void setApiBaseUrl(String apiBaseUrl) {
             this.apiBaseUrl = apiBaseUrl;
+        }
+
+        public String getFallbackApiBaseUrl() {
+            return fallbackApiBaseUrl;
+        }
+
+        public void setFallbackApiBaseUrl(String fallbackApiBaseUrl) {
+            this.fallbackApiBaseUrl = fallbackApiBaseUrl;
+        }
+
+        public String getUserAgent() {
+            return userAgent;
+        }
+
+        public void setUserAgent(String userAgent) {
+            this.userAgent = userAgent;
         }
 
         public String getGeocodeBaseUrl() {
