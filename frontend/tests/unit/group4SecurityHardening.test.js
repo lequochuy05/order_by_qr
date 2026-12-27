@@ -23,6 +23,12 @@ test('frontend exposes active sessions and admin-only security audit log UI', ()
   const audit = readFrontend('src/features/profile-management/ui/ProfileSecurityAuditSection.jsx');
   assert.match(audit, /const isAdmin = role === 'ADMIN'/);
   assert.match(audit, /if \(!isAdmin\)\s*\{\s*return null;/);
+  assert.match(audit, /AUDIT_PAGE_SIZE = 24/);
+  assert.match(audit, /data\?\.number/);
+  assert.match(audit, /<PaginationControls/);
+
+  const billing = readFrontend('src/features/subscription-billing/ui/BillingManagement.jsx');
+  assert.match(billing, /const invoicePageSize = 24;/);
 
   const profileMgmt = readFrontend('src/features/profile-management/ui/ProfileManagement.jsx');
   assert.match(profileMgmt, /<ProfileSessionsSection/);

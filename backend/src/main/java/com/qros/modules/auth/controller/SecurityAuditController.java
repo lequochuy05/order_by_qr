@@ -49,7 +49,7 @@ public class SecurityAuditController {
             @RequestParam(required = false) String severity,
             @RequestParam(required = false) String actorEmail,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "24") int size) {
         int safePage = Math.max(0, page);
         int safeSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
         Pageable pageable = PageRequest.of(safePage, safeSize);

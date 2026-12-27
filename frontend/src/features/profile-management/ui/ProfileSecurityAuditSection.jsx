@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, FileSearch, Loader2, RefreshCw } from 'lucide-react';
+import { FileSearch, Loader2, RefreshCw } from 'lucide-react';
 
 import { authService } from '@entities/session';
 import { formatDateTime } from '@shared/lib';
 import { showErrorToast } from '@shared/lib/toast.js';
+import { PaginationControls } from '@shared/ui';
+
+const AUDIT_PAGE_SIZE = 24;
 
 const SEVERITY_STYLES = {
   CRITICAL: 'border-rose-200 bg-rose-50 text-rose-700',
@@ -34,6 +37,7 @@ const ProfileSecurityAuditSection = ({ role }) => {
   const [logs, setLogs] = useState([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
   const [eventType, setEventType] = useState('');
   const [severity, setSeverity] = useState('');
@@ -46,14 +50,16 @@ const ProfileSecurityAuditSection = ({ role }) => {
       try {
         const data = await authService.getSecurityAuditLogs({
           page: targetPage,
-          size: 10,
+          size: AUDIT_PAGE_SIZE,
           eventType: eventType || undefined,
           severity: severity || undefined,
           actorEmail: actorEmail.trim() || undefined,
         });
-        setLogs(Array.isArray(data?.content) ? data.content : []);
-        setPage(Number(data?.page ?? targetPage));
+        const content = Array.isArray(data?.content) ? data.content : [];
+        setLogs(content);
+        setPage(Number(data?.number ?? targetPage));
         setTotalPages(Number(data?.totalPages ?? 0));
+        setTotalElements(Number(data?.totalElements ?? content.length));
       } catch (err) {
         showErrorToast(err);
       } finally {
@@ -193,29 +199,14 @@ const ProfileSecurityAuditSection = ({ role }) => {
             </table>
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex items-center justify-end gap-2 text-xs">
-              <button
-                type="button"
-                disabled={page <= 0}
-                onClick={() => loadLogs(page - 1)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--qros-line)] bg-white px-3 py-1.5 font-bold text-[var(--qros-ink)] disabled:opacity-40"
-              >
-                <ChevronLeft size={14} /> Trước
-              </button>
-              <span className="font-semibold text-[var(--qros-muted)]">
-                Trang {page + 1} / {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page + 1 >= totalPages}
-                onClick={() => loadLogs(page + 1)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--qros-line)] bg-white px-3 py-1.5 font-bold text-[var(--qros-ink)] disabled:opacity-40"
-              >
-                Sau <ChevronRight size={14} />
-              </button>
-            </div>
-          )}
+          <PaginationControls
+            currentPage={page}
+            totalPages={totalPages}
+            totalElements={totalElements}
+            itemLabel="sự kiện"
+            loading={loading}
+            onPageChange={(nextPage) => loadLogs(nextPage)}
+          />
         </div>
       )}
     </section>
