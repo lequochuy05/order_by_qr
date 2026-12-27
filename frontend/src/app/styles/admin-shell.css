@@ -39,6 +39,12 @@
   border-color: rgba(23, 72, 42, 0.25) !important;
 }
 
+.qros-toast--warning {
+  border-color: rgba(196, 71, 26, 0.45) !important;
+  background: var(--qros-warning-bg) !important;
+  color: var(--qros-ink) !important;
+}
+
 .dark .qros-toast {
   box-shadow: var(--qros-shadow-toast) !important;
 }
@@ -46,6 +52,11 @@
 .dark .qros-toast--error {
   border-color: rgba(196, 71, 26, 0.55) !important;
   background: var(--qros-toast-error-bg-dark) !important;
+}
+
+.dark .qros-toast--warning {
+  border-color: rgba(234, 179, 8, 0.5) !important;
+  background: var(--qros-warning-bg) !important;
 }
 
 .qros-admin-head {

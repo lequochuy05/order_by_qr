@@ -37,6 +37,10 @@ public class SystemSettingsMapper {
                 settings.getShowUnavailableItems(),
                 settings.getShowRecommendations(),
                 settings.getShowCombos(),
+                Boolean.TRUE.equals(settings.getShowWeatherWidget()),
+                settings.getWeatherLocationName(),
+                settings.getWeatherLatitude(),
+                settings.getWeatherLongitude(),
                 settings.getBillTitle(),
                 settings.getBillFooterMessage(),
                 settings.getBillPaperSize(),
@@ -66,6 +70,7 @@ public class SystemSettingsMapper {
                 settings.getShowUnavailableItems(),
                 settings.getShowRecommendations(),
                 settings.getShowCombos(),
+                Boolean.TRUE.equals(settings.getShowWeatherWidget()),
                 settings.getBillTitle(),
                 settings.getBillFooterMessage(),
                 settings.getBillPaperSize(),
@@ -99,6 +104,10 @@ public class SystemSettingsMapper {
         settings.setShowUnavailableItems(request.showUnavailableItems());
         settings.setShowRecommendations(request.showRecommendations());
         settings.setShowCombos(request.showCombos());
+        settings.setShowWeatherWidget(Boolean.TRUE.equals(request.showWeatherWidget()));
+        settings.setWeatherLocationName(normalizeNullableText(request.weatherLocationName()));
+        settings.setWeatherLatitude(request.weatherLatitude());
+        settings.setWeatherLongitude(request.weatherLongitude());
         settings.setBillTitle(normalizeRequiredText(request.billTitle(), "Bill title is required"));
         settings.setBillFooterMessage(
                 normalizeRequiredText(request.billFooterMessage(), "Bill footer message is required"));

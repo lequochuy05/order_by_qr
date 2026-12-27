@@ -98,6 +98,10 @@ export const queryKeys = {
   combos: createQueryKeys('combos'),
   inventory: createQueryKeys('inventory'),
   settings: createQueryKeys('settings'),
+  weather: {
+    all: ['restaurantWeather'],
+    current: ['restaurantWeather'],
+  },
   subscription: {
     all: ['subscription'],
     current: ['subscription', 'current'],

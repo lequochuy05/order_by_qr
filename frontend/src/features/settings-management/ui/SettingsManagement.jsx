@@ -38,6 +38,11 @@ import {
   normalizeSettings,
   toSettingsPayload,
 } from '../lib/settingsUtils.js';
+import {
+  isValidLatitude,
+  isValidLongitude,
+  parseCoordinate,
+} from '../lib/vietnamLocations.js';
 
 const SettingsPage = () => {
   const { user } = useAuth();
@@ -95,6 +100,13 @@ const SettingsPage = () => {
       const next = { ...current, [field]: null };
       if (field === 'openingTime' || field === 'closingTime') {
         next.validTimeRange = null;
+      }
+      if (field === 'weatherLatitude' || field === 'weatherLongitude') {
+        next.validWeatherCoordinates = null;
+        next.weatherCoordinatesRequiredWhenEnabled = null;
+      }
+      if (field === 'showWeatherWidget') {
+        next.weatherCoordinatesRequiredWhenEnabled = null;
       }
       return next;
     });
@@ -155,6 +167,34 @@ const SettingsPage = () => {
       return;
     }
 
+    const rawLat = String(settings.weatherLatitude ?? '').trim();
+    const rawLon = String(settings.weatherLongitude ?? '').trim();
+    const parsedLat = parseCoordinate(rawLat);
+    const parsedLon = parseCoordinate(rawLon);
+    const weatherErrors = {};
+
+    if (rawLat && !isValidLatitude(rawLat)) {
+      weatherErrors.weatherLatitude = copy.errors.weatherLatitudeInvalid;
+    }
+    if (rawLon && !isValidLongitude(rawLon)) {
+      weatherErrors.weatherLongitude = copy.errors.weatherLongitudeInvalid;
+    }
+    if ((rawLat === '') !== (rawLon === '')) {
+      weatherErrors.validWeatherCoordinates = copy.errors.weatherCoordinatesPairRequired;
+    }
+    if (Object.keys(weatherErrors).length > 0) {
+      setSettingsErrors(weatherErrors);
+      setActiveTab('restaurant');
+      return;
+    }
+    if (settings.showWeatherWidget && (parsedLat === null || parsedLon === null)) {
+      setSettingsErrors({
+        weatherCoordinatesRequiredWhenEnabled: copy.errors.weatherCoordinatesRequiredWhenEnabled,
+      });
+      setActiveTab('customerMenu');
+      return;
+    }
+
     const normalizedSettings =
       rawPhone && isValidVnPhone(rawPhone)
         ? { ...settings, restaurantPhone: normalizeVnPhone(rawPhone) }
@@ -193,6 +233,7 @@ const SettingsPage = () => {
           onClearError={clearSettingsError}
           onUploadLogo={(file) => uploadLogoMutation.mutate(file)}
           uploadingLogo={uploadLogoMutation.isPending}
+          language={preferences.language}
         />
       )}
 
@@ -217,6 +258,9 @@ const SettingsPage = () => {
           saveDisabled={!hasChanges}
           onSave={handleSaveSettings}
           copy={copy}
+          errors={settingsErrors}
+          onClearError={clearSettingsError}
+          onGoToLocationSettings={() => setActiveTab('restaurant')}
         />
       )}
 

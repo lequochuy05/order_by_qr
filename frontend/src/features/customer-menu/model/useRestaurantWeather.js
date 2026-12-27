@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { publicMenuService } from '@entities/public-menu';
+import { queryKeys } from '@shared/api/queryKeys.js';
 import { formatWeather } from '../lib/weather.js';
 
 /**
@@ -12,24 +13,27 @@ import { formatWeather } from '../lib/weather.js';
  * - isError: true on failure
  *
  * Never throws — always returns a safe shape.
- * Does NOT block rendering when loading/error.
+ * Does NOT block rendering when loading/error or when disabled.
  */
-const useRestaurantWeather = () => {
+const useRestaurantWeather = ({ enabled = false } = {}) => {
+  const isEnabled = Boolean(enabled);
   const query = useQuery({
-    queryKey: ['restaurantWeather'],
+    queryKey: queryKeys.weather.current,
     queryFn: () => publicMenuService.getWeather(),
+    enabled: isEnabled,
     staleTime: 30 * 60 * 1000, // 30 minutes — matches backend cache TTL
     retry: 1,
     refetchOnWindowFocus: false,
   });
 
-  const weatherLine = query.data ? formatWeather(query.data) : null;
+  const activeWeather = isEnabled ? (query.data ?? null) : null;
+  const weatherLine = activeWeather ? formatWeather(activeWeather) : null;
 
   return {
-    weather: query.data ?? null,
+    weather: activeWeather,
     weatherLine,
-    isLoading: query.isLoading,
-    isError: query.isError,
+    isLoading: isEnabled ? query.isLoading : false,
+    isError: isEnabled ? query.isError : false,
   };
 };
 

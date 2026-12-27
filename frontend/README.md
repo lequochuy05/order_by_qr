@@ -98,8 +98,6 @@ Frontend dùng biến Vite:
 | --- | --- |
 | `VITE_API_URL` | Origin backend, ví dụ `http://localhost:8080`; client tự nối `/api/v1` |
 | `VITE_WS_URL` | SockJS endpoint, ví dụ `http://localhost:8080/ws` |
-| `VITE_RESTAURANT_LAT` | Vĩ độ vị trí nhà hàng (phục vụ kiểm tra khoảng cách/định vị khi cần) |
-| `VITE_RESTAURANT_LON` | Kinh độ vị trí nhà hàng |
 
 Local development hiện dùng:
 

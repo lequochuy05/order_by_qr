@@ -1,13 +1,19 @@
 package com.qros.modules.settings.controller;
 
 import com.qros.modules.settings.dto.request.SystemSettingsUpdateRequest;
+import com.qros.modules.settings.dto.response.GeocodeResultResponse;
 import com.qros.modules.settings.dto.response.SystemSettingsResponse;
+import com.qros.modules.settings.service.SettingsGeocodeService;
 import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.shared.constants.ApiRoutes;
+import com.qros.shared.exception.BusinessException;
+import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.response.ApiResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.List;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -22,9 +28,29 @@ public class SystemSettingsController {
             Set.of("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_CASHIER", "ROLE_STAFF");
 
     private final SystemSettingsService settingsService;
+    private final SettingsGeocodeService geocodeService;
 
     public SystemSettingsController(SystemSettingsService settingsService) {
+        this(settingsService, null);
+    }
+
+    @Autowired
+    public SystemSettingsController(SystemSettingsService settingsService, SettingsGeocodeService geocodeService) {
         this.settingsService = settingsService;
+        this.geocodeService = geocodeService;
+    }
+
+    @GetMapping("/geocode")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<List<GeocodeResultResponse>> geocodeAddress(@RequestParam("q") String query) {
+        String trimmed = query == null ? "" : query.trim();
+        if (trimmed.length() < 2 || trimmed.length() > 200) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Search query must be between 2 and 200 characters");
+        }
+        if (geocodeService == null) {
+            return ApiResponse.success(List.of());
+        }
+        return ApiResponse.success(geocodeService.search(trimmed));
     }
 
     @GetMapping
@@ -66,6 +92,10 @@ public class SystemSettingsController {
                 r.showUnavailableItems(),
                 r.showRecommendations(),
                 r.showCombos(),
+                r.showWeatherWidget(),
+                r.weatherLocationName(),
+                r.weatherLatitude(),
+                r.weatherLongitude(),
                 r.billTitle(),
                 r.billFooterMessage(),
                 r.billPaperSize(),

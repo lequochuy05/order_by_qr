@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.qros.infrastructure.storage.StorageService;
@@ -75,6 +76,10 @@ class SystemSettingsServiceTest {
 
         assertThat(response.restaurantName()).isEqualTo("Updated Restaurant");
         assertThat(response.currency()).isEqualTo("USD");
+        assertThat(response.showWeatherWidget()).isTrue();
+        assertThat(response.weatherLocationName()).isEqualTo("Đà Nẵng");
+        assertThat(response.weatherLatitude()).isEqualByComparingTo("16.054400");
+        assertThat(response.weatherLongitude()).isEqualByComparingTo("108.202200");
         assertThat(response.version()).isEqualTo(1L);
         verify(settingsRepository).saveAndFlush(settings);
         verify(eventPublisher).publishEvent(any(SettingsChangeEvent.class));
@@ -95,6 +100,36 @@ class SystemSettingsServiceTest {
         verify(settingsRepository, never()).saveAndFlush(any());
     }
 
+    @Test
+    void getSettingsEntityPreservesWeatherFieldsFromSnapshotCache() {
+        SystemSettingsSnapshotCache snapshotCache = mock(SystemSettingsSnapshotCache.class);
+        SystemSettingsMapper mapper = new SystemSettingsMapper();
+        SystemSettings source = settings();
+        source.setShowWeatherWidget(true);
+        source.setWeatherLocationName("Hà Nội");
+        source.setWeatherLatitude(new BigDecimal("21.027800"));
+        source.setWeatherLongitude(new BigDecimal("105.834200"));
+        when(snapshotCache.loadSnapshot()).thenReturn(mapper.toResponse(source));
+
+        SystemSettingsService cachedService = new SystemSettingsService(
+                settingsRepository,
+                mapper,
+                eventPublisher,
+                sideEffects,
+                mock(StorageService.class),
+                new ImageFileValidator(),
+                TransactionExecutor.direct(),
+                snapshotCache);
+
+        SystemSettings detached = cachedService.getSettingsEntity();
+
+        assertThat(detached.getShowWeatherWidget()).isTrue();
+        assertThat(detached.getWeatherLocationName()).isEqualTo("Hà Nội");
+        assertThat(detached.getWeatherLatitude()).isEqualByComparingTo("21.027800");
+        assertThat(detached.getWeatherLongitude()).isEqualByComparingTo("105.834200");
+        verifyNoInteractions(settingsRepository);
+    }
+
     private SystemSettings settings() {
         return SystemSettings.builder()
                 .id(1L)
@@ -113,6 +148,7 @@ class SystemSettingsServiceTest {
                 .showUnavailableItems(false)
                 .showRecommendations(true)
                 .showCombos(true)
+                .showWeatherWidget(false)
                 .billTitle("HÓA ĐƠN THANH TOÁN")
                 .billFooterMessage("CẢM ƠN QUÝ KHÁCH")
                 .billPaperSize("80")
@@ -154,6 +190,10 @@ class SystemSettingsServiceTest {
                 false,
                 true,
                 true,
+                true,
+                "Đà Nẵng",
+                new BigDecimal("16.054400"),
+                new BigDecimal("108.202200"),
                 "HÓA ĐƠN THANH TOÁN",
                 "CẢM ƠN QUÝ KHÁCH",
                 "80",

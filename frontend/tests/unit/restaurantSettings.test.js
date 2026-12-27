@@ -18,6 +18,7 @@ test('restaurant settings provide safe defaults', () => {
     enableAiAssistant: true,
     showRecommendations: true,
     showCombos: true,
+    showWeatherWidget: false,
     showUnavailableItems: false,
     onlinePaymentEnabled: true,
     customerSelfCheckoutEnabled: false,
@@ -42,12 +43,14 @@ test('restaurant settings preserve explicit disabled flags', () => {
     maintenanceMode: true,
     customerSelfCheckoutEnabled: true,
     onlinePaymentEnabled: false,
+    showWeatherWidget: true,
   });
   assert.equal(settings.orderingEnabled, false);
   assert.equal(settings.enableAiAssistant, false);
   assert.equal(settings.maintenanceMode, true);
   assert.equal(settings.customerSelfCheckoutEnabled, true);
   assert.equal(settings.onlinePaymentEnabled, false);
+  assert.equal(settings.showWeatherWidget, true);
 });
 
 test('recommendation reasons are translated', () => {

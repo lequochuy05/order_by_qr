@@ -225,6 +225,11 @@ rate-limit:
       method: GET
       max-requests: 60
       window: 1m
+    - scope: settings:geocode
+      path: /api/v1/settings/geocode
+      method: GET
+      max-requests: 30
+      window: 1m
     - scope: public:self-checkout
       path: /api/v1/public/tables/*/self-checkout/**
       method: POST
@@ -287,10 +292,10 @@ app:
     smtp-fallback-enabled: ${APP_SMTP_FALLBACK_ENABLED:true}
   weather:
     enabled: ${APP_WEATHER_ENABLED:true}
-    lat: ${APP_WEATHER_LAT:15.8468}
-    lon: ${APP_WEATHER_LON:108.1023}
     cache-minutes: ${APP_WEATHER_CACHE_MINUTES:30}
     api-base-url: https://api.open-meteo.com/v1/forecast
+    geocode-base-url: https://photon.komoot.io/api/
+    geocode-fallback-base-url: https://geocoding-api.open-meteo.com/v1/search
   subscription:
     enforcement-enabled: ${SUBSCRIPTION_ENFORCEMENT_ENABLED:true}
     monthly-price-vnd: ${SUBSCRIPTION_MONTHLY_PRICE_VND:49000}

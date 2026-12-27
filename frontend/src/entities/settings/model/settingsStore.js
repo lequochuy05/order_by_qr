@@ -25,6 +25,10 @@ export const defaultSettings = {
   showUnavailableItems: false,
   showRecommendations: true,
   showCombos: true,
+  showWeatherWidget: false,
+  weatherLocationName: '',
+  weatherLatitude: '',
+  weatherLongitude: '',
   billTitle: 'HÓA ĐƠN THANH TOÁN',
   billFooterMessage: 'CẢM ƠN QUÝ KHÁCH & HẸN GẶP LẠI!',
   billPaperSize: '80',
@@ -51,6 +55,16 @@ export const normalizeSettings = (data = {}) => ({
   orderingEnabled: data.orderingEnabled ?? data.autoApproveOrders ?? true,
   maintenanceMode: data.maintenanceMode ?? false,
   wifiPassword: data.wifiPassword ?? '',
+  showWeatherWidget: Boolean(data.showWeatherWidget ?? false),
+  weatherLocationName: data.weatherLocationName ?? '',
+  weatherLatitude:
+    data.weatherLatitude === null || data.weatherLatitude === undefined
+      ? ''
+      : String(data.weatherLatitude),
+  weatherLongitude:
+    data.weatherLongitude === null || data.weatherLongitude === undefined
+      ? ''
+      : String(data.weatherLongitude),
   allowSettlementWithUnfinishedItems: data.allowSettlementWithUnfinishedItems ?? false,
   customerSelfCheckoutEnabled: data.customerSelfCheckoutEnabled ?? false,
   aiCustomerAssistantEnabled: data.aiCustomerAssistantEnabled ?? true,

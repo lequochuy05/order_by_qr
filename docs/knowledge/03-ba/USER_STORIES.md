@@ -283,6 +283,7 @@
 - **Acceptance Criteria:**
   1. **Given** bất kỳ nhân sự nào (`PER-02..06`) mở tab Tùy chọn cá nhân trên `SCR-26`, **When** chuyển đổi `Tiếng Việt ↔ English` hoặc `Light ↔ Dark Mode`, **Then** toàn bộ giao diện cập nhật tức thì đạt chuẩn tương phản `DESIGN_SYSTEM.md` và ghi nhớ cho lần truy cập sau.
   2. **Given** tôi là `PER-06 (Admin)`, **When** tôi bật/tắt tùy chọn *Cho phép khách tự thanh toán tại bàn* hoặc cập nhật thông tin quán/logo/hóa đơn ở 7 tab hệ thống trên `SCR-26`, **Then** cấu hình được lưu và đồng bộ tức thời sang màn hình khách & nhân sự; nếu vai trò khác cố sửa cấu hình hệ thống sẽ bị chặn quyền.
+  3. **Given** tôi là `PER-06 (Admin)` cấu hình vị trí & widget thời tiết trên `SCR-26`, **When** tôi chọn tỉnh/thành *(34 đơn vị hành chính sau 01/07/2025)*, tìm theo địa chỉ quán, nhấp lên bản đồ tương tác hoặc bấm lấy vị trí hiện tại, **Then** hệ thống áp dụng kiểm soát sai số GPS 3 mức *(> 1000m từ chối ghi đè và cảnh báo vàng theo `km`; 200m < sai số ≤ 1000m cập nhật tọa độ kèm cảnh báo; ≤ 200m cập nhật bình thường)*, giữ nguyên tên khu vực đã nhập *(hoặc để trống)* mà không tự suy tên tỉnh từ khoảng cách, chặn lưu nếu bật widget khi thiếu cặp tọa độ hợp lệ, và khi widget bị tắt thì `SCR-05` hiển thị lời chào mặc định mà không hiển thị dữ liệu thời tiết.
 
 ### `US-029`: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard
 - **Stage:** `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-06 (Admin)` | **Priority:** `P2`

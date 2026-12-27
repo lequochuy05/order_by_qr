@@ -40,3 +40,4 @@ import './unit/tableBoardFilters.test.js';
 import './unit/useCrudModal.test.js';
 import './unit/validation.test.js';
 import './unit/wave2Hardening.test.js';
+import './unit/weatherSettings.test.js';

@@ -264,6 +264,10 @@ public class SystemSettingsService {
                 .showUnavailableItems(snapshot.showUnavailableItems())
                 .showRecommendations(snapshot.showRecommendations())
                 .showCombos(snapshot.showCombos())
+                .showWeatherWidget(snapshot.showWeatherWidget())
+                .weatherLocationName(snapshot.weatherLocationName())
+                .weatherLatitude(snapshot.weatherLatitude())
+                .weatherLongitude(snapshot.weatherLongitude())
                 .billTitle(snapshot.billTitle())
                 .billFooterMessage(snapshot.billFooterMessage())
                 .billPaperSize(snapshot.billPaperSize())
@@ -341,6 +345,19 @@ public class SystemSettingsService {
                     SystemSettings::getShowRecommendations,
                     SystemSettingsUpdateRequest::showRecommendations),
             diff("showCombos", SystemSettings::getShowCombos, SystemSettingsUpdateRequest::showCombos),
+            diff(
+                    "showWeatherWidget",
+                    SystemSettings::getShowWeatherWidget,
+                    SystemSettingsUpdateRequest::showWeatherWidget),
+            diff(
+                    "weatherLocationName",
+                    SystemSettings::getWeatherLocationName,
+                    r -> normalizeNullable(r.weatherLocationName())),
+            diff("weatherLatitude", SystemSettings::getWeatherLatitude, SystemSettingsUpdateRequest::weatherLatitude),
+            diff(
+                    "weatherLongitude",
+                    SystemSettings::getWeatherLongitude,
+                    SystemSettingsUpdateRequest::weatherLongitude),
             diff("billTitle", SystemSettings::getBillTitle, r -> normalize(r.billTitle())),
             diff("billFooterMessage", SystemSettings::getBillFooterMessage, r -> normalize(r.billFooterMessage())),
             diff("billPaperSize", SystemSettings::getBillPaperSize, SystemSettingsUpdateRequest::billPaperSize),

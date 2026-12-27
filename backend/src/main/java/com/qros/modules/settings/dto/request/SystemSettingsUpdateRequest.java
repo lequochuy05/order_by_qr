@@ -59,6 +59,14 @@ public record SystemSettingsUpdateRequest(
 
         @NotNull(message = "Combo display setting is required") Boolean showCombos,
 
+        @NotNull(message = "Weather widget display setting is required") Boolean showWeatherWidget,
+
+        @Size(max = 100, message = "Weather location name cannot exceed 100 characters") String weatherLocationName,
+
+        @DecimalMin(value = "-90.000000", message = "Weather latitude must be between -90 and 90") @DecimalMax(value = "90.000000", message = "Weather latitude must be between -90 and 90") BigDecimal weatherLatitude,
+
+        @DecimalMin(value = "-180.000000", message = "Weather longitude must be between -180 and 180") @DecimalMax(value = "180.000000", message = "Weather longitude must be between -180 and 180") BigDecimal weatherLongitude,
+
         @NotBlank(message = "Bill title is required") @Size(max = 100, message = "Bill title cannot exceed 100 characters") String billTitle,
 
         @NotBlank(message = "Bill footer message is required") @Size(max = 255, message = "Bill footer message cannot exceed 255 characters") String billFooterMessage,
@@ -88,5 +96,13 @@ public record SystemSettingsUpdateRequest(
 
     @AssertTrue(message = "At least one payment method must be enabled") public boolean isPaymentMethodEnabled() {
         return Boolean.TRUE.equals(cashPaymentEnabled) || Boolean.TRUE.equals(onlinePaymentEnabled);
+    }
+
+    @AssertTrue(message = "Both weather latitude and longitude must be provided together") public boolean isValidWeatherCoordinates() {
+        return (weatherLatitude == null) == (weatherLongitude == null);
+    }
+
+    @AssertTrue(message = "Weather coordinates are required when weather widget is enabled") public boolean isWeatherCoordinatesRequiredWhenEnabled() {
+        return !Boolean.TRUE.equals(showWeatherWidget) || (weatherLatitude != null && weatherLongitude != null);
     }
 }

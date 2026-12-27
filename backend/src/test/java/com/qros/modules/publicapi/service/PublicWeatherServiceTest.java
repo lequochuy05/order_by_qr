@@ -9,8 +9,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.qros.modules.publicapi.dto.response.PublicWeatherResponse;
+import com.qros.modules.settings.model.SystemSettings;
+import com.qros.modules.settings.service.SystemSettingsService;
 import com.qros.shared.config.AppProperties;
+import com.qros.shared.event.DomainEvents.SettingsChangeEvent;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -19,6 +23,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import tools.jackson.databind.ObjectMapper;
 
 class PublicWeatherServiceTest {
@@ -28,22 +33,21 @@ class PublicWeatherServiceTest {
     void cachesWeatherResponseForConfiguredTtlAndServesStaleOnFailure() throws Exception {
         AppProperties properties = new AppProperties();
         properties.getWeather().setEnabled(true);
-        properties.getWeather().setLat(15.8468);
-        properties.getWeather().setLon(108.1023);
         properties.getWeather().setCacheMinutes(30);
 
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        when(settingsService.getSettingsEntity())
+                .thenReturn(weatherSettings(true, new BigDecimal("16.054400"), new BigDecimal("108.202200")));
+
         HttpClient httpClient = mock(HttpClient.class);
-        HttpResponse<String> okResponse = mock(HttpResponse.class);
-        when(okResponse.statusCode()).thenReturn(200);
-        when(okResponse.body())
-                .thenReturn(
-                        "{\"current\":{\"temperature_2m\":29.6,\"apparent_temperature\":32.1,\"weather_code\":1,\"is_day\":1,\"precipitation\":0.0,\"wind_speed_10m\":8.4}}");
+        HttpResponse<String> okResponse = okWeatherResponse(29.6, 32.1);
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
                 .thenReturn(okResponse)
                 .thenThrow(new IOException("timeout"));
 
         MutableClock clock = new MutableClock(Instant.parse("2026-12-27T04:00:00Z"));
-        PublicWeatherService service = new PublicWeatherService(properties, new ObjectMapper(), httpClient, clock);
+        PublicWeatherService service =
+                new PublicWeatherService(properties, new ObjectMapper(), settingsService, httpClient, clock);
 
         Optional<PublicWeatherResponse> first = service.getCurrentWeather();
         Optional<PublicWeatherResponse> second = service.getCurrentWeather();
@@ -54,33 +58,131 @@ class PublicWeatherServiceTest {
         assertThat(second).isEqualTo(first);
         verify(httpClient, times(1)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
 
-        // After 31 minutes, refresh fails -> returns stale reading and backs off
+        // After 31 minutes, refresh fails -> returns stale reading for same coordinates and backs off
         clock.advanceSeconds(31 * 60L);
         Optional<PublicWeatherResponse> stale = service.getCurrentWeather();
         assertThat(stale).isEqualTo(first);
         verify(httpClient, times(2)).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
     }
 
+    @SuppressWarnings("unchecked")
     @Test
-    void returnsEmptyWhenDisabledOrInvalidCoordinates() {
+    void bypassesOldCacheWhenCoordinatesChangeAndClearsOnSettingsChangeEvent() throws Exception {
+        AppProperties properties = new AppProperties();
+        properties.getWeather().setEnabled(true);
+        properties.getWeather().setCacheMinutes(30);
+
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        when(settingsService.getSettingsEntity())
+                .thenReturn(weatherSettings(true, new BigDecimal("16.054400"), new BigDecimal("108.202200")))
+                .thenReturn(weatherSettings(true, new BigDecimal("21.027800"), new BigDecimal("105.834200")))
+                .thenReturn(weatherSettings(true, new BigDecimal("21.027800"), new BigDecimal("105.834200")));
+
+        HttpClient httpClient = mock(HttpClient.class);
+        HttpResponse<String> firstResponse = okWeatherResponse(30.0, 32.0);
+        HttpResponse<String> secondResponse = okWeatherResponse(21.0, 20.0);
+        HttpResponse<String> thirdResponse = okWeatherResponse(22.0, 21.0);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(firstResponse)
+                .thenReturn(secondResponse)
+                .thenReturn(thirdResponse);
+
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-27T04:00:00Z"));
+        PublicWeatherService service =
+                new PublicWeatherService(properties, new ObjectMapper(), settingsService, httpClient, clock);
+
+        Optional<PublicWeatherResponse> daNang = service.getCurrentWeather();
+        Optional<PublicWeatherResponse> haNoi = service.getCurrentWeather();
+
+        assertThat(daNang).isPresent();
+        assertThat(daNang.get().temperature()).isEqualTo(30);
+        assertThat(haNoi).isPresent();
+        assertThat(haNoi.get().temperature()).isEqualTo(21);
+
+        // SettingsChangeEvent clears cache immediately even within TTL
+        service.onSettingsChange(mock(SettingsChangeEvent.class));
+        Optional<PublicWeatherResponse> haNoiRefreshed = service.getCurrentWeather();
+        assertThat(haNoiRefreshed).isPresent();
+        assertThat(haNoiRefreshed.get().temperature()).isEqualTo(22);
+
+        ArgumentCaptor<HttpRequest> requestCaptor = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(httpClient, times(3)).send(requestCaptor.capture(), any(HttpResponse.BodyHandler.class));
+        assertThat(requestCaptor.getAllValues().get(0).uri().toString()).contains("latitude=16.0544");
+        assertThat(requestCaptor.getAllValues().get(1).uri().toString()).contains("latitude=21.0278");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void doesNotServeStalePayloadFromDifferentCoordinatesOnFailure() throws Exception {
+        AppProperties properties = new AppProperties();
+        properties.getWeather().setEnabled(true);
+        properties.getWeather().setCacheMinutes(30);
+
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        when(settingsService.getSettingsEntity())
+                .thenReturn(weatherSettings(true, new BigDecimal("16.054400"), new BigDecimal("108.202200")))
+                .thenReturn(weatherSettings(true, new BigDecimal("10.823100"), new BigDecimal("106.629700")));
+
+        HttpClient httpClient = mock(HttpClient.class);
+        HttpResponse<String> firstResponse = okWeatherResponse(28.0, 30.0);
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
+                .thenReturn(firstResponse)
+                .thenThrow(new IOException("provider down"));
+
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-27T04:00:00Z"));
+        PublicWeatherService service =
+                new PublicWeatherService(properties, new ObjectMapper(), settingsService, httpClient, clock);
+
+        assertThat(service.getCurrentWeather()).isPresent();
+        assertThat(service.getCurrentWeather()).isEmpty();
+    }
+
+    @Test
+    void returnsEmptyWhenDisabledOrMissingOrInvalidCoordinates() {
+        HttpClient httpClient = mock(HttpClient.class);
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        when(settingsService.getSettingsEntity())
+                .thenReturn(weatherSettings(false, new BigDecimal("16.054400"), new BigDecimal("108.202200")))
+                .thenReturn(weatherSettings(true, null, null))
+                .thenReturn(weatherSettings(true, new BigDecimal("99.000000"), new BigDecimal("108.000000")));
+
         AppProperties disabled = new AppProperties();
         disabled.getWeather().setEnabled(false);
-        HttpClient httpClient = mock(HttpClient.class);
         PublicWeatherService disabledService =
-                new PublicWeatherService(disabled, new ObjectMapper(), httpClient, Clock.systemUTC());
-
+                new PublicWeatherService(disabled, new ObjectMapper(), settingsService, httpClient, Clock.systemUTC());
         assertThat(disabledService.getCurrentWeather()).isEmpty();
-        verifyNoInteractions(httpClient);
 
-        AppProperties invalid = new AppProperties();
-        invalid.getWeather().setEnabled(true);
-        invalid.getWeather().setLat(99.0);
-        invalid.getWeather().setLon(108.0);
-        PublicWeatherService invalidService =
-                new PublicWeatherService(invalid, new ObjectMapper(), httpClient, Clock.systemUTC());
+        AppProperties enabled = new AppProperties();
+        enabled.getWeather().setEnabled(true);
+        PublicWeatherService service =
+                new PublicWeatherService(enabled, new ObjectMapper(), settingsService, httpClient, Clock.systemUTC());
+        assertThat(service.getCurrentWeather()).isEmpty(); // showWeatherWidget=false
+        assertThat(service.getCurrentWeather()).isEmpty(); // null coordinates
+        assertThat(service.getCurrentWeather()).isEmpty(); // out-of-range coordinates
 
-        assertThat(invalidService.getCurrentWeather()).isEmpty();
         verifyNoInteractions(httpClient);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static HttpResponse<String> okWeatherResponse(double temp, double apparent) {
+        HttpResponse<String> okResponse = mock(HttpResponse.class);
+        when(okResponse.statusCode()).thenReturn(200);
+        when(okResponse.body())
+                .thenReturn(String.format(
+                        java.util.Locale.ROOT,
+                        "{\"current\":{\"temperature_2m\":%.1f,\"apparent_temperature\":%.1f,\"weather_code\":1,\"is_day\":1,\"precipitation\":0.0,\"wind_speed_10m\":8.4}}",
+                        temp,
+                        apparent));
+        return okResponse;
+    }
+
+    private static SystemSettings weatherSettings(boolean enabled, BigDecimal lat, BigDecimal lon) {
+        return SystemSettings.builder()
+                .id(1L)
+                .showWeatherWidget(enabled)
+                .weatherLatitude(lat)
+                .weatherLongitude(lon)
+                .build();
     }
 
     private static final class MutableClock extends Clock {

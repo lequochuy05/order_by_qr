@@ -67,7 +67,6 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
     }));
   }, [setAdminPreferences]);
   const timeContext = getTimeContext();
-  const { weatherLine, isLoading: loadingWeather } = useRestaurantWeather();
   const { flyItem, cartRef, fly, clearFly } = useFlyToCart();
 
   useEffect(() => {
@@ -91,6 +90,9 @@ const CustomerMenuContent = ({ tableCode, sig, renderAiAssistant }) => {
     refetch: refetchMenu,
   } = useCustomerMenuQuery();
   const restaurantSettings = normalizeRestaurantSettings(menuData?.settings);
+  const { weatherLine, isLoading: loadingWeather } = useRestaurantWeather({
+    enabled: Boolean(menuData) && restaurantSettings.showWeatherWidget === true,
+  });
   const closeCurrentOrderSheet = useCallback(() => setShowCurrentOrderSheet(false), []);
   const handleOpenCart = useCallback(() => setShowOrderModal(true), []);
   const handleCloseCart = useCallback(() => setShowOrderModal(false), []);
