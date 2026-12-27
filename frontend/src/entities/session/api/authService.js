@@ -44,6 +44,19 @@ export const authService = {
   disableTotp: async (currentPassword, code) =>
     api.post('/auth/2fa/totp/disable', { currentPassword, code }),
 
+  getActiveSessions: async () => api.get('/auth/sessions'),
+
+  revokeActiveSession: async (familyId) =>
+    api.delete(`/auth/sessions/${encodeURIComponent(familyId)}`),
+
+  revokeOtherSessions: async () => api.post('/auth/sessions/revoke-others'),
+
+  getSecurityAuditLogs: async (params = {}) =>
+    api.get('/security/audit-logs', { params }),
+
+  revokeUserSessions: async (userId) =>
+    api.delete(`/security/users/${encodeURIComponent(userId)}/sessions`),
+
   resetPassword: async (token, newPassword) =>
     api.post(
       '/auth/reset-password-email',

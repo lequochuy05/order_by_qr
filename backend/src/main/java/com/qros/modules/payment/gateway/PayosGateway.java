@@ -216,6 +216,7 @@ public class PayosGateway implements PaymentGateway {
             String trimmed = requestedPath.trim();
             if (trimmed.startsWith("/")
                     && !trimmed.startsWith("//")
+                    && !trimmed.contains("\\")
                     && !trimmed.contains("..")
                     && !trimmed.contains("\r")
                     && !trimmed.contains("\n")) {

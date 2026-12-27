@@ -23,7 +23,7 @@ public record SystemSettingsUpdateRequest(
 
         @Size(max = 255, message = "Restaurant address cannot exceed 255 characters") String restaurantAddress,
 
-        @Size(max = 500, message = "Logo URL cannot exceed 500 characters") @Pattern(regexp = "(?i)^(?:https?://\\S+)?$", message = "Logo URL must use HTTP or HTTPS")
+        @Size(max = 500, message = "Logo URL cannot exceed 500 characters") @Pattern(regexp = "(?i)^(?:https://\\S+)?$", message = "Logo URL must use HTTPS")
         String logoUrl,
 
         @Size(max = 100, message = "WiFi name cannot exceed 100 characters") String wifiName,

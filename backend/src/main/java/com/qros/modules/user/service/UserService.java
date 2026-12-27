@@ -103,6 +103,16 @@ public class UserService {
         // log.info("New user created: {}", u.getEmail());
         eventPublisher.publishEvent(new UserChangeEvent());
         eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null));
+        eventPublisher.publishEvent(new SecurityAuditEvent(
+                "USER_CREATED",
+                "INFO",
+                null,
+                actorEmail,
+                null,
+                null,
+                "USER",
+                String.valueOf(u.getId()),
+                "Created user " + u.getEmail() + " with role " + u.getRole()));
         return userMapper.toDto(u);
     }
 
@@ -208,6 +218,18 @@ public class UserService {
         // log.info("User updated: {}", u.getEmail());
         eventPublisher.publishEvent(new UserChangeEvent());
         eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), emailChanged ? previousEmail : null));
+        if (roleChanged || statusDeactivated || emailChanged) {
+            eventPublisher.publishEvent(new SecurityAuditEvent(
+                    roleChanged ? "USER_ROLE_CHANGED" : statusDeactivated ? "USER_STATUS_CHANGED" : "USER_UPDATED",
+                    roleChanged || statusDeactivated ? "WARN" : "INFO",
+                    actor != null ? actor.getId() : null,
+                    actorEmail,
+                    actor != null ? actor.getRole().name() : null,
+                    null,
+                    "USER",
+                    String.valueOf(u.getId()),
+                    "Updated user " + u.getEmail() + " (role=" + u.getRole() + ", status=" + u.getStatus() + ")"));
+        }
         return userMapper.toDto(u);
     }
 
@@ -245,6 +267,16 @@ public class UserService {
         // log.info("User with id {} deleted", id);
         eventPublisher.publishEvent(new UserChangeEvent());
         eventPublisher.publishEvent(new UserAuthChangeEvent(target.getEmail(), null));
+        eventPublisher.publishEvent(new SecurityAuditEvent(
+                "USER_DELETED",
+                "CRITICAL",
+                actor.getId(),
+                actorEmail,
+                actor.getRole().name(),
+                null,
+                "USER",
+                String.valueOf(target.getId()),
+                "Deleted user " + target.getEmail() + " (role=" + target.getRole() + ")"));
     }
 
     @Transactional
@@ -268,6 +300,16 @@ public class UserService {
         userAuthSessionPort.revokeUserTokens(u.getId());
         userAuthSessionPort.unlockAccount(u.getEmail());
         eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null));
+        eventPublisher.publishEvent(new SecurityAuditEvent(
+                "USER_PASSWORD_RESET",
+                "WARN",
+                null,
+                actorEmail,
+                null,
+                null,
+                "USER",
+                String.valueOf(u.getId()),
+                "Password reset for user " + u.getEmail()));
         // log.info("Password reset for user: {}", u.getEmail());
     }
 

@@ -14,6 +14,7 @@ import com.qros.modules.auth.service.AuthService;
 import com.qros.modules.auth.service.PasswordResetService;
 import com.qros.modules.auth.service.RefreshTokenService;
 import com.qros.shared.constants.ApiRoutes;
+import com.qros.shared.event.DomainEvents.SecurityAuditEvent;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.ratelimit.ClientAddressResolver;
@@ -28,6 +29,7 @@ import jakarta.validation.Valid;
 import java.time.Duration;
 import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.lang.NonNull;
@@ -46,6 +48,7 @@ public class AuthController {
     private final CookieRequestOriginValidator cookieRequestOriginValidator;
     private final TokenBlacklistService tokenBlacklistService;
     private final Admin2faService admin2faService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public AuthController(
             AuthService authService,
@@ -65,6 +68,30 @@ public class AuthController {
                 clientAddressResolver,
                 cookieRequestOriginValidator,
                 tokenBlacklistService,
+                null,
+                null);
+    }
+
+    public AuthController(
+            AuthService authService,
+            AuthRateLimitService authRateLimitService,
+            RefreshTokenService refreshTokenService,
+            PasswordResetService passwordResetService,
+            JwtProperties jwtProperties,
+            ClientAddressResolver clientAddressResolver,
+            CookieRequestOriginValidator cookieRequestOriginValidator,
+            TokenBlacklistService tokenBlacklistService,
+            Admin2faService admin2faService) {
+        this(
+                authService,
+                authRateLimitService,
+                refreshTokenService,
+                passwordResetService,
+                jwtProperties,
+                clientAddressResolver,
+                cookieRequestOriginValidator,
+                tokenBlacklistService,
+                admin2faService,
                 null);
     }
 
@@ -78,7 +105,8 @@ public class AuthController {
             ClientAddressResolver clientAddressResolver,
             CookieRequestOriginValidator cookieRequestOriginValidator,
             TokenBlacklistService tokenBlacklistService,
-            Admin2faService admin2faService) {
+            Admin2faService admin2faService,
+            ApplicationEventPublisher eventPublisher) {
         this.authService = authService;
         this.authRateLimitService = authRateLimitService;
         this.refreshTokenService = refreshTokenService;
@@ -88,6 +116,7 @@ public class AuthController {
         this.cookieRequestOriginValidator = cookieRequestOriginValidator;
         this.tokenBlacklistService = tokenBlacklistService;
         this.admin2faService = admin2faService;
+        this.eventPublisher = eventPublisher;
     }
 
     @PostMapping("/login")
@@ -95,7 +124,22 @@ public class AuthController {
             @Valid @RequestBody LoginRequest req, HttpServletRequest request, HttpServletResponse response) {
         String clientAddress = clientAddressResolver.resolve(request);
         authRateLimitService.checkLogin(clientAddress, req.email());
-        LoginResult result = authService.login(req, clientAddress);
+        LoginResult result;
+        try {
+            result = authService.login(req, clientAddress);
+        } catch (BusinessException ex) {
+            publishAudit(
+                    "LOGIN_FAILED",
+                    ex.getErrorCode() == ErrorCode.ACCOUNT_LOCKED ? "CRITICAL" : "WARN",
+                    null,
+                    req.email(),
+                    null,
+                    clientAddress,
+                    "AUTH",
+                    null,
+                    "Login failed: " + ex.getErrorCode().name());
+            throw ex;
+        }
 
         if (result.response().requires2fa()) {
             String message =
@@ -105,9 +149,20 @@ public class AuthController {
             return ApiResponse.success(message, result.response());
         }
 
-        String refreshToken = refreshTokenService.createRefreshToken(result.authUser());
+        String refreshToken = refreshTokenService.createRefreshToken(
+                result.authUser(), clientAddress, request.getHeader("User-Agent"));
 
         setRefreshCookie(response, refreshToken, Duration.ofMillis(jwtProperties.getRefreshExpirationMs()));
+        publishAudit(
+                "LOGIN_SUCCESS",
+                "INFO",
+                result.authUser().userId(),
+                result.authUser().email(),
+                result.authUser().role().name(),
+                clientAddress,
+                "AUTH",
+                String.valueOf(result.authUser().userId()),
+                "User signed in");
 
         return ApiResponse.success("Login successful", result.response());
     }
@@ -122,11 +177,37 @@ public class AuthController {
         String ticketEmail = admin2faService.getTicketEmail(req.preAuthToken());
         authRateLimitService.checkLogin(clientAddress, ticketEmail != null ? ticketEmail : req.preAuthToken());
 
-        String email = admin2faService.verify2fa(req.preAuthToken(), req.otp());
+        String email;
+        try {
+            email = admin2faService.verify2fa(req.preAuthToken(), req.otp());
+        } catch (BusinessException ex) {
+            publishAudit(
+                    "LOGIN_2FA_FAILED",
+                    ex.getErrorCode() == ErrorCode.TOO_MANY_2FA_ATTEMPTS ? "CRITICAL" : "WARN",
+                    null,
+                    ticketEmail,
+                    "ADMIN",
+                    clientAddress,
+                    "AUTH",
+                    null,
+                    "2FA verification failed: " + ex.getErrorCode().name());
+            throw ex;
+        }
         LoginResult result = authService.complete2faLogin(email, clientAddress);
 
-        String refreshToken = refreshTokenService.createRefreshToken(result.authUser());
+        String refreshToken = refreshTokenService.createRefreshToken(
+                result.authUser(), clientAddress, request.getHeader("User-Agent"));
         setRefreshCookie(response, refreshToken, Duration.ofMillis(jwtProperties.getRefreshExpirationMs()));
+        publishAudit(
+                "LOGIN_SUCCESS",
+                "INFO",
+                result.authUser().userId(),
+                result.authUser().email(),
+                result.authUser().role().name(),
+                clientAddress,
+                "AUTH",
+                String.valueOf(result.authUser().userId()),
+                "Admin signed in with 2FA");
 
         return ApiResponse.success("2FA verification successful", result.response());
     }
@@ -151,7 +232,8 @@ public class AuthController {
         authRateLimitService.checkRefresh(clientAddress);
         String oldRefreshToken = extractRefreshToken(request);
 
-        RefreshResult result = refreshTokenService.refreshAccessToken(oldRefreshToken);
+        RefreshResult result =
+                refreshTokenService.refreshAccessToken(oldRefreshToken, clientAddress, request.getHeader("User-Agent"));
 
         setRefreshCookie(response, result.refreshToken(), Duration.ofMillis(jwtProperties.getRefreshExpirationMs()));
 
@@ -244,5 +326,21 @@ public class AuthController {
 
     private void clearRefreshCookie(HttpServletResponse response) {
         setRefreshCookie(response, "", Duration.ZERO);
+    }
+
+    private void publishAudit(
+            String eventType,
+            String severity,
+            Long actorUserId,
+            String actorEmail,
+            String actorRole,
+            String clientIp,
+            String targetType,
+            String targetId,
+            String details) {
+        if (eventPublisher != null) {
+            eventPublisher.publishEvent(new SecurityAuditEvent(
+                    eventType, severity, actorUserId, actorEmail, actorRole, clientIp, targetType, targetId, details));
+        }
     }
 }

@@ -275,8 +275,8 @@ export const generateInvoice = ({ order, table, paidBy, paidAt, settings = {} })
     </div>
 
     <div class="no-print" style="position: fixed; bottom: 20px; left: 0; right: 0; text-align: center;">
-        <!-- Inline print CTA aligned to QROS canonical --qros-orange -->
-        <button onclick="window.print()" style="background: #C4471A; color: white; border: none; padding: 12px 24px; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(196, 71, 26, 0.3);">
+        <!-- Print CTA aligned to QROS canonical --qros-orange; listener attached programmatically -->
+        <button id="qros-print-invoice-btn" type="button" style="background: #C4471A; color: white; border: none; padding: 12px 24px; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(196, 71, 26, 0.3);">
           🖨️ IN HÓA ĐƠN
         </button>
     </div>
@@ -314,6 +314,10 @@ export const printInvoice = (data) => {
     try {
       const printWindow = iframe.contentWindow;
       if (printWindow) {
+        const printBtn = iframe.contentDocument?.getElementById('qros-print-invoice-btn');
+        if (printBtn) {
+          printBtn.addEventListener('click', () => printWindow.print());
+        }
         printWindow.focus();
         printWindow.print();
       }

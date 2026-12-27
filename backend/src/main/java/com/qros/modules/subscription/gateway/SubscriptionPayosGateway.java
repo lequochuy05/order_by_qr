@@ -121,6 +121,7 @@ public class SubscriptionPayosGateway {
             String trimmed = requestedPath.trim();
             if (trimmed.startsWith("/")
                     && !trimmed.startsWith("//")
+                    && !trimmed.contains("\\")
                     && !trimmed.contains("..")
                     && !trimmed.contains("\r")
                     && !trimmed.contains("\n")) {

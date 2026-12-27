@@ -8,9 +8,13 @@ import com.qros.modules.auth.dto.response.TotpSetupResponse;
 import com.qros.modules.auth.dto.response.TotpStatusResponse;
 import com.qros.modules.auth.service.AdminTotpService;
 import com.qros.shared.constants.ApiRoutes;
+import com.qros.shared.event.DomainEvents.SecurityAuditEvent;
+import com.qros.shared.ratelimit.ClientAddressResolver;
 import com.qros.shared.response.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class Admin2faController {
 
     private final AdminTotpService adminTotpService;
+    private final ClientAddressResolver clientAddressResolver;
+    private final ApplicationEventPublisher eventPublisher;
 
     @GetMapping("/status")
     public ApiResponse<TotpStatusResponse> getStatus(Authentication authentication) {
@@ -44,15 +50,39 @@ public class Admin2faController {
 
     @PostMapping("/totp/confirm")
     public ApiResponse<TotpConfirmResponse> confirmTotp(
-            @Valid @RequestBody TotpConfirmRequest request, Authentication authentication) {
-        return ApiResponse.success(
-                "TOTP 2FA enabled successfully", adminTotpService.confirm(authentication.getName(), request.code()));
+            @Valid @RequestBody TotpConfirmRequest request,
+            Authentication authentication,
+            HttpServletRequest httpRequest) {
+        TotpConfirmResponse response = adminTotpService.confirm(authentication.getName(), request.code());
+        eventPublisher.publishEvent(new SecurityAuditEvent(
+                "TOTP_ENABLED",
+                "WARN",
+                null,
+                authentication.getName(),
+                "ADMIN",
+                clientAddressResolver.resolve(httpRequest),
+                "AUTH_2FA",
+                authentication.getName(),
+                "Admin enabled TOTP 2FA and generated recovery codes"));
+        return ApiResponse.success("TOTP 2FA enabled successfully", response);
     }
 
     @PostMapping("/totp/disable")
     public ApiResponse<Void> disableTotp(
-            @Valid @RequestBody TotpDisableRequest request, Authentication authentication) {
+            @Valid @RequestBody TotpDisableRequest request,
+            Authentication authentication,
+            HttpServletRequest httpRequest) {
         adminTotpService.disable(authentication.getName(), request.currentPassword(), request.code());
+        eventPublisher.publishEvent(new SecurityAuditEvent(
+                "TOTP_DISABLED",
+                "CRITICAL",
+                null,
+                authentication.getName(),
+                "ADMIN",
+                clientAddressResolver.resolve(httpRequest),
+                "AUTH_2FA",
+                authentication.getName(),
+                "Admin disabled TOTP 2FA (reverted to Email OTP)"));
         return ApiResponse.success("TOTP 2FA disabled successfully", null);
     }
 }

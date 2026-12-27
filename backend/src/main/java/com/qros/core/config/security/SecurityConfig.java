@@ -2,12 +2,18 @@ package com.qros.core.config.security;
 
 import static com.qros.core.config.security.SecurityRoutes.*;
 
+import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.ErrorResponse;
 import com.qros.shared.security.JwtAuthFilter;
-import jakarta.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
 import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
@@ -20,12 +26,15 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
 
     public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
@@ -60,7 +69,18 @@ public class SecurityConfig {
                                         permissions -> permissions.policy(
                                                 "camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self), unload=(self)")))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, authException.getMessage());
+                    int status = HttpStatus.UNAUTHORIZED.value();
+                    ErrorResponse error = ErrorResponse.builder()
+                            .code(ErrorCode.UNAUTHORIZED.name())
+                            .message(ErrorCode.UNAUTHORIZED.getDefaultMessage())
+                            .details(Map.of())
+                            .build();
+                    response.setStatus(status);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                    objectMapper.writeValue(
+                            response.getWriter(),
+                            ApiResponse.error(status, ErrorCode.UNAUTHORIZED.getDefaultMessage(), error));
                 }))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
@@ -81,6 +101,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, SELF_PATCH)
                         .authenticated()
                         .requestMatchers(HttpMethod.POST, SELF_POST)
+                        .authenticated()
+                        .requestMatchers(HttpMethod.DELETE, SELF_DELETE)
                         .authenticated()
                         .requestMatchers(HttpMethod.GET, ADMIN_GET)
                         .hasRole("ADMIN")

@@ -93,4 +93,13 @@ class TokenBlacklistServiceTest {
 
         assertThat(blacklistService.isBlacklisted(token)).isFalse();
     }
+
+    @Test
+    void isBlacklistedFailsClosedWhenRequestedDuringRedisOutage() {
+        String token = "admin-mutating-token";
+        when(redisTemplate.hasKey(startsWith("auth:blacklist:token:")))
+                .thenThrow(new RedisConnectionFailureException("Redis down"));
+
+        assertThat(blacklistService.isBlacklisted(token, true)).isTrue();
+    }
 }

@@ -1,5 +1,7 @@
 package com.qros.modules.auth.store;
 
+import java.util.List;
+
 public interface RefreshTokenStore {
 
     enum ConsumeResult {
@@ -54,5 +56,15 @@ public interface RefreshTokenStore {
 
     default void revokeAllUserSessions(String userIndexKey, String legacyKey) {
         revoke(legacyKey);
+    }
+
+    default void saveSessionMetadata(String metaKey, String json, long ttlMs) {}
+
+    default String getSessionMetadata(String metaKey) {
+        return null;
+    }
+
+    default List<String> listUserSessionKeys(String userIndexKey) {
+        return List.of();
     }
 }

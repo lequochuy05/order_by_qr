@@ -38,7 +38,7 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
             "local value = redis.call('GET', KEYS[1]); "
                     + "if not value then return 0 end; "
                     + "if value == ARGV[1] then redis.call('DEL', KEYS[1]); redis.call('SREM', KEYS[2], KEYS[1]); return 1 end; "
-                    + "redis.call('DEL', KEYS[1]); redis.call('SREM', KEYS[2], KEYS[1]); return -1",
+                    + "redis.call('DEL', KEYS[1]); redis.call('DEL', KEYS[1] .. ':meta'); redis.call('SREM', KEYS[2], KEYS[1]); return -1",
             Long.class);
 
     private final StringRedisTemplate redisTemplate;
@@ -157,7 +157,7 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
     @Override
     public void revokeSession(@NonNull String userIndexKey, @NonNull String sessionKey) {
         try {
-            redisTemplate.delete(sessionKey);
+            redisTemplate.delete(List.of(sessionKey, sessionKey + ":meta"));
             redisTemplate.opsForSet().remove(userIndexKey, sessionKey);
         } catch (RuntimeException e) {
             log.warn("Unable to revoke refresh session because the token store is unavailable");
@@ -170,13 +170,61 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
             Set<String> members = redisTemplate.opsForSet().members(userIndexKey);
             List<String> keysToDelete = new ArrayList<>();
             if (members != null && !members.isEmpty()) {
-                keysToDelete.addAll(members);
+                for (String member : members) {
+                    keysToDelete.add(member);
+                    keysToDelete.add(member + ":meta");
+                }
             }
             keysToDelete.add(userIndexKey);
             keysToDelete.add(legacyKey);
             redisTemplate.delete(keysToDelete);
         } catch (RuntimeException e) {
             log.warn("Unable to revoke all user refresh sessions because the token store is unavailable");
+        }
+    }
+
+    @Override
+    public void saveSessionMetadata(@NonNull String metaKey, @NonNull String json, long ttlMs) {
+        if (ttlMs <= 0) {
+            return;
+        }
+        try {
+            redisTemplate.opsForValue().set(metaKey, json, Duration.ofMillis(ttlMs));
+        } catch (RuntimeException e) {
+            log.warn("Unable to persist session metadata because the token store is unavailable");
+        }
+    }
+
+    @Override
+    public String getSessionMetadata(@NonNull String metaKey) {
+        try {
+            return redisTemplate.opsForValue().get(metaKey);
+        } catch (RuntimeException e) {
+            log.warn("Unable to read session metadata because the token store is unavailable");
+            return null;
+        }
+    }
+
+    @Override
+    public List<String> listUserSessionKeys(@NonNull String userIndexKey) {
+        try {
+            Set<String> members = redisTemplate.opsForSet().members(userIndexKey);
+            if (members == null || members.isEmpty()) {
+                return List.of();
+            }
+            List<String> active = new ArrayList<>();
+            for (String member : members) {
+                if (Boolean.TRUE.equals(redisTemplate.hasKey(member))) {
+                    active.add(member);
+                } else {
+                    redisTemplate.opsForSet().remove(userIndexKey, member);
+                    redisTemplate.delete(member + ":meta");
+                }
+            }
+            return active;
+        } catch (RuntimeException e) {
+            log.warn("Unable to list user refresh sessions because the token store is unavailable");
+            return List.of();
         }
     }
 
@@ -192,6 +240,7 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
             }
             if (!Boolean.TRUE.equals(redisTemplate.hasKey(member))) {
                 redisTemplate.opsForSet().remove(userIndexKey, member);
+                redisTemplate.delete(member + ":meta");
             } else {
                 activeOthers.add(member);
             }
@@ -199,7 +248,7 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
         int excess = activeOthers.size() + 1 - MAX_SESSIONS_PER_USER;
         for (int i = 0; i < excess && i < activeOthers.size(); i++) {
             String evicted = activeOthers.get(i);
-            redisTemplate.delete(evicted);
+            redisTemplate.delete(List.of(evicted, evicted + ":meta"));
             redisTemplate.opsForSet().remove(userIndexKey, evicted);
         }
     }
