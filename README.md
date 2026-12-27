@@ -62,7 +62,7 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 | **Frontend** | React **19.2**, Vite **7.2.4** (7.3 runtime), Tailwind CSS **4** | TanStack React Query v5, Zustand v5, React Router v7, Recharts v3, Lucide Icons, `vite-plugin-pwa` (Workbox PWA precache, loại trừ chunk admin/chart) |
 | **Mobile** | Capacitor **8.6.2** | Android (`frontend/android/`, `build:capacitor`, Gradle 8.14 / SDK 36, `androidScheme: https`) & hỗ trợ iOS (`capacitor://localhost`) |
 | **Testing & CI** | JUnit 5, **Testcontainers (PG16 + Redis 7)**, ArchUnit 1.5.1 (11 rules), Node Test, ESLint 9 (FSD strict), Playwright | Backend Unit/MVC/ArchUnit/Hibernate + Testcontainers `*IT`, Frontend `node:test`, GitHub Actions CI/CD (**Java 25 + Node 22** + GHCR) |
-| **Tích hợp ngoài** | PayOS, Google Gemini AI, Cloudinary, Brevo, Twilio | Thanh toán VietQR webhook, 6 luồng AI Gemini, ảnh cloud, email HTTPS API, SMS OTP |
+| **Tích hợp ngoài** | PayOS, Google Gemini AI, Cloudinary, Brevo | Thanh toán VietQR webhook, 6 luồng AI Gemini, ảnh cloud, email HTTPS API |
 
 ---
 
@@ -71,7 +71,7 @@ Hệ thống bao phủ trọn vẹn quy trình vận hành nhà hàng: đặt m�
 ```text
 .
 ├── .agents/                  # Workspace Rules & 7 Role/SDD/QA Skills (PO → Design → BA → SE → SDD → QA)
-├── backend/                  # Spring Boot Modular Monolith (16 domain modules, 3 infra adapters, Flyway migrations)
+├── backend/                  # Spring Boot Modular Monolith (16 domain modules, 2 infra adapters, Flyway migrations)
 ├── frontend/                 # React 19 FSD (20 features, 17 entities, 2 widgets) + Capacitor 8 Android (`frontend/android/`)
 │   ├── vercel.json           # Cấu hình deploy Vercel (rewrites API/WS, CSP, cache headers)
 │   ├── nginx.conf            # Cấu hình Nginx cho Docker (SPA, proxy API/WS, CSP, cổng 8080 non-root)

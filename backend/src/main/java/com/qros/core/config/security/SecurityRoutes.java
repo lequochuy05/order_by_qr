@@ -15,9 +15,7 @@ public final class SecurityRoutes {
         ApiRoutes.AUTH + "/refresh",
         ApiRoutes.AUTH + "/logout",
         ApiRoutes.AUTH + "/forgot-password-email",
-        ApiRoutes.AUTH + "/reset-password-email",
-        ApiRoutes.AUTH + "/forgot-password-phone",
-        ApiRoutes.AUTH + "/reset-password-phone"
+        ApiRoutes.AUTH + "/reset-password-email"
     };
 
     public static final String[] PUBLIC_GET = {
