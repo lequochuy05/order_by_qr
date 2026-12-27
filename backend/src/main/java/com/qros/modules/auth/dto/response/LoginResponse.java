@@ -12,11 +12,12 @@ public record LoginResponse(
         String email,
         boolean mustChangePassword,
         boolean requires2fa,
-        String preAuthToken) {
+        String preAuthToken,
+        String twoFactorMethod) {
 
     public LoginResponse(
             Long userId, String fullName, UserRole role, String accessToken, String avatarUrl, String email) {
-        this(userId, fullName, role, accessToken, avatarUrl, email, false, false, null);
+        this(userId, fullName, role, accessToken, avatarUrl, email, false, false, null, null);
     }
 
     public LoginResponse(
@@ -27,7 +28,30 @@ public record LoginResponse(
             String avatarUrl,
             String email,
             boolean mustChangePassword) {
-        this(userId, fullName, role, accessToken, avatarUrl, email, mustChangePassword, false, null);
+        this(userId, fullName, role, accessToken, avatarUrl, email, mustChangePassword, false, null, null);
+    }
+
+    public LoginResponse(
+            Long userId,
+            String fullName,
+            UserRole role,
+            String accessToken,
+            String avatarUrl,
+            String email,
+            boolean mustChangePassword,
+            boolean requires2fa,
+            String preAuthToken) {
+        this(
+                userId,
+                fullName,
+                role,
+                accessToken,
+                avatarUrl,
+                email,
+                mustChangePassword,
+                requires2fa,
+                preAuthToken,
+                null);
     }
 
     public static LoginResponse of(User user, String accessToken) {
@@ -40,10 +64,16 @@ public record LoginResponse(
                 user.getEmail(),
                 user.isMustChangePassword(),
                 false,
+                null,
                 null);
     }
 
     public static LoginResponse require2fa(String email, String preAuthToken) {
-        return new LoginResponse(null, null, UserRole.ADMIN, null, null, email, false, true, preAuthToken);
+        return require2fa(email, preAuthToken, "EMAIL_OTP");
+    }
+
+    public static LoginResponse require2fa(String email, String preAuthToken, String twoFactorMethod) {
+        return new LoginResponse(
+                null, null, UserRole.ADMIN, null, null, email, false, true, preAuthToken, twoFactorMethod);
     }
 }

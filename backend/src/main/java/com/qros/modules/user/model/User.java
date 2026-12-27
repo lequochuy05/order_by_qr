@@ -56,6 +56,17 @@ public class User extends BaseEntity implements UserDetails, PasswordVersionedUs
     @Builder.Default
     private boolean mustChangePassword = false;
 
+    @Column(name = "totp_secret_encrypted", length = 255)
+    @JsonIgnore
+    private String totpSecretEncrypted;
+
+    @Column(name = "totp_enabled", nullable = false)
+    @Builder.Default
+    private boolean totpEnabled = false;
+
+    @Column(name = "totp_enrolled_at")
+    private LocalDateTime totpEnrolledAt;
+
     @Column(length = 15)
     private String phone;
 
@@ -155,6 +166,30 @@ public class User extends BaseEntity implements UserDetails, PasswordVersionedUs
 
     public void setMustChangePassword(boolean mustChangePassword) {
         this.mustChangePassword = mustChangePassword;
+    }
+
+    public String getTotpSecretEncrypted() {
+        return totpSecretEncrypted;
+    }
+
+    public void setTotpSecretEncrypted(String totpSecretEncrypted) {
+        this.totpSecretEncrypted = totpSecretEncrypted;
+    }
+
+    public boolean isTotpEnabled() {
+        return totpEnabled;
+    }
+
+    public void setTotpEnabled(boolean totpEnabled) {
+        this.totpEnabled = totpEnabled;
+    }
+
+    public LocalDateTime getTotpEnrolledAt() {
+        return totpEnrolledAt;
+    }
+
+    public void setTotpEnrolledAt(LocalDateTime totpEnrolledAt) {
+        this.totpEnrolledAt = totpEnrolledAt;
     }
 
     public String getPhone() {

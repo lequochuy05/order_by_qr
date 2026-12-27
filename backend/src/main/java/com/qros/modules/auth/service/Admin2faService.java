@@ -14,10 +14,12 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -33,11 +35,37 @@ public class Admin2faService {
     static final int MAX_ATTEMPTS = 5;
     static final int MAX_RESENDS = 3;
 
+    public static final String METHOD_EMAIL_OTP = "EMAIL_OTP";
+    public static final String METHOD_TOTP = "TOTP";
+
+    private static final String FIELD_METHOD = "method";
+    private static final String FIELD_USER_ID = "userId";
     private static final String FIELD_EMAIL = "email";
     private static final String FIELD_OTP_HASH = "otpHash";
     private static final String FIELD_ATTEMPTS = "attempts";
     private static final String FIELD_RESENDS = "resends";
     private static final String FIELD_EXPIRES_AT = "expiresAt";
+
+    private static final DefaultRedisScript<String> RESERVE_TOTP_ATTEMPT_SCRIPT =
+            new DefaultRedisScript<>("""
+            if redis.call('EXISTS', KEYS[1]) == 0 then
+                return 'EXPIRED'
+            end
+            local method = redis.call('HGET', KEYS[1], 'method') or 'EMAIL_OTP'
+            if method ~= 'TOTP' then
+                return 'NOT_TOTP'
+            end
+            local attempts = tonumber(redis.call('HGET', KEYS[1], 'attempts') or '0')
+            local maxAttempts = tonumber(ARGV[1])
+            if attempts >= maxAttempts then
+                redis.call('DEL', KEYS[1])
+                return 'TOO_MANY'
+            end
+            local nextAttempts = redis.call('HINCRBY', KEYS[1], 'attempts', 1)
+            local userId = redis.call('HGET', KEYS[1], 'userId') or ''
+            local email = redis.call('HGET', KEYS[1], 'email') or ''
+            return 'OK:' .. nextAttempts .. ':' .. userId .. ':' .. email
+            """, String.class);
 
     private static final DefaultRedisScript<String> VERIFY_OTP_SCRIPT = new DefaultRedisScript<>("""
             if redis.call('EXISTS', KEYS[1]) == 0 then
@@ -65,14 +93,25 @@ public class Admin2faService {
 
     private final StringRedisTemplate redisTemplate;
     private final EmailService emailService;
+    private final AdminTotpService adminTotpService;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public Admin2faService(StringRedisTemplate redisTemplate, EmailService emailService, ObjectMapper objectMapper) {
+        this(redisTemplate, emailService, (AdminTotpService) null);
+    }
+
+    @Autowired
+    public Admin2faService(
+            StringRedisTemplate redisTemplate, EmailService emailService, AdminTotpService adminTotpService) {
         this.redisTemplate = redisTemplate;
         this.emailService = emailService;
+        this.adminTotpService = adminTotpService;
     }
 
     public String initiate2fa(@NonNull User user) {
+        if (shouldUseTotp(user)) {
+            return initiateTotpTicket(user);
+        }
         String email = user.getEmail();
         String cooldown = cooldownKeyForEmail(email);
         Boolean acquiredCooldown = redisTemplate.opsForValue().setIfAbsent(cooldown, "1", COOLDOWN_TTL);
@@ -90,7 +129,8 @@ public class Admin2faService {
             redisTemplate.delete(ticketKey(previousToken));
         }
 
-        saveTicketHash(preAuthToken, email, hashOtp(otp), 0, 0, expiresAtEpochSec, TICKET_TTL);
+        saveTicketHash(
+                preAuthToken, METHOD_EMAIL_OTP, user.getId(), email, hashOtp(otp), 0, 0, expiresAtEpochSec, TICKET_TTL);
         redisTemplate.opsForValue().set(activeTicketKey, preAuthToken, TICKET_TTL);
 
         try {
@@ -110,7 +150,28 @@ public class Admin2faService {
         return preAuthToken;
     }
 
+    private String initiateTotpTicket(User user) {
+        String email = user.getEmail();
+        String preAuthToken = UUID.randomUUID().toString();
+        long expiresAtEpochSec = Instant.now().plus(TICKET_TTL).getEpochSecond();
+        String activeTicketKey = activeTicketKeyForEmail(email);
+
+        String previousToken = redisTemplate.opsForValue().get(activeTicketKey);
+        if (previousToken != null && !previousToken.isBlank()) {
+            redisTemplate.delete(ticketKey(previousToken));
+        }
+
+        saveTicketHash(preAuthToken, METHOD_TOTP, user.getId(), email, "", 0, 0, expiresAtEpochSec, TICKET_TTL);
+        redisTemplate.opsForValue().set(activeTicketKey, preAuthToken, TICKET_TTL);
+        log.info("Admin login requires TOTP 2FA verification userId={}", user.getId());
+        return preAuthToken;
+    }
+
     public String verify2fa(@NonNull String preAuthToken, @NonNull String inputOtp) {
+        String method = getTicketMethod(preAuthToken);
+        if (METHOD_TOTP.equals(method)) {
+            return verifyTotpTicket(preAuthToken, inputOtp);
+        }
         String ticketKey = ticketKey(preAuthToken);
         String inputHash = hashOtp(inputOtp.trim());
 
@@ -130,10 +191,7 @@ public class Admin2faService {
             String email = result.substring(3);
             if (!email.isBlank()) {
                 redisTemplate.delete(cooldownKeyForEmail(email));
-                String activeKey = activeTicketKeyForEmail(email);
-                if (preAuthToken.equals(redisTemplate.opsForValue().get(activeKey))) {
-                    redisTemplate.delete(activeKey);
-                }
+                cleanupActiveTicket(email, preAuthToken);
             }
             return email;
         }
@@ -141,11 +199,59 @@ public class Admin2faService {
         throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
     }
 
+    private String verifyTotpTicket(String preAuthToken, String inputCode) {
+        if (adminTotpService == null) {
+            throw new BusinessException(ErrorCode.FEATURE_DISABLED);
+        }
+        String ticketKey = ticketKey(preAuthToken);
+        String reserved =
+                redisTemplate.execute(RESERVE_TOTP_ATTEMPT_SCRIPT, List.of(ticketKey), String.valueOf(MAX_ATTEMPTS));
+        if (reserved == null || "EXPIRED".equals(reserved) || "NOT_TOTP".equals(reserved)) {
+            throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
+        }
+        if ("TOO_MANY".equals(reserved)) {
+            throw new BusinessException(ErrorCode.TOO_MANY_2FA_ATTEMPTS);
+        }
+        if (!reserved.startsWith("OK:")) {
+            throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
+        }
+
+        String[] parts = reserved.split(":", 4);
+        if (parts.length < 4) {
+            redisTemplate.delete(ticketKey);
+            throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
+        }
+        int attempt = parseInt(parts[1]);
+        long userId = parseLong(parts[2]);
+        String email = parts[3];
+
+        boolean valid = userId > 0 && adminTotpService.verifyTotpOrRecoveryCode(userId, inputCode);
+        if (!valid) {
+            if (attempt >= MAX_ATTEMPTS) {
+                redisTemplate.delete(ticketKey);
+                cleanupActiveTicket(email, preAuthToken);
+                throw new BusinessException(ErrorCode.TOO_MANY_2FA_ATTEMPTS);
+            }
+            throw new BusinessException(ErrorCode.INVALID_2FA_CODE);
+        }
+
+        redisTemplate.delete(ticketKey);
+        if (!email.isBlank()) {
+            cleanupActiveTicket(email, preAuthToken);
+        }
+        return email;
+    }
+
     public void resend2fa(@NonNull String preAuthToken) {
         String ticketKey = ticketKey(preAuthToken);
         Map<Object, Object> entries = redisTemplate.opsForHash().entries(ticketKey);
         if (entries == null || entries.isEmpty()) {
             throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
+        }
+
+        if (METHOD_TOTP.equals(stringField(entries, FIELD_METHOD))) {
+            throw new BusinessException(
+                    ErrorCode.INVALID_REQUEST, "Resend is only available for email OTP verification");
         }
 
         String email = stringField(entries, FIELD_EMAIL);
@@ -196,8 +302,33 @@ public class Admin2faService {
         return email != null ? email.toString() : null;
     }
 
+    public String getTicketMethod(@NonNull String preAuthToken) {
+        Object method = redisTemplate.opsForHash().get(ticketKey(preAuthToken), FIELD_METHOD);
+        return METHOD_TOTP.equals(method != null ? method.toString() : null) ? METHOD_TOTP : METHOD_EMAIL_OTP;
+    }
+
+    public String resolvePreferredMethod(@NonNull User user) {
+        return shouldUseTotp(user) ? METHOD_TOTP : METHOD_EMAIL_OTP;
+    }
+
+    private boolean shouldUseTotp(User user) {
+        return adminTotpService != null && user.isTotpEnabled() && StringUtils.hasText(user.getTotpSecretEncrypted());
+    }
+
+    private void cleanupActiveTicket(String email, String preAuthToken) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String activeKey = activeTicketKeyForEmail(email);
+        if (preAuthToken.equals(redisTemplate.opsForValue().get(activeKey))) {
+            redisTemplate.delete(activeKey);
+        }
+    }
+
     private void saveTicketHash(
             String token,
+            String method,
+            Long userId,
             String email,
             String otpHash,
             int attempts,
@@ -210,11 +341,20 @@ public class Admin2faService {
                 .putAll(
                         key,
                         Map.of(
-                                FIELD_EMAIL, email,
-                                FIELD_OTP_HASH, otpHash,
-                                FIELD_ATTEMPTS, Integer.toString(attempts),
-                                FIELD_RESENDS, Integer.toString(resends),
-                                FIELD_EXPIRES_AT, Long.toString(expiresAtEpochSec)));
+                                FIELD_METHOD,
+                                method,
+                                FIELD_USER_ID,
+                                userId != null ? Long.toString(userId) : "",
+                                FIELD_EMAIL,
+                                email,
+                                FIELD_OTP_HASH,
+                                otpHash,
+                                FIELD_ATTEMPTS,
+                                Integer.toString(attempts),
+                                FIELD_RESENDS,
+                                Integer.toString(resends),
+                                FIELD_EXPIRES_AT,
+                                Long.toString(expiresAtEpochSec)));
         redisTemplate.expire(key, ttl);
     }
 
@@ -249,7 +389,14 @@ public class Admin2faService {
     }
 
     private int intField(Map<Object, Object> entries, String key) {
-        String raw = stringField(entries, key);
+        return parseInt(stringField(entries, key));
+    }
+
+    private long longField(Map<Object, Object> entries, String key) {
+        return parseLong(stringField(entries, key));
+    }
+
+    private int parseInt(String raw) {
         if (raw == null || raw.isBlank()) {
             return 0;
         }
@@ -260,8 +407,7 @@ public class Admin2faService {
         }
     }
 
-    private long longField(Map<Object, Object> entries, String key) {
-        String raw = stringField(entries, key);
+    private long parseLong(String raw) {
         if (raw == null || raw.isBlank()) {
             return 0L;
         }

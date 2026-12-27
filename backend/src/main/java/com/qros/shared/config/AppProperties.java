@@ -114,6 +114,7 @@ public class AppProperties {
         private String originVerifyHeader = "X-Origin-Verify";
         private String originVerifySecret = "";
         private String qrSecret;
+        private String totpEncryptionKey = "";
 
         public boolean isEnableDefaultAdmin() {
             return enableDefaultAdmin;
@@ -186,6 +187,14 @@ public class AppProperties {
         public void setQrSecret(String qrSecret) {
             this.qrSecret = qrSecret;
         }
+
+        public String getTotpEncryptionKey() {
+            return totpEncryptionKey;
+        }
+
+        public void setTotpEncryptionKey(String totpEncryptionKey) {
+            this.totpEncryptionKey = totpEncryptionKey;
+        }
     }
 
     @Getter
@@ -223,6 +232,7 @@ public class AppProperties {
         private String brandName = "QROS";
         private String copyright = "2026 QROS";
         private String brevoApiKey;
+        private boolean smtpFallbackEnabled = true;
 
         public String getBrevoApiKey() {
             return brevoApiKey;
@@ -230,6 +240,14 @@ public class AppProperties {
 
         public void setBrevoApiKey(String brevoApiKey) {
             this.brevoApiKey = brevoApiKey;
+        }
+
+        public boolean isSmtpFallbackEnabled() {
+            return smtpFallbackEnabled;
+        }
+
+        public void setSmtpFallbackEnabled(boolean smtpFallbackEnabled) {
+            this.smtpFallbackEnabled = smtpFallbackEnabled;
         }
 
         public String getFromName() {

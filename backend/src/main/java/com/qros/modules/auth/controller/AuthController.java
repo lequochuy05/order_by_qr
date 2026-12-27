@@ -95,10 +95,14 @@ public class AuthController {
             @Valid @RequestBody LoginRequest req, HttpServletRequest request, HttpServletResponse response) {
         String clientAddress = clientAddressResolver.resolve(request);
         authRateLimitService.checkLogin(clientAddress, req.email());
-        LoginResult result = authService.login(req);
+        LoginResult result = authService.login(req, clientAddress);
 
         if (result.response().requires2fa()) {
-            return ApiResponse.success("Please enter the 2FA OTP sent to your email", result.response());
+            String message =
+                    Admin2faService.METHOD_TOTP.equals(result.response().twoFactorMethod())
+                            ? "Please enter the verification code from your authenticator app"
+                            : "Please enter the 2FA OTP sent to your email";
+            return ApiResponse.success(message, result.response());
         }
 
         String refreshToken = refreshTokenService.createRefreshToken(result.authUser());
@@ -119,7 +123,7 @@ public class AuthController {
         authRateLimitService.checkLogin(clientAddress, ticketEmail != null ? ticketEmail : req.preAuthToken());
 
         String email = admin2faService.verify2fa(req.preAuthToken(), req.otp());
-        LoginResult result = authService.complete2faLogin(email);
+        LoginResult result = authService.complete2faLogin(email, clientAddress);
 
         String refreshToken = refreshTokenService.createRefreshToken(result.authUser());
         setRefreshCookie(response, refreshToken, Duration.ofMillis(jwtProperties.getRefreshExpirationMs()));

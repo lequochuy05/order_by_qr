@@ -25,6 +25,8 @@ public class AccountLockoutService {
 
     private static final String LOCKOUT_ATTEMPTS_PREFIX = "auth:lockout:failed:";
     private static final String LOCKOUT_LOCKED_PREFIX = "auth:lockout:locked:";
+    private static final int GLOBAL_EMAIL_LOCKOUT_MULTIPLIER = 5;
+    private static final int MIN_GLOBAL_EMAIL_MAX_ATTEMPTS = 25;
     private static final long LOCAL_FALLBACK_MAX_ENTRIES = 50_000L;
 
     private static final DefaultRedisScript<Long> RECORD_FAILED_SCRIPT = new DefaultRedisScript<>("""
@@ -57,14 +59,31 @@ public class AccountLockoutService {
      * @param email The account email
      */
     public void checkLocked(@NonNull String email) {
-        String hash = digest(normalize(email));
-        checkLocalLock(hash);
+        checkLocked(email, null);
+    }
+
+    /**
+     * Checks both the primary (email + clientIp) lock and the secondary global email ceiling lock.
+     * Prevents a single attacker IP from locking out a legitimate admin/manager signing in from another IP.
+     */
+    public void checkLocked(@NonNull String email, String clientIp) {
+        String normalizedEmail = normalize(email);
+        if (clientIp == null || clientIp.isBlank()) {
+            checkLockByHash(digest(normalizedEmail), properties.getMaxFailedAttempts());
+            return;
+        }
+        checkLockByHash(pairHash(normalizedEmail, clientIp), properties.getMaxFailedAttempts());
+        checkLockByHash(globalEmailHash(normalizedEmail), globalMaxAttempts());
+    }
+
+    private void checkLockByHash(String hash, int maxAttempts) {
+        checkLocalLock(hash, maxAttempts);
         String lockedKey = LOCKOUT_LOCKED_PREFIX + hash;
 
         try {
             Long remainingSeconds = redisTemplate.getExpire(lockedKey, TimeUnit.SECONDS);
             if (remainingSeconds != null && remainingSeconds > 0) {
-                throwLocked(remainingSeconds);
+                throwLocked(remainingSeconds, maxAttempts);
             }
         } catch (BusinessException ex) {
             throw ex;
@@ -81,12 +100,45 @@ public class AccountLockoutService {
      * @param email The account email
      */
     public void recordFailedAttempt(@NonNull String email) {
-        String hash = digest(normalize(email));
-        String attemptsKey = LOCKOUT_ATTEMPTS_PREFIX + hash;
-        String lockedKey = LOCKOUT_LOCKED_PREFIX + hash;
+        recordFailedAttempt(email, null);
+    }
 
+    /**
+     * Records a failed password attempt against both the (email + clientIp) counter
+     * and the higher global per-email ceiling counter (distributed stuffing defense).
+     */
+    public void recordFailedAttempt(@NonNull String email, String clientIp) {
+        String normalizedEmail = normalize(email);
         long durationSeconds = properties.getDuration().toSeconds();
         int maxAttempts = properties.getMaxFailedAttempts();
+
+        if (clientIp == null || clientIp.isBlank()) {
+            recordAttemptByHash(digest(normalizedEmail), maxAttempts, durationSeconds);
+            return;
+        }
+
+        int globalLimit = globalMaxAttempts();
+        BusinessException pendingLock = null;
+        try {
+            recordAttemptByHash(pairHash(normalizedEmail, clientIp), maxAttempts, durationSeconds);
+        } catch (BusinessException ex) {
+            pendingLock = ex;
+        }
+        try {
+            recordAttemptByHash(globalEmailHash(normalizedEmail), globalLimit, durationSeconds);
+        } catch (BusinessException ex) {
+            if (pendingLock == null) {
+                pendingLock = ex;
+            }
+        }
+        if (pendingLock != null) {
+            throw pendingLock;
+        }
+    }
+
+    private void recordAttemptByHash(String hash, int maxAttempts, long durationSeconds) {
+        String attemptsKey = LOCKOUT_ATTEMPTS_PREFIX + hash;
+        String lockedKey = LOCKOUT_LOCKED_PREFIX + hash;
 
         try {
             Long currentAttempts = redisTemplate.execute(
@@ -115,7 +167,11 @@ public class AccountLockoutService {
      * @param email The account email
      */
     public void recordSuccessfulLogin(@NonNull String email) {
-        unlock(email);
+        recordSuccessfulLogin(email, null);
+    }
+
+    public void recordSuccessfulLogin(@NonNull String email, String clientIp) {
+        unlock(email, clientIp);
     }
 
     /**
@@ -124,7 +180,19 @@ public class AccountLockoutService {
      * @param email The account email
      */
     public void unlock(@NonNull String email) {
-        String hash = digest(normalize(email));
+        unlock(email, null);
+    }
+
+    public void unlock(@NonNull String email, String clientIp) {
+        String normalizedEmail = normalize(email);
+        if (clientIp == null || clientIp.isBlank()) {
+            unlockByHash(digest(normalizedEmail));
+            return;
+        }
+        unlockByHash(pairHash(normalizedEmail, clientIp));
+    }
+
+    private void unlockByHash(String hash) {
         localFailedAttempts.invalidate(hash);
         localLockedUntil.invalidate(hash);
         String attemptsKey = LOCKOUT_ATTEMPTS_PREFIX + hash;
@@ -137,7 +205,7 @@ public class AccountLockoutService {
         }
     }
 
-    private void checkLocalLock(String hash) {
+    private void checkLocalLock(String hash, int maxAttempts) {
         Long lockedUntilMs = localLockedUntil.getIfPresent(hash);
         if (lockedUntilMs == null) {
             return;
@@ -145,7 +213,7 @@ public class AccountLockoutService {
         long remainingMs = lockedUntilMs - System.currentTimeMillis();
         if (remainingMs > 0) {
             long remainingSeconds = Math.max(1L, (remainingMs + 999L) / 1000L);
-            throwLocked(remainingSeconds);
+            throwLocked(remainingSeconds, maxAttempts);
         }
         localLockedUntil.invalidate(hash);
     }
@@ -168,11 +236,11 @@ public class AccountLockoutService {
         }
     }
 
-    private void throwLocked(long remainingSeconds) {
+    private void throwLocked(long remainingSeconds, int maxAttempts) {
         long remainingMinutes = Math.max(1, (remainingSeconds + 59) / 60);
         throw new BusinessException(
                 ErrorCode.ACCOUNT_LOCKED,
-                "Account is temporarily locked due to exceeding " + properties.getMaxFailedAttempts()
+                "Account is temporarily locked due to exceeding " + maxAttempts
                         + " failed attempts. Please try again after " + remainingMinutes + " minute(s).",
                 Map.of("retryAfterSeconds", remainingSeconds));
     }
@@ -184,6 +252,23 @@ public class AccountLockoutService {
                 "Account has been temporarily locked for " + remainingMinutes + " minute(s) due to " + maxAttempts
                         + " consecutive failed attempts.",
                 Map.of("retryAfterSeconds", durationSeconds));
+    }
+
+    int globalMaxAttempts() {
+        return Math.max(
+                MIN_GLOBAL_EMAIL_MAX_ATTEMPTS, properties.getMaxFailedAttempts() * GLOBAL_EMAIL_LOCKOUT_MULTIPLIER);
+    }
+
+    String pairHash(String normalizedEmail, String clientIp) {
+        return digest(normalizedEmail + "|" + normalizeIp(clientIp));
+    }
+
+    String globalEmailHash(String normalizedEmail) {
+        return digest("global:" + normalizedEmail);
+    }
+
+    private String normalizeIp(String clientIp) {
+        return clientIp.trim().toLowerCase(Locale.ROOT);
     }
 
     private String normalize(String email) {

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
 if [[ $# -lt 1 ]]; then
-  echo "Usage: CONFIRM_RESTORE=YES $0 <backup.dump>" >&2
+  echo "Usage: CONFIRM_RESTORE=YES $0 <backup.dump|backup.dump.enc>" >&2
   exit 2
 fi
 
@@ -88,10 +89,32 @@ fi
 : "${DB_PASSWORD:?DB_PASSWORD is required}"
 
 BACKUP_FILE="$1"
+if [[ ! -f "$BACKUP_FILE" ]]; then
+  echo "Backup file not found: $BACKUP_FILE" >&2
+  exit 2
+fi
+
 PSQL_URL="$(sanitize_jdbc_url "$DB_URL")"
+RESTORE_INPUT="$BACKUP_FILE"
+
+if [[ "$BACKUP_FILE" == *.enc ]]; then
+  : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is required to decrypt .enc backup files}"
+  if ! command -v openssl >/dev/null 2>&1; then
+    echo "openssl is required to decrypt .enc backup files" >&2
+    exit 2
+  fi
+  TEMP_DUMP="$(mktemp "${TMPDIR:-/tmp}/qros-restore.XXXXXX.dump")"
+  trap 'rm -f "$TEMP_DUMP"' EXIT
+  export BACKUP_PASSPHRASE
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+    -pass env:BACKUP_PASSPHRASE \
+    -in "$BACKUP_FILE" \
+    -out "$TEMP_DUMP"
+  RESTORE_INPUT="$TEMP_DUMP"
+fi
 
 PGPASSWORD="$DB_PASSWORD" pg_restore \
-  "$BACKUP_FILE" \
+  "$RESTORE_INPUT" \
   -U "$DB_USERNAME" \
   --dbname "$PSQL_URL" \
   --clean \

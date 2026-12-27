@@ -44,9 +44,10 @@ public final class SecurityRoutes {
 
     public static final String[] SELF_POST = {ApiRoutes.USERS + "/me/avatar"};
 
-    public static final String[] ADMIN_GET = {"/actuator/prometheus"};
+    public static final String[] ADMIN_GET = {"/actuator/prometheus", ApiRoutes.AUTH + "/2fa/status"};
 
     public static final String[] ADMIN_POST = {
+        ApiRoutes.AUTH + "/2fa/totp/*",
         ApiRoutes.SETTINGS + "/logo",
         ApiRoutes.SUBSCRIPTION + "/trial",
         ApiRoutes.SUBSCRIPTION + "/checkout",

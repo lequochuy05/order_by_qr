@@ -215,6 +215,11 @@ rate-limit:
       method: GET
       max-requests: 60
       window: 1m
+    - scope: public:table-qr-png
+      path: /api/v1/public/tables/code/*/qr.png
+      method: GET
+      max-requests: 60
+      window: 1m
     - scope: public:weather
       path: /api/v1/public/weather
       method: GET
@@ -269,6 +274,7 @@ app:
     origin-verify-header: ${APP_ORIGIN_VERIFY_HEADER:X-Origin-Verify}
     origin-verify-secret: ${APP_ORIGIN_VERIFY_SECRET:}
     qr-secret: ${QR_SIGNING_SECRET:}
+    totp-encryption-key: ${APP_TOTP_ENCRYPTION_KEY:}
   frontend:
     base-url: ${APP_FRONTEND_BASE_URL}
   cache:
@@ -278,6 +284,7 @@ app:
     brand-name: QROS
     copyright: 2026 QROS
     brevo-api-key: ${BREVO_API_KEY:}
+    smtp-fallback-enabled: ${APP_SMTP_FALLBACK_ENABLED:true}
   weather:
     enabled: ${APP_WEATHER_ENABLED:true}
     lat: ${APP_WEATHER_LAT:15.8468}

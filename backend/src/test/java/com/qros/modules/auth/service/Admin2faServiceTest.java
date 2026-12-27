@@ -279,4 +279,81 @@ class Admin2faServiceTest {
 
         assertThat(email).isNull();
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void initiate2faWithTotpEnrolledSkipsEmailAndCooldown() {
+        AdminTotpService totpService = mock(AdminTotpService.class);
+        Admin2faService service = new Admin2faService(redisTemplate, emailService, totpService);
+
+        User admin = new User();
+        admin.setId(42L);
+        admin.setEmail("admin@qros.vn");
+        admin.setRole(UserRole.ADMIN);
+        admin.setStatus(UserStatus.ACTIVE);
+        admin.setTotpEnabled(true);
+        admin.setTotpSecretEncrypted("encrypted-secret");
+
+        String token = service.initiate2fa(admin);
+
+        assertThat(token).isNotBlank();
+        ArgumentCaptor<Map<Object, Object>> hashCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(hashOperations).putAll(eq("qros:2fa:ticket:" + token), hashCaptor.capture());
+        assertThat(hashCaptor.getValue().get("method")).isEqualTo(Admin2faService.METHOD_TOTP);
+        assertThat(hashCaptor.getValue().get("userId")).isEqualTo("42");
+        verify(emailService, org.mockito.Mockito.never()).sendAdmin2faOtpEmail(anyString(), anyString());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void verify2faWithTotpTicketDelegatesToAdminTotpServiceAndCleansUp() {
+        AdminTotpService totpService = mock(AdminTotpService.class);
+        Admin2faService service = new Admin2faService(redisTemplate, emailService, totpService);
+        String token = "totp-ticket-1";
+        when(hashOperations.get("qros:2fa:ticket:" + token, "method")).thenReturn(Admin2faService.METHOD_TOTP);
+        when(redisTemplate.execute(
+                        any(RedisScript.class),
+                        eq(List.of("qros:2fa:ticket:" + token)),
+                        eq(String.valueOf(Admin2faService.MAX_ATTEMPTS))))
+                .thenReturn("OK:1:42:admin@qros.vn");
+        when(totpService.verifyTotpOrRecoveryCode(42L, "123456")).thenReturn(true);
+        when(valueOperations.get(Admin2faService.activeTicketKeyForEmail("admin@qros.vn")))
+                .thenReturn(token);
+
+        String email = service.verify2fa(token, "123456");
+
+        assertThat(email).isEqualTo("admin@qros.vn");
+        verify(redisTemplate).delete("qros:2fa:ticket:" + token);
+        verify(redisTemplate).delete(Admin2faService.activeTicketKeyForEmail("admin@qros.vn"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void verify2faWithTotpTicketDeletesTicketWhenFifthAttemptFails() {
+        AdminTotpService totpService = mock(AdminTotpService.class);
+        Admin2faService service = new Admin2faService(redisTemplate, emailService, totpService);
+        String token = "totp-ticket-max";
+        when(hashOperations.get("qros:2fa:ticket:" + token, "method")).thenReturn(Admin2faService.METHOD_TOTP);
+        when(redisTemplate.execute(any(RedisScript.class), anyList(), anyString()))
+                .thenReturn("OK:5:42:admin@qros.vn");
+        when(totpService.verifyTotpOrRecoveryCode(42L, "000000")).thenReturn(false);
+
+        assertThatThrownBy(() -> service.verify2fa(token, "000000"))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.TOO_MANY_2FA_ATTEMPTS));
+        verify(redisTemplate).delete("qros:2fa:ticket:" + token);
+    }
+
+    @Test
+    void resend2faRejectsTotpTickets() {
+        String token = "totp-no-resend";
+        when(hashOperations.entries("qros:2fa:ticket:" + token))
+                .thenReturn(Map.of("method", Admin2faService.METHOD_TOTP, "email", "admin@qros.vn"));
+
+        assertThatThrownBy(() -> admin2faService.resend2fa(token))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.INVALID_REQUEST));
+    }
 }

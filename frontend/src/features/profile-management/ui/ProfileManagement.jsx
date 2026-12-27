@@ -21,6 +21,7 @@ import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 import ProfileAvatarCard from './ProfileAvatarCard.jsx';
 import ProfileInfoForm from './ProfileInfoForm.jsx';
 import ProfilePasswordForm from './ProfilePasswordForm.jsx';
+import ProfileTotpSection from './ProfileTotpSection.jsx';
 
 const initialProfile = {
   fullName: '',
@@ -318,6 +319,10 @@ const ProfilePage = () => {
           onSubmit={handlePasswordSubmit}
         />
       </div>
+
+      {(user?.role === 'ADMIN' || profile.role === 'ADMIN') && !isForceChange && (
+        <ProfileTotpSection role={user?.role || profile.role} />
+      )}
     </div>
   );
 };

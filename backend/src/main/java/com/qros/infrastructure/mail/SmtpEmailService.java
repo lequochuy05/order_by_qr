@@ -89,6 +89,10 @@ public class SmtpEmailService implements EmailService {
             sendViaBrevoApi(to, subject, htmlContent, brevoKey.trim());
             return;
         }
+        if (appProperties.getEmail() != null && !appProperties.getEmail().isSmtpFallbackEnabled()) {
+            log.error("Email dispatch blocked because BREVO_API_KEY is missing and SMTP fallback is disabled");
+            throw new IllegalStateException("BREVO_API_KEY is required when SMTP fallback is disabled");
+        }
         sendViaSmtp(to, subject, htmlContent);
     }
 
