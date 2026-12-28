@@ -4,6 +4,38 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ---
 
+## Release `v1.4.0` *(Tag `v1.4.0` · `master` @ `01d40aa` · `2026-12-27`)*
+
+> **Trạng thái:** Đã phát hành từ nhánh `master` (`01d40aa`, PR `#25`), đánh dấu **`Latest`** trên GitHub Releases kèm `QROS-v1.4.0-android.apk` (`SHA-256: 0fcbbc42a61a253898833f23be29f89da9921c708a71c03cf4d3a6492b80c571`). Hợp nhất toàn bộ thay đổi từ sau GitHub Release `v1.2.1` (bao gồm `v1.3.0`, Security P0, gỡ Twilio SMS, Group 2, Group 3 / `Spec 017`, hotfix Production PWA/chunk recovery và Group 4 Part A / `Spec 018`).
+
+- **Security Audit Logs & Active Sessions (`Spec 018`, `V1.31`):**
+  - Migration `V1.31__Security_Audit_Logs_And_Function_Search_Path.sql`: bảng append-only `security_audit_logs` + 3 index và cố định `SET search_path = public, pg_temp` cho 4 hàm PL/pgSQL (`rebuild_daily_order_activity_summary`, `apply_daily_order_activity_delta`, `sync_order_reporting_fact`, `soft_delete_session_memberships`).
+  - Phát `DomainEvents.SecurityAuditEvent` từ `auth`, `user`, `settings` (`REQUIRES_NEW`, không ghi secret/token/OTP); API `GET /api/v1/security/audit-logs` (`ADMIN`-only, lọc `eventType`/`severity`/`actorEmail`, mặc định `24` dòng / tối đa `100`).
+  - Metadata phiên Redis (`<sessionKey>:meta`), API tự phục vụ (`GET /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{familyId}`, `POST /api/v1/auth/sessions/revoke-others`) và Admin (`DELETE /api/v1/security/users/{userId}/sessions`).
+  - UI `/admin/profile`: `ProfileSessionsSection.jsx` (mọi vai trò) & `ProfileSecurityAuditSection.jsx` (`ADMIN`, sửa `data?.page → data?.number`); chuẩn hóa phân trang **`24` dòng + `PaginationControls`** (đồng bộ `BillingManagement.jsx`).
+- **Admin TOTP 2FA, QR ZXing cục bộ & Supply Chain (`Spec 017`, `V1.30`):**
+  - Admin TOTP 2FA (RFC 6238, AES-256-GCM qua `APP_TOTP_ENCRYPTION_KEY`) + 10 mã khôi phục dùng 1 lần băm SHA-256 (`user_recovery_codes`, `/api/v1/auth/2fa/*`, `ProfileTotpSection.jsx`).
+  - Thay `io.jsonwebtoken:jjwt@0.11.5` bằng `spring-security-oauth2-jose` (`NimbusJwtEncoder` / `NimbusJwtDecoder`).
+  - Tách ảnh QR bàn khỏi Cloudinary sang ZXing cục bộ (`GET /api/v1/public/tables/code/{tableCode}/qr.png`, `local_qr_*`, `public:table-qr-png` `60/1m`); tắt SMTP fallback trên `prod` (`APP_SMTP_FALLBACK_ENABLED=false`).
+  - Khóa tài khoản theo `(email + clientIp)` (5/15m) kèm trần phụ toàn email (25/15m); ghim commit SHA GitHub Actions, ghim digest Docker (`USER 101` ở frontend), mã hóa AES-256 cho `scripts/backup-postgres.sh` & `restore-postgres.sh`.
+- **Hardening P0, Group 2 & `SEC-09/13/14`:**
+  - Nâng Spring Boot `4.1.2 → 4.1.4`, `axios ^1.23.0` + overrides (`es-toolkit`, `terser`, `tar`), thêm `OriginVerificationFilter` (`X-Origin-Verify`) & `ProductionSecurityConfigValidator`.
+  - Gỡ adapter SMS / Twilio và 2 endpoint khôi phục mật khẩu bằng SĐT; gỡ `sockjs-client`, chuyển sang **native WebSocket `/ws`** (`wss://api.wqros.app/ws`).
+  - Tự host font `@fontsource/*`, proxy thời tiết `GET /api/v1/public/weather` (cache 30 phút), bắt buộc header `X-Session-Token` cho 3 GET phiên bàn, chống CSV Formula Injection, escape HTML email & giới hạn DTO AI.
+  - `TokenBlacklistService` chuyển `fail-closed` trên luồng ghi/nhạy cảm kèm cảnh báo `ERROR` giới hạn tần suất 60s; JSON `401` trực tiếp (`details: {}`); thu gọn `PublicSettingsResponse` (bỏ 7 cờ vận hành nội bộ); `logoUrl` HTTPS; ẩn `wifiPassword` với `CHEF`; PayOS chặn `\` ở `resolveReturnPath` & allowlist `https://*.payos.vn`; gỡ inline `onclick` ở `invoiceGenerator.js`.
+- **Hotfix Production PWA & Chunk Recovery (`7bf4c18`, `7ffb1aa`):**
+  - Inline `urlPattern` trong Workbox (`vite.config.js`, sửa `ReferenceError: CACHEABLE_PUBLIC_API_PATHS is not defined`), gỡ directive CSP `navigate-to`, thêm `mobile-web-app-capable`.
+  - Thêm `preloadRecovery.js` (`vite:preloadError` tự reload với cooldown 15s) và loại trừ `/assets/`, `/api/v1/`, `/ws` khỏi SPA fallback trong `frontend/vercel.json`.
+- **Kiểm chứng & Assets:**
+  - Backend `mvn spotless:check verify`: **`473/473` PASS** (`464` Surefire + `9` Failsafe Testcontainers PG16/Redis 7, ArchUnit `11/11`, Spotless sạch).
+  - Frontend: **`242/242` PASS**, ESLint sạch, Vite/PWA build `92 entries / 1498.43 KiB`.
+  - DB: `39` bảng · `32` Flyway migrations (`V1`–`V1.31`).
+  - GitHub Actions `CI` trên `master` (`01d40aa`) & `Build iOS IPA` trên tag `v1.4.0`: **PASS**.
+  - Android APK: `QROS-v1.4.0-android.apk` (`6,761,718` bytes, `build:android` trỏ `https://api.wqros.app` & `wss://api.wqros.app/ws`, debug-signed, `versionCode 1` / `versionName "1.0"`).
+  - iOS IPA (unsigned): `QROS-ios-unsigned.ipa` / label `QROS-v1.4.0-ios-unsigned.ipa` (`1,860,508` bytes, `SHA-256: 08ca348eef40f4aab998a05d1a0577c34a7d2f724c9902462c10c501cd817282`, đã tự động đính kèm trên Release `v1.4.0`).
+
+---
+
 ## Release `v1.3.0` *(Tag `v1.3.0` · `master` · `2026-12-26`)*
 
 > **Trạng thái:** Đã phát hành từ nhánh `master` (nền mã nguồn `a840d59`), hoàn tất **`Gate 1 → Gate 6`**, kiểm chứng CI đầy đủ (**`434/434` BE + `226/226` FE**) và smoke-test Production luồng **Public** (`UAT-15`, `2026-12-26`).
