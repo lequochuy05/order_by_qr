@@ -34,6 +34,7 @@ Mọi chuyển trạng thái của `Order` bắt buộc đi qua `OrderStateFacto
   - Request DTO gắn Jakarta Validation (`@NotNull`, `@NotBlank`, `@Valid`, ...) với thông báo lỗi **tiếng Anh** (`BackendMessageLanguageTest`).
   - Response DTO chỉ expose trường cần thiết; tách `Public*Response` cho endpoint khách hàng và `*Response` cho nhân viên/quản trị.
   - Mọi endpoint trả về chuẩn `ApiResponse<T>` (`com.qros.shared.response.ApiResponse`).
+  - **Phân trang chuẩn (`PageResponse<T>`):** Endpoint danh sách/nhật ký mặc định `size = 24`, chặn trần `MAX_PAGE_SIZE = 100` (trừ khi contract quy định khác). Envelope phẳng tại `com.qros.shared.response.PageResponse` dùng trường **`number`** (`0`-indexed), **không** dùng `page`.
 - **Side-effect liên module:** Publish record từ `com.qros.shared.event.DomainEvents` qua `ApplicationEventPublisher` thay vì gọi thẳng listener/repository của module khác.
 
 ## 3. Checklist Bắt buộc khi Thêm / Sửa Endpoint Mới
@@ -42,6 +43,7 @@ Mọi chuyển trạng thái của `Order` bắt buộc đi qua `OrderStateFacto
 2. **Cập nhật `SecurityRoutes` & `SecurityConfig` (`com.qros.core.config.security`):**
    - Đăng ký route + HTTP method vào đúng nhóm quyền trong `SecurityRoutes` và đảm bảo được map trong `SecurityConfig` theo `RoleHierarchy` (`ADMIN > MANAGER > CASHIER > STAFF` và `MANAGER > CHEF`).
    - Tuyệt đối không đưa `ApiRoutes.ORDERS`, `ApiRoutes.AI`, hay `ApiRoutes.PAYMENTS` vào `PUBLIC_POST`.
+   - Lưu ý: `SecurityRoutes.PUBLIC_GET` chỉ mở method **`GET`** (không mở `HEAD`), nên kiểm tra route công khai bằng `GET` (không dùng `curl -I`, vì `HEAD` sẽ trả `401`).
 3. **Method-level Guard & Plan Entitlement:**
    - Gắn `@PreAuthorize(...)` trên controller/method cho mọi thao tác nhạy cảm (defense-in-depth).
    - Gắn `@RequiresPlanFeature(PlanFeature.*)` nếu tính năng phụ thuộc gói subscription.

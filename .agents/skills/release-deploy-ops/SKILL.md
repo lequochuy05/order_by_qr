@@ -4,9 +4,10 @@ description: >-
   Release, Production Deployment, and Post-Deploy Smoke-Test skill for QROS
   (Vercel frontend + Cloudflare Proxied custom domain + Render backend). Activate
   ONLY when the user explicitly asks to prepare a release, update deployment
-  configuration, deploy to production, verify live endpoints/env vars, or write
-  release notes / post-deploy smoke-test evidence. Do NOT activate for general
-  Q&A or feature coding.
+  configuration, deploy to production, troubleshoot failed Render/Vercel builds
+  or deployments, verify live endpoints/env vars, or write release notes /
+  post-deploy smoke-test evidence. Do NOT activate for general Q&A or feature
+  coding.
 ---
 
 # Release & Deploy Ops Skill (`release-deploy-ops`)
@@ -17,7 +18,7 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
 ## 1. Kiến trúc Production hiện hành
 - **Frontend (Vercel):** `https://app.wqros.app` (primary) & `https://wqros.app` (`DNS only` → Vercel); domain cũ `https://wqros.vercel.app` giữ làm fallback/CORS.
 - **Backend (Render + Cloudflare):** `https://api.wqros.app` (`Cloudflare Proxied`) → `wqros-backend.onrender.com` (Docker Java 25, cấu hình nền tại `render.yaml`).
-- **Dịch vụ ngoài:** PostgreSQL 16+, Redis 7, PayOS VietQR webhook, Cloudinary, Brevo/SMTP, Gemini AI.
+- **Dịch vụ ngoài:** PostgreSQL 16+, Redis 7, PayOS VietQR webhook, Cloudinary, Brevo REST API (`prod`, `APP_SMTP_FALLBACK_ENABLED=false`; SMTP chỉ dùng ở `dev`), Gemini AI, Open-Meteo/MET Norway (proxy phía backend).
 
 ## 2. Checklist Trước khi Release / Push Tag
 1. **Quality Gates sạch trên Java 25:**
@@ -32,8 +33,32 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
    - **Flyway:** chỉ chấp nhận migration thêm mới (`V1.xx__*.sql`); cấm sửa/xóa migration đã apply (`ddl-auto: validate`, `baseline-on-migrate: false`).
 3. **Không lộ bí mật:** không commit `.env`, API key, mật khẩu hoặc token; kiểm tra `git status` & `git diff` trước khi push.
 
+## 2.5. Quy tắc Docker / Maven Build trên Render & Gỡ lỗi `429`
+1. **Bắt buộc giữ Maven Mirror GCS trong `Dockerfile`:**
+   - Dải IP build dùng chung của Render hay bị `repo.maven.apache.org` chặn `HTTP 429 Too Many Requests` (biểu hiện: `MojoExecutionException` hoặc `ProjectBuildingException` / `UnresolvableModelException` sau ~30s–120s khi mất cache layer).
+   - Giữ cấu hình `/root/.m2/settings.xml` trỏ `<mirrorOf>central</mirrorOf>` về `https://maven-central.storage-download.googleapis.com/maven2` để tránh gọi trực tiếp `repo.maven.apache.org`.
+2. **Cache đủ `annotationProcessorPaths` & build JAR offline:**
+   - `mvn dependency:go-offline` **không** tải các dependency trong `<annotationProcessorPaths>` (`lombok-mapstruct-binding`, `mapstruct-processor`).
+   - Giữ bước warmup (`_Warmup.java` + `dependency:go-offline compile`) ở layer `pom.xml` rồi xóa file tạm trước khi đóng layer, và chạy bước `package` với `-Dmaven.test.skip=true -Dspotless.check.skip=true -B -o` để hoàn toàn offline khi `pom.xml` không đổi.
+3. **Tránh rebuild không cần thiết:**
+   - Giữ `buildFilter.paths` (`backend/**`, `Dockerfile`) trong `render.yaml` và loại trừ `docs`, `.agents`, `.codegraph`, `backend/target`, `frontend`, `scripts` trong `.dockerignore`.
+4. **Kiểm chứng bắt buộc khi sửa `Dockerfile` hoặc `backend/pom.xml` (deploy build):**
+   - Chạy `docker build --no-cache -t qros-backend:verify .` (không chỉ dựa vào cached build ở local vì máy local không bị Maven Central rate-limit như Render).
+   - Xác nhận log có `0` request tới `repo.maven.apache.org`, bước `mvn clean package ... -B -o` pass hoàn toàn offline, sau đó dọn image tạm (`docker rmi qros-backend:verify`).
+
+## 2.6. Checklist Chống Sự Cố Production (`Cloudflare` · `Render` · `Vercel` · `PWA`)
+1. **Khóa Origin `Cloudflare → Render`:**
+   - Chỉ bật `APP_TRUST_CLOUDFLARE_HEADER=true` khi đồng thời có `APP_ORIGIN_VERIFY_SECRET` (`>= 32` ký tự), `APP_ORIGIN_VERIFY_HEADER=X-Origin-Verify`, `APP_TRUSTED_PROXY_HOPS=1` trên Render **và** Request Header Transform Rule tương ứng cho `api.wqros.app` trên Cloudflare (menu **`Rules → Overview → Transform Rules`**).
+   - Rà soát chính tả biến môi trường trước khi deploy (ví dụ `APP_TOTP_ENCRYPTION_KEY`, không nhầm `PP_TOTP_ENCRYPTION_KEY`; `BREVO_API_KEY` không để trống vì `prod` tắt SMTP fallback).
+2. **WebSocket & SPA Rewrite trên Vercel:**
+   - `frontend/.env.production` để trống `VITE_WS_URL=` (ghi đè `env` trong `vercel.json`), và Vercel rewrites **không** nâng cấp WebSocket handshake (gây lỗi `wss://app.wqros.app/ws` `400`). Bắt buộc đặt **`VITE_WS_URL=wss://api.wqros.app/ws`** trong **Vercel Dashboard → Environment Variables (Production)** rồi Redeploy.
+   - Rewrite SPA fallback trong `frontend/vercel.json` bắt buộc loại trừ `/assets/`, `/api/v1/`, `/ws` (`/((?!assets/|api/v1/|ws(?:/|$)).*)`) để tránh trả `index.html` (`MIME text/html`) cho chunk cũ; giữ `frontend/src/app/lib/preloadRecovery.js` (`vite:preloadError`, cooldown 15s).
+3. **Workbox `sw.js` & CSP:**
+   - Mọi `urlPattern` trong `frontend/vite.config.js` phải **tự chứa hoàn toàn (self-contained)** — cấm tham chiếu biến closure bên ngoài vì Workbox serialize hàm qua `.toString()` vào `sw.js` (tránh `ReferenceError`).
+   - **Cấm** dùng directive CSP lỗi thời `navigate-to`.
+
 ## 3. Checklist Smoke-Test Sau khi Deploy Live
-1. **Health Check:** `GET https://api.wqros.app/actuator/health` → HTTP `200`, `status: UP` (`liveness`, `readiness`).
+1. **Health Check:** `GET https://api.wqros.app/actuator/health` → HTTP `200`, `status: UP` (`liveness`, `readiness`). Với route ảnh/public (`qr.png`, `catalog`, `settings`), kiểm tra bằng **`GET`** (`curl -sS -o /dev/null -w "%{http_code}"`), **không** dùng `curl -I` (`HEAD` trả `401` vì `PUBLIC_GET` chỉ mở `GET`).
 2. **CORS & Auth:** Mở `https://app.wqros.app/login`, kiểm tra preflight OPTIONS, đăng nhập, `/auth/refresh` cookie `Secure`/`SameSite`, và kết nối WebSocket (`Trực tuyến`).
 3. **Customer QR Flow (`SCR-05`):**
    - QR chữ ký hợp lệ tải đúng bàn/thực đơn, đổi `VI ↔ EN`, `Sáng ↔ Đêm`, thao tác giỏ hàng.
@@ -43,3 +68,14 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
 ## 4. Đồng bộ Tài liệu Phát hành (sau khi xác minh)
 - Cập nhật [RELEASE_NOTES.md](../../../RELEASE_NOTES.md), [docs/DEPLOYMENT_PRODUCTION.md](../../../docs/DEPLOYMENT_PRODUCTION.md) và [docs/UAT_RESULTS.md](../../../docs/UAT_RESULTS.md) kèm commit hash/tag và ngày kiểm chứng live.
 - **Không** tự ý sửa `docs/knowledge/01-po..04-tech/` hay `KNOWLEDGE_HUB.md` nếu phát sinh thay đổi hợp đồng — xuất **Change Proposal** trình **Lê Quốc Huy** duyệt trước.
+
+## 5. Build Capacitor Android APK & Phát hành GitHub Release
+1. **Khi nào cần build lại APK:** mỗi khi frontend đổi giao thức WebSocket, auth/session header (`X-Session-Token`), route API, `sw.js`/`preloadRecovery`, hoặc phát hành bản mới (Capacitor đóng gói tĩnh `dist/` bên trong APK).
+2. **Lệnh build & kiểm nội dung APK:**
+   - Build: `npm --prefix frontend run build:android && ANDROID_HOME=/home/qhuy/Android/Sdk frontend/android/gradlew -p frontend/android assembleDebug`
+   - Xác minh bên trong `frontend/android/app/build/outputs/apk/debug/app-debug.apk` (`assets/public/`): có đủ endpoint/protocol mới (`wss://api.wqros.app/ws`, `https://api.wqros.app`, feature strings mới) và **`0`** chuỗi đã gỡ (`sockjs-client`, `CACHEABLE_PUBLIC_API_PATHS`, `navigate-to`).
+   - Lấy mã băm bằng `sha256sum` trước khi upload.
+3. **Tạo GitHub Release & gắn iOS IPA tự động:**
+   - Chạy `git tag -l --sort=-creatordate | head -n 10` và `gh release list --limit 5` trước khi chọn số phiên bản để tránh trùng tag đã có (ví dụ `v1.3.0` tồn tại dạng tag dù chưa có Release).
+   - `gh release create vX.Y.Z --target master --latest --title "..." --notes-file ... <apk-path>` — thao tác đẩy tag `v*` sẽ tự kích hoạt `.github/workflows/ios-build.yml` đính kèm `QROS-ios-unsigned.ipa`.
+   - Chờ/xác nhận cả `CI` trên `master` và `Build iOS IPA` trên tag đều `PASS`, rồi cập nhật SHA-256 của cả APK & IPA vào `RELEASE_NOTES.md` (chỉ commit/push khi chủ dự án yêu cầu).

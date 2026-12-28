@@ -53,6 +53,7 @@ Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch s�
 - Code tuần tự theo từng nhóm task, chạy kiểm thử ngay sau mỗi nhóm và tick `[x]` chỉ khi lệnh verify thực sự pass.
 - Chạy trọn bộ DoD khớp CI trong `05-specs/CONSTITUTION.md` (`mvn -f backend/pom.xml --batch-mode verify` và `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build`).
 - **Bàn giao QA (`qa-test-design` Pha 5–6):** Sau khi DoD CI pass, bàn giao build cho QA Agent chạy các test case đã ở trạng thái `Approved` trong `docs/knowledge/06-qa/<NNN-feature>/test-cases.md` và xuất báo cáo `docs/knowledge/06-qa/<NNN-feature>/test-report.md` (chờ người dùng duyệt **Gate 4**). Nếu phát sinh `BUG-xxx`, quay lại sửa code và chạy lại kiểm thử trước khi đóng spec.
+- **Điểm dừng cho chủ dự án tự kiểm thử (bắt buộc với thay đổi có UI, Auth/2FA, Session, Thanh toán hoặc API người dùng chạm tới):** Sau khi CI local pass và push nhánh làm việc, **chưa** đề nghị merge vào `master` hoặc đóng spec ngay. Trình bày ngắn gọn **checklist test tay trên local** gồm: (1) trạng thái dịch vụ local (`5173`/`8080`, migration mới nếu có), (2) đường dẫn UI/tab và endpoint cụ thể, (3) kịch bản thao tác & kết quả mong đợi, (4) biến môi trường/mã OTP cần chuẩn bị — rồi **chờ chủ dự án xác nhận đã test ổn** trước khi sang đề xuất merge/đồng bộ tài liệu.
 
 ### Pha 5 — `review & align` (Human-in-the-Loop — CẤM tự ghi đè)
 - Đổi `Status` sang `Implemented (Pending Review)`.

@@ -71,14 +71,19 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 
 ### Lưu ý thực thi Playwright E2E trên Local
 - Luôn dùng **`http://localhost:5173`** và **`http://localhost:8080`** (không dùng `127.0.0.1` tránh bị CORS chặn).
+- **Biến môi trường & Java:** Parse `.env` bằng Python/Node (không dùng `source .env` trong bash vì dễ lỗi với giá trị có khoảng trắng như `SMS_OTP_MESSAGE_TEMPLATE`). Luôn chỉ định **Java 25** (`JAVA_HOME=/home/qhuy/.jdk/jdk-25`) khi chạy Backend/JAR local.
+- **Đối chiếu contract trước khi viết script:** Đọc nhanh DTO/Controller/`ApiRoutes` liên quan (vd. `Verify2faRequest.otp`, `OrderResponse.orderItems`, `ServiceRequestReason`) thay vì đoán tên trường/route; nếu chạy script ESM ngoài workspace, resolve Playwright qua `createRequire('<workspace>/package.json')('playwright')`.
 - Tôn trọng giới hạn tần suất đăng nhập Redis (`/api/v1/auth/login`: `10 req/phút/IP`): giãn nhịp giữa các đợt đăng nhập hoặc tái sử dụng cookie `refreshToken` đã xác thực (đặc biệt với tài khoản `ADMIN` có 2FA).
+- **Tái sử dụng phiên 2FA Admin trong cùng lần chạy:** Sau `POST /api/v1/auth/verify-2fa`, lưu cả `accessToken` và cookie `refreshToken` vào `/tmp/qros_admin_token.json` (`chmod 600`), nạp lại qua `context.addCookies(...)` để tránh xin OTP lặp lại.
 - Bắt buộc dọn sạch trong `finally`: hủy/xóa đơn test, đóng phiên bàn mở, trả bàn test về `AVAILABLE`, xóa mềm tài khoản tạm `@example.test`, và xóa mọi file `/tmp/qros_*`.
+- **Hậu kiểm DB sau chạy E2E:** Kiểm tra trực tiếp `users`, `tables`, `table_sessions` (đảm bảo không còn phiên `OPEN` hoặc bàn kẹt `OCCUPIED` nếu lần chạy trước dừng giữa chừng).
 - **Không** chạy `mvn verify` ghi đè `backend/target/*.jar` khi backend local đang chạy từ file JAR đó (cần dừng/khởi động lại backend sau khi build).
 
 ### Pha 6 — Report  →  `06-qa/<NNN-feature>/test-report.md`
 - Tóm tắt: số TC `PASS / FAIL / BLOCKED / NOT RUN`, độ bao phủ AC, lỗi theo mức độ.
 - Đối chiếu **Exit Criteria** của test plan → kết luận `Đạt / Không đạt / Đạt có điều kiện` **chỉ mang tính đề xuất**.
 - Mục `Discrepancies` (tài liệu ≠ hành vi thực tế) và `Change Proposal` nếu có.
+- **Tinh gọn bằng chứng (`artifacts/qa-e2e/`):** Chỉ giữ JSON kết quả đầy đủ, CI log và **ảnh PNG tiêu biểu**; xóa ảnh phụ trùng lặp và trỏ các link cũ về file JSON log tương ứng.
 - **🛑 GATE 4 — DỪNG, chờ người xác nhận kết luận.**
 
 ## Chuẩn Test Case (QROS Standard)
@@ -120,6 +125,7 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 - [ ] Có test phân quyền cho từng vai trò liên quan và test vùng nhạy cảm (auth, thanh toán/webhook, kho/locking, idempotency).
 - [ ] Test data không chứa secret thật; có cách dọn dẹp.
 - [ ] Test case được người duyệt trước khi chạy; kết quả có bằng chứng.
+- [ ] Mọi đường dẫn bằng chứng trong `test-cases.md` / `test-report.md` đã kiểm tra không bị gãy (`0` broken links) và chỉ giữ ảnh PNG tiêu biểu kèm JSON/CI log.
 - [ ] **Thuần ngôn ngữ QA/nghiệp vụ** trong test case. Ánh xạ kỹ thuật (endpoint, lớp test, script) chỉ nằm trong mục "Automation Mapping" ở cuối `test-cases.md`.
 
 ## Output Contract & Handoff

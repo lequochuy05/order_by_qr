@@ -34,6 +34,7 @@ Không vai trò nào được phép làm việc độc lập mà bỏ qua nguồ
 - Agent **TUYỆT ĐỐI KHÔNG tự ý ghi đè** `01-po/`, `02-design/`, `03-ba/`, `04-tech/` hay `KNOWLEDGE_HUB.md`.
 - Nếu có thay đổi yêu cầu, thiết kế hoặc hợp đồng trong quá trình thực thi/kiểm thử, agent phải xuất **Change Proposal** liệt kê các ID bị ảnh hưởng và diff đề xuất; chỉ ghi sau khi người dùng duyệt, đồng thời bổ sung **1 dòng vào bảng `Sync Changelog`** trong `docs/knowledge/KNOWLEDGE_HUB.md`.
 - **Quyền sở hữu hiện hành:** Dự án do một chủ sở hữu duy nhất quản lý và duyệt mọi cổng/Change Proposal là **Lê Quốc Huy** (không sử dụng lại cơ cấu nhóm môn học cũ trong tài liệu hoặc dòng `Sync Changelog` mới).
+- **Toàn vẹn liên kết sau khi dọn dẹp:** Mỗi khi di chuyển tài liệu sang `_archive/`, xóa file lỗi thời hoặc tinh gọn ảnh bằng chứng, bắt buộc rà soát và cập nhật đường dẫn tương đối để đảm bảo **`0` broken local links** trên các file `.md` liên quan (loại trừ 3 file khuôn mẫu `.agents/skills/sdd-coding-sync/templates/*.template.md`).
 
 ## 4. Quy ước Mã Truy Vết (Traceability IDs)
 Mọi tài liệu mới hoặc chỉnh sửa phải duy trì chuỗi truy vết xuyên suốt (tra chỉ mục hiện hành tại `docs/knowledge/KNOWLEDGE_HUB.md`):
