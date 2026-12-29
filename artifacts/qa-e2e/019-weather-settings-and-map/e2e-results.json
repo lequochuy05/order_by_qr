@@ -1,0 +1,178 @@
+{
+  "executedAt": "2026-12-29T06:03:57.350Z",
+  "commit": "7804a40",
+  "env": "local-ephemeral (PG16 order_by_qr_qa_tmp + Redis15 + mock SMTP 127.0.0.1:10255)",
+  "cases": {
+    "TC-019-001": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:13.406Z",
+      "evidence": {
+        "defaultShowWeatherWidget": false,
+        "defaultLat": null,
+        "defaultLon": null,
+        "publicShowWeatherWidget": false,
+        "weatherApiCallCount": 0,
+        "hasDefaultGreeting": true,
+        "hasTempDeg": false,
+        "screenshot": "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-001-default-greeting.png"
+      }
+    },
+    "TC-019-005": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:21.943Z",
+      "evidence": {
+        "apiMissingCoordsStatus": 400,
+        "apiHalfLatStatus": 400,
+        "apiHalfLonStatus": 400,
+        "apiLat91Status": 400,
+        "apiLon181Status": 400,
+        "uiWarningVisible": true,
+        "uiJumpButtonVisible": true,
+        "uiBlockedError": true,
+        "screenshot": "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-005-missing-coords-warning.png"
+      }
+    },
+    "TC-019-003": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:24.744Z",
+      "evidence": {
+        "precise": {
+          "lat": "15.4333",
+          "lon": "108.65",
+          "name": "Quán Núi Thành",
+          "toasts": [
+            "Đã lấy vị trí GPS (±50m).",
+            "Đã lấy vị trí GPS (±50m)."
+          ]
+        },
+        "approximate": {
+          "lat": "15.4444",
+          "lon": "108.66",
+          "name": "",
+          "warningToastCount": 1,
+          "toasts": [
+            "Đã lấy vị trí GPS (±50m).",
+            "Đã lấy vị trí GPS (±50m)."
+          ]
+        },
+        "screenshot": "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-003-gps-low-med.png"
+      }
+    },
+    "TC-019-004": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:25.360Z",
+      "evidence": {
+        "before": {
+          "lat": "15.4444",
+          "lon": "108.66",
+          "name": "Giữ Nguyên"
+        },
+        "afterRejected": {
+          "lat": "15.4444",
+          "lon": "108.66",
+          "name": "Giữ Nguyên"
+        },
+        "warningToasts": [
+          "⚠️\nVị trí ước tính có sai số quá lớn (±2.5 km, thường do máy tính định vị qua IP/Wi-Fi). Hệ thống không ghi đè tọa độ hiện tại — hãy dùng ô Tìm theo địa chỉ hoặc nhấp lên bản đồ.",
+          "⚠️\nĐã cập nhật tọa độ nhưng sai số ước tính ±500m. Hãy kiểm tra lại trên bản đồ nếu cần."
+        ],
+        "hasKmWarning": true,
+        "screenshot": "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-004-gps-high-reject.png"
+      }
+    },
+    "TC-019-007": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:16:42.193Z",
+      "evidence": {
+        "hasAlert": true,
+        "viRetryLabel": "Thử tải lại bản đồ",
+        "hasRetryVi": true,
+        "enRetryLabel": "Retry loading map",
+        "hasRetryEn": true,
+        "hasGoogleMapsLink": true,
+        "attributionVi": true,
+        "attributionEn": true,
+        "officialProvincesCount": 34,
+        "searchUsable": true,
+        "latUsable": true,
+        "lonUsable": true,
+        "afterSelectProvinceLat": "21.0278",
+        "darkModeActive": true,
+        "screenshots": [
+          "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-007-map-error-vi-light.png",
+          "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-007-map-error-en-dark.png"
+        ]
+      }
+    },
+    "TC-019-002": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:45.240Z",
+      "evidence": {
+        "provinceCount": 34,
+        "geocodeStatus": 200,
+        "geocodeCount": 5,
+        "mapCanvasRendered": true,
+        "selectedLat": "16.0544",
+        "selectedLon": "108.2022",
+        "saveStatus": 200,
+        "guestWeatherCallsObserved": [
+          {
+            "status": 200,
+            "url": "http://localhost:5173/api/v1/public/weather"
+          }
+        ],
+        "directWeatherStatus": 200,
+        "directWeatherHasTemp": true,
+        "guestLiveHadTemp": false,
+        "guestFinalHadTemp": false,
+        "screenshots": [
+          "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-002-settings-saved.png",
+          "artifacts/qa-e2e/019-weather-settings-and-map/tc-019-002-scr05-weather-enabled.png"
+        ]
+      }
+    },
+    "TC-019-006": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:09:09.744Z",
+      "evidence": {
+        "leakedKeys": [],
+        "anonGeocodeStatus": 401,
+        "anonPutSettingsStatus": 401,
+        "publicKeys": [
+          "restaurantName",
+          "orderingEnabled",
+          "maintenanceMode",
+          "cashPaymentEnabled",
+          "onlinePaymentEnabled",
+          "paymentQrExpiresInMinutes",
+          "showUnavailableItems",
+          "showRecommendations",
+          "showCombos",
+          "showWeatherWidget",
+          "billTitle",
+          "billFooterMessage",
+          "billPaperSize",
+          "showWifiOnBill",
+          "customerSelfCheckoutEnabled",
+          "currency",
+          "taxPercent",
+          "serviceChargePercent",
+          "aiCustomerAssistantEnabled"
+        ],
+        "geocodeByRole": {
+          "STAFF": 403,
+          "CHEF": 403,
+          "CASHIER": 403,
+          "MANAGER": 403
+        },
+        "putSettingsByRole": {
+          "STAFF": 403,
+          "CHEF": 403,
+          "CASHIER": 403,
+          "MANAGER": 403
+        }
+      }
+    }
+  },
+  "recheckExecutedAt": "2026-12-29T06:19:57.552Z"
+}
