@@ -4,7 +4,6 @@ app:
     default-admin-email: ${DEV_ADMIN_EMAIL:}
     default-admin-password: ${DEV_ADMIN_PASSWORD:}
     trust-proxy-headers: false
-    qr-secret: ${QR_SIGNING_SECRET:}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,https://localhost,capacitor://localhost}
   email:
@@ -24,7 +23,7 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       ssl:
-        enabled: false
+        enabled: ${REDIS_SSL_ENABLED:false}
 
 security:
   jwt:
