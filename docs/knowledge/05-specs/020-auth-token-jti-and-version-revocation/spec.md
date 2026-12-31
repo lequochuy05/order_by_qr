@@ -2,7 +2,7 @@
 
 - **Type:** `QA Bugfix / Security Hardening`
 - **Branch / Track:** `Nhánh A (Full SDD)`
-- **Status:** `Implemented (Pending Review)` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
 - **Git Branch:** `fix/auth-token-jti-and-revocation` *(tách từ `docs/qa-audit-and-agent-rules` @ `b5ebd72`; PR sẽ merge về `docs/qa-audit-and-agent-rules` hoặc `master` sau khi verify local pass 100% BE + FE và có xác nhận của chủ dự án)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F6.4`, `F6.5`)

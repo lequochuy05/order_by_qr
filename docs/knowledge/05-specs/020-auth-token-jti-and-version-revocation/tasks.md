@@ -65,4 +65,4 @@
 - [x] Chỉ stage đúng các file thuộc Spec `020` (tuyệt đối không `git add -A`).
 - [x] **Điểm dừng test tay của chủ dự án (bắt buộc):** Chủ dự án đã xác nhận push lên GitHub ngày `2026-12-31`.
 - [x] *(Sau khi chủ dự án duyệt)* Commit & push nhánh `fix/auth-token-jti-and-revocation` (chưa merge/push vào `master`).
-- [ ] *(Chỉ làm sau khi chủ dự án duyệt)* Bàn giao QA (`017` & `018`, đóng `BUG-004`/`BUG-005` sang `Verified`, đạt **Gate 4**) và lập **Change Proposal** cập nhật `SYSTEM_DESIGN.md`, `KNOWLEDGE_HUB.md`, ghi chú đánh số lại `SEC-11` (`V1.33 → V1.34`), sau đó chuyển `spec.md` sang `Archived`.
+- [x] *(Sau khi chủ dự án duyệt)* Bàn giao QA (`017` & `018`, đóng `BUG-004`/`BUG-005` sang `Verified`, đạt **Gate 4**) và hoàn tất **Change Proposal** cập nhật `SYSTEM_DESIGN.md`, `KNOWLEDGE_HUB.md`, đánh số lại `SEC-11` (`V1.33 → V1.34`), chuyển `spec.md` sang `Archived` (`2026-12-31`).
