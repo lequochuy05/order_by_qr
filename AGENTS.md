@@ -84,7 +84,7 @@ Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục 
 ## 5. Lệnh Kiểm chứng (Verification)
 
 - **Toàn bộ workspace:** `npm run check` (`bash scripts/run_checks.sh`)
-- **Backend (tests + Spotless + ArchUnit):** `JAVA_HOME=/home/qhuy/.jdk/jdk-25 mvn -f backend/pom.xml --batch-mode verify` *(yêu cầu **Java 25**; **không** chạy `mvn verify` đè lên `backend/target/*.jar` trong lúc tiến trình backend local đang chạy từ file JAR đó)*
+- **Backend (tests + Spotless + ArchUnit):** `mvn -f backend/pom.xml --batch-mode verify` *(yêu cầu **Java 25** trên `PATH` hoặc tự trỏ `JAVA_HOME`; **không** chạy `mvn verify` đè lên `backend/target/*.jar` khi backend local đang chạy từ JAR đó; khi khởi chạy JAR trực tiếp hãy chọn đúng bản khớp version `pom.xml`, tránh `*-SNAPSHOT.jar` cũ)*
 - **Backend format:** `mvn -f backend/pom.xml spotless:apply`
 - **Frontend:** `npm --prefix frontend run lint`, `npm --prefix frontend test`, `npm --prefix frontend run build`
 - **QA E2E (Playwright):**

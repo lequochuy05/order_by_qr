@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,7 @@ class JwtAuthFilterTest {
     private JwtService jwtService;
     private UserDetailsService userDetailsService;
     private TokenBlacklistService tokenBlacklistService;
+    private UserTokenVersionLookup userTokenVersionLookup;
     private ObjectMapper objectMapper;
     private JwtAuthFilter jwtAuthFilter;
 
@@ -37,9 +39,12 @@ class JwtAuthFilterTest {
         jwtService = mock(JwtService.class);
         userDetailsService = mock(UserDetailsService.class);
         tokenBlacklistService = mock(TokenBlacklistService.class);
+        userTokenVersionLookup = mock(UserTokenVersionLookup.class);
+        when(userTokenVersionLookup.findTokenVersionByUserId(any())).thenReturn(Optional.of(0L));
         objectMapper = new JsonMapper();
 
-        jwtAuthFilter = new JwtAuthFilter(jwtService, userDetailsService, tokenBlacklistService, objectMapper);
+        jwtAuthFilter = new JwtAuthFilter(
+                jwtService, userDetailsService, tokenBlacklistService, userTokenVersionLookup, objectMapper);
     }
 
     @AfterEach
@@ -210,5 +215,58 @@ class JwtAuthFilterTest {
         verify(chain, never()).doFilter(any(), any());
         verify(response).setStatus(403);
         assertThat(responseBody.toString()).contains("PASSWORD_CHANGE_REQUIRED");
+    }
+
+    @Test
+    void doFilterInternalRejectsStaleTokenUsingDirectDbVersionEvenIfUserDetailsCacheIsStale() throws Exception {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        FilterChain chain = mock(FilterChain.class);
+
+        when(request.getHeader("Authorization")).thenReturn("Bearer stale-tv-token");
+        when(jwtService.isValid("stale-tv-token")).thenReturn(true);
+        when(jwtService.extractTokenType("stale-tv-token")).thenReturn("access");
+        when(tokenBlacklistService.isBlacklisted("stale-tv-token")).thenReturn(false);
+        when(jwtService.extractSubject("stale-tv-token")).thenReturn("staff@qros.vn");
+        when(jwtService.extractTokenVersion("stale-tv-token")).thenReturn(0L);
+
+        CachedUserPrincipal staleCachedPrincipal =
+                new CachedUserPrincipal(2L, "staff@qros.vn", "STAFF", true, true, null, false);
+        when(userDetailsService.loadUserByUsername("staff@qros.vn")).thenReturn(staleCachedPrincipal);
+        when(userTokenVersionLookup.findTokenVersionByUserId(2L)).thenReturn(Optional.of(1L));
+        when(request.getRequestURI()).thenReturn("/api/v1/orders");
+        when(request.getMethod()).thenReturn("GET");
+
+        jwtAuthFilter.doFilter(request, response, chain);
+
+        verify(userTokenVersionLookup).findTokenVersionByUserId(2L);
+        verify(chain).doFilter(request, response);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    @Test
+    void doFilterInternalRejectsTokenWhenDirectDbVersionLookupIsEmpty() throws Exception {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        FilterChain chain = mock(FilterChain.class);
+
+        when(request.getHeader("Authorization")).thenReturn("Bearer orphan-token");
+        when(jwtService.isValid("orphan-token")).thenReturn(true);
+        when(jwtService.extractTokenType("orphan-token")).thenReturn("access");
+        when(tokenBlacklistService.isBlacklisted("orphan-token")).thenReturn(false);
+        when(jwtService.extractSubject("orphan-token")).thenReturn("deleted@qros.vn");
+        when(jwtService.extractTokenVersion("orphan-token")).thenReturn(0L);
+
+        CachedUserPrincipal principal =
+                new CachedUserPrincipal(99L, "deleted@qros.vn", "STAFF", true, true, null, false);
+        when(userDetailsService.loadUserByUsername("deleted@qros.vn")).thenReturn(principal);
+        when(userTokenVersionLookup.findTokenVersionByUserId(99L)).thenReturn(Optional.empty());
+        when(request.getRequestURI()).thenReturn("/api/v1/orders");
+        when(request.getMethod()).thenReturn("GET");
+
+        jwtAuthFilter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
 }

@@ -1,0 +1,125 @@
+{
+  "executedAt": "2026-12-31T02:45:29.036Z",
+  "env": "isolated-ephemeral-docker (PG16 + Redis7 + MockSMTP)",
+  "packages": {
+    "017": {
+      "TC-017-001": {
+        "status": "PASS",
+        "twoFactorMethod": "EMAIL_OTP",
+        "hasJti": true,
+        "tv": 0,
+        "meStatus": 200
+      },
+      "TC-017-002": {
+        "status": "PASS",
+        "resendCooldownStatus": 429,
+        "otpStatuses": [
+          400,
+          400,
+          400,
+          400,
+          429
+        ],
+        "ticketAfter5Failures": ""
+      },
+      "TC-017-003": {
+        "status": "PASS",
+        "outageStatus": 503,
+        "ticketsAfterOutage": ""
+      },
+      "TC-017-004": {
+        "status": "PASS",
+        "attempts": [
+          401,
+          401,
+          401,
+          401,
+          423
+        ],
+        "sixthStatus": 423
+      },
+      "TC-017-005": {
+        "status": "PASS",
+        "forgedStatus": 401,
+        "staffInvStatus": 403,
+        "staffRevStatus": 403
+      },
+      "TC-017-006": {
+        "status": "PASS",
+        "qrPngBytes": 997,
+        "validQrValid": true,
+        "badQrValid": false,
+        "inactiveCanOrder": false
+      }
+    },
+    "018": {
+      "TC-018-001": {
+        "status": "PASS",
+        "d1Iat": 1798685151,
+        "d2Iat": 1798685151,
+        "d1HasJti": true,
+        "d2HasJti": true,
+        "sameAccessTokenIssued": false,
+        "d1MeAfter": 401,
+        "d1RefAfter": 401,
+        "d2MeAfter": 200,
+        "d2RefAfter": 200
+      },
+      "TC-018-002": {
+        "status": "PASS",
+        "a1": {
+          "tokenIat": 1798685152,
+          "d1MeAfter": 401,
+          "d2MeAfter": 401,
+          "d1RefAfter": 401,
+          "d2RefAfter": 401,
+          "reloginStatus": 200,
+          "reloginTv": 2
+        },
+        "b1": {
+          "tokenIat": 1798685154,
+          "d1MeAfter": 401,
+          "d2MeAfter": 401,
+          "d1RefAfter": 401,
+          "d2RefAfter": 401,
+          "reloginStatus": 200,
+          "reloginTv": 2
+        },
+        "c": {
+          "meAfter": 401,
+          "refAfter": 401
+        }
+      },
+      "TC-018-003": {
+        "status": "PASS",
+        "anonOrdersStatus": 401,
+        "putByRole": {
+          "STAFF": 403,
+          "CHEF": 403,
+          "CASHIER": 403,
+          "MANAGER": 403
+        },
+        "selfDemote": 403,
+        "selfDeact": 403,
+        "selfDelete": 400
+      },
+      "TC-018-004": {
+        "status": "PASS",
+        "leakedKeys": [],
+        "selfCheckoutOn": true,
+        "selfCheckoutOff": false
+      }
+    },
+    "spec020_extra": {
+      "status": "PASS",
+      "profileUpdateKeptWsOpen": true,
+      "adminRevokeAllWsClosed": true,
+      "adminRevokeAllWsCloseCode": 1008,
+      "adminRevokeAllWsCloseReason": "Session revoked",
+      "adminRevokeAllHttpStatus": 401,
+      "adminRevokeAllRefreshStatus": 401,
+      "admin2faAfterPasswordChangeTv": 1,
+      "admin2faAfterPasswordChangeMeStatus": 200
+    }
+  }
+}

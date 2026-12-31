@@ -498,4 +498,12 @@ export const en = {
     outOfStockStatus: 'Out of stock',
     hiddenStatus: 'Hidden',
   },
+  staffs: {
+    revokeAllSessions: 'Revoke all sessions',
+    revokeSessionsShort: 'Revoke sessions',
+    revokeSessionsConfirmTitle: 'Revoke all active sessions',
+    revokeSessionsConfirmMessage:
+      'Immediately sign out "{name}" on all devices and disconnect all open live sessions?',
+    revokeSessionsSuccess: 'Revoked all active sessions for "{name}".',
+  },
 };

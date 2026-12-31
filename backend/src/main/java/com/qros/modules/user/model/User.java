@@ -52,6 +52,10 @@ public class User extends BaseEntity implements UserDetails, PasswordVersionedUs
 
     private LocalDateTime passwordChangedAt;
 
+    @Column(name = "token_version", nullable = false, insertable = false, updatable = false)
+    @Builder.Default
+    private long tokenVersion = 0L;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean mustChangePassword = false;
@@ -152,12 +156,25 @@ public class User extends BaseEntity implements UserDetails, PasswordVersionedUs
     }
 
     @Override
+    public Long getUserId() {
+        return id;
+    }
+
+    @Override
     public LocalDateTime getPasswordChangedAt() {
         return passwordChangedAt;
     }
 
     public void setPasswordChangedAt(LocalDateTime passwordChangedAt) {
         this.passwordChangedAt = passwordChangedAt;
+    }
+
+    public long getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(long tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 
     public boolean isMustChangePassword() {

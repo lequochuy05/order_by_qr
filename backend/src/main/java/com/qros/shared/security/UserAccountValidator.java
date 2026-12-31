@@ -17,7 +17,17 @@ public final class UserAccountValidator {
                 && userDetails.isCredentialsNonExpired();
     }
 
-    public static boolean isFreshForPasswordVersion(String token, UserDetails userDetails, JwtService jwtService) {
+    public static boolean isFreshForPasswordVersion(
+            String token, UserDetails userDetails, JwtService jwtService, long currentTokenVersion) {
+        Long tokenVersion = jwtService.extractTokenVersion(token);
+        if (tokenVersion != null) {
+            if (tokenVersion != currentTokenVersion) {
+                return false;
+            }
+        } else if (currentTokenVersion > 0L) {
+            return false;
+        }
+
         if (!(userDetails instanceof PasswordVersionedUserDetails passwordVersionedUser)) {
             return true;
         }

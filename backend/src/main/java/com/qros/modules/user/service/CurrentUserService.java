@@ -100,10 +100,11 @@ public class CurrentUserService {
         u.setPassword(passwordEncoder.encode(req.newPassword()));
         u.setPasswordChangedAt(AppTime.now().truncatedTo(ChronoUnit.SECONDS));
         u.setMustChangePassword(false);
-        userRepository.save(u);
+        userRepository.saveAndFlush(u);
+        userRepository.incrementTokenVersionAndGet(u.getId());
         userAuthSessionPort.revokeUserTokens(u.getId());
         userAuthSessionPort.unlockAccount(u.getEmail());
-        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null));
+        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null, true));
         // log.info("User changed own password: {}", u.getEmail());
     }
 }

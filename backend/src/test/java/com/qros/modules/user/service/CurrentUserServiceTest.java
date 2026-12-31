@@ -2,6 +2,7 @@ package com.qros.modules.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -9,9 +10,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.qros.modules.user.dto.request.PasswordChangeRequest;
+import com.qros.modules.user.dto.request.ProfileUpdateRequest;
 import com.qros.modules.user.mapper.UserMapper;
 import com.qros.modules.user.model.User;
 import com.qros.modules.user.repository.UserRepository;
+import com.qros.shared.event.DomainEvents.UserAuthChangeEvent;
+import com.qros.shared.event.DomainEvents.UserChangeEvent;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import java.util.Optional;
@@ -63,9 +67,26 @@ class CurrentUserServiceTest {
         assertThat(user.getPasswordChangedAt()).isNotNull();
         assertThat(user.isMustChangePassword()).isFalse();
 
-        verify(userRepository).save(user);
+        verify(userRepository).saveAndFlush(user);
+        verify(userRepository).incrementTokenVersionAndGet(9L);
         verify(userAuthSessionPort).revokeUserTokens(9L);
         verify(userAuthSessionPort).unlockAccount(email);
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent(email, null, true));
+    }
+
+    @Test
+    void updateCurrentProfileDoesNotIncrementTokenVersionOrDisconnectWebSockets() {
+        String email = "chef@example.com";
+        User user = User.builder().id(9L).email(email).fullName("Old Name").build();
+        when(userRepository.findByEmailIgnoreCase(email)).thenReturn(Optional.of(user));
+
+        service.updateCurrentProfile(email, new ProfileUpdateRequest("New Name", null));
+
+        verify(userRepository).save(user);
+        verify(userRepository, never()).incrementTokenVersionAndGet(anyLong());
+        verify(eventPublisher).publishEvent(new UserChangeEvent());
+        verify(eventPublisher, never()).publishEvent(any(UserAuthChangeEvent.class));
+        verify(userAuthSessionPort, never()).revokeUserTokens(anyLong());
     }
 
     @Test

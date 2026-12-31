@@ -44,4 +44,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByRoleInAndStatusForUpdate(@Param("roles") List<UserRole> roles, @Param("status") UserStatus status);
 
     long countByStatus(UserStatus status);
+
+    @Query("SELECT u.tokenVersion FROM User u WHERE u.id = :id")
+    Optional<Long> findTokenVersionById(@Param("id") Long id);
+
+    @Query(
+            value = "UPDATE users SET token_version = token_version + 1 WHERE id = :id AND is_deleted = false"
+                    + " RETURNING token_version",
+            nativeQuery = true)
+    Optional<Long> incrementTokenVersionAndGet(@Param("id") Long id);
 }

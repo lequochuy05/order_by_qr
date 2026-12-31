@@ -44,15 +44,18 @@ Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch s�
 ### Pha 3 — `tasks` (dùng `templates/tasks.template.md`)
 - Tạo `tasks.md` chia theo lớp, **test bắt buộc đi kèm ngay trong từng nhóm** (không dồn test về cuối):
   1. **Nhóm 1 — Database & Migration** (+ test verify schema/migration).
-  2. **Nhóm 2 — Backend** (+ Unit / Integration / Security test ngay trong nhóm + `mvn verify`).
+  2. **Nhóm 2 — Backend** (với bugfix/bảo mật: tách bước TDD 2 pha — thêm seam hỗ trợ test như `Clock` không đổi hành vi, xác nhận test hồi quy **FAIL ở assertion** rồi mới implement; + Unit / Integration / Security test ngay trong nhóm + `mvn verify`).
   3. **Nhóm 3 — Frontend** (+ Unit test `node:test`, `lint`, `build` ngay trong nhóm).
-  4. **Nhóm 4 — Verification, QA Handoff & Knowledge Alignment**.
+  4. **Nhóm 4 — Verification, QA Handoff & Knowledge Alignment** (tái chạy **toàn bộ các gói QA bị ảnh hưởng**, không chỉ gói phát hiện bug).
 
 ### Pha 4 — `implement`
 - Đổi `Status` sang `In Progress`.
+- **Kỷ luật Git trước & sau khi code:** Báo `git status` trước khi sửa file đầu tiên; chỉ `git add <paths>` đúng file trong phạm vi spec (tuyệt đối không `git add -A`).
 - Code tuần tự theo từng nhóm task, chạy kiểm thử ngay sau mỗi nhóm và tick `[x]` chỉ khi lệnh verify thực sự pass.
+- **TDD 2 bước cho bugfix/bảo mật:** Thêm hỗ trợ test (VD `Clock` injection) trước mà không đổi hành vi → xác nhận test hồi quy biên dịch sạch (`0` compile error) và **FAIL ở assertion** → triển khai bản vá → xác nhận chuyển **PASS**.
 - Chạy trọn bộ DoD khớp CI trong `05-specs/CONSTITUTION.md` (`mvn -f backend/pom.xml --batch-mode verify` và `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build`).
 - **Bàn giao QA (`qa-test-design` Pha 5–6):** Sau khi DoD CI pass, bàn giao build cho QA Agent chạy các test case đã ở trạng thái `Approved` trong `docs/knowledge/06-qa/<NNN-feature>/test-cases.md` và xuất báo cáo `docs/knowledge/06-qa/<NNN-feature>/test-report.md` (chờ người dùng duyệt **Gate 4**). Nếu phát sinh `BUG-xxx`, quay lại sửa code và chạy lại kiểm thử trước khi đóng spec.
+- **Điểm dừng cho chủ dự án tự kiểm thử (bắt buộc với thay đổi có UI, Auth/2FA, Session, Thanh toán hoặc API người dùng chạm tới):** Sau khi CI local pass và stage đúng phạm vi spec, mặc định **dừng trước khi commit/push/merge** (chỉ push trước nếu chủ dự án yêu cầu rõ). Trước khi ghi checklist test tay, **bắt buộc đối chiếu route thật trong `frontend/src/app/router.jsx` và xác nhận nút/thao tác đã tồn tại trong component UI** (không suy đoán route Frontend từ REST prefix Backend, VD `/api/v1/users` vs `/admin/staffs`). Trình bày ngắn gọn: (1) trạng thái dịch vụ local (`5173`/`8080`, migration mới nếu có), (2) đường dẫn UI/tab và endpoint cụ thể, (3) kịch bản thao tác & kết quả mong đợi, (4) biến môi trường/mã OTP cần chuẩn bị — rồi **chờ chủ dự án xác nhận đã test ổn**.
 
 ### Pha 5 — `review & align` (Human-in-the-Loop — CẤM tự ghi đè)
 - Đổi `Status` sang `Implemented (Pending Review)`.

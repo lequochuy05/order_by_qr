@@ -21,9 +21,11 @@ class TableQrSecurityServiceTest {
 
     @Test
     void devProfileDoesNotProvideHardCodedQrSecretFallback() throws Exception {
+        String baseYaml = Files.readString(Path.of("src/main/resources/application.yml"));
         String devYaml = Files.readString(Path.of("src/main/resources/application-dev.yml"));
 
-        assertThat(devYaml).contains("qr-secret: ${QR_SIGNING_SECRET:}").doesNotContain("app:\n  qr:");
+        assertThat(baseYaml).contains("qr-secret: ${QR_SIGNING_SECRET:}").doesNotContain("app:\n  qr:");
+        assertThat(devYaml).doesNotContain("qr-secret:").doesNotContain("app:\n  qr:");
         assertThat(Files.notExists(Path.of("src/main/resources/application-dev.properties")))
                 .isTrue();
     }

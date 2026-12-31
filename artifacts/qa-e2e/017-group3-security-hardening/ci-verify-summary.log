@@ -1,0 +1,57 @@
+=== QROS Local CI Verification Summary (commit 7804a40, 2026-12-29T12:59:26+07:00) ===
+--- Backend: JAVA_HOME=/home/qhuy/.jdk/jdk-25 mvn -f backend/pom.xml --batch-mode verify ---
+[INFO] Spotless.Java is keeping 670 files clean - 0 needs changes to be clean, 0 were already clean, 670 were skipped because caching determined they were already clean
+[INFO] Spotless.Pom is keeping 1 files clean - 0 needs changes to be clean, 0 were already clean, 1 were skipped because caching determined they were already clean
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in com.qros.architecture.BackendMessageLanguageTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.278 s -- in com.qros.architecture.HibernateEntityMetadataTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.569 s -- in com.qros.core.config.security.CoreApiSecurityIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.qros.core.config.security.Group4SecurityHardeningTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.452 s -- in com.qros.core.config.security.RbacHardeningSecurityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in com.qros.infrastructure.mail.SmtpEmailServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.qros.modules.auth.service.AccountLockoutServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.qros.modules.auth.service.ActiveSessionsServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s -- in com.qros.modules.auth.service.Admin2faServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.qros.modules.auth.service.AuthServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.qros.modules.auth.service.PasswordResetServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.qros.modules.auth.service.RefreshTokenServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.qros.modules.order.service.OrderSettlementServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.135 s -- in com.qros.modules.publicapi.service.PublicWeatherServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.qros.modules.publicapi.controller.PublicWeatherControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in com.qros.modules.settings.dto.SystemSettingsUpdateRequestTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.qros.modules.settings.service.SettingsGeocodeServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.qros.modules.settings.service.SystemSettingsServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in com.qros.modules.table.controller.PublicTableQrControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.qros.modules.table.service.TableQrSecurityServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.qros.modules.table.service.TableQrServiceTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in com.qros.modules.table.service.TableSessionServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in com.qros.modules.user.service.CurrentUserServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.qros.modules.user.service.UserServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.qros.shared.security.JwtServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.396 s -- in com.qros.architecture.BackendDependencyRulesTest
+[INFO] Tests run: 475, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.16 s -- in com.qros.integration.PostgresFlywayAndDomainIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.697 s -- in com.qros.integration.RedisAuthAndConcurrencyIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  39.033 s
+
+--- Frontend: npm --prefix frontend test ---
+✔ CSP img-src allows local QR PNG endpoint and map tiles without re-adding dead domains (0.089853ms)
+✔ restaurant settings provide safe defaults (0.134155ms)
+✔ restaurant settings normalize the legacy logo property (0.062143ms)
+✔ restaurant settings preserve explicit disabled flags (0.083173ms)
+✔ vietnamLocations lists the official 34 post-01/07/2025 provinces/cities with accurate centers (0.323498ms)
+✔ geolocation/map updates at Núi Thành (15.4333, 108.65) never infer Quảng Ngãi or overwrite location name (0.44936ms)
+✔ coordinate parsing and validation helpers handle empty and out-of-range inputs (0.089817ms)
+✔ evaluateGeolocationAccuracy enforces 3-tier accuracy thresholds (1.005377ms)
+✔ MapLibre style URL and external Google Maps URL use HTTPS (0.160188ms)
+✔ settingsUtils normalizes, serializes, and diffs weather settings (0.291497ms)
+✔ weather widget is gated, MapLibre is lazy-loaded without raster fallback, CSP cleaned, and Esri/hardcoded coords removed (2.098791ms)
+ℹ tests 249
+ℹ suites 0
+ℹ pass 249
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1872.139841

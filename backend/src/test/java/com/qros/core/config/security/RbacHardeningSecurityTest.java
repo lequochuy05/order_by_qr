@@ -31,6 +31,7 @@ import com.qros.shared.ratelimit.RedisRateLimiter;
 import com.qros.shared.security.JwtAuthFilter;
 import com.qros.shared.security.JwtService;
 import com.qros.shared.security.TokenBlacklistService;
+import com.qros.shared.security.UserTokenVersionLookup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -101,6 +102,9 @@ class RbacHardeningSecurityTest {
 
     @MockitoBean
     private TokenBlacklistService tokenBlacklistService;
+
+    @MockitoBean
+    private UserTokenVersionLookup userTokenVersionLookup;
 
     @MockitoBean
     private RedisRateLimiter redisRateLimiter;

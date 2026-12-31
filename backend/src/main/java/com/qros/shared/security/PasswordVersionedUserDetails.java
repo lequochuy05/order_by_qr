@@ -6,6 +6,10 @@ public interface PasswordVersionedUserDetails {
 
     LocalDateTime getPasswordChangedAt();
 
+    default Long getUserId() {
+        return null;
+    }
+
     default boolean isMustChangePassword() {
         return false;
     }

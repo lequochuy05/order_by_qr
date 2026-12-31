@@ -13,7 +13,8 @@ import {
 
 import { useConfirmModal } from '@shared/hooks/useConfirmModal.js';
 import { useCrudModal } from '@shared/hooks/useCrudModal.js';
-import { useAuth } from '@entities/session';
+import { authService, useAuth } from '@entities/session';
+import { useTranslation } from '@shared/lib/i18n';
 
 import {
   useCreateUserMutation,
@@ -26,6 +27,7 @@ import {
 import { EmptyState } from '@shared/ui';
 import UserCard from './UserCard';
 import UserModal from './UserModal';
+import { canRevokeStaffSessions } from '../lib/staffPermissions.js';
 import { formatNumber, normalizeSearchText } from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
@@ -76,10 +78,12 @@ const StaffManager = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [roleFilter, setRoleFilter] = useState('ALL');
+  const [revokingSessionsId, setRevokingSessionsId] = useState(null);
 
   const crud = useCrudModal();
   const { confirm } = useConfirmModal();
   const { user, updateUser } = useAuth();
+  const { t } = useTranslation('staffs');
 
   const { data: staffData, isFetching: loading } = useUserPageQuery({
     page: 0,
@@ -253,6 +257,26 @@ const StaffManager = () => {
       showErrorToast(err);
     } finally {
       crud.setDeletingId(null);
+    }
+  };
+
+  // Thu hồi toàn bộ phiên đăng nhập (chỉ ADMIN, không áp dụng cho chính mình)
+  const handleRevokeSessions = async (staff) => {
+    if (!canRevokeStaffSessions(user, staff) || revokingSessionsId) return;
+    const displayName = staff.fullName || staff.email || '';
+    const confirmed = await confirm(
+      t('revokeSessionsConfirmTitle'),
+      t('revokeSessionsConfirmMessage').replace('{name}', displayName),
+    );
+    if (!confirmed) return;
+    setRevokingSessionsId(staff.id);
+    try {
+      await authService.revokeUserSessions(staff.id);
+      showSuccessToast(t('revokeSessionsSuccess').replace('{name}', displayName));
+    } catch (err) {
+      showErrorToast(err);
+    } finally {
+      setRevokingSessionsId(null);
     }
   };
 
@@ -432,6 +456,8 @@ const StaffManager = () => {
                       staff={staff}
                       onEdit={() => crud.openEdit(staff)}
                       onDelete={() => handleDelete(staff.id)}
+                      onRevokeSessions={() => handleRevokeSessions(staff)}
+                      revokingSessions={revokingSessionsId === staff.id}
                     />
                   ))}
                 </div>

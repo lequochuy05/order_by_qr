@@ -500,4 +500,12 @@ export const vi = {
     outOfStockStatus: 'Hết món',
     hiddenStatus: 'Đang ẩn',
   },
+  staffs: {
+    revokeAllSessions: 'Thu hồi toàn bộ phiên',
+    revokeSessionsShort: 'Thu hồi phiên',
+    revokeSessionsConfirmTitle: 'Thu hồi toàn bộ phiên đăng nhập',
+    revokeSessionsConfirmMessage:
+      'Đăng xuất ngay lập tức tài khoản "{name}" trên tất cả thiết bị và ngắt mọi kết nối đang mở?',
+    revokeSessionsSuccess: 'Đã thu hồi toàn bộ phiên đăng nhập của "{name}".',
+  },
 };

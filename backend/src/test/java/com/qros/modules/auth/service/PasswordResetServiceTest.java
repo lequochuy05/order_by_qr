@@ -65,10 +65,11 @@ class PasswordResetServiceTest {
         assertThat(user.isMustChangePassword()).isFalse();
         verify(tokenRepository).findByTokenForUpdate(anyString());
         verify(tokenRepository).save(token);
-        verify(userRepository).save(user);
+        verify(userRepository).saveAndFlush(user);
+        verify(userRepository).incrementTokenVersionAndGet(7L);
         verify(refreshTokenService).revokeUserTokens(7L);
         verify(accountLockoutService).unlock("manager@example.com");
-        verify(eventPublisher).publishEvent(new UserAuthChangeEvent("manager@example.com", null));
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent("manager@example.com", null, true));
     }
 
     @Test

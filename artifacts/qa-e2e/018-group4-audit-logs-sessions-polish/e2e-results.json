@@ -1,0 +1,159 @@
+{
+  "executedAt": "2026-12-29T06:03:57.350Z",
+  "commit": "7804a40",
+  "env": "local-ephemeral (PG16 order_by_qr_qa_tmp + Redis15 + mock SMTP 127.0.0.1:10255)",
+  "cases": {
+    "TC-018-004": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:45.311Z",
+      "evidence": {
+        "publicSettingsKeys": [
+          "restaurantName",
+          "orderingEnabled",
+          "maintenanceMode",
+          "cashPaymentEnabled",
+          "onlinePaymentEnabled",
+          "paymentQrExpiresInMinutes",
+          "showUnavailableItems",
+          "showRecommendations",
+          "showCombos",
+          "showWeatherWidget",
+          "billTitle",
+          "billFooterMessage",
+          "billPaperSize",
+          "showWifiOnBill",
+          "customerSelfCheckoutEnabled",
+          "currency",
+          "taxPercent",
+          "serviceChargePercent",
+          "aiCustomerAssistantEnabled"
+        ],
+        "leakedKeys": [],
+        "updateSelfPayStatus": 200,
+        "selfCheckoutToggledTrue": true,
+        "updateSelfPayOffStatus": 200,
+        "selfCheckoutToggledFalse": false
+      }
+    },
+    "TC-018-003": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:09:09.799Z",
+      "evidence": {
+        "anonOrdersStatus": 401,
+        "anonOrdersHasMessage": true,
+        "anonPutSettingsStatus": 401,
+        "putSettingsByRole": {
+          "STAFF": 403,
+          "CHEF": 403,
+          "CASHIER": 403,
+          "MANAGER": 403
+        },
+        "selfDemote": {
+          "status": 403,
+          "message": "You cannot change your own role"
+        },
+        "selfDeactivate": {
+          "status": 403,
+          "message": "You cannot deactivate your own account"
+        },
+        "selfDelete": {
+          "status": 400,
+          "message": "You cannot delete your own account"
+        }
+      }
+    },
+    "TC-018-001": {
+      "status": "FAIL",
+      "executedAt": "2026-12-29T06:17:48.032Z",
+      "bugId": "BUG-004",
+      "evidence": {
+        "sub1A_sameSecond": {
+          "d1Login": 200,
+          "d2Login": 200,
+          "d1Iat": 1798525065,
+          "d2Iat": 1798525065,
+          "d1HasJti": false,
+          "d2HasJti": false,
+          "sameAccessTokenIssued": true,
+          "d1Logout": 200,
+          "d1MeAfter": 401,
+          "d1RefreshAfter": 401,
+          "d2MeAfter": 401,
+          "d2RefreshAfter": 200
+        },
+        "sub1B_twoSecondsApart": {
+          "d1Login": 200,
+          "d2Login": 200,
+          "d1Iat": 1798525065,
+          "d2Iat": 1798525067,
+          "sameAccessTokenIssued": false,
+          "d1Logout": 200,
+          "d1MeAfter": 401,
+          "d1RefreshAfter": 401,
+          "d2MeAfter": 200,
+          "d2RefreshAfter": 200
+        },
+        "capNote": "10-session cap also verified by RedisAuthAndConcurrencyIT#multiDeviceRefreshTokensRotateIndependentlyAndRevokeAllClearsEveryDevice."
+      }
+    },
+    "TC-018-002": {
+      "status": "FAIL",
+      "executedAt": "2026-12-29T06:19:57.552Z",
+      "bugId": "BUG-005",
+      "evidence": {
+        "scenarioA1_changeImmediate": {
+          "login1": 200,
+          "login2": 200,
+          "mustChangeBefore": true,
+          "tokenIatSec": 1798525131,
+          "changeStatus": 200,
+          "dev1MeAfter": 200,
+          "dev2MeAfter": 200,
+          "dev1RefAfter": 401,
+          "dev2RefAfter": 401,
+          "reloginNewPwStatus": 200
+        },
+        "scenarioA2_changeAfter2s": {
+          "login1": 200,
+          "login2": 200,
+          "mustChangeBefore": false,
+          "changeStatus": 200,
+          "dev1MeAfter": 401,
+          "dev2MeAfter": 401,
+          "dev1RefAfter": 401,
+          "dev2RefAfter": 401,
+          "reloginNewPwStatus": 200
+        },
+        "scenarioB1_resetImmediate": {
+          "login1": 200,
+          "login2": 200,
+          "tokenIatSec": 1798525197,
+          "forgotStatus": 200,
+          "resetLinkCaptured": true,
+          "resetStatus": 200,
+          "dev1MeAfter": 200,
+          "dev2MeAfter": 200,
+          "dev1RefAfter": 401,
+          "dev2RefAfter": 401,
+          "reloginNewPwStatus": 200
+        },
+        "scenarioC_deactivate": {
+          "login1": 200,
+          "login2": 200,
+          "deactivateStatus": 200,
+          "dev1MeAfter": 401,
+          "dev2MeAfter": 401,
+          "dev1RefAfter": 401,
+          "dev2RefAfter": 401
+        },
+        "subChecks": {
+          "a1Ok": false,
+          "a2Ok": true,
+          "b1Ok": false,
+          "cOk": true
+        }
+      }
+    }
+  },
+  "recheckExecutedAt": "2026-12-29T06:19:57.552Z"
+}

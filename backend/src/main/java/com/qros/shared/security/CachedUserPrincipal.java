@@ -67,6 +67,12 @@ public record CachedUserPrincipal(
     }
 
     @Override
+    @JsonIgnore
+    public Long getUserId() {
+        return id;
+    }
+
+    @Override
     public LocalDateTime getPasswordChangedAt() {
         return passwordChangedAt;
     }

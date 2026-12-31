@@ -1,0 +1,120 @@
+{
+  "executedAt": "2026-12-29T06:03:57.350Z",
+  "commit": "7804a40",
+  "env": "local-ephemeral (PG16 order_by_qr_qa_tmp + Redis15 + mock SMTP 127.0.0.1:10255)",
+  "cases": {
+    "TC-017-001": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:10.455Z",
+      "evidence": {
+        "loginStatus": 200,
+        "requires2fa": true,
+        "twoFactorMethod": "EMAIL_OTP",
+        "noAccessTokenBeforeOtp": "<REDACTED>",
+        "otpCapturedFromMockSmtp": "<REDACTED>",
+        "verifyStatus": 200,
+        "landedPath": "/admin/dashboard",
+        "screenshot": "artifacts/qa-e2e/017-group3-security-hardening/tc-017-001-admin-2fa-dashboard.png"
+      }
+    },
+    "TC-017-006": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:04:19.184Z",
+      "evidence": {
+        "qrPngStatus": 200,
+        "qrPngContentType": "image/png",
+        "qrPngBytes": 989,
+        "stateValidQrValid": true,
+        "stateBadQrValid": false,
+        "stateBadCanOrder": false,
+        "stateInactiveCanOrder": false,
+        "viEnSwitched": true,
+        "validHasAddEnabled": true,
+        "badDisabledButtons": true,
+        "inactiveDisabledButtons": true,
+        "screenshot": "artifacts/qa-e2e/017-group3-security-hardening/tc-017-006-qr-invalid-blocked.png"
+      }
+    },
+    "TC-017-002": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:05:49.677Z",
+      "evidence": {
+        "cooldownCountdownVisible": true,
+        "resendDuringCooldownStatus": 429,
+        "resendDuringCooldownCode": "Please wait 60 seconds before requesting a new code",
+        "wrongOtpAttempts": "<REDACTED>",
+        "redisTicketsAfter5Failures": "",
+        "note": "3-resend cap & attempt preservation within 5m absolute TTL also verified by Admin2faServiceTest + RedisAuthAndConcurrencyIT (real Redis 7 Lua).",
+        "screenshot": "artifacts/qa-e2e/017-group3-security-hardening/tc-017-002-2fa-cooldown-and-lockout.png"
+      }
+    },
+    "TC-017-003": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:06:54.477Z",
+      "evidence": {
+        "loginStatusDuringMailOutage": 503,
+        "message": "Unable to send 2FA verification email. Please try again later.",
+        "redisTicketsAfterOutage": "",
+        "noAccessTokenIssued": "<REDACTED>",
+        "screenshot": "artifacts/qa-e2e/017-group3-security-hardening/tc-017-003-mail-outage.png"
+      }
+    },
+    "TC-017-005": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:09:09.694Z",
+      "evidence": {
+        "roleLandings": {
+          "CHEF": "/admin/kitchen",
+          "STAFF": "/admin/tables",
+          "STAFF_inventory": "/unauthorized",
+          "STAFF_revenue": "/unauthorized",
+          "CASHIER": "/admin/tables",
+          "MANAGER": "/admin/dashboard",
+          "MANAGER_settingsTabs": [
+            "Thống kê",
+            "Cài đặt",
+            "Cá nhân hóa"
+          ]
+        },
+        "forgedTokenStatus": "<REDACTED>",
+        "screenshot": "artifacts/qa-e2e/017-group3-security-hardening/tc-017-005-staff-unauthorized.png"
+      }
+    },
+    "TC-017-004": {
+      "status": "PASS",
+      "executedAt": "2026-12-29T06:11:17.853Z",
+      "evidence": {
+        "fiveWrongAttempts": [
+          {
+            "attempt": 1,
+            "status": 401,
+            "message": "Invalid login credentials"
+          },
+          {
+            "attempt": 2,
+            "status": 401,
+            "message": "Invalid login credentials"
+          },
+          {
+            "attempt": 3,
+            "status": 401,
+            "message": "Invalid login credentials"
+          },
+          {
+            "attempt": 4,
+            "status": 401,
+            "message": "Invalid login credentials"
+          },
+          {
+            "attempt": 5,
+            "status": 423,
+            "message": "Account has been temporarily locked for 15 minute(s) due to 5 consecutive failed attempts."
+          }
+        ],
+        "sixthAttemptWithCorrectPassword": "<REDACTED>",
+        "uiShowsLockoutMessage": true,
+        "screenshot": "artifacts/qa-e2e/017-group3-security-hardening/tc-017-004-account-locked.png"
+      }
+    }
+  }
+}

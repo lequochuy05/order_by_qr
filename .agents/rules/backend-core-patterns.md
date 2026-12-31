@@ -34,6 +34,7 @@ Mọi chuyển trạng thái của `Order` bắt buộc đi qua `OrderStateFacto
   - Request DTO gắn Jakarta Validation (`@NotNull`, `@NotBlank`, `@Valid`, ...) với thông báo lỗi **tiếng Anh** (`BackendMessageLanguageTest`).
   - Response DTO chỉ expose trường cần thiết; tách `Public*Response` cho endpoint khách hàng và `*Response` cho nhân viên/quản trị.
   - Mọi endpoint trả về chuẩn `ApiResponse<T>` (`com.qros.shared.response.ApiResponse`).
+  - **Phân trang chuẩn (`PageResponse<T>`):** Endpoint danh sách/nhật ký mặc định `size = 24`, chặn trần `MAX_PAGE_SIZE = 100` (trừ khi contract quy định khác). Envelope phẳng tại `com.qros.shared.response.PageResponse` dùng trường **`number`** (`0`-indexed), **không** dùng `page`.
 - **Side-effect liên module:** Publish record từ `com.qros.shared.event.DomainEvents` qua `ApplicationEventPublisher` thay vì gọi thẳng listener/repository của module khác.
 
 ## 3. Checklist Bắt buộc khi Thêm / Sửa Endpoint Mới
@@ -42,6 +43,7 @@ Mọi chuyển trạng thái của `Order` bắt buộc đi qua `OrderStateFacto
 2. **Cập nhật `SecurityRoutes` & `SecurityConfig` (`com.qros.core.config.security`):**
    - Đăng ký route + HTTP method vào đúng nhóm quyền trong `SecurityRoutes` và đảm bảo được map trong `SecurityConfig` theo `RoleHierarchy` (`ADMIN > MANAGER > CASHIER > STAFF` và `MANAGER > CHEF`).
    - Tuyệt đối không đưa `ApiRoutes.ORDERS`, `ApiRoutes.AI`, hay `ApiRoutes.PAYMENTS` vào `PUBLIC_POST`.
+   - Lưu ý: `SecurityRoutes.PUBLIC_GET` chỉ mở method **`GET`** (không mở `HEAD`), nên kiểm tra route công khai bằng `GET` (không dùng `curl -I`, vì `HEAD` sẽ trả `401`).
 3. **Method-level Guard & Plan Entitlement:**
    - Gắn `@PreAuthorize(...)` trên controller/method cho mọi thao tác nhạy cảm (defense-in-depth).
    - Gắn `@RequiresPlanFeature(PlanFeature.*)` nếu tính năng phụ thuộc gói subscription.
@@ -62,3 +64,9 @@ Mọi chuyển trạng thái của `Order` bắt buộc đi qua `OrderStateFacto
   - Mọi thao tác đổi trạng thái đơn/thanh toán hoặc giữ/hoàn tồn kho (`InventoryReservationService`) bắt buộc giữ nguyên transaction boundary và 2 lớp khóa hiện có:
     - *Pessimistic lock* (`@Lock(LockModeType.PESSIMISTIC_WRITE)` / `FOR UPDATE` / `FOR UPDATE SKIP LOCKED`) qua `ActiveOrderLockProjection` và các repository trọng yếu (`OrderRepository`, `PaymentTransactionRepository`, `InventoryItemRepository`, `OrderItemInventoryReservationRepository`, `VoucherRepository`, `DiningTableRepository`, `TableSessionRepository`, `RestaurantSubscriptionRepository`).
     - *Optimistic lock* (`@Version`) trên các entity trọng yếu (`Order`, `InventoryItem`, `Voucher`, `DiningTable`, `TableSession`, `RestaurantSubscription`, `SubscriptionInvoice`, ...).
+
+## 5. Bảo mật Auth, Atomic Counter & Kế thừa Cấu hình
+
+- **Atomic Security Counters (`users.token_version`, ...):** Map `@Column(insertable = false, updatable = false)` để mọi lệnh `save(Entity)` khác không thể ghi đè; chỉ tăng bằng native SQL nguyên tử `UPDATE ... SET col = col + 1 ... RETURNING col` trong cùng `@Transactional` (không gắn `@Modifying` khi dùng `RETURNING`) và đọc trực tiếp từ DB (bỏ qua cache TTL `USER_AUTH`), không giữ constructor mặc định `0L` trên Auth record (`AuthenticatedUser`).
+- **Ngắt WebSocket chọn lọc (`DomainEvents.UserAuthChangeEvent`):** Chỉ đặt `disconnectWebSockets = true` khi sự kiện có thu hồi token hoặc khóa/vô hiệu hóa/xóa tài khoản; cập nhật hồ sơ hoặc chỉnh sửa không vô hiệu hóa **không** được đóng kết nối (kèm test âm tính).
+- **Kế thừa `application.yml` ↔ `application-dev.yml`:** Không lặp lại key môi trường đã khai báo trong `application.yml` (vd. `qr-secret: ${QR_SIGNING_SECRET:}`) sang `application-dev.yml`; test cấu hình kiểm tra file base + đảm bảo profile `dev` không đặt fallback cứng.

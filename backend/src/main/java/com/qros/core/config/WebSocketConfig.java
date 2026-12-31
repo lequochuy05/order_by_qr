@@ -6,8 +6,10 @@ import com.qros.shared.security.JwtService;
 import com.qros.shared.security.PasswordVersionedUserDetails;
 import com.qros.shared.security.TokenBlacklistService;
 import com.qros.shared.security.UserAccountValidator;
+import com.qros.shared.security.UserTokenVersionLookup;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +34,13 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketTransportRegistration;
+import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 import org.springframework.web.socket.messaging.StompSubProtocolErrorHandler;
 
 /**
@@ -44,6 +50,10 @@ import org.springframework.web.socket.messaging.StompSubProtocolErrorHandler;
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+    static final String ATTR_ACCESS_TOKEN = "qros.ws.accessToken";
+    static final String ATTR_USER_ID = "qros.ws.userId";
+    static final String ATTR_USER_EMAIL = "qros.ws.userEmail";
+
     private static final Set<String> PUBLIC_TOPICS =
             Set.of("/topic/tables", "/topic/menu", "/topic/categories", "/topic/combos", "/topic/settings");
 
@@ -61,14 +71,25 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     private final UserDetailsService userDetailsService;
     private final AppProperties appProperties;
     private final TokenBlacklistService tokenBlacklistService;
+    private final UserTokenVersionLookup userTokenVersionLookup;
+    private final WebSocketSessionRegistry webSocketSessionRegistry;
     private final RoleHierarchy roleHierarchy;
 
     public WebSocketConfig(
             JwtService jwtService,
             UserDetailsService userDetailsService,
             AppProperties appProperties,
-            TokenBlacklistService tokenBlacklistService) {
-        this(jwtService, userDetailsService, appProperties, tokenBlacklistService, null);
+            TokenBlacklistService tokenBlacklistService,
+            UserTokenVersionLookup userTokenVersionLookup,
+            WebSocketSessionRegistry webSocketSessionRegistry) {
+        this(
+                jwtService,
+                userDetailsService,
+                appProperties,
+                tokenBlacklistService,
+                userTokenVersionLookup,
+                webSocketSessionRegistry,
+                null);
     }
 
     @Autowired
@@ -77,11 +98,15 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             UserDetailsService userDetailsService,
             AppProperties appProperties,
             TokenBlacklistService tokenBlacklistService,
+            UserTokenVersionLookup userTokenVersionLookup,
+            WebSocketSessionRegistry webSocketSessionRegistry,
             @Autowired(required = false) RoleHierarchy roleHierarchy) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
         this.appProperties = appProperties;
         this.tokenBlacklistService = tokenBlacklistService;
+        this.userTokenVersionLookup = userTokenVersionLookup;
+        this.webSocketSessionRegistry = webSocketSessionRegistry;
         this.roleHierarchy = roleHierarchy != null ? roleHierarchy : authorities -> authorities;
     }
 
@@ -133,6 +158,24 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Bean
     public TaskScheduler heartbeatScheduler() {
         return new ConcurrentTaskScheduler(Executors.newSingleThreadScheduledExecutor());
+    }
+
+    @Override
+    public void configureWebSocketTransport(@NonNull WebSocketTransportRegistration registration) {
+        registration.addDecoratorFactory(handler -> new WebSocketHandlerDecorator(handler) {
+            @Override
+            public void afterConnectionEstablished(@NonNull WebSocketSession session) throws Exception {
+                webSocketSessionRegistry.registerSession(session);
+                super.afterConnectionEstablished(session);
+            }
+
+            @Override
+            public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus closeStatus)
+                    throws Exception {
+                webSocketSessionRegistry.unregisterSession(session.getId());
+                super.afterConnectionClosed(session, closeStatus);
+            }
+        });
     }
 
     /**
@@ -216,7 +259,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             throw new AccessDeniedException("WebSocket user account is not active");
         }
 
-        if (!isFreshForPasswordVersion(token, userDetails)) {
+        Long userId = resolveUserId(token, userDetails);
+        Optional<Long> currentTokenVersion =
+                userId != null ? userTokenVersionLookup.findTokenVersionByUserId(userId) : Optional.empty();
+        if (currentTokenVersion.isEmpty()
+                || !isFreshForPasswordVersion(token, userDetails, currentTokenVersion.get())) {
             throw new AccessDeniedException("WebSocket token has expired due to password change");
         }
 
@@ -226,10 +273,27 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
         Authentication auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
         accessor.setUser(auth);
+
+        Map<String, Object> sessionAttributes = accessor.getSessionAttributes();
+        if (sessionAttributes != null) {
+            sessionAttributes.put(ATTR_ACCESS_TOKEN, token);
+            sessionAttributes.put(ATTR_USER_ID, userId);
+            sessionAttributes.put(ATTR_USER_EMAIL, email);
+        }
+        if (accessor.getSessionId() != null) {
+            webSocketSessionRegistry.bindUser(accessor.getSessionId(), email);
+        }
     }
 
-    private boolean isFreshForPasswordVersion(String token, UserDetails userDetails) {
-        return UserAccountValidator.isFreshForPasswordVersion(token, userDetails, jwtService);
+    private Long resolveUserId(String token, UserDetails userDetails) {
+        if (userDetails instanceof PasswordVersionedUserDetails pwdUser && pwdUser.getUserId() != null) {
+            return pwdUser.getUserId();
+        }
+        return jwtService.extractUserId(token);
+    }
+
+    private boolean isFreshForPasswordVersion(String token, UserDetails userDetails, long currentTokenVersion) {
+        return UserAccountValidator.isFreshForPasswordVersion(token, userDetails, jwtService, currentTokenVersion);
     }
 
     /**
@@ -261,6 +325,44 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         boolean allowed = reachable.stream().anyMatch(authority -> allowedRoles.contains(authority.getAuthority()));
         if (!allowed) {
             throw new AccessDeniedException("Insufficient role for topic " + destination);
+        }
+
+        verifyActiveSessionOnSubscribe(accessor);
+    }
+
+    private void verifyActiveSessionOnSubscribe(StompHeaderAccessor accessor) {
+        Map<String, Object> sessionAttributes = accessor.getSessionAttributes();
+        if (sessionAttributes == null || !sessionAttributes.containsKey(ATTR_ACCESS_TOKEN)) {
+            return;
+        }
+        Object rawToken = sessionAttributes.get(ATTR_ACCESS_TOKEN);
+        if (!(rawToken instanceof String token) || token.isBlank()) {
+            throw new AccessDeniedException("WebSocket session has been revoked");
+        }
+        if (!jwtService.isValid(token)
+                || !"access".equals(jwtService.extractTokenType(token))
+                || tokenBlacklistService.isBlacklisted(token)) {
+            throw new AccessDeniedException("WebSocket session has been revoked");
+        }
+        String email = sessionAttributes.get(ATTR_USER_EMAIL) instanceof String attrEmail && !attrEmail.isBlank()
+                ? attrEmail
+                : jwtService.extractSubject(token);
+        UserDetails latestUserDetails;
+        try {
+            latestUserDetails = userDetailsService.loadUserByUsername(email);
+        } catch (UsernameNotFoundException ex) {
+            throw new AccessDeniedException("WebSocket session has been revoked");
+        }
+        if (!isUsableAccount(latestUserDetails)) {
+            throw new AccessDeniedException("WebSocket session has been revoked");
+        }
+        Long userId =
+                sessionAttributes.get(ATTR_USER_ID) instanceof Long id ? id : resolveUserId(token, latestUserDetails);
+        Optional<Long> currentTokenVersion =
+                userId != null ? userTokenVersionLookup.findTokenVersionByUserId(userId) : Optional.empty();
+        if (currentTokenVersion.isEmpty()
+                || !isFreshForPasswordVersion(token, latestUserDetails, currentTokenVersion.get())) {
+            throw new AccessDeniedException("WebSocket session has been revoked");
         }
     }
 

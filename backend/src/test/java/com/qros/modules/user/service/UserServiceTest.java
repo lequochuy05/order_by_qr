@@ -13,6 +13,7 @@ import com.qros.modules.user.model.User;
 import com.qros.modules.user.model.enums.UserRole;
 import com.qros.modules.user.model.enums.UserStatus;
 import com.qros.modules.user.repository.UserRepository;
+import com.qros.shared.event.DomainEvents.UserAuthChangeEvent;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import java.util.List;
@@ -29,6 +30,7 @@ class UserServiceTest {
     private UserRepository userRepository;
     private UserAuthSessionPort userAuthSessionPort;
     private PasswordEncoder passwordEncoder;
+    private ApplicationEventPublisher eventPublisher;
     private UserService userService;
 
     @BeforeEach
@@ -36,12 +38,9 @@ class UserServiceTest {
         userRepository = mock(UserRepository.class);
         userAuthSessionPort = mock(UserAuthSessionPort.class);
         passwordEncoder = mock(PasswordEncoder.class);
+        eventPublisher = mock(ApplicationEventPublisher.class);
         userService = new UserService(
-                userRepository,
-                passwordEncoder,
-                mock(ApplicationEventPublisher.class),
-                mock(UserMapper.class),
-                userAuthSessionPort);
+                userRepository, passwordEncoder, eventPublisher, mock(UserMapper.class), userAuthSessionPort);
     }
 
     @Test
@@ -140,6 +139,7 @@ class UserServiceTest {
         userService.update(staff.getId(), request);
 
         verify(userAuthSessionPort).revokeUserTokens(staff.getId());
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, true));
     }
 
     @Test
@@ -152,6 +152,7 @@ class UserServiceTest {
         userService.update(staff.getId(), request);
 
         verify(userAuthSessionPort).revokeUserTokens(staff.getId());
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, false));
     }
 
     @Test
@@ -165,6 +166,7 @@ class UserServiceTest {
 
         verify(userRepository).delete(staff);
         verify(userAuthSessionPort).revokeUserTokens(staff.getId());
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, true));
     }
 
     @Test
@@ -175,8 +177,11 @@ class UserServiceTest {
 
         userService.resetPassword(staff.getId(), "new-secret");
 
+        verify(userRepository).saveAndFlush(staff);
+        verify(userRepository).incrementTokenVersionAndGet(staff.getId());
         verify(userAuthSessionPort).revokeUserTokens(staff.getId());
         verify(userAuthSessionPort).unlockAccount(staff.getEmail());
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, true));
         assertThat(staff.isMustChangePassword()).isTrue();
     }
 
