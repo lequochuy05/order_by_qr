@@ -114,11 +114,12 @@ public class PasswordResetService {
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordChangedAt(AppTime.now().truncatedTo(ChronoUnit.SECONDS));
         user.setMustChangePassword(false);
-        userRepo.save(user);
+        userRepo.saveAndFlush(user);
+        userRepo.incrementTokenVersionAndGet(user.getId());
         tokenRepo.save(resetToken);
         refreshTokenService.revokeUserTokens(user.getId());
         accountLockoutService.unlock(user.getEmail());
-        eventPublisher.publishEvent(new UserAuthChangeEvent(user.getEmail(), null));
+        eventPublisher.publishEvent(new UserAuthChangeEvent(user.getEmail(), null, true));
     }
 
     private String sha256(String raw) {

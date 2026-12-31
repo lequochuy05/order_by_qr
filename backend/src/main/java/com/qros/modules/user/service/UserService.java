@@ -102,7 +102,7 @@ public class UserService {
         userRepository.save(u);
         // log.info("New user created: {}", u.getEmail());
         eventPublisher.publishEvent(new UserChangeEvent());
-        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null));
+        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null, false));
         eventPublisher.publishEvent(new SecurityAuditEvent(
                 "USER_CREATED",
                 "INFO",
@@ -217,7 +217,8 @@ public class UserService {
         }
         // log.info("User updated: {}", u.getEmail());
         eventPublisher.publishEvent(new UserChangeEvent());
-        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), emailChanged ? previousEmail : null));
+        eventPublisher.publishEvent(
+                new UserAuthChangeEvent(u.getEmail(), emailChanged ? previousEmail : null, statusDeactivated));
         if (roleChanged || statusDeactivated || emailChanged) {
             eventPublisher.publishEvent(new SecurityAuditEvent(
                     roleChanged ? "USER_ROLE_CHANGED" : statusDeactivated ? "USER_STATUS_CHANGED" : "USER_UPDATED",
@@ -266,7 +267,7 @@ public class UserService {
         userAuthSessionPort.revokeUserTokens(target.getId());
         // log.info("User with id {} deleted", id);
         eventPublisher.publishEvent(new UserChangeEvent());
-        eventPublisher.publishEvent(new UserAuthChangeEvent(target.getEmail(), null));
+        eventPublisher.publishEvent(new UserAuthChangeEvent(target.getEmail(), null, true));
         eventPublisher.publishEvent(new SecurityAuditEvent(
                 "USER_DELETED",
                 "CRITICAL",
@@ -296,10 +297,11 @@ public class UserService {
         u.setPassword(passwordEncoder.encode(newPassword));
         u.setPasswordChangedAt(AppTime.now().truncatedTo(ChronoUnit.SECONDS));
         u.setMustChangePassword(true);
-        userRepository.save(u);
+        userRepository.saveAndFlush(u);
+        userRepository.incrementTokenVersionAndGet(u.getId());
         userAuthSessionPort.revokeUserTokens(u.getId());
         userAuthSessionPort.unlockAccount(u.getEmail());
-        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null));
+        eventPublisher.publishEvent(new UserAuthChangeEvent(u.getEmail(), null, true));
         eventPublisher.publishEvent(new SecurityAuditEvent(
                 "USER_PASSWORD_RESET",
                 "WARN",

@@ -25,7 +25,11 @@ public interface DomainEvents {
 
     record UserChangeEvent() {}
 
-    record UserAuthChangeEvent(String email, String previousEmail) {}
+    record UserAuthChangeEvent(String email, String previousEmail, boolean disconnectWebSockets) {
+        public UserAuthChangeEvent(String email, String previousEmail) {
+            this(email, previousEmail, false);
+        }
+    }
 
     record SettingsChangeEvent(Object publicSettings) {}
 

@@ -12,6 +12,7 @@ import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.security.JwtService;
 import java.util.Map;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -190,7 +191,9 @@ public class AuthService {
                 user.getEmail(),
                 Map.of(
                         "uid", user.getId(),
-                        "role", user.getRole().name()));
+                        "role", user.getRole().name(),
+                        "jti", UUID.randomUUID().toString(),
+                        "tv", user.getTokenVersion()));
     }
 
     private String maskEmail(String email) {

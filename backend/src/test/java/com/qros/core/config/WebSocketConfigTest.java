@@ -2,16 +2,22 @@ package com.qros.core.config;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.qros.shared.config.AppProperties;
 import com.qros.shared.security.JwtService;
 import com.qros.shared.security.TokenBlacklistService;
+import com.qros.shared.security.UserTokenVersionLookup;
 import com.qros.shared.time.AppTime;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.simp.SimpMessageType;
@@ -27,8 +33,15 @@ class WebSocketConfigTest {
     private final JwtService jwtService = mock(JwtService.class);
     private final UserDetailsService userDetailsService = mock(UserDetailsService.class);
     private final TokenBlacklistService tokenBlacklistService = mock(TokenBlacklistService.class);
-    private final WebSocketConfig config =
-            new WebSocketConfig(jwtService, userDetailsService, new AppProperties(), tokenBlacklistService);
+    private final UserTokenVersionLookup userTokenVersionLookup = mock(UserTokenVersionLookup.class);
+    private final WebSocketSessionRegistry webSocketSessionRegistry = mock(WebSocketSessionRegistry.class);
+    private final WebSocketConfig config = new WebSocketConfig(
+            jwtService,
+            userDetailsService,
+            new AppProperties(),
+            tokenBlacklistService,
+            userTokenVersionLookup,
+            webSocketSessionRegistry);
 
     @Test
     void protectedTopicRequiresAuthenticatedUser() {
@@ -118,7 +131,13 @@ class WebSocketConfigTest {
                 org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl.fromHierarchy(
                         "ROLE_ADMIN > ROLE_MANAGER \n ROLE_MANAGER > ROLE_CHEF");
         WebSocketConfig hierarchicalConfig = new WebSocketConfig(
-                jwtService, userDetailsService, new AppProperties(), tokenBlacklistService, hierarchy);
+                jwtService,
+                userDetailsService,
+                new AppProperties(),
+                tokenBlacklistService,
+                userTokenVersionLookup,
+                webSocketSessionRegistry,
+                hierarchy);
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 "admin", null, java.util.List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
         Message<byte[]> message = subscribeMessage("/topic/kitchen", auth);
@@ -138,7 +157,13 @@ class WebSocketConfigTest {
                                 + "ROLE_MANAGER > ROLE_CHEF \n"
                                 + "ROLE_CASHIER > ROLE_STAFF");
         WebSocketConfig hierarchicalConfig = new WebSocketConfig(
-                jwtService, userDetailsService, new AppProperties(), tokenBlacklistService, hierarchy);
+                jwtService,
+                userDetailsService,
+                new AppProperties(),
+                tokenBlacklistService,
+                userTokenVersionLookup,
+                webSocketSessionRegistry,
+                hierarchy);
 
         Message<byte[]> anonMsg = subscribeMessage("/topic/service-requests", null);
         assertThatThrownBy(() -> hierarchicalConfig
@@ -209,12 +234,14 @@ class WebSocketConfigTest {
 
         LocalDateTime changeTime = AppTime.now().truncatedTo(ChronoUnit.SECONDS);
         TestUserDetails user = mock(TestUserDetails.class);
+        when(user.getUserId()).thenReturn(77L);
         when(user.isEnabled()).thenReturn(true);
         when(user.isAccountNonLocked()).thenReturn(true);
         when(user.isAccountNonExpired()).thenReturn(true);
         when(user.isCredentialsNonExpired()).thenReturn(true);
         when(user.getPasswordChangedAt()).thenReturn(changeTime);
         when(userDetailsService.loadUserByUsername("user@example.com")).thenReturn(user);
+        when(userTokenVersionLookup.findTokenVersionByUserId(77L)).thenReturn(Optional.of(0L));
 
         Date issuedAt = new Date(
                 changeTime.minusSeconds(10).atZone(AppTime.ZONE).toInstant().toEpochMilli());
@@ -224,6 +251,58 @@ class WebSocketConfigTest {
                         .preSend(message, mock(org.springframework.messaging.MessageChannel.class)))
                 .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("password change");
+    }
+
+    @Test
+    void connectRejectsSameSecondStaleTokenVersionAndSubscribeRechecksDbVersion() {
+        String token = "ws-tv-token";
+        Map<String, Object> sessionAttrs = new HashMap<>();
+        StompHeaderAccessor connectAccessor = StompHeaderAccessor.create(StompCommand.CONNECT);
+        connectAccessor.setMessageTypeIfNotSet(SimpMessageType.CONNECT);
+        connectAccessor.setSessionId("ws-session-1");
+        connectAccessor.setSessionAttributes(sessionAttrs);
+        connectAccessor.setNativeHeader("Authorization", "Bearer " + token);
+        connectAccessor.setLeaveMutable(true);
+        Message<byte[]> connectMessage = MessageBuilder.createMessage(new byte[0], connectAccessor.getMessageHeaders());
+
+        when(jwtService.isValid(token)).thenReturn(true);
+        when(jwtService.extractTokenType(token)).thenReturn("access");
+        when(tokenBlacklistService.isBlacklisted(token)).thenReturn(false);
+        when(jwtService.extractSubject(token)).thenReturn("staff@qros.vn");
+        when(jwtService.extractTokenVersion(token)).thenReturn(1L);
+
+        TestUserDetails user = mock(TestUserDetails.class);
+        when(user.getUserId()).thenReturn(44L);
+        when(user.isEnabled()).thenReturn(true);
+        when(user.isAccountNonLocked()).thenReturn(true);
+        when(user.isAccountNonExpired()).thenReturn(true);
+        when(user.isCredentialsNonExpired()).thenReturn(true);
+        when(user.getPasswordChangedAt()).thenReturn(null);
+        when(user.getAuthorities()).thenAnswer(inv -> java.util.List.of(new SimpleGrantedAuthority("ROLE_STAFF")));
+        when(userDetailsService.loadUserByUsername("staff@qros.vn")).thenReturn(user);
+        when(userTokenVersionLookup.findTokenVersionByUserId(44L)).thenReturn(Optional.of(1L));
+
+        assertThatCode(() -> config.webSocketAuthInterceptor()
+                        .preSend(connectMessage, mock(org.springframework.messaging.MessageChannel.class)))
+                .doesNotThrowAnyException();
+        verify(webSocketSessionRegistry).bindUser("ws-session-1", "staff@qros.vn");
+
+        // Now DB token_version is bumped to 2L while socket stays open: SUBSCRIBE must reject.
+        when(userTokenVersionLookup.findTokenVersionByUserId(44L)).thenReturn(Optional.of(2L));
+        StompHeaderAccessor subscribeAccessor = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
+        subscribeAccessor.setMessageTypeIfNotSet(SimpMessageType.SUBSCRIBE);
+        subscribeAccessor.setDestination("/topic/orders");
+        subscribeAccessor.setSessionAttributes(sessionAttrs);
+        subscribeAccessor.setUser(new UsernamePasswordAuthenticationToken(
+                user, null, java.util.List.of(new SimpleGrantedAuthority("ROLE_STAFF"))));
+        Message<byte[]> subscribeMessage =
+                MessageBuilder.createMessage(new byte[0], subscribeAccessor.getMessageHeaders());
+
+        assertThatThrownBy(() -> config.webSocketAuthInterceptor()
+                        .preSend(subscribeMessage, mock(org.springframework.messaging.MessageChannel.class)))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("revoked");
+        verify(userTokenVersionLookup, org.mockito.Mockito.atLeast(2)).findTokenVersionByUserId(any());
     }
 
     @Test

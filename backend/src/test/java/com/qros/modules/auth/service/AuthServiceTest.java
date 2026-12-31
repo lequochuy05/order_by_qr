@@ -23,6 +23,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -206,6 +207,47 @@ class AuthServiceTest {
         assertThat(result.authUser().userId()).isEqualTo(99L);
         assertThat(result.authUser().role()).isEqualTo(UserRole.ADMIN);
         verify(accountLockoutService).recordSuccessfulLogin("owner@qros.vn");
+    }
+
+    @Test
+    void loginAndComplete2faLoginWithPositiveTokenVersionEmbedVersionAndUniqueJti() {
+        User staff = createUser(
+                15L,
+                "staff@qros.vn",
+                "Staff User",
+                "$2a$10$realStaffHashedPassword",
+                UserRole.STAFF,
+                UserStatus.ACTIVE,
+                false);
+        staff.setTokenVersion(3L);
+        when(userRepository.findByEmailIgnoreCase("staff@qros.vn")).thenReturn(Optional.of(staff));
+        when(passwordEncoder.matches("Secret123!", staff.getPassword())).thenReturn(true);
+        when(jwtService.generateAccessToken(eq("staff@qros.vn"), anyMap())).thenReturn("staff-v3-access-token");
+
+        LoginResult staffLogin = authService.login(new LoginRequest("staff@qros.vn", "Secret123!"));
+
+        assertThat(staffLogin.authUser().tokenVersion()).isEqualTo(3L);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<java.util.Map<String, Object>> staffClaimsCaptor = ArgumentCaptor.forClass(java.util.Map.class);
+        verify(jwtService).generateAccessToken(eq("staff@qros.vn"), staffClaimsCaptor.capture());
+        assertThat(staffClaimsCaptor.getValue()).containsEntry("tv", 3L);
+        assertThat(staffClaimsCaptor.getValue().get("jti")).isInstanceOf(String.class);
+        assertThat((String) staffClaimsCaptor.getValue().get("jti")).isNotBlank();
+
+        User admin = createUser(99L, "owner@qros.vn", "Owner Admin", null, UserRole.ADMIN, UserStatus.ACTIVE, false);
+        admin.setTokenVersion(3L);
+        when(userRepository.findByEmailIgnoreCase("owner@qros.vn")).thenReturn(Optional.of(admin));
+        when(jwtService.generateAccessToken(eq("owner@qros.vn"), anyMap())).thenReturn("admin-v3-access-token");
+
+        LoginResult result = authService.complete2faLogin("owner@qros.vn");
+
+        assertThat(result.authUser().tokenVersion()).isEqualTo(3L);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<java.util.Map<String, Object>> claimsCaptor = ArgumentCaptor.forClass(java.util.Map.class);
+        verify(jwtService).generateAccessToken(eq("owner@qros.vn"), claimsCaptor.capture());
+        assertThat(claimsCaptor.getValue()).containsEntry("tv", 3L);
+        assertThat(claimsCaptor.getValue().get("jti")).isInstanceOf(String.class);
+        assertThat((String) claimsCaptor.getValue().get("jti")).isNotBlank();
     }
 
     private User createUser(

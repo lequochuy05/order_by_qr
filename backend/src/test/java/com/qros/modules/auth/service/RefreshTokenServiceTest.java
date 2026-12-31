@@ -17,6 +17,9 @@ import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.security.JwtProperties;
 import com.qros.shared.security.JwtService;
 import com.qros.shared.time.AppTime;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,14 +37,17 @@ class RefreshTokenServiceTest {
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
 
     private InMemoryRefreshTokenStore tokenStore;
+    private JwtProperties jwtProperties;
+    private JwtService jwtService;
+    private UserLookupService userRepository;
     private RefreshTokenService refreshTokenService;
     private User user;
 
     @BeforeEach
     void setUp() {
-        JwtProperties jwtProperties = jwtProperties();
-        JwtService jwtService = new JwtService(jwtProperties);
-        UserLookupService userRepository = mock(UserLookupService.class);
+        jwtProperties = jwtProperties();
+        jwtService = new JwtService(jwtProperties);
+        userRepository = mock(UserLookupService.class);
 
         user = User.builder()
                 .id(7L)
@@ -50,9 +56,11 @@ class RefreshTokenServiceTest {
                 .password("encoded")
                 .role(UserRole.MANAGER)
                 .status(UserStatus.ACTIVE)
+                .tokenVersion(0L)
                 .build();
 
         when(userRepository.findByEmailIgnoreCase(user.getEmail())).thenReturn(Optional.of(user));
+        when(userRepository.findTokenVersionById(user.getId())).thenAnswer(inv -> Optional.of(user.getTokenVersion()));
 
         tokenStore = new InMemoryRefreshTokenStore();
         refreshTokenService = new RefreshTokenService(tokenStore, jwtService, userRepository, jwtProperties);
@@ -116,6 +124,37 @@ class RefreshTokenServiceTest {
         user.setPasswordChangedAt(AppTime.now().plusSeconds(1));
 
         assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(refreshToken))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
+    }
+
+    @Test
+    void refreshWithPositiveTokenVersionPropagatesVersionAndIssuesDistinctSameSecondAccessTokens() {
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-12-30T10:00:00Z"), ZoneOffset.UTC);
+        JwtService fixedJwtService = new JwtService(jwtProperties, fixedClock);
+        RefreshTokenService fixedService =
+                new RefreshTokenService(tokenStore, fixedJwtService, userRepository, jwtProperties);
+
+        user.setTokenVersion(3L);
+        String refresh1 = fixedService.createRefreshToken(AuthenticatedUser.from(user));
+        assertThat(fixedJwtService.extractTokenVersion(refresh1)).isEqualTo(3L);
+
+        RefreshResult rotated1 = fixedService.refreshAccessToken(refresh1);
+        RefreshResult rotated2 = fixedService.refreshAccessToken(rotated1.refreshToken());
+
+        assertThat(fixedJwtService.extractTokenVersion(rotated1.response().accessToken()))
+                .isEqualTo(3L);
+        assertThat(fixedJwtService.extractTokenVersion(rotated1.refreshToken())).isEqualTo(3L);
+        assertThat(fixedJwtService.extractJti(rotated1.response().accessToken()))
+                .isNotBlank()
+                .isNotEqualTo(fixedJwtService.extractJti(rotated2.response().accessToken()));
+        assertThat(rotated1.response().accessToken())
+                .isNotEqualTo(rotated2.response().accessToken());
+
+        // Same-second version bump immediately rejects the active refresh token via direct DB lookup.
+        user.setTokenVersion(4L);
+        assertThatThrownBy(() -> fixedService.refreshAccessToken(rotated2.refreshToken()))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));

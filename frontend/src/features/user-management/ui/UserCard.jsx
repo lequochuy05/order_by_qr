@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Lock, Mail, MoreVertical, Pencil, Phone, Trash2 } from 'lucide-react';
+import { Loader2, Lock, LogOut, Mail, MoreVertical, Pencil, Phone, Trash2 } from 'lucide-react';
 import { useAuth } from '@entities/session';
 import { formatPhone, formatRole } from '@shared/lib';
+import { useTranslation } from '@shared/lib/i18n';
+import { canManageStaff, canRevokeStaffSessions } from '../lib/staffPermissions.js';
 
 const getInitials = (fullName = '') => {
   const parts = String(fullName).trim().split(/\s+/).filter(Boolean);
@@ -51,8 +53,9 @@ const getStatusBadgeMeta = (status) => {
   }
 };
 
-const UserCard = ({ staff, onEdit, onDelete }) => {
+const UserCard = ({ staff, onEdit, onDelete, onRevokeSessions, revokingSessions = false }) => {
   const { user: currentUser } = useAuth();
+  const { t } = useTranslation('staffs');
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -69,9 +72,9 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
 
   if (!staff) return null;
 
-  const isManager = currentUser?.role === 'MANAGER';
-  const isPrivilegedTarget = staff.role === 'ADMIN' || staff.role === 'MANAGER';
-  const canManage = !(isManager && isPrivilegedTarget);
+  const canManage = canManageStaff(currentUser, staff);
+  const canRevokeSessions =
+    canRevokeStaffSessions(currentUser, staff) && typeof onRevokeSessions === 'function';
 
   const statusMeta = getStatusBadgeMeta(staff.status);
   const phoneDisplay = staff.phone ? formatPhone(staff.phone, '') : '';
@@ -124,7 +127,7 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-9 z-30 w-40 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-1.5 shadow-lg">
+              <div className="absolute right-0 top-9 z-30 w-56 rounded-[16px] border border-[var(--qros-line)] bg-[var(--qros-white)] p-1.5 shadow-lg">
                 <button
                   type="button"
                   onClick={() => {
@@ -136,6 +139,24 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
                   <Pencil size={14} />
                   <span>Chỉnh sửa</span>
                 </button>
+                {canRevokeSessions && (
+                  <button
+                    type="button"
+                    disabled={revokingSessions}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onRevokeSessions?.();
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-3 py-2 text-left text-xs font-bold text-[var(--qros-orange)] transition hover:bg-[var(--qros-orange)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {revokingSessions ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <LogOut size={14} />
+                    )}
+                    <span>{t('revokeAllSessions')}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -172,8 +193,8 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
         </div>
       </div>
 
-      {/* Footer: Status Badge + Edit / Lock Notice */}
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--qros-line)]/75 pt-3">
+      {/* Footer: Status Badge + Edit / Revoke / Lock Notice */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--qros-line)]/75 pt-3">
         <span
           className={`inline-flex rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${statusMeta.cls}`}
         >
@@ -181,13 +202,32 @@ const UserCard = ({ staff, onEdit, onDelete }) => {
         </span>
 
         {canManage ? (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex h-8 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-ink)] transition hover:border-[var(--qros-forest)] hover:bg-[var(--qros-cream)]"
-          >
-            Sửa
-          </button>
+          <div className="flex items-center gap-1.5">
+            {canRevokeSessions && (
+              <button
+                type="button"
+                disabled={revokingSessions}
+                onClick={onRevokeSessions}
+                title={t('revokeAllSessions')}
+                aria-label={`${t('revokeAllSessions')} - ${staff.fullName}`}
+                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--qros-orange)]/40 bg-[var(--qros-white)] px-3 text-xs font-extrabold text-[var(--qros-orange)] transition hover:border-[var(--qros-orange)] hover:bg-[var(--qros-orange)]/10 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {revokingSessions ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <LogOut size={13} />
+                )}
+                <span>{t('revokeSessionsShort')}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onEdit}
+              className="inline-flex h-8 items-center justify-center rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-4 text-xs font-extrabold text-[var(--qros-ink)] transition hover:border-[var(--qros-forest)] hover:bg-[var(--qros-cream)]"
+            >
+              Sửa
+            </button>
+          </div>
         ) : (
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--qros-muted)]">
             <Lock size={12} />

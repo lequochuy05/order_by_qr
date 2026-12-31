@@ -2,7 +2,10 @@ package com.qros.modules.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import com.qros.modules.auth.dto.internal.AuthenticatedUser;
 import com.qros.modules.auth.dto.response.ActiveSessionResponse;
@@ -25,22 +28,24 @@ import org.junit.jupiter.api.Test;
 class ActiveSessionsServiceTest {
 
     private InMemorySessionStore store;
+    private UserLookupService userLookupService;
     private RefreshTokenService service;
 
     @BeforeEach
     void setUp() {
         store = new InMemorySessionStore();
+        userLookupService = mock(UserLookupService.class);
         JwtProperties jwtProps = new JwtProperties();
         jwtProps.setSecret("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
         jwtProps.setExpirationMs(900_000);
         jwtProps.setRefreshExpirationMs(604_800_000);
         jwtProps.setRefreshCookieName("refreshToken");
-        service = new RefreshTokenService(store, new JwtService(jwtProps), mock(UserLookupService.class), jwtProps);
+        service = new RefreshTokenService(store, new JwtService(jwtProps), userLookupService, jwtProps);
     }
 
     @Test
     void listsActiveSessionsMarksCurrentAndRevokesOthersSafely() {
-        AuthenticatedUser admin = new AuthenticatedUser(1L, "admin@qros.vn", UserRole.ADMIN);
+        AuthenticatedUser admin = new AuthenticatedUser(1L, "admin@qros.vn", UserRole.ADMIN, 0L);
         String tokenPhone = service.createRefreshToken(admin, "198.51.100.1", "Android QROS");
         String tokenLaptop = service.createRefreshToken(admin, "203.0.113.5", "Chrome macOS");
 
@@ -61,6 +66,8 @@ class ActiveSessionsServiceTest {
                 service.listActiveSessions(1L, tokenLaptop).getFirst().familyId();
         service.revokeSessionByFamilyId(1L, currentFid);
         assertThat(service.listActiveSessions(1L, tokenPhone)).isEmpty();
+        // Self-service single/other revocation MUST NOT bump token_version.
+        verify(userLookupService, never()).incrementTokenVersionAndGet(anyLong());
     }
 
     @Test

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.qros.modules.analytics.service.DailySummaryRefreshService;
+import com.qros.modules.auth.service.AdminSessionRevocationService;
 import com.qros.modules.inventory.model.InventoryItem;
 import com.qros.modules.inventory.model.RecipeItem;
 import com.qros.modules.inventory.repository.InventoryItemRepository;
@@ -40,6 +41,11 @@ import com.qros.shared.enums.PaymentMethod;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.idempotency.IdempotencyRequestRepository;
+import com.qros.shared.security.CachedUserPrincipal;
+import com.qros.shared.security.JwtProperties;
+import com.qros.shared.security.JwtService;
+import com.qros.shared.security.UserAccountValidator;
+import com.qros.shared.security.UserTokenVersionLookup;
 import com.qros.shared.time.AppTime;
 import com.redis.testcontainers.RedisContainer;
 import java.math.BigDecimal;
@@ -140,6 +146,18 @@ class PostgresFlywayAndDomainIT {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private UserTokenVersionLookup userTokenVersionLookup;
+
+    @Autowired
+    private AdminSessionRevocationService adminSessionRevocationService;
+
+    @Autowired
+    private JwtProperties jwtProperties;
+
+    @Autowired
+    private org.springframework.cache.CacheManager cacheManager;
 
     @Autowired
     private InventoryItemRepository inventoryItemRepository;
@@ -520,5 +538,72 @@ class PostgresFlywayAndDomainIT {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    void atomicTokenVersionIncrementPreventsLostUpdatesAndStaleUserSaveNeverOverwrites() throws Exception {
+        User user = userRepository.saveAndFlush(User.builder()
+                .email("tv-it-" + System.nanoTime() + "@qros.test")
+                .fullName("Token Version IT")
+                .password("$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG")
+                .role(UserRole.STAFF)
+                .status(UserStatus.ACTIVE)
+                .build());
+
+        User staleSnapshot = userRepository.findById(user.getId()).orElseThrow();
+        assertThat(staleSnapshot.getTokenVersion()).isZero();
+
+        // 1. Two concurrent atomic increments MUST advance token_version by exactly +2.
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(2);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            java.util.concurrent.Callable<Long> incTask = () -> {
+                ready.countDown();
+                start.await();
+                return transactionTemplate.execute(status ->
+                        userRepository.incrementTokenVersionAndGet(user.getId()).orElseThrow());
+            };
+            java.util.concurrent.Future<Long> f1 = pool.submit(incTask);
+            java.util.concurrent.Future<Long> f2 = pool.submit(incTask);
+            ready.await();
+            start.countDown();
+
+            assertThat(List.of(f1.get(), f2.get())).containsExactlyInAnyOrder(1L, 2L);
+            assertThat(userTokenVersionLookup.findTokenVersionByUserId(user.getId()))
+                    .contains(2L);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        // 2. Saving a stale User entity (loaded at tv=0) MUST NOT overwrite token_version in DB.
+        staleSnapshot.setFullName("Updated Profile Name");
+        userRepository.saveAndFlush(staleSnapshot);
+        assertThat(userTokenVersionLookup.findTokenVersionByUserId(user.getId()))
+                .contains(2L);
+
+        // 3. Stale USER_AUTH cache snapshot cannot bypass direct DB token_version validation.
+        JwtProperties localJwtProps = new JwtProperties();
+        localJwtProps.setSecret(jwtProperties.getSecret());
+        localJwtProps.setExpirationMs(300_000L);
+        localJwtProps.setRefreshExpirationMs(3_600_000L);
+        JwtService jwtService = new JwtService(localJwtProps);
+        String oldToken =
+                jwtService.generateAccessToken(user.getEmail(), Map.of("uid", user.getId(), "role", "STAFF", "tv", 2L));
+        CachedUserPrincipal staleCached =
+                new CachedUserPrincipal(user.getId(), user.getEmail(), "STAFF", true, true, null, false);
+        var authCache = cacheManager.getCache(com.qros.shared.cache.CacheNames.USER_AUTH);
+        if (authCache != null) {
+            authCache.put(user.getEmail().toLowerCase(), staleCached);
+        }
+
+        // 4. Admin revoke-all increments DB token_version immediately -> oldToken rejected without waiting for cache.
+        adminSessionRevocationService.revokeAllSessionsForUser(user.getId(), null, "127.0.0.1");
+        long dbVersionAfterRevoke =
+                userTokenVersionLookup.findTokenVersionByUserId(user.getId()).orElseThrow();
+        assertThat(dbVersionAfterRevoke).isEqualTo(3L);
+        assertThat(UserAccountValidator.isFreshForPasswordVersion(
+                        oldToken, staleCached, jwtService, dbVersionAfterRevoke))
+                .isFalse();
     }
 }

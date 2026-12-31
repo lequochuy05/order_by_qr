@@ -12,12 +12,10 @@ import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.security.JwtProperties;
 import com.qros.shared.security.JwtService;
-import com.qros.shared.time.AppTime;
+import com.qros.shared.security.UserAccountValidator;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +97,12 @@ public class RefreshTokenService {
 
         String refreshToken = jwtService.generateRefreshToken(
                 authUser.email(),
-                Map.of("uid", authUser.userId(), "role", authUser.role().name(), "jti", jti, "fid", familyId));
+                Map.of(
+                        "uid", authUser.userId(),
+                        "role", authUser.role().name(),
+                        "jti", jti,
+                        "fid", familyId,
+                        "tv", authUser.tokenVersion()));
 
         long ttlMs = jwtProperties.getRefreshExpirationMs();
         refreshTokenStore.createSession(userIndexKey, sessionKey, jti, ttlMs);
@@ -157,7 +160,10 @@ public class RefreshTokenService {
         if (user.getStatus() != UserStatus.ACTIVE || !user.isEnabled()) {
             throw new BusinessException(ErrorCode.ACCOUNT_INACTIVE);
         }
-        if (wasIssuedBeforePasswordChange(refreshToken, user)) {
+        long currentTokenVersion = userRepository
+                .findTokenVersionById(user.getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN));
+        if (!UserAccountValidator.isFreshForPasswordVersion(refreshToken, user, jwtService, currentTokenVersion)) {
             throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN, "Refresh token has expired or was revoked");
         }
 
@@ -165,9 +171,12 @@ public class RefreshTokenService {
                 user.getEmail(),
                 Map.of(
                         "uid", user.getId(),
-                        "role", user.getRole().name()));
+                        "role", user.getRole().name(),
+                        "jti", UUID.randomUUID().toString(),
+                        "tv", currentTokenVersion));
 
-        AuthenticatedUser authUser = AuthenticatedUser.from(user);
+        AuthenticatedUser authUser =
+                new AuthenticatedUser(user.getId(), user.getEmail(), user.getRole(), currentTokenVersion);
         String nextFamilyId = familyId != null ? familyId : UUID.randomUUID().toString();
         String nowIso = Instant.now().toString();
         Map<String, String> previousMeta = readMetadataMap(sessionKey(userId, nextFamilyId));
@@ -350,19 +359,5 @@ public class RefreshTokenService {
 
     private static String sessionKey(Long userId, String familyId) {
         return "auth:refresh:user:" + userId + ":session:" + familyId;
-    }
-
-    private boolean wasIssuedBeforePasswordChange(String refreshToken, User user) {
-        LocalDateTime passwordChangedAt = user.getPasswordChangedAt();
-        if (passwordChangedAt == null) {
-            return false;
-        }
-        Date issuedAt = jwtService.extractIssuedAt(refreshToken);
-        if (issuedAt == null) {
-            return true;
-        }
-        long issuedAtSec = issuedAt.getTime() / 1000;
-        long passwordChangedAtSec = passwordChangedAt.atZone(AppTime.ZONE).toEpochSecond();
-        return issuedAtSec < passwordChangedAtSec;
     }
 }

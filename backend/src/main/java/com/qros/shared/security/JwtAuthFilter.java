@@ -9,6 +9,7 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -34,14 +35,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
+    private final UserTokenVersionLookup userTokenVersionLookup;
     private final ObjectMapper objectMapper;
 
     public JwtAuthFilter(
-            JwtService jwtService, UserDetailsService userDetailsService, TokenBlacklistService tokenBlacklistService) {
+            JwtService jwtService,
+            UserDetailsService userDetailsService,
+            TokenBlacklistService tokenBlacklistService,
+            UserTokenVersionLookup userTokenVersionLookup) {
         this(
                 jwtService,
                 userDetailsService,
                 tokenBlacklistService,
+                userTokenVersionLookup,
                 JsonMapper.builder().build());
     }
 
@@ -50,10 +56,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             JwtService jwtService,
             UserDetailsService userDetailsService,
             TokenBlacklistService tokenBlacklistService,
+            UserTokenVersionLookup userTokenVersionLookup,
             ObjectMapper objectMapper) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
         this.tokenBlacklistService = tokenBlacklistService;
+        this.userTokenVersionLookup = userTokenVersionLookup;
         this.objectMapper =
                 objectMapper != null ? objectMapper : JsonMapper.builder().build();
     }
@@ -96,7 +104,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 String email = jwtService.extractSubject(token);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-                if (isUsableAccount(userDetails) && isFreshForPasswordVersion(token, userDetails)) {
+                Long userId = resolveUserId(token, userDetails);
+                Optional<Long> currentTokenVersion =
+                        userId != null ? userTokenVersionLookup.findTokenVersionByUserId(userId) : Optional.empty();
+                if (isUsableAccount(userDetails)
+                        && currentTokenVersion.isPresent()
+                        && isFreshForPasswordVersion(token, userDetails, currentTokenVersion.get())) {
                     var auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);
@@ -193,7 +206,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         return UserAccountValidator.isUsableAccount(userDetails);
     }
 
-    private boolean isFreshForPasswordVersion(String token, UserDetails userDetails) {
-        return UserAccountValidator.isFreshForPasswordVersion(token, userDetails, jwtService);
+    private Long resolveUserId(String token, UserDetails userDetails) {
+        if (userDetails instanceof PasswordVersionedUserDetails pwdUser && pwdUser.getUserId() != null) {
+            return pwdUser.getUserId();
+        }
+        return jwtService.extractUserId(token);
+    }
+
+    private boolean isFreshForPasswordVersion(String token, UserDetails userDetails, long currentTokenVersion) {
+        return UserAccountValidator.isFreshForPasswordVersion(token, userDetails, jwtService, currentTokenVersion);
     }
 }

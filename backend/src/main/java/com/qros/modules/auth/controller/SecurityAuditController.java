@@ -1,20 +1,14 @@
 package com.qros.modules.auth.controller;
 
 import com.qros.modules.auth.dto.response.SecurityAuditLogResponse;
-import com.qros.modules.auth.service.RefreshTokenService;
+import com.qros.modules.auth.service.AdminSessionRevocationService;
 import com.qros.modules.auth.service.SecurityAuditLogService;
-import com.qros.modules.user.model.User;
-import com.qros.modules.user.service.UserLookupService;
 import com.qros.shared.constants.ApiRoutes;
-import com.qros.shared.event.DomainEvents.SecurityAuditEvent;
-import com.qros.shared.exception.BusinessException;
-import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.ratelimit.ClientAddressResolver;
 import com.qros.shared.response.ApiResponse;
 import com.qros.shared.response.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,10 +32,8 @@ public class SecurityAuditController {
     private static final int MAX_PAGE_SIZE = 100;
 
     private final SecurityAuditLogService securityAuditLogService;
-    private final RefreshTokenService refreshTokenService;
-    private final UserLookupService userLookupService;
+    private final AdminSessionRevocationService adminSessionRevocationService;
     private final ClientAddressResolver clientAddressResolver;
-    private final ApplicationEventPublisher eventPublisher;
 
     @GetMapping("/audit-logs")
     public ApiResponse<PageResponse<SecurityAuditLogResponse>> getAuditLogs(
@@ -61,23 +53,8 @@ public class SecurityAuditController {
     @DeleteMapping("/users/{userId}/sessions")
     public ApiResponse<Void> revokeAllSessionsForUser(
             @PathVariable Long userId, Authentication authentication, HttpServletRequest request) {
-        User target =
-                userLookupService.findById(userId).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
-        refreshTokenService.revokeUserTokens(target.getId());
-
-        User actor = userLookupService
-                .findByEmailIgnoreCase(authentication.getName())
-                .orElse(null);
-        eventPublisher.publishEvent(new SecurityAuditEvent(
-                "ALL_SESSIONS_REVOKED",
-                "WARN",
-                actor != null ? actor.getId() : null,
-                authentication.getName(),
-                actor != null ? actor.getRole().name() : "ADMIN",
-                clientAddressResolver.resolve(request),
-                "USER",
-                String.valueOf(target.getId()),
-                "Admin revoked all active sessions for user " + target.getEmail()));
+        adminSessionRevocationService.revokeAllSessionsForUser(
+                userId, authentication.getName(), clientAddressResolver.resolve(request));
         return ApiResponse.success("All active sessions revoked for user", null);
     }
 }

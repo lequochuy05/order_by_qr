@@ -22,8 +22,14 @@ import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.ratelimit.RedisRateLimiter;
 import com.qros.shared.security.JwtProperties;
 import com.qros.shared.security.JwtService;
+import com.qros.shared.security.TokenBlacklistService;
 import com.redis.testcontainers.RedisContainer;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -78,10 +84,11 @@ class RedisAuthAndConcurrencyIT {
                 .status(UserStatus.ACTIVE)
                 .build();
         when(userLookupService.findByEmailIgnoreCase("manager-it@qros.vn")).thenReturn(java.util.Optional.of(manager));
+        when(userLookupService.findTokenVersionById(77L)).thenReturn(java.util.Optional.of(0L));
 
         RefreshTokenService refreshTokenService = new RefreshTokenService(
                 new RedisRefreshTokenStore(redisTemplate), jwtService, userLookupService, jwtProperties);
-        AuthenticatedUser principal = new AuthenticatedUser(77L, "manager-it@qros.vn", UserRole.MANAGER);
+        AuthenticatedUser principal = new AuthenticatedUser(77L, "manager-it@qros.vn", UserRole.MANAGER, 0L);
 
         // Two devices log in concurrently with the same manager account
         String deviceAToken1 = refreshTokenService.createRefreshToken(principal);
@@ -190,5 +197,32 @@ class RedisAuthAndConcurrencyIT {
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.RATE_LIMIT_EXCEEDED));
+    }
+
+    @Test
+    void sameSecondMultiDeviceAccessTokensHaveDistinctJtiAndIndependentRedisBlacklist() {
+        JwtProperties jwtProperties = new JwtProperties();
+        jwtProperties.setSecret("01234567890123456789012345678901");
+        jwtProperties.setExpirationMs(300_000);
+        jwtProperties.setRefreshExpirationMs(3_600_000);
+
+        Clock fixedClock = Clock.fixed(Instant.now().truncatedTo(ChronoUnit.SECONDS), ZoneOffset.UTC);
+        JwtService jwtService = new JwtService(jwtProperties, fixedClock);
+        TokenBlacklistService blacklistService = new TokenBlacklistService(redisTemplate, jwtService);
+
+        String device1Token =
+                jwtService.generateAccessToken("staff@qros.vn", Map.of("uid", 55L, "role", "STAFF", "tv", 1L));
+        String device2Token =
+                jwtService.generateAccessToken("staff@qros.vn", Map.of("uid", 55L, "role", "STAFF", "tv", 1L));
+
+        assertThat(jwtService.extractJti(device1Token)).isNotBlank();
+        assertThat(jwtService.extractJti(device2Token)).isNotBlank();
+        assertThat(jwtService.extractJti(device1Token)).isNotEqualTo(jwtService.extractJti(device2Token));
+        assertThat(device1Token).isNotEqualTo(device2Token);
+
+        blacklistService.blacklistToken(device1Token);
+
+        assertThat(blacklistService.isBlacklisted(device1Token, true)).isTrue();
+        assertThat(blacklistService.isBlacklisted(device2Token, true)).isFalse();
     }
 }

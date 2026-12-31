@@ -66,7 +66,7 @@ class AuthControllerTest {
         HttpServletResponse response = mock(HttpServletResponse.class);
         when(clientAddressResolver.resolve(any())).thenReturn("127.0.0.1");
         LoginRequest request = new LoginRequest("manager@example.com", "password");
-        AuthenticatedUser authUser = new AuthenticatedUser(7L, "manager@example.com", UserRole.MANAGER);
+        AuthenticatedUser authUser = new AuthenticatedUser(7L, "manager@example.com", UserRole.MANAGER, 0L);
         LoginResponse loginResponse =
                 new LoginResponse(7L, "Manager", UserRole.MANAGER, "access-token", null, "manager@example.com");
         when(authService.login(request, "127.0.0.1")).thenReturn(new LoginResult(loginResponse, authUser));
@@ -199,7 +199,7 @@ class AuthControllerTest {
         when(admin2faService.getTicketEmail("ticket-uuid-123")).thenReturn("admin@qros.vn");
         when(admin2faService.verify2fa("ticket-uuid-123", "654321")).thenReturn("admin@qros.vn");
 
-        AuthenticatedUser authUser = new AuthenticatedUser(10L, "admin@qros.vn", UserRole.ADMIN);
+        AuthenticatedUser authUser = new AuthenticatedUser(10L, "admin@qros.vn", UserRole.ADMIN, 3L);
         LoginResponse finalLoginResp =
                 new LoginResponse(10L, "Admin", UserRole.ADMIN, "admin-jwt-token", null, "admin@qros.vn");
         when(authService.complete2faLogin("admin@qros.vn", "127.0.0.1"))

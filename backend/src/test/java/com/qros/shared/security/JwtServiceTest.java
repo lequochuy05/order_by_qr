@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.Map;
 import javax.crypto.spec.SecretKeySpec;
@@ -74,6 +76,24 @@ class JwtServiceTest {
         assertThat(primary.extractIssuedAt("invalid")).isNull();
         assertThat(primary.extractExpiration("invalid")).isNull();
         assertThatThrownBy(() -> primary.extractSubject(tampered)).isInstanceOf(JwtException.class);
+    }
+
+    @Test
+    void generatesUniqueJtiAutomaticallyAtSameInstantAndExtractsTokenVersionAndUserId() {
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-12-30T10:00:00Z"), ZoneOffset.UTC);
+        JwtService jwtService = new JwtService(properties(STRONG_SECRET, 60_000, 600_000), fixedClock);
+
+        String tokenA = jwtService.generateAccessToken("staff@qros.vn", Map.of("uid", 42L, "role", "STAFF", "tv", 3L));
+        String tokenB = jwtService.generateAccessToken("staff@qros.vn", Map.of("uid", 42L, "role", "STAFF", "tv", 3L));
+        String legacyToken = jwtService.generateAccessToken("staff@qros.vn", Map.of("uid", 42L, "role", "STAFF"));
+
+        assertThat(jwtService.extractJti(tokenA)).isNotBlank();
+        assertThat(jwtService.extractJti(tokenB)).isNotBlank();
+        assertThat(jwtService.extractJti(tokenA)).isNotEqualTo(jwtService.extractJti(tokenB));
+        assertThat(tokenA).isNotEqualTo(tokenB);
+        assertThat(jwtService.extractTokenVersion(tokenA)).isEqualTo(3L);
+        assertThat(jwtService.extractUserId(tokenA)).isEqualTo(42L);
+        assertThat(jwtService.extractTokenVersion(legacyToken)).isNull();
     }
 
     private JwtProperties properties(String secret, long accessMs, long refreshMs) {
