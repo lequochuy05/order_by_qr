@@ -22,7 +22,7 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
 
 ## 2. Checklist Trước khi Release / Push Tag
 1. **Quality Gates sạch trên Java 25:**
-   - Chạy `JAVA_HOME=/home/qhuy/.jdk/jdk-25 mvn -f backend/pom.xml --batch-mode verify` (không chạy đè JAR khi tiến trình backend local đang chạy từ `backend/target/*.jar`).
+   - Chạy `mvn -f backend/pom.xml --batch-mode verify` (yêu cầu Java 25 trên `PATH`; không chạy đè JAR khi tiến trình backend local đang chạy từ `backend/target/*.jar`).
    - Chạy `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build`.
 2. **Kiểm tra cấu hình triển khai & bảo mật (`render.yaml` & env trên Render/Vercel):**
    - `APP_BASE_URL=https://api.wqros.app`

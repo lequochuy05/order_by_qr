@@ -20,7 +20,7 @@ Quy tắc bắt buộc đối với mọi tác vụ sửa code, cấu hình ho�
 - Nếu `git branch --show-current` đang là `master` hoặc `main`: **DỪNG LẠI** trước khi commit hoặc push, báo cho chủ dự án và hỏi xem có muốn tạo nhánh làm việc mới hay đưa thẳng lên `master` (sau khi verify đầy đủ).
 - Tuyệt đối **không** dùng `git push origin master` hoặc `git push --force origin master` khi chưa thỏa đồng thời **2 điều kiện**:
   1. **Toàn bộ kiểm chứng ở local đã ổn định và pass 100%:**
-     - Backend: `JAVA_HOME=/home/qhuy/.jdk/jdk-25 mvn -f backend/pom.xml --batch-mode verify` (`BUILD SUCCESS`, Spotless sạch, ArchUnit pass, Testcontainers PG16 + Redis 7 pass)
+     - Backend: `mvn -f backend/pom.xml --batch-mode verify` (`BUILD SUCCESS`, Spotless sạch, ArchUnit pass, Testcontainers PG16 + Redis 7 pass)
      - Frontend: `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build` (`0` lỗi test, ESLint sạch, build thành công)
      - Kiểm thử liên quan (E2E/Playwright/unit test mới cho thay đổi) đã chạy và đạt.
   2. **Có lệnh xác nhận rõ ràng của chủ dự án (Lê Quốc Huy)** yêu cầu merge/push vào `master` để chạy CI/CD.
@@ -39,7 +39,7 @@ Quy tắc bắt buộc đối với mọi tác vụ sửa code, cấu hình ho�
 git branch --show-current
 
 # 2. Sau khi sửa xong, chạy kiểm chứng ở local
-JAVA_HOME=/home/qhuy/.jdk/jdk-25 mvn -f backend/pom.xml --batch-mode verify
+mvn -f backend/pom.xml --batch-mode verify
 npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build
 
 # 3. Chỉ stage đúng file trong phạm vi, commit và push lên nhánh hiện tại

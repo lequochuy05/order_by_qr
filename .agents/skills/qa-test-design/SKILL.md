@@ -71,7 +71,7 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 
 ### Lưu ý thực thi Playwright E2E trên Local
 - Luôn dùng **`http://localhost:5173`** và **`http://localhost:8080`** (không dùng `127.0.0.1` tránh bị CORS chặn).
-- **Biến môi trường & Java:** Parse `.env` bằng Python/Node (không dùng `source .env` trong bash vì dễ lỗi với giá trị có khoảng trắng như `SMS_OTP_MESSAGE_TEMPLATE`). Luôn chỉ định **Java 25** (`JAVA_HOME=/home/qhuy/.jdk/jdk-25`) khi chạy Backend/JAR local.
+- **Biến môi trường & Java:** Parse `.env` bằng Python/Node (không dùng `source .env` trong bash vì dễ lỗi với giá trị có khoảng trắng như `SMS_OTP_MESSAGE_TEMPLATE`). Yêu cầu **Java 25** trên `PATH` (hoặc tự đặt `JAVA_HOME` trỏ tới JDK 25) và chọn đúng JAR khớp version `pom.xml` trong `backend/target/` (tránh file `*-SNAPSHOT.jar` cũ).
 - **Đối chiếu contract trước khi viết script:** Đọc nhanh DTO/Controller/`ApiRoutes` liên quan (vd. `Verify2faRequest.otp`, `OrderResponse.orderItems`, `ServiceRequestReason`) thay vì đoán tên trường/route; nếu chạy script ESM ngoài workspace, resolve Playwright qua `createRequire('<workspace>/package.json')('playwright')`.
 - Tôn trọng giới hạn tần suất đăng nhập Redis (`/api/v1/auth/login`: `10 req/phút/IP`): giãn nhịp giữa các đợt đăng nhập hoặc tái sử dụng cookie `refreshToken` đã xác thực (đặc biệt với tài khoản `ADMIN` có 2FA).
 - **Tái sử dụng phiên 2FA Admin trong cùng lần chạy:** Sau `POST /api/v1/auth/verify-2fa`, lưu cả `accessToken` và cookie `refreshToken` vào `/tmp/qros_admin_token.json` (`chmod 600`), nạp lại qua `context.addCookies(...)` để tránh xin OTP lặp lại.

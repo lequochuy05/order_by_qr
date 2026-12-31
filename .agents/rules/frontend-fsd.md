@@ -51,5 +51,5 @@ app  ->  pages  ->  widgets  ->  features  ->  entities  ->  shared
 
 Sau khi sửa code trong `frontend/src/**`, chạy đủ:
 - `npm --prefix frontend run lint` (xác minh FSD layer, cross-slice, Public API & React hooks)
-- `npm --prefix frontend test` (`node tests/run-tests.js`)
+- `npm --prefix frontend test` (`node tests/run-tests.js`) — **khi thêm file unit test mới trong `frontend/tests/unit/*.test.js`, bắt buộc đăng ký `import './unit/<ten-file>.test.js';` vào `frontend/tests/run-tests.js`** (runner không tự quét thư mục) và đối chiếu tổng số test tăng tương ứng.
 - `npm --prefix frontend run build`

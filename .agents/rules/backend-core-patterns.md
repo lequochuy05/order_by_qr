@@ -64,3 +64,9 @@ Mọi chuyển trạng thái của `Order` bắt buộc đi qua `OrderStateFacto
   - Mọi thao tác đổi trạng thái đơn/thanh toán hoặc giữ/hoàn tồn kho (`InventoryReservationService`) bắt buộc giữ nguyên transaction boundary và 2 lớp khóa hiện có:
     - *Pessimistic lock* (`@Lock(LockModeType.PESSIMISTIC_WRITE)` / `FOR UPDATE` / `FOR UPDATE SKIP LOCKED`) qua `ActiveOrderLockProjection` và các repository trọng yếu (`OrderRepository`, `PaymentTransactionRepository`, `InventoryItemRepository`, `OrderItemInventoryReservationRepository`, `VoucherRepository`, `DiningTableRepository`, `TableSessionRepository`, `RestaurantSubscriptionRepository`).
     - *Optimistic lock* (`@Version`) trên các entity trọng yếu (`Order`, `InventoryItem`, `Voucher`, `DiningTable`, `TableSession`, `RestaurantSubscription`, `SubscriptionInvoice`, ...).
+
+## 5. Bảo mật Auth, Atomic Counter & Kế thừa Cấu hình
+
+- **Atomic Security Counters (`users.token_version`, ...):** Map `@Column(insertable = false, updatable = false)` để mọi lệnh `save(Entity)` khác không thể ghi đè; chỉ tăng bằng native SQL nguyên tử `UPDATE ... SET col = col + 1 ... RETURNING col` trong cùng `@Transactional` (không gắn `@Modifying` khi dùng `RETURNING`) và đọc trực tiếp từ DB (bỏ qua cache TTL `USER_AUTH`), không giữ constructor mặc định `0L` trên Auth record (`AuthenticatedUser`).
+- **Ngắt WebSocket chọn lọc (`DomainEvents.UserAuthChangeEvent`):** Chỉ đặt `disconnectWebSockets = true` khi sự kiện có thu hồi token hoặc khóa/vô hiệu hóa/xóa tài khoản; cập nhật hồ sơ hoặc chỉnh sửa không vô hiệu hóa **không** được đóng kết nối (kèm test âm tính).
+- **Kế thừa `application.yml` ↔ `application-dev.yml`:** Không lặp lại key môi trường đã khai báo trong `application.yml` (vd. `qr-secret: ${QR_SIGNING_SECRET:}`) sang `application-dev.yml`; test cấu hình kiểm tra file base + đảm bảo profile `dev` không đặt fallback cứng.
