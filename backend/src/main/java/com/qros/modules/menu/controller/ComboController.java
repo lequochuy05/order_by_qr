@@ -15,6 +15,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -56,6 +57,7 @@ public class ComboController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ApiResponse<ComboResponse>> create(@Valid @RequestBody @NonNull ComboRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(
@@ -63,18 +65,21 @@ public class ComboController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<ComboResponse> update(
             @PathVariable @NonNull Long id, @Valid @RequestBody @NonNull ComboRequest req) {
         return ApiResponse.success("Combo updated successfully", comboService.update(id, req));
     }
 
     @PatchMapping("/{id}/toggle-active")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<ComboResponse> toggleActive(
             @PathVariable @NonNull Long id, @RequestParam @NonNull Long version) {
         return ApiResponse.success("Combo active status toggled successfully", comboService.toggleActive(id, version));
     }
 
     @PatchMapping("/{id}/toggle-available")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<ComboResponse> toggleAvailable(
             @PathVariable @NonNull Long id, @RequestParam(required = false) Long version) {
         return ApiResponse.success(
@@ -82,6 +87,7 @@ public class ComboController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<Void> delete(@PathVariable @NonNull Long id, @RequestParam @NonNull Long version) {
         comboService.delete(id, version);
         return ApiResponse.success("Combo deleted successfully", null);

@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +51,7 @@ public class ActiveSessionsController {
     }
 
     @DeleteMapping("/{familyId}")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<Void> revokeMySession(
             @PathVariable String familyId, Authentication authentication, HttpServletRequest request) {
         User user = requireCurrentUser(authentication);
@@ -68,6 +70,7 @@ public class ActiveSessionsController {
     }
 
     @PostMapping("/revoke-others")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<Map<String, Integer>> revokeOtherSessions(
             Authentication authentication, HttpServletRequest request) {
         User user = requireCurrentUser(authentication);

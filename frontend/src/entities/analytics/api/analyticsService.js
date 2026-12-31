@@ -7,10 +7,6 @@ import { emptyPage } from '@shared/lib/pagination.js';
 // In-flight deduplication only; React Query owns caching and WebSocket invalidation.
 const analyticsRequests = new Map();
 
-export const clearAnalyticsCache = () => {
-  analyticsRequests.clear();
-};
-
 const getDedupedAnalytics = async (key, requestFactory, fallback) => {
   if (!analyticsRequests.has(key)) {
     analyticsRequests.set(
@@ -132,7 +128,6 @@ const normalizeDashboardSummary = (dashboard = {}) => {
 };
 
 export const analyticsService = {
-  clearCache: clearAnalyticsCache,
   getRevenue: async (from, to) => {
     const params = rangeParams(from, to);
     const data = await getDedupedAnalytics(
@@ -173,31 +168,6 @@ export const analyticsService = {
       [],
     );
     return data.map(normalizeTopItem);
-  },
-  getDishTrend: async (from, to) => {
-    const params = rangeParams(from, to);
-    const data = await getDedupedAnalytics(
-      `dish-trend:${stableStringify(params)}`,
-      () => api.get('/analytics/sales-trend', { params }),
-      [],
-    );
-    return data.map(normalizeSalesTrendPoint);
-  },
-  getRevenueForecast: async () => {
-    const data = await getDedupedAnalytics(
-      'forecast:revenue',
-      () => api.get('/analytics/forecast/revenue'),
-      [],
-    );
-    return data.map(normalizeRevenueForecastPoint);
-  },
-  getPopularDishesForecast: async () => {
-    const data = await getDedupedAnalytics(
-      'forecast:popular-dishes',
-      () => api.get('/analytics/forecast/popular-items'),
-      [],
-    );
-    return data.map(normalizePopularForecastItem);
   },
   getDashboardSummary: async (from, to, options = {}) => {
     const params = rangeParams(from, to);

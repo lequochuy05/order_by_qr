@@ -216,6 +216,29 @@ class SecurityConfigRegressionTest {
                 .contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'STAFF')\")");
     }
 
+    @Test
+    void writeControllersHardenedInSpec021DeclareMethodLevelGuards() throws Exception {
+        Path mainSource = Path.of("src/main/java");
+        assertThat(readController(mainSource, "ComboController.java"))
+                .contains("@PreAuthorize(\"hasRole('MANAGER')\")")
+                .contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'CHEF')\")");
+        assertThat(readController(mainSource, "CategoryController.java"))
+                .contains("@PreAuthorize(\"hasRole('MANAGER')\")");
+        assertThat(readController(mainSource, "MenuItemController.java"))
+                .contains("@PreAuthorize(\"hasRole('MANAGER')\")")
+                .contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'CHEF')\")");
+        assertThat(readController(mainSource, "DiningTableController.java"))
+                .contains("@PreAuthorize(\"hasRole('MANAGER')\")");
+        assertThat(readController(mainSource, "KitchenController.java"))
+                .contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'CHEF')\")");
+        assertThat(readController(mainSource, "TableSessionController.java"))
+                .contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'STAFF')\")");
+        assertThat(readController(mainSource, "CurrentUserController.java"))
+                .contains("@PreAuthorize(\"isAuthenticated()\")");
+        assertThat(readController(mainSource, "ActiveSessionsController.java"))
+                .contains("@PreAuthorize(\"isAuthenticated()\")");
+    }
+
     private String readController(Path mainSource, String filename) throws Exception {
         Path controllerPath = Files.walk(mainSource)
                 .filter(path -> path.getFileName().toString().equals(filename))

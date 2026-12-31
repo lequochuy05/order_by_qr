@@ -5,7 +5,7 @@ import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 
 const nextWsSuppressUntil = () => Date.now() + 3_000;
 
-export const useOrderDetailActions = ({ isOpen, order, userId, onOrderUpdate }) => {
+export const useOrderDetailActions = ({ isOpen, order, onOrderUpdate }) => {
   const [items, setItems] = useState(order?.orderItems || []);
   const [prevOrder, setPrevOrder] = useState(order);
   const [editingId, setEditingId] = useState(null);
@@ -56,7 +56,7 @@ export const useOrderDetailActions = ({ isOpen, order, userId, onOrderUpdate }) 
     preparedRequestQueueRef.current = preparedRequestQueueRef.current
       .then(async () => {
         try {
-          await orderService.markItemPrepared(itemId, userId);
+          await orderService.markItemPrepared(itemId);
           setItems((prev) =>
             prev.map((i) =>
               i.id === itemId ? { ...i, prepared: true, status: ORDER_ITEM_STATUSES.FINISHED } : i,

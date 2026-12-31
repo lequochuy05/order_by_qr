@@ -1,9 +1,7 @@
-import api, { refreshAccessToken } from '@shared/api/httpClient.js';
+import api from '@shared/api/httpClient.js';
 
 export const authService = {
   login: async (email, password) => api.post('/auth/login', { email, password }),
-
-  refresh: async () => refreshAccessToken(),
 
   logout: async (token = null) =>
     api.post(

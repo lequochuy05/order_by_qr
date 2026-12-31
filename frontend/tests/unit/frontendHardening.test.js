@@ -195,12 +195,18 @@ test('core session and public catalog services retain required runtime methods',
     resolve(testDir, '../../src/entities/session/api/authService.js'),
     'utf8',
   );
+  const httpClientSource = readFileSync(
+    resolve(testDir, '../../src/shared/api/httpClient.js'),
+    'utf8',
+  );
   const publicMenuSource = readFileSync(
     resolve(testDir, '../../src/entities/public-menu/api/publicMenuService.js'),
     'utf8',
   );
 
-  assert.match(authSource, /\brefresh\s*:/);
+  assert.match(authSource, /\blogin\s*:/);
+  assert.match(authSource, /\blogout\s*:/);
+  assert.match(httpClientSource, /export const refreshAccessToken\s*=/);
   assert.match(publicMenuSource, /\bgetCrossSellRecommendations\s*:/);
 });
 

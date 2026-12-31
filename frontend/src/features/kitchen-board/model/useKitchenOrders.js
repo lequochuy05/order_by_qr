@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useAuth } from '@entities/session';
 import { comboService } from '@entities/combo';
 import { menuItemService } from '@entities/menu-item';
 import { orderService } from '@entities/order';
@@ -24,7 +23,6 @@ const useKitchenOrders = () => {
   const [processingItems, setProcessingItems] = useState(new Set());
   const [togglingAvailabilityKeys, setTogglingAvailabilityKeys] = useState(new Set());
   const [now, setNow] = useState(() => Date.now());
-  const { user } = useAuth();
   const { isEn, copy } = useTranslation('kitchen');
   const { showError } = useStatusModal();
   const isMountedRef = useRef(true);
@@ -89,7 +87,7 @@ const useKitchenOrders = () => {
       );
 
       try {
-        await orderService.updateItemStatus(itemId, newStatus, user?.userId);
+        await orderService.updateItemStatus(itemId, newStatus);
       } catch {
         if (isMountedRef.current) {
           showError(copy.errorUpdateItem);
@@ -105,7 +103,7 @@ const useKitchenOrders = () => {
         }
       }
     },
-    [copy.errorUpdateItem, fetchKitchenOrders, processingItems, showError, user?.userId],
+    [copy.errorUpdateItem, fetchKitchenOrders, processingItems, showError],
   );
 
   const batchUpdateStatus = useCallback(
@@ -133,7 +131,7 @@ const useKitchenOrders = () => {
       );
 
       try {
-        await orderService.batchUpdateItemStatus(idsToProcess, newStatus, user?.userId);
+        await orderService.batchUpdateItemStatus(idsToProcess, newStatus);
       } catch {
         if (isMountedRef.current) {
           showError(copy.errorBatchUpdateItems);
@@ -149,7 +147,7 @@ const useKitchenOrders = () => {
         }
       }
     },
-    [copy.errorBatchUpdateItems, fetchKitchenOrders, processingItems, showError, user?.userId],
+    [copy.errorBatchUpdateItems, fetchKitchenOrders, processingItems, showError],
   );
 
   const cancelItem = useCallback(
