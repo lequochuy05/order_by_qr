@@ -1,6 +1,5 @@
 package com.qros.modules.order.service;
 
-import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
 import com.qros.modules.order.dto.response.PublicOrderResponse;
 import com.qros.modules.order.dto.response.TableBoardResponse;
@@ -11,8 +10,6 @@ import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.OrderType;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
-import com.qros.modules.promotion.dto.internal.DiscountResult;
-import com.qros.modules.promotion.service.VoucherCheckoutService;
 import com.qros.modules.table.model.DiningTable;
 import com.qros.modules.table.model.TableSession;
 import com.qros.modules.table.model.enums.TableSessionStatus;
@@ -63,8 +60,6 @@ public class OrderQueryService {
     private final TableLookupService tableLookupService;
     private final TableSessionService tableSessionService;
     private final TableSessionResolver tableSessionResolver;
-    private final OrderPricingService orderPricingService;
-    private final VoucherCheckoutService voucherCheckoutService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -158,12 +153,6 @@ public class OrderQueryService {
         stats.put("totalRevenue", result[1]);
 
         return stats;
-    }
-
-    public List<OrderResponse> getActiveOrders() {
-        return orderRepository.findByStatusIn(activeStatuses()).stream()
-                .map(orderMapper::toResponse)
-                .toList();
     }
 
     public List<OrderResponse> getActiveTakeawayOrders() {
@@ -273,54 +262,6 @@ public class OrderQueryService {
         }
 
         return orderMapper.toResponse(order);
-    }
-
-    public OrderPreviewResponse getOrderPreviewByTableId(@NonNull Long tableId) {
-        Order order = tableSessionResolver
-                .findOpenSessionByTableId(tableId)
-                .flatMap(session -> orderRepository.findFirstByTableSessionIdAndStatusInOrderByCreatedAtDesc(
-                        session.getId(), activeStatuses()))
-                .or(() -> orderRepository.findFirstByTableIdAndStatusInOrderByCreatedAtDesc(tableId, activeStatuses()))
-                .orElseThrow(
-                        () -> new BusinessException(ErrorCode.ORDER_NOT_FOUND, "No active session for this table"));
-
-        BigDecimal subtotalAmount = safe(order.getSubtotalAmount());
-        BigDecimal discountPromotion = safe(orderPricingService.calculatePromotionDiscount(subtotalAmount));
-        String voucherCode = order.getVoucherCode();
-        boolean voucherValid = false;
-        String voucherMessage = "";
-        BigDecimal voucherDiscount = BigDecimal.ZERO;
-
-        if (voucherCode != null && !voucherCode.isBlank()) {
-            BigDecimal voucherBase = subtotalAmount
-                    .subtract(discountPromotion.min(subtotalAmount))
-                    .max(BigDecimal.ZERO);
-            DiscountResult preview = voucherCheckoutService.previewVoucher(voucherCode, voucherBase);
-            voucherValid = preview.voucherId() != null;
-            voucherMessage = voucherValid ? "Voucher applied successfully" : "Voucher is invalid or expired";
-            voucherDiscount = safe(preview.appliedDiscountAmount());
-        }
-
-        BigDecimal effectiveDiscount = discountPromotion
-                .add(voucherDiscount)
-                .max(safe(order.getDiscountAmount()))
-                .min(subtotalAmount);
-        OrderPricingService.PriceBreakdown breakdown =
-                orderPricingService.calculatePriceBreakdown(subtotalAmount, effectiveDiscount);
-
-        return new OrderPreviewResponse(
-                subtotalAmount,
-                BigDecimal.ZERO,
-                breakdown.subtotalAmount(),
-                breakdown.discountAmount(),
-                breakdown.serviceChargePercent(),
-                breakdown.serviceChargeAmount(),
-                breakdown.taxPercent(),
-                breakdown.taxAmount(),
-                breakdown.finalAmount(),
-                voucherValid,
-                voucherMessage,
-                discountPromotion);
     }
 
     private List<Predicate> buildPredicates(

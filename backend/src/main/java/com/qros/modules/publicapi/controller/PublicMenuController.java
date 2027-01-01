@@ -6,12 +6,10 @@ import com.qros.modules.menu.dto.publicmenu.PublicComboItem;
 import com.qros.modules.menu.dto.publicmenu.PublicMenuItem;
 import com.qros.modules.promotion.dto.response.PromotionResponse;
 import com.qros.modules.publicapi.service.PublicCatalogService;
-import com.qros.modules.table.dto.response.PublicTableResponse;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,6 +24,7 @@ public class PublicMenuController {
         return ApiResponse.success(publicCatalogService.getActivePromotions());
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @GetMapping("/categories")
     public ApiResponse<List<PublicCategoryItem>> getCategories() {
         return ApiResponse.success(publicCatalogService.getCategories());
@@ -36,18 +35,15 @@ public class PublicMenuController {
         return ApiResponse.success(publicCatalogService.getCatalog());
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @GetMapping("/menu-items")
     public ApiResponse<List<PublicMenuItem>> getMenuItems(@RequestParam(required = false) Long categoryId) {
         return ApiResponse.success(publicCatalogService.getMenuItems(categoryId));
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @GetMapping("/combos")
     public ApiResponse<List<PublicComboItem>> getCombos() {
         return ApiResponse.success(publicCatalogService.getCombos());
-    }
-
-    @GetMapping("/tables/by-code/{tableCode}")
-    public ApiResponse<PublicTableResponse> getTableByCode(@PathVariable @NonNull String tableCode) {
-        return ApiResponse.success(publicCatalogService.getTableByCode(tableCode));
     }
 }

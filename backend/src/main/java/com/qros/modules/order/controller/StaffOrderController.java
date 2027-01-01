@@ -67,12 +67,6 @@ public class StaffOrderController {
         return ApiResponse.success(orderService.getOrderById(id));
     }
 
-    @GetMapping("/active")
-    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
-    public ApiResponse<List<OrderResponse>> getActiveOrders() {
-        return ApiResponse.success(orderService.getActiveOrders());
-    }
-
     @GetMapping("/active-takeaway")
     @PreAuthorize("hasAnyRole('MANAGER', 'STAFF', 'CHEF')")
     public ApiResponse<List<OrderResponse>> getActiveTakeawayOrders() {

@@ -31,7 +31,6 @@ const OrderDetailModal = ({ isOpen, onClose, table, order, onOrderUpdate }) => {
   } = useOrderDetailActions({
     isOpen,
     order,
-    userId: user?.userId,
     onOrderUpdate,
   });
 

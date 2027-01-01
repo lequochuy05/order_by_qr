@@ -85,11 +85,6 @@ public class InventoryItemService {
     }
 
     @Transactional(readOnly = true)
-    public List<InventoryItemResponse> findLowStockItems() {
-        return inventoryItemMapper.toResponses(inventoryItemRepository.findLowStockActiveItems());
-    }
-
-    @Transactional(readOnly = true)
     public InventoryItemResponse findById(@NonNull Long id) {
         return inventoryItemMapper.toResponse(getEntityById(id));
     }

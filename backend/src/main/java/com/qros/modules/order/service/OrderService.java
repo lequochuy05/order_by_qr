@@ -73,10 +73,6 @@ public class OrderService {
         return orderCreationService.createStaffOrder(request);
     }
 
-    public OrderPreviewResponse previewCustomerOrder(@NonNull CustomerCreateOrderRequest request) {
-        return orderPricingService.previewCustomerOrder(request);
-    }
-
     public OrderPreviewResponse previewStaffOrder(@NonNull StaffCreateOrderRequest request) {
         return orderPricingService.previewStaffOrder(request);
     }
@@ -98,10 +94,6 @@ public class OrderService {
     public Map<String, Object> getOrderAnalytics(
             String status, LocalDate from, LocalDate to, String orderId, String tableNumber) {
         return orderQueryService.getOrderAnalytics(status, from, to, orderId, tableNumber);
-    }
-
-    public List<OrderResponse> getActiveOrders() {
-        return orderQueryService.getActiveOrders();
     }
 
     public List<OrderResponse> getActiveTakeawayOrders() {
@@ -139,10 +131,6 @@ public class OrderService {
 
     public Optional<PublicOrderResponse> getPublicCurrentOrderByTable(@NonNull Long tableId) {
         return orderQueryService.getPublicCurrentOrderByTable(tableId);
-    }
-
-    public OrderPreviewResponse getOrderPreviewByTableId(@NonNull Long tableId) {
-        return orderQueryService.getOrderPreviewByTableId(tableId);
     }
 
     @Transactional
@@ -197,6 +185,7 @@ public class OrderService {
         orderItemWorkflowService.updateBatchItemStatus(itemIds, status, userId);
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     public void markItemPrepared(@NonNull Long itemId, Long userId) {
         orderItemWorkflowService.markItemPrepared(itemId, userId);
     }

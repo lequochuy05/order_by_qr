@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.NonNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,6 +31,7 @@ public class CurrentUserController {
     }
 
     @PatchMapping("/me")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<UserResponse> updateCurrentProfile(
             @NonNull Principal principal, @Valid @RequestBody @NonNull ProfileUpdateRequest req) {
         return ApiResponse.success(
@@ -37,6 +39,7 @@ public class CurrentUserController {
     }
 
     @PatchMapping("/me/password")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<Void> changeCurrentPassword(
             @NonNull Principal principal, @Valid @RequestBody @NonNull PasswordChangeRequest req) {
         currentUserService.changeCurrentPassword(principal.getName(), req);
@@ -44,6 +47,7 @@ public class CurrentUserController {
     }
 
     @PostMapping("/me/avatar")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<UserResponse> uploadCurrentAvatar(
             @NonNull Principal principal, @RequestParam("file") @NonNull MultipartFile file) {
         UserResponse updated = userAvatarService.uploadCurrentAvatar(principal.getName(), file);

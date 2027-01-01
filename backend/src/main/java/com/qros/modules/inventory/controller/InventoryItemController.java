@@ -62,12 +62,6 @@ public class InventoryItemController {
         return ApiResponse.success(inventoryItemService.findActiveItems());
     }
 
-    @GetMapping("/low-stock")
-    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
-    public ApiResponse<List<InventoryItemResponse>> lowStockItems() {
-        return ApiResponse.success(inventoryItemService.findLowStockItems());
-    }
-
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<InventoryItemResponse> get(

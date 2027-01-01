@@ -24,7 +24,6 @@ public final class SecurityRoutes {
 
     public static final String[] PUBLIC_POST = {
         ApiRoutes.PUBLIC + "/orders",
-        ApiRoutes.PUBLIC + "/orders/preview",
         ApiRoutes.PUBLIC + "/tables/*/start-session",
         ApiRoutes.PUBLIC + "/tables/*/request-payment",
         ApiRoutes.PUBLIC + "/tables/*/service-requests",
@@ -83,7 +82,7 @@ public final class SecurityRoutes {
         ApiRoutes.ORDERS + "/{id:\\d+}"
     };
 
-    public static final String[] ANALYTICS_GET = {ApiRoutes.ANALYTICS + "/**", ApiRoutes.FORECAST + "/**"};
+    public static final String[] ANALYTICS_GET = {ApiRoutes.ANALYTICS + "/**"};
 
     public static final String[] STAFF_READ_GET = {
         ApiRoutes.CATEGORIES + "/**",
@@ -95,7 +94,6 @@ public final class SecurityRoutes {
     };
 
     public static final String[] OPERATION_GET = {
-        ApiRoutes.ORDERS + "/active",
         ApiRoutes.ORDERS + "/active-takeaway",
         ApiRoutes.ORDERS + "/takeaway-today-summary",
         ApiRoutes.ORDERS + "/table-board",
@@ -126,11 +124,9 @@ public final class SecurityRoutes {
         ApiRoutes.TABLES + "/**",
         ApiRoutes.VOUCHERS + "/**",
         ApiRoutes.PROMOTIONS + "/**",
-        ApiRoutes.AI + "/chat",
         ApiRoutes.AI + "/insights/**",
         ApiRoutes.AI + "/merchandising/**",
-        ApiRoutes.AI + "/menu-item/**",
-        ApiRoutes.AI + "/combo/**"
+        ApiRoutes.AI + "/menu-item/**"
     };
 
     public static final String[] MANAGER_PUT = {
@@ -177,8 +173,6 @@ public final class SecurityRoutes {
     public static final String[] KITCHEN_DELETE = {ApiRoutes.KITCHEN + "/items/*"};
 
     public static final String[] INVENTORY_OPERATION_POST = {
-        ApiRoutes.INVENTORY + "/*/stock-in",
-        ApiRoutes.INVENTORY + "/*/adjust",
         ApiRoutes.INVENTORY_ITEMS + "/*/stock-in",
         ApiRoutes.INVENTORY_ITEMS + "/*/adjust",
         ApiRoutes.INVENTORY_ITEMS + "/batch-stock-in"

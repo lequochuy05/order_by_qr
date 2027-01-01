@@ -84,23 +84,6 @@ public class RecommendationService {
                 "Frequently ordered together");
     }
 
-    @Transactional(readOnly = true)
-    @Cacheable(value = CacheNames.RECOMMENDATIONS, key = "'similar:' + #itemId + ':' + #limit")
-    public RecommendationResponse getRecommendations(@NonNull Long itemId, int limit) {
-        int safeLimit = sanitizeLimit(limit);
-        MenuItem sourceItem = getPublicAvailableMenuItem(itemId);
-
-        List<MenuItem> candidates = findSimilarItems(sourceItem, safeLimit);
-        List<MenuItem> items = fillWithPopularItemsExcluding(candidates, sourceItem.getId(), safeLimit);
-
-        return recommendationMapper.toResponse(
-                RecommendationType.SIMILAR,
-                RecommendationContext.ANY,
-                safeLimit,
-                items,
-                "Similar items in the same category");
-    }
-
     private MenuItem getPublicAvailableMenuItem(Long itemId) {
         return menuCatalogLookupService
                 .findMenuItemById(itemId)

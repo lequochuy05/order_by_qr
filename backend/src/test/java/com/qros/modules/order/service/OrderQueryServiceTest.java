@@ -11,7 +11,6 @@ import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.OrderType;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
-import com.qros.modules.promotion.service.VoucherCheckoutService;
 import com.qros.modules.table.service.TableLookupService;
 import com.qros.modules.table.service.TableSessionResolver;
 import com.qros.modules.table.service.TableSessionService;
@@ -39,24 +38,12 @@ class OrderQueryServiceTest {
     @Mock
     TableSessionResolver tableSessionResolver;
 
-    @Mock
-    OrderPricingService orderPricingService;
-
-    @Mock
-    VoucherCheckoutService voucherCheckoutService;
-
     private OrderQueryService orderQueryService;
 
     @BeforeEach
     void setUp() {
         orderQueryService = new OrderQueryService(
-                orderRepository,
-                new OrderMapper(),
-                tableLookupService,
-                tableSessionService,
-                tableSessionResolver,
-                orderPricingService,
-                voucherCheckoutService);
+                orderRepository, new OrderMapper(), tableLookupService, tableSessionService, tableSessionResolver);
     }
 
     @Test

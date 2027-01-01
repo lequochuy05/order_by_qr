@@ -5,9 +5,7 @@ const recommendationItems = (response) =>
   Array.isArray(response?.items) ? response.items : Array.isArray(response) ? response : [];
 
 export const publicMenuService = {
-  getCategories: () => api.get('/public/categories'),
-  getAllMenuItems: () => api.get('/public/menu-items'),
-  getCombos: () => api.get('/public/combos'),
+  getCatalog: () => api.get('/public/catalog'),
   getActivePromotions: () => api.get('/public/promotions/active'),
   getSettings: () => api.get('/public/settings'),
   getWeather: () => api.get('/public/weather'),

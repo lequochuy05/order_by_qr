@@ -4,7 +4,6 @@ import com.qros.modules.menu.model.Combo;
 import com.qros.modules.menu.model.ItemOptionValue;
 import com.qros.modules.menu.model.MenuItem;
 import com.qros.modules.menu.service.MenuCatalogLookupService;
-import com.qros.modules.order.dto.request.CustomerCreateOrderRequest;
 import com.qros.modules.order.dto.request.OrderComboRequest;
 import com.qros.modules.order.dto.request.OrderItemRequest;
 import com.qros.modules.order.dto.request.StaffCreateOrderRequest;
@@ -244,14 +243,6 @@ public class OrderPricingService {
 
     public BigDecimal calculateLineTotal(BigDecimal unitPrice, Integer quantity) {
         return safe(unitPrice).multiply(BigDecimal.valueOf(quantity == null ? 0 : quantity));
-    }
-
-    @Transactional(readOnly = true)
-    public OrderPreviewResponse previewCustomerOrder(@NonNull CustomerCreateOrderRequest request) {
-        tableSessionService.requireOpenSessionForRead(request.tableCode(), request.sessionToken());
-        orderValidator.validateCustomerOperatingHours();
-
-        return preview(request.items(), request.combos(), null, true);
     }
 
     @Transactional(readOnly = true)

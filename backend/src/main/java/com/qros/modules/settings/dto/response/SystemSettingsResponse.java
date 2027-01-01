@@ -41,4 +41,47 @@ public record SystemSettingsResponse(
         Boolean paymentNotificationEnabled,
         Boolean kitchenOverdueNotificationEnabled,
         Boolean allowSettlementWithUnfinishedItems,
-        Boolean customerSelfCheckoutEnabled) {}
+        Boolean customerSelfCheckoutEnabled) {
+
+    public SystemSettingsResponse withoutWifiPassword() {
+        return new SystemSettingsResponse(
+                id,
+                version,
+                restaurantName,
+                restaurantPhone,
+                restaurantEmail,
+                restaurantAddress,
+                logoUrl,
+                wifiName,
+                null,
+                openingTime,
+                closingTime,
+                currency,
+                taxPercent,
+                serviceChargePercent,
+                orderingEnabled,
+                maintenanceMode,
+                cashPaymentEnabled,
+                onlinePaymentEnabled,
+                paymentQrExpiresInMinutes,
+                autoConfirmOrders,
+                kitchenOverdueThresholdMinutes,
+                showUnavailableItems,
+                showRecommendations,
+                showCombos,
+                showWeatherWidget,
+                weatherLocationName,
+                weatherLatitude,
+                weatherLongitude,
+                billTitle,
+                billFooterMessage,
+                billPaperSize,
+                showWifiOnBill,
+                autoPrintBill,
+                newOrderNotificationEnabled,
+                paymentNotificationEnabled,
+                kitchenOverdueNotificationEnabled,
+                allowSettlementWithUnfinishedItems,
+                customerSelfCheckoutEnabled);
+    }
+}

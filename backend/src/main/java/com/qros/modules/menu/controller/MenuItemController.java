@@ -15,6 +15,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -55,6 +56,7 @@ public class MenuItemController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ApiResponse<MenuItemResponse>> create(@Valid @RequestBody @NonNull MenuItemRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(
@@ -62,12 +64,14 @@ public class MenuItemController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<MenuItemResponse> update(
             @PathVariable @NonNull Long id, @Valid @RequestBody @NonNull MenuItemRequest req) {
         return ApiResponse.success("Menu item updated successfully", menuItemService.update(id, req));
     }
 
     @PatchMapping("/{id}/toggle-available")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<MenuItemResponse> toggleAvailable(
             @PathVariable @NonNull Long id, @RequestParam(required = false) Long version) {
         return ApiResponse.success(
@@ -75,12 +79,14 @@ public class MenuItemController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<Void> delete(@PathVariable @NonNull Long id, @RequestParam @NonNull Long version) {
         menuItemService.delete(id, version);
         return ApiResponse.success("Menu item deleted successfully", null);
     }
 
     @PostMapping("/{id}/image")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<MenuItemImageResponse> uploadImage(
             @PathVariable @NonNull Long id,
             @RequestParam @NonNull Long version,

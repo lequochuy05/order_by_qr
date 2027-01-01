@@ -46,17 +46,6 @@ public class ComboService {
     private final MenuInventoryAvailabilityPort inventoryAvailabilityService;
     private final MenuCatalogOrderUsagePort orderUsagePort;
 
-    @Cacheable(value = CacheNames.COMBOS, key = "'all_active'")
-    public List<ComboResponse> getAllActive() {
-        List<Combo> combos = comboRepo.findAllActiveWithItems();
-        List<Long> comboIds = combos.stream().map(Combo::getId).toList();
-        Map<Long, Boolean> availability = inventoryAvailabilityService.getComboAvailabilityByIds(comboIds);
-        return combos.stream()
-                .filter(combo -> availability.getOrDefault(combo.getId(), true))
-                .map(comboMapper::toResponse)
-                .toList();
-    }
-
     @Cacheable(value = CacheNames.COMBOS, key = "'public_all_active'")
     public List<PublicComboItem> getPublicActive() {
         return getPublicActive(false);

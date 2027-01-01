@@ -3,7 +3,6 @@ package com.qros.modules.analytics.controller;
 import com.qros.modules.analytics.dto.response.DashboardSummaryResponse;
 import com.qros.modules.analytics.dto.response.OrderDetailResponse;
 import com.qros.modules.analytics.dto.response.RevenuePointResponse;
-import com.qros.modules.analytics.dto.response.SalesTrendPointResponse;
 import com.qros.modules.analytics.dto.response.TopSellingItemResponse;
 import com.qros.modules.analytics.dto.response.UserPerformanceResponse;
 import com.qros.modules.analytics.service.AnalyticsService;
@@ -76,13 +75,6 @@ public class AnalyticsController {
             @RequestParam(defaultValue = "10")
                     @Min(value = 1, message = "Limit must be at least 1") @Max(value = 50, message = "Limit cannot exceed 50") int limit) {
         return ApiResponse.success(analyticsService.getTopSellingItems(from, to, limit));
-    }
-
-    @GetMapping("/sales-trend")
-    public ApiResponse<List<SalesTrendPointResponse>> salesTrend(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        return ApiResponse.success(analyticsService.getSalesTrend(from, to));
     }
 
     @GetMapping("/orders/history")

@@ -28,6 +28,7 @@ public class TableSessionController {
     private final CurrentUserService currentUserService;
 
     @PostMapping("/merge")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF')")
     public ApiResponse<TableMergeResponse> merge(
             @Valid @RequestBody @NonNull TableMergeRequest request, Principal principal) {
         Long currentUserId = resolveUserId(principal);
@@ -35,6 +36,7 @@ public class TableSessionController {
     }
 
     @PostMapping("/{sessionId}/cancel-merge")
+    @PreAuthorize("hasAnyRole('MANAGER', 'STAFF')")
     public ApiResponse<TableMergeResponse> cancelMerge(@PathVariable @NonNull Long sessionId) {
         return ApiResponse.success("Table merge cancelled", tableMergeService.cancelMerge(sessionId));
     }

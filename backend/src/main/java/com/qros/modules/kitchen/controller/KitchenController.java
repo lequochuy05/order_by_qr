@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Positive;
 import java.security.Principal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,7 +37,9 @@ public class KitchenController {
         return ApiResponse.success(kitchenService.getKitchenOrders());
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @PatchMapping("/items/{itemId}/prepared")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<Void> markItemPrepared(
             @PathVariable @Positive(message = "Item ID must be positive") Long itemId, Principal principal) {
         Long currentUserId = currentUserService.getCurrentUserId(principal.getName());
@@ -45,6 +48,7 @@ public class KitchenController {
     }
 
     @PatchMapping("/items/{itemId}/status")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<Void> updateItemStatus(
             @PathVariable @Positive(message = "Item ID must be positive") Long itemId,
             @Valid @RequestBody KitchenItemStatusRequest body,
@@ -55,6 +59,7 @@ public class KitchenController {
     }
 
     @PatchMapping("/items/batch-status")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<Void> updateBatchItemStatus(
             @Valid @RequestBody KitchenBatchStatusRequest body, Principal principal) {
         Long currentUserId = currentUserService.getCurrentUserId(principal.getName());
@@ -62,7 +67,9 @@ public class KitchenController {
         return ApiResponse.success("Update batch item status successfully", null);
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @DeleteMapping("/items/{itemId}")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<Void> cancelOrderItem(
             @PathVariable @Positive(message = "Item ID must be positive") Long itemId,
             @RequestParam(value = "reason", required = false) String reason,

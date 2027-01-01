@@ -7,7 +7,6 @@ const { requestFn: getMe, clearCache: clearProfileCache } = createCachedRequest(
 );
 
 export const profileService = {
-  clearCache: clearProfileCache,
   getMe,
 
   updateMe: async (data) => {

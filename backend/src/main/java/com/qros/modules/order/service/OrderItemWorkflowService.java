@@ -293,6 +293,7 @@ public class OrderItemWorkflowService {
         eventPublisher.publishEvent(new OrderChangeEvent());
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @Transactional
     public void markItemPrepared(@NonNull Long itemId, Long userId) {
         updateItemStatus(itemId, OrderItemStatus.FINISHED, userId);

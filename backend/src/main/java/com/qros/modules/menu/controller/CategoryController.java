@@ -16,6 +16,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,6 +57,7 @@ public class CategoryController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('MANAGER')")
     public ResponseEntity<ApiResponse<CategoryResponse>> create(@Valid @RequestBody @NonNull CategoryRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(
@@ -63,18 +65,21 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<CategoryResponse> update(
             @PathVariable @NonNull Long id, @Valid @RequestBody @NonNull CategoryRequest req) {
         return ApiResponse.success("Category updated successfully", categoryService.update(id, req));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<Void> delete(@PathVariable @NonNull Long id, @RequestParam @NonNull Long version) {
         categoryService.delete(id, version);
         return ApiResponse.success("Category deleted successfully", null);
     }
 
     @PostMapping("/{id}/image")
+    @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<CategoryImageResponse> uploadImage(
             @PathVariable @NonNull Long id,
             @RequestParam @NonNull Long version,

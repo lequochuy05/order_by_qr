@@ -45,16 +45,6 @@ const { requestFn: getActiveItemsDeduped } = createCachedRequest(
   0,
 );
 
-const { requestFn: getItemsDeduped } = createKeyedCachedRequest(
-  (options = {}) =>
-    api
-      .get('/inventory/items', { params: { size: 1000, sort: 'name,asc', ...options } })
-      .then(normalizePageContent)
-      .then((items) => items.map(normalizeInventoryItem)),
-  0,
-  stableStringify,
-);
-
 const { requestFn: getItemPageDeduped } = createKeyedCachedRequest(
   (options = {}) => {
     const page = Number(options.page || 0);
@@ -90,7 +80,6 @@ const { requestFn: getRecipeDeduped } = createKeyedCachedRequest(
 
 export const inventoryService = {
   getActiveItems: ({ force = false } = {}) => getActiveItemsDeduped({ force }),
-  getItems: ({ force = false, ...params } = {}) => getItemsDeduped(params, { force }),
   getItemPage: ({ force = false, ...params } = {}) => getItemPageDeduped(params, { force }),
   getSummary: ({ force = false } = {}) => getSummaryDeduped({ force }),
   getMovements: ({ force = false, ...params } = {}) => getMovementsDeduped(params, { force }),

@@ -51,26 +51,15 @@ export const orderService = {
   },
   getOrderById: (id) => api.get(`/orders/${id}`),
   getActiveTakeawayOrderById: (id) => api.get(`/orders/active-takeaway/${id}`),
-  updateOrderStatus: (orderId, status) => api.patch(`/orders/${orderId}/status`, { status }),
   addItemsToOrder: (data) => api.post('/orders', data),
   updateOrderItem: (itemId, data) => api.patch(`/orders/items/${itemId}`, data),
   deleteOrderItem: (itemId, reason = null) =>
     api.delete(`/orders/items/${itemId}`, reason ? { params: { reason } } : undefined),
-  cancelOrder: (orderId, reason = null) =>
-    api.patch(`/orders/${orderId}/cancel`, reason ? { reason } : undefined),
-  markItemPrepared: (itemId, userId = null) =>
-    api.patch(`/kitchen/items/${itemId}/prepared`, userId ? { userId } : undefined),
   previewOrder: (data) => previewOrderDeduped(data),
   getKitchenOrders: () => getKitchenOrdersDeduped(),
-  updateItemStatus: (itemId, status, userId = null) =>
-    api.patch(`/kitchen/items/${itemId}/status`, userId ? { status, userId } : { status }),
-  batchUpdateItemStatus: (itemIds, status, userId = null) =>
-    api.patch(
-      '/kitchen/items/batch-status',
-      userId ? { itemIds, status, userId } : { itemIds, status },
-    ),
-  cancelKitchenItem: (itemId, reason = null) =>
-    api.delete(`/kitchen/items/${itemId}`, reason ? { params: { reason } } : undefined),
+  updateItemStatus: (itemId, status) => api.patch(`/kitchen/items/${itemId}/status`, { status }),
+  batchUpdateItemStatus: (itemIds, status) =>
+    api.patch('/kitchen/items/batch-status', { itemIds, status }),
   createPublicOrder: (orderData) =>
     api.post('/public/orders', orderData, sessionHeaderConfig(orderData?.sessionToken)),
   reconcileOrder: (orderId) => api.post(`/orders/${orderId}/reconcile`),

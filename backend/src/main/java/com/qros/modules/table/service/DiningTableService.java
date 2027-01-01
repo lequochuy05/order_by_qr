@@ -5,7 +5,6 @@ import com.qros.modules.table.dto.request.CreateDiningTableRequest;
 import com.qros.modules.table.dto.request.UpdateDiningTableRequest;
 import com.qros.modules.table.dto.request.UpdateTableStatusRequest;
 import com.qros.modules.table.dto.response.DiningTableResponse;
-import com.qros.modules.table.dto.response.PublicTableResponse;
 import com.qros.modules.table.mapper.DiningTableMapper;
 import com.qros.modules.table.model.DiningTable;
 import com.qros.modules.table.model.enums.TableSessionStatus;
@@ -151,22 +150,6 @@ public class DiningTableService {
 
     public DiningTableResponse getById(@NonNull Long id) {
         return diningTableMapper.toResponse(getEntityById(id));
-    }
-
-    @Cacheable(value = CacheNames.TABLES, key = "'code_' + #tableCode.trim()")
-    public DiningTableResponse getByCode(@NonNull String tableCode) {
-        return tableRepo
-                .findByTableCode(tableCode.trim())
-                .map(diningTableMapper::toResponse)
-                .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
-    }
-
-    @Cacheable(value = CacheNames.TABLES, key = "'public_code_' + #tableCode.trim()")
-    public PublicTableResponse getPublicByCode(@NonNull String tableCode) {
-        return tableRepo
-                .findByTableCode(tableCode.trim())
-                .map(diningTableMapper::toPublicTable)
-                .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_CODE_INVALID));
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)

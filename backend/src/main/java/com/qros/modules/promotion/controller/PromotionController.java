@@ -7,7 +7,6 @@ import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
 import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
@@ -37,21 +36,6 @@ public class PromotionController {
             @RequestParam(required = false) String status,
             @PageableDefault(size = 24, sort = "id", direction = Direction.DESC) Pageable pageable) {
         return ApiResponse.success(PageResponse.from(promotionService.searchForManagement(q, status, pageable)));
-    }
-
-    @GetMapping("/management-summary")
-    @PreAuthorize("hasAnyRole('MANAGER','STAFF','CHEF')")
-    public ApiResponse<PageResponse<PromotionResponse>> managementSummary(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) String status,
-            @PageableDefault(size = 24, sort = "id", direction = Direction.DESC) Pageable pageable) {
-        return ApiResponse.success(PageResponse.from(promotionService.searchForManagement(q, status, pageable)));
-    }
-
-    @GetMapping("/active")
-    @PreAuthorize("hasAnyRole('MANAGER','STAFF','CHEF')")
-    public ApiResponse<List<PromotionResponse>> active() {
-        return ApiResponse.success(promotionService.findActivePromotionResponses());
     }
 
     @GetMapping("/{id}")

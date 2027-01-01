@@ -68,7 +68,6 @@ class Group2SecurityHardeningTest {
                 "/api/v1/public/menu-items",
                 "/api/v1/public/combos",
                 "/api/v1/public/promotions/active",
-                "/api/v1/public/tables/by-code/abc123def456",
                 "/api/v1/public/weather",
                 "/api/v1/public/tables/abc123def456/session-state",
                 "/api/v1/public/tables/abc123def456/service-requests",

@@ -61,51 +61,9 @@ public class SystemSettingsController {
                 && authentication.getAuthorities().stream()
                         .anyMatch(authority -> WIFI_PASSWORD_ROLES.contains(authority.getAuthority()));
         if (!canViewWifiPassword) {
-            response = maskWifiPassword(response);
+            response = response.withoutWifiPassword();
         }
         return ApiResponse.success(response);
-    }
-
-    private SystemSettingsResponse maskWifiPassword(SystemSettingsResponse r) {
-        return new SystemSettingsResponse(
-                r.id(),
-                r.version(),
-                r.restaurantName(),
-                r.restaurantPhone(),
-                r.restaurantEmail(),
-                r.restaurantAddress(),
-                r.logoUrl(),
-                r.wifiName(),
-                null,
-                r.openingTime(),
-                r.closingTime(),
-                r.currency(),
-                r.taxPercent(),
-                r.serviceChargePercent(),
-                r.orderingEnabled(),
-                r.maintenanceMode(),
-                r.cashPaymentEnabled(),
-                r.onlinePaymentEnabled(),
-                r.paymentQrExpiresInMinutes(),
-                r.autoConfirmOrders(),
-                r.kitchenOverdueThresholdMinutes(),
-                r.showUnavailableItems(),
-                r.showRecommendations(),
-                r.showCombos(),
-                r.showWeatherWidget(),
-                r.weatherLocationName(),
-                r.weatherLatitude(),
-                r.weatherLongitude(),
-                r.billTitle(),
-                r.billFooterMessage(),
-                r.billPaperSize(),
-                r.showWifiOnBill(),
-                r.autoPrintBill(),
-                r.newOrderNotificationEnabled(),
-                r.paymentNotificationEnabled(),
-                r.kitchenOverdueNotificationEnabled(),
-                r.allowSettlementWithUnfinishedItems(),
-                r.customerSelfCheckoutEnabled());
     }
 
     @PutMapping

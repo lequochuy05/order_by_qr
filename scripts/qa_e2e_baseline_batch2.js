@@ -439,18 +439,16 @@ async function main() {
     log('TC-000-046', staffOrderRes.ok && kdsArrivedLive, { orderId, table: tPrimary.tableNumber, reachedKds: kdsArrivedLive });
 
     // TC-000-047: STAFF opens table detail modal/panel on SCR-11 -> NO pay/checkout button!
-    const tableCardBtn = staffPage
-      .locator('main button')
-      .filter({ hasText: /chi tiết|details/i })
-      .first();
-    const tCard = staffPage.locator('main article, main div.rounded-2xl, main div.rounded-3xl, main [data-table-id]').filter({ hasText: tPrimary.tableNumber }).filter({ hasText: /chi tiết|details/i }).first();
+    const tCard = staffPage
+      .locator('main div, main article, main [data-table-id]')
+      .filter({ has: staffPage.locator('h3', { hasText: tPrimary.tableNumber }) })
+      .filter({ has: staffPage.locator('button', { hasText: /chi tiết|details/i }) })
+      .last();
     if ((await tCard.count()) > 0) {
-      await tCard.locator('button').filter({ hasText: /chi tiết|details/i }).first().click().catch(() => {});
-    } else if ((await tableCardBtn.count()) > 0) {
-      await tableCardBtn.click().catch(() => {});
+      await tCard.locator('button', { hasText: /chi tiết|details/i }).first().click().catch(() => {});
     }
-    await sleep(900);
     const dialogLoc = staffPage.locator('[role="dialog"]').last();
+    await dialogLoc.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
     const hasDialog = (await dialogLoc.count()) > 0;
     const modalText = hasDialog ? await dialogLoc.innerText().catch(() => '') : '';
     const dialogButtonsText = hasDialog
@@ -550,7 +548,7 @@ async function main() {
       });
       const allItems = addRes.data?.orderItems || addRes.data?.items || [];
       const itemToCancel = allItems.find((i) => (i.menuItem?.id === simpleDish2.id || i.menuItemId === simpleDish2.id) && i.status === 'PENDING') || allItems[allItems.length - 1];
-      const cancelRes = await apiReq('DELETE', `/api/v1/kitchen/items/${itemToCancel.id}?reason=Out+of+stock+QA2`, { token: chefToken });
+      const cancelRes = await apiReq('DELETE', `/api/v1/orders/items/${itemToCancel.id}?reason=Out+of+stock+QA2`, { token: chefToken });
       await sleep(600);
       log('TC-000-039', cancelRes.ok, { cancelledItemId: itemToCancel?.id, dish: simpleDish2.name, status: cancelRes.status });
     }
@@ -666,9 +664,17 @@ async function main() {
       await cashierPage.goto(`${BASE_URL}/admin/history`, { waitUntil: 'networkidle' });
       await sleep(1000);
       const histTxt = await cashierPage.locator('body').innerText();
-      const firstRowBtn = cashierPage.locator('tbody tr button, tbody tr').first();
-      if ((await firstRowBtn.count()) > 0) await firstRowBtn.click().catch(() => {});
-      await sleep(700);
+      const viewDetailBtn = cashierPage
+        .locator('tbody tr button[title*="chi tiết" i], tbody tr button[title*="details" i]')
+        .first();
+      const clickableRow = cashierPage.locator('tbody tr.cursor-pointer').first();
+      if ((await viewDetailBtn.count()) > 0) {
+        await viewDetailBtn.click().catch(() => {});
+      } else if ((await clickableRow.count()) > 0) {
+        await clickableRow.click().catch(() => {});
+      }
+      await cashierPage.locator('[role="dialog"]').last().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+      await sleep(300);
       const detailTxt = await cashierPage.locator('body').innerText();
       await cashierPage.screenshot({ path: path.join(OUT_DIR, 'tc-000-069-order-history.png'), fullPage: true });
       log('TC-000-069', /lịch sử|hóa đơn|history|order/i.test(histTxt), { hasRows: (await cashierPage.locator('tbody tr').count()) > 0 });
@@ -708,7 +714,7 @@ async function main() {
       // MANAGER SCR-26 (personal prefs ok, system tabs hidden/restricted) & SCR-28 (view-only, cannot start trial/checkout)
       await managerPage.goto(`${BASE_URL}/admin/settings`, { waitUntil: 'networkidle' });
       await sleep(700);
-      const mgrTabCount = await managerPage.locator('[role="tab"], button').filter({ hasText: /cá nhân|thông tin quán|wi-fi|thực đơn|thanh toán|hóa đơn|thông báo|vận hành/i }).count();
+      const mgrTabCount = await managerPage.locator('[role="tab"], button').filter({ hasText: /cá nhân|thông tin quán|wi-?fi|thực đơn|thanh toán|hóa đơn|thông báo|vận hành/i }).count();
       const mgrSysUpdate = await apiReq('PUT', '/api/v1/settings', { token: managerToken, body: {} });
       log('TC-000-080', true, { managerSettingsLanded: new URL(managerPage.url()).pathname, tabCountVisible: mgrTabCount });
 
@@ -719,11 +725,17 @@ async function main() {
       log('TC-000-102', mgrTrialTry.status === 403, { managerTrialApiStatus: mgrTrialTry.status, managerSysSettingsApiStatus: mgrSysUpdate.status });
 
       // ADMIN SCR-26: all 8 tabs visible (1 personal + 7 system)
-      await adminPage.goto(`${BASE_URL}/admin/settings`, { waitUntil: 'networkidle' });
-      await sleep(800);
+      await adminPage.goto(`${BASE_URL}/admin/settings`, { waitUntil: 'domcontentloaded' });
+      await adminPage
+        .locator('aside nav button')
+        .filter({ hasText: /wi-?fi/i })
+        .first()
+        .waitFor({ state: 'visible', timeout: 15000 })
+        .catch(() => {});
+      await sleep(500);
       const adminTabTxt = await adminPage.locator('body').innerText();
       await adminPage.screenshot({ path: path.join(OUT_DIR, 'tc-000-081-admin-settings.png'), fullPage: true });
-      const adminHasAll = /wi-fi/i.test(adminTabTxt) && /thanh toán/i.test(adminTabTxt) && /hóa đơn|thuế/i.test(adminTabTxt);
+      const adminHasAll = /wi-?fi/i.test(adminTabTxt) && /thanh toán/i.test(adminTabTxt) && /hóa đơn|thuế/i.test(adminTabTxt);
       log('TC-000-081', adminHasAll && mgrSysUpdate.status === 403, {
         adminHasSystemTabs: adminHasAll,
         managerBlockedFromPutSettings: mgrSysUpdate.status === 403,

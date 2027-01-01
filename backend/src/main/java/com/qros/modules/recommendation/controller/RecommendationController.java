@@ -45,12 +45,4 @@ public class RecommendationController {
                     @Min(value = 1, message = "Limit must be at least 1") @Max(value = 20, message = "Limit cannot exceed 20") int limit) {
         return ApiResponse.success(recommendationService.getCrossSellRecommendations(itemId, limit));
     }
-
-    @GetMapping("/item/{itemId}")
-    public ApiResponse<RecommendationResponse> getRecommendations(
-            @PathVariable @Min(value = 1, message = "Item id must be positive") Long itemId,
-            @RequestParam(defaultValue = "5")
-                    @Min(value = 1, message = "Limit must be at least 1") @Max(value = 20, message = "Limit cannot exceed 20") int limit) {
-        return ApiResponse.success(recommendationService.getRecommendations(itemId, limit));
-    }
 }

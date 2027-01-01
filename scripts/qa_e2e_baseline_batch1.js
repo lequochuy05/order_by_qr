@@ -554,13 +554,13 @@ async function run() {
     attachCollectors(page, log);
 
     // Inject one synthetic empty category in-flight (read-only UI test, zero DB write)
-    await page.route('**/api/v1/public/categories*', async (route) => {
+    await page.route('**/api/v1/public/catalog*', async (route) => {
       const response = await route.fetch();
       const json = await response.json();
-      if (json && Array.isArray(json.data)) {
-        json.data.push({ id: 999999, name: 'QA Danh Mục Trống' });
-      } else if (Array.isArray(json)) {
-        json.push({ id: 999999, name: 'QA Danh Mục Trống' });
+      if (json?.data && Array.isArray(json.data.categories)) {
+        json.data.categories.push({ id: 999999, name: 'QA Danh Mục Trống' });
+      } else if (Array.isArray(json?.categories)) {
+        json.categories.push({ id: 999999, name: 'QA Danh Mục Trống' });
       }
       await route.fulfill({ response, json });
     });
