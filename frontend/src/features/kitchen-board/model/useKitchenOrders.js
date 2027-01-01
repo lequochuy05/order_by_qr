@@ -164,7 +164,7 @@ const useKitchenOrders = () => {
       );
 
       try {
-        await orderService.cancelKitchenItem(itemId, reason);
+        await orderService.deleteOrderItem(itemId, reason);
       } catch {
         if (isMountedRef.current) {
           showError(copy.errorCancelItem);

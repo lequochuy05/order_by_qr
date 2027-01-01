@@ -37,6 +37,7 @@ public class KitchenController {
         return ApiResponse.success(kitchenService.getKitchenOrders());
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @PatchMapping("/items/{itemId}/prepared")
     @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<Void> markItemPrepared(
@@ -66,6 +67,7 @@ public class KitchenController {
         return ApiResponse.success("Update batch item status successfully", null);
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @DeleteMapping("/items/{itemId}")
     @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
     public ApiResponse<Void> cancelOrderItem(

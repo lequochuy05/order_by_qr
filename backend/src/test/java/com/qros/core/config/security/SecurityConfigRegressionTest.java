@@ -53,7 +53,6 @@ class SecurityConfigRegressionTest {
         String aiInventoryController = readController(mainSource, "AiInventoryController.java");
         String aiMerchandisingController = readController(mainSource, "AiMerchandisingController.java");
         String analyticsController = readController(mainSource, "AnalyticsController.java");
-        String forecastController = readController(mainSource, "ForecastController.java");
         String tableServiceRequestController = readController(mainSource, "TableServiceRequestController.java");
 
         assertThat(paymentController)
@@ -73,8 +72,6 @@ class SecurityConfigRegressionTest {
         assertThat(aiInventoryController).contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'CHEF')\")");
         assertThat(aiMerchandisingController).contains("@PreAuthorize(\"hasRole('MANAGER')\")");
         assertThat(analyticsController).contains("@PreAuthorize(\"hasRole('MANAGER')\")");
-        assertThat(forecastController)
-                .containsAnyOf("@PreAuthorize(\"hasRole('MANAGER')\")", "@PreAuthorize(\"hasRole('ADMIN')\")");
         assertThat(tableServiceRequestController).contains("@PreAuthorize(\"hasAnyRole('MANAGER', 'STAFF')\")");
     }
 
@@ -237,6 +234,32 @@ class SecurityConfigRegressionTest {
                 .contains("@PreAuthorize(\"isAuthenticated()\")");
         assertThat(readController(mainSource, "ActiveSessionsController.java"))
                 .contains("@PreAuthorize(\"isAuthenticated()\")");
+    }
+
+    @Test
+    void securityRoutesDropsObsoletePathsAndPreservesManagerWildcards() throws Exception {
+        Path securityRoutesPath = Files.walk(Path.of("src/main/java"))
+                .filter(path -> path.getFileName().toString().equals("SecurityRoutes.java"))
+                .findFirst()
+                .orElseThrow();
+        String source = Files.readString(securityRoutesPath);
+
+        assertThat(source)
+                .doesNotContain("ApiRoutes.AI + \"/chat\"")
+                .doesNotContain("ApiRoutes.AI + \"/combo/**\"")
+                .doesNotContain("ApiRoutes.INVENTORY + \"/*/stock-in\"")
+                .doesNotContain("ApiRoutes.INVENTORY + \"/*/adjust\"")
+                .doesNotContain("ApiRoutes.FORECAST")
+                .doesNotContain("ApiRoutes.PUBLIC + \"/orders/preview\"")
+                .doesNotContain("ApiRoutes.ORDERS + \"/active\"");
+
+        String managerPostBlock = source.substring(
+                source.indexOf("public static final String[] MANAGER_POST"),
+                source.indexOf("public static final String[] MANAGER_PUT"));
+        assertThat(managerPostBlock)
+                .contains("ApiRoutes.COMBOS + \"/**\"")
+                .contains("ApiRoutes.VOUCHERS + \"/**\"")
+                .contains("ApiRoutes.PROMOTIONS + \"/**\"");
     }
 
     private String readController(Path mainSource, String filename) throws Exception {

@@ -1,7 +1,6 @@
 package com.qros.modules.order.controller;
 
 import com.qros.modules.order.dto.request.CustomerCreateOrderRequest;
-import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
 import com.qros.modules.order.dto.response.PublicOrderResponse;
 import com.qros.modules.order.service.OrderService;
@@ -34,12 +33,6 @@ public class CustomerOrderController {
     public ApiResponse<OrderResponse> createCustomerOrder(
             @Valid @RequestBody @NonNull CustomerCreateOrderRequest request) {
         return ApiResponse.success("Order placed successfully", orderService.createCustomerOrder(request));
-    }
-
-    @PostMapping("/orders/preview")
-    public ApiResponse<OrderPreviewResponse> previewCustomerOrder(
-            @Valid @RequestBody @NonNull CustomerCreateOrderRequest request) {
-        return ApiResponse.success(orderService.previewCustomerOrder(request));
     }
 
     @GetMapping("/tables/code/{tableCode}/current-order")

@@ -1,6 +1,5 @@
 package com.qros.modules.order.controller;
 
-import com.qros.modules.order.dto.response.OrderPreviewResponse;
 import com.qros.modules.order.dto.response.OrderResponse;
 import com.qros.modules.order.dto.response.TableBoardResponse;
 import com.qros.modules.order.service.OrderService;
@@ -31,10 +30,5 @@ public class TableOrderController {
                 .getCurrentOrderByTable(tableId)
                 .map(ApiResponse::success)
                 .orElseGet(() -> ApiResponse.success(null));
-    }
-
-    @GetMapping("/table/{tableId}/preview")
-    public ApiResponse<OrderPreviewResponse> getOrderPreviewByTableId(@PathVariable @NonNull Long tableId) {
-        return ApiResponse.success(orderService.getOrderPreviewByTableId(tableId));
     }
 }

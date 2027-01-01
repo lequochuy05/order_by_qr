@@ -5,32 +5,37 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.qros.modules.inventory.listener.InventoryAvailabilityCacheInvalidationListener;
 import com.qros.modules.inventory.service.InventoryAvailabilityService;
 import com.qros.modules.menu.dto.publicmenu.PublicCatalogResponse;
 import com.qros.modules.menu.dto.publicmenu.PublicCategoryItem;
 import com.qros.modules.menu.dto.publicmenu.PublicComboItem;
 import com.qros.modules.menu.dto.publicmenu.PublicMenuItem;
+import com.qros.modules.menu.listener.MenuCacheInvalidationListener;
 import com.qros.modules.menu.mapper.PublicMenuMapper;
 import com.qros.modules.menu.service.CategoryService;
 import com.qros.modules.menu.service.ComboService;
 import com.qros.modules.menu.service.MenuItemService;
+import com.qros.modules.notification.service.NotificationService;
 import com.qros.modules.promotion.service.PromotionService;
 import com.qros.modules.settings.model.SystemSettings;
 import com.qros.modules.settings.service.SystemSettingsService;
-import com.qros.modules.table.dto.response.PublicTableResponse;
-import com.qros.modules.table.service.DiningTableService;
+import com.qros.shared.cache.CacheNames;
+import com.qros.shared.event.DomainEvents.InventoryChangeEvent;
+import com.qros.shared.event.DomainEvents.MenuChangeEvent;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 
 class PublicCatalogServiceTest {
 
     private CategoryService categoryService;
     private MenuItemService menuItemService;
     private ComboService comboService;
-    private DiningTableService tableService;
     private InventoryAvailabilityService inventoryAvailabilityService;
     private PublicMenuMapper publicMenuMapper;
     private SystemSettingsService settingsService;
@@ -42,7 +47,6 @@ class PublicCatalogServiceTest {
         categoryService = mock(CategoryService.class);
         menuItemService = mock(MenuItemService.class);
         comboService = mock(ComboService.class);
-        tableService = mock(DiningTableService.class);
         inventoryAvailabilityService = mock(InventoryAvailabilityService.class);
         publicMenuMapper = new PublicMenuMapper();
         settingsService = mock(SystemSettingsService.class);
@@ -52,7 +56,6 @@ class PublicCatalogServiceTest {
                 categoryService,
                 menuItemService,
                 comboService,
-                tableService,
                 inventoryAvailabilityService,
                 publicMenuMapper,
                 settingsService,
@@ -104,13 +107,20 @@ class PublicCatalogServiceTest {
     }
 
     @Test
-    void getTableByCodeDelegatesToDiningTableService() {
-        PublicTableResponse expected = new PublicTableResponse(1L, "T01");
-        when(tableService.getPublicByCode("TABLE-1")).thenReturn(expected);
+    void publicMenuCacheIsClearedOnMenuAndInventoryAvailabilityChanges() {
+        CacheManager cacheManager = mock(CacheManager.class);
+        Cache publicMenuCache = mock(Cache.class);
+        when(cacheManager.getCache(CacheNames.PUBLIC_MENU)).thenReturn(publicMenuCache);
 
-        PublicTableResponse actual = publicCatalogService.getTableByCode("TABLE-1");
+        MenuCacheInvalidationListener menuListener = new MenuCacheInvalidationListener(cacheManager);
+        menuListener.onMenuChange(new MenuChangeEvent("updated", 10L));
 
-        assertThat(actual).isEqualTo(expected);
-        verify(tableService).getPublicByCode("TABLE-1");
+        NotificationService notificationService = mock(NotificationService.class);
+        InventoryAvailabilityCacheInvalidationListener inventoryListener =
+                new InventoryAvailabilityCacheInvalidationListener(cacheManager, notificationService);
+        inventoryListener.onInventoryChange(new InventoryChangeEvent("inventory_reserved", 1L));
+
+        verify(publicMenuCache, org.mockito.Mockito.times(2)).clear();
+        verify(notificationService).notifyMenuAvailabilityChange();
     }
 }

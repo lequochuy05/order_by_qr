@@ -210,11 +210,6 @@ rate-limit:
       method: GET
       max-requests: 60
       window: 1m
-    - scope: public:table-by-code
-      path: /api/v1/public/tables/by-code/*
-      method: GET
-      max-requests: 60
-      window: 1m
     - scope: public:table-qr-png
       path: /api/v1/public/tables/code/*/qr.png
       method: GET

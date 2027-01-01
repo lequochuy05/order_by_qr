@@ -34,11 +34,6 @@ public class DiningTableController {
         return ApiResponse.success(tableService.getById(id));
     }
 
-    @GetMapping("/code/{tableCode}")
-    public ApiResponse<DiningTableResponse> getByCode(@PathVariable @NonNull String tableCode) {
-        return ApiResponse.success(tableService.getByCode(tableCode));
-    }
-
     @PostMapping
     @PreAuthorize("hasRole('MANAGER')")
     public ApiResponse<DiningTableResponse> create(@Valid @RequestBody @NonNull CreateDiningTableRequest req) {

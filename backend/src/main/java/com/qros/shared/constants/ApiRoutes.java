@@ -20,7 +20,6 @@ public final class ApiRoutes {
     public static final String USERS = PREFIX + "/users";
     public static final String AI = PREFIX + "/ai";
     public static final String ANALYTICS = PREFIX + "/analytics";
-    public static final String FORECAST = ANALYTICS + "/forecast";
     public static final String INVENTORY = PREFIX + "/inventory";
     public static final String INVENTORY_ITEMS = INVENTORY + "/items";
     public static final String INVENTORY_MOVEMENTS = INVENTORY + "/movements";

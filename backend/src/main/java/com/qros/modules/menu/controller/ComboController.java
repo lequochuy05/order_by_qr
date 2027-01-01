@@ -7,7 +7,6 @@ import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
 import com.qros.shared.response.PageResponse;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
@@ -44,11 +43,6 @@ public class ComboController {
                             direction = Direction.ASC)
                     Pageable pageable) {
         return ApiResponse.success(PageResponse.from(comboService.searchSummaries(q, active, pageable)));
-    }
-
-    @GetMapping("/active")
-    public ApiResponse<List<ComboResponse>> getAllActive() {
-        return ApiResponse.success(comboService.getAllActive());
     }
 
     @GetMapping("/{id}")

@@ -1,5 +1,6 @@
 import './unit/aiAssistant.test.js';
 import './unit/apiCleanupPhase1.test.js';
+import './unit/apiCleanupPhase2.test.js';
 import './unit/batchA1Fixes.test.js';
 import './unit/batchA2Fixes.test.js';
 import './unit/batchA3Fixes.test.js';

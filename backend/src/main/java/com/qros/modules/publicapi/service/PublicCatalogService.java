@@ -13,13 +13,10 @@ import com.qros.modules.promotion.dto.response.PromotionResponse;
 import com.qros.modules.promotion.service.PromotionService;
 import com.qros.modules.settings.model.SystemSettings;
 import com.qros.modules.settings.service.SystemSettingsService;
-import com.qros.modules.table.dto.response.PublicTableResponse;
-import com.qros.modules.table.service.DiningTableService;
 import com.qros.shared.cache.CacheNames;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,7 +31,6 @@ public class PublicCatalogService {
     private final CategoryService categoryService;
     private final MenuItemService menuItemService;
     private final ComboService comboService;
-    private final DiningTableService tableService;
     private final InventoryAvailabilityService inventoryAvailabilityService;
     private final PublicMenuMapper publicMenuMapper;
     private final SystemSettingsService settingsService;
@@ -71,10 +67,6 @@ public class PublicCatalogService {
 
     public List<PublicComboItem> getCombos() {
         return getConfiguredCombos(settingsService.getSettingsEntity());
-    }
-
-    public PublicTableResponse getTableByCode(@NonNull String tableCode) {
-        return tableService.getPublicByCode(tableCode);
     }
 
     private List<PublicComboItem> getConfiguredCombos(SystemSettings settings) {

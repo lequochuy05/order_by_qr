@@ -9,9 +9,7 @@ import com.qros.modules.analytics.dto.projection.UserPerformanceProjection;
 import com.qros.modules.analytics.dto.response.DashboardSummaryResponse;
 import com.qros.modules.analytics.dto.response.OrderDetailResponse;
 import com.qros.modules.analytics.dto.response.OrderSummaryResponse;
-import com.qros.modules.analytics.dto.response.PopularItemForecastResponse;
 import com.qros.modules.analytics.dto.response.RecentOrderResponse;
-import com.qros.modules.analytics.dto.response.RevenueForecastResponse;
 import com.qros.modules.analytics.dto.response.RevenuePointResponse;
 import com.qros.modules.analytics.dto.response.SalesTrendPointResponse;
 import com.qros.modules.analytics.dto.response.TableSummaryResponse;
@@ -107,11 +105,6 @@ public class AnalyticsService {
         return loadTopSellingItems(normalizeDateRange(from, to, DEFAULT_DAYS), limit);
     }
 
-    @Cacheable(value = CacheNames.ANALYTICS, key = "'salesTrend:' + #from + ':' + #to")
-    public List<SalesTrendPointResponse> getSalesTrend(LocalDate from, LocalDate to) {
-        return loadSalesTrend(normalizeDateRange(from, to, DEFAULT_DAYS));
-    }
-
     private List<RevenuePointResponse> loadRevenueSeries(DateRange range) {
         return analyticsQueryRepository.revenueByDay(range.from(), range.toExclusive()).stream()
                 .map(row -> new RevenuePointResponse(
@@ -155,20 +148,6 @@ public class AnalyticsService {
                 .map(row ->
                         new SalesTrendPointResponse(LocalDate.parse(row.getDate()), safeLong(row.getQuantitySold())))
                 .toList();
-    }
-
-    /**
-     * Delegate để controller có thể vẫn chỉ inject AnalyticsService.
-     */
-    public List<RevenueForecastResponse> getRevenueForecast() {
-        return analyticsForecastService.getRevenueForecast();
-    }
-
-    /**
-     * Delegate để controller có thể vẫn chỉ inject AnalyticsService.
-     */
-    public List<PopularItemForecastResponse> getPopularItemsForecast() {
-        return analyticsForecastService.getPopularItemsForecast();
     }
 
     public Page<OrderResponse> getOrderHistory(

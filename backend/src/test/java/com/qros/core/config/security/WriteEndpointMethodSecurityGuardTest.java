@@ -91,7 +91,6 @@ class WriteEndpointMethodSecurityGuardTest {
             "AuthController#forgotPassword",
             "AuthController#resetPassword",
             "CustomerOrderController#createCustomerOrder",
-            "CustomerOrderController#previewCustomerOrder",
             "PayosWebhookController#handlePayosWebhook",
             "PublicSelfCheckoutController#createSelfCheckout",
             "PublicSelfCheckoutController#cancelSelfCheckout",

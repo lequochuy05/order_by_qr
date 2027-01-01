@@ -10,6 +10,7 @@ import React, {
 import { authService } from '../api/authService.js';
 import {
   getAccessToken,
+  refreshAccessToken,
   registerAuthFailureListener,
   setAccessToken,
 } from '@shared/api/httpClient.js';
@@ -77,8 +78,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     let mounted = true;
-    authService
-      .refresh()
+    refreshAccessToken()
       .then((data) => {
         if (!mounted) return;
         setAccessToken(data.accessToken);

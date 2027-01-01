@@ -55,11 +55,13 @@ public class KitchenService {
         orderService.updateBatchItemStatus(itemIds, status, userId);
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @Transactional
     public void cancelOrderItem(@NonNull Long itemId, String actorEmail, String reason) {
         orderService.cancelOrderItem(itemId, actorEmail, reason);
     }
 
+    @Deprecated(since = "1.4.1", forRemoval = true)
     @Transactional
     public void markItemPrepared(@NonNull Long itemId, Long userId) {
         orderService.markItemPrepared(itemId, userId);

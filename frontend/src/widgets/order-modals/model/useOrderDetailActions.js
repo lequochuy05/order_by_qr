@@ -56,7 +56,7 @@ export const useOrderDetailActions = ({ isOpen, order, onOrderUpdate }) => {
     preparedRequestQueueRef.current = preparedRequestQueueRef.current
       .then(async () => {
         try {
-          await orderService.markItemPrepared(itemId);
+          await orderService.updateItemStatus(itemId, ORDER_ITEM_STATUSES.FINISHED);
           setItems((prev) =>
             prev.map((i) =>
               i.id === itemId ? { ...i, prepared: true, status: ORDER_ITEM_STATUSES.FINISHED } : i,

@@ -12,7 +12,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.qros.modules.analytics.controller.AnalyticsController;
-import com.qros.modules.analytics.controller.ForecastController;
 import com.qros.modules.analytics.service.AnalyticsService;
 import com.qros.modules.inventory.controller.InventoryItemController;
 import com.qros.modules.inventory.service.InventoryItemService;
@@ -54,7 +53,6 @@ import org.springframework.test.web.servlet.MockMvc;
             OrderItemController.class,
             InventoryItemController.class,
             AnalyticsController.class,
-            ForecastController.class,
             TableSessionController.class
         })
 @ContextConfiguration(classes = RbacHardeningSecurityTest.TestApplication.class)
@@ -67,7 +65,6 @@ import org.springframework.test.web.servlet.MockMvc;
     OrderItemController.class,
     InventoryItemController.class,
     AnalyticsController.class,
-    ForecastController.class,
     TableSessionController.class,
     RbacHardeningSecurityTest.PropertiesConfiguration.class
 })
@@ -118,8 +115,10 @@ class RbacHardeningSecurityTest {
                         .with(user("staff@qros.vn").roles("STAFF")))
                 .andExpect(status().isOk());
         mockMvc.perform(delete(ApiRoutes.ORDER_ITEMS + "/56")
+                        .param("reason", "Out of stock")
                         .with(user("chef@qros.vn").roles("CHEF")))
                 .andExpect(status().isOk());
+        verify(orderService).cancelOrderItem(56L, "chef@qros.vn", "Out of stock");
 
         mockMvc.perform(delete(ApiRoutes.ORDERS + "/99")
                         .with(user("manager@qros.vn").roles("MANAGER")))
@@ -161,12 +160,12 @@ class RbacHardeningSecurityTest {
     }
 
     @Test
-    void managerCanAccessRevenueAndForecastEndpointsWhileStaffAndCashierCannot() throws Exception {
+    void managerCanAccessRevenueAndDashboardEndpointsWhileStaffAndCashierCannot() throws Exception {
         for (String deniedRole : java.util.List.of("STAFF", "CASHIER", "CHEF")) {
             mockMvc.perform(get(ApiRoutes.ANALYTICS + "/revenue")
                             .with(user("d@qros.vn").roles(deniedRole)))
                     .andExpect(status().isForbidden());
-            mockMvc.perform(get(ApiRoutes.FORECAST + "/popular-items")
+            mockMvc.perform(get(ApiRoutes.ANALYTICS + "/dashboard")
                             .with(user("d@qros.vn").roles(deniedRole)))
                     .andExpect(status().isForbidden());
         }
@@ -175,13 +174,13 @@ class RbacHardeningSecurityTest {
             mockMvc.perform(get(ApiRoutes.ANALYTICS + "/revenue")
                             .with(user("m@qros.vn").roles(allowedRole)))
                     .andExpect(status().isOk());
-            mockMvc.perform(get(ApiRoutes.FORECAST + "/popular-items")
+            mockMvc.perform(get(ApiRoutes.ANALYTICS + "/dashboard")
                             .with(user("m@qros.vn").roles(allowedRole)))
                     .andExpect(status().isOk());
         }
 
         verify(analyticsService, org.mockito.Mockito.times(2)).getRevenueSeries(any(), any());
-        verify(analyticsService, org.mockito.Mockito.times(2)).getPopularItemsForecast();
+        verify(analyticsService, org.mockito.Mockito.times(2)).getDashboardSummary(any(), any());
     }
 
     @Test
@@ -218,9 +217,6 @@ class RbacHardeningSecurityTest {
         }
 
         for (String operationalRole : java.util.List.of("STAFF", "CHEF", "CASHIER", "MANAGER", "ADMIN")) {
-            mockMvc.perform(get(ApiRoutes.ORDERS + "/active")
-                            .with(user("op@qros.vn").roles(operationalRole)))
-                    .andExpect(status().isOk());
             mockMvc.perform(get(ApiRoutes.ORDERS + "/active-takeaway")
                             .with(user("op@qros.vn").roles(operationalRole)))
                     .andExpect(status().isOk());

@@ -146,12 +146,14 @@ class KitchenServiceTest {
         verify(orderService).updateBatchItemStatus(List.of(10L, 20L, 30L), OrderItemStatus.COOKING, 99L);
     }
 
+    @SuppressWarnings("deprecation")
     @Test
     void cancelOrderItemDelegatesToOrderService() {
         kitchenService.cancelOrderItem(15L, "chef@example.com", "Hết nguyên liệu");
         verify(orderService).cancelOrderItem(15L, "chef@example.com", "Hết nguyên liệu");
     }
 
+    @SuppressWarnings("deprecation")
     @Test
     void markItemPreparedDelegatesToOrderService() {
         kitchenService.markItemPrepared(7L, 42L);

@@ -22,18 +22,18 @@ export const useCustomerMenuQuery = (options = {}) =>
   useQuery({
     queryKey: queryKeys.menu.customer,
     queryFn: async () => {
-      const [categoriesRes, menuRes, combosRes, settingsRes, promotionsRes] = await Promise.all([
-        publicMenuService.getCategories(),
-        publicMenuService.getAllMenuItems(),
-        publicMenuService.getCombos(),
+      const [catalogRes, settingsRes, promotionsRes] = await Promise.all([
+        publicMenuService.getCatalog(),
         publicMenuService.getSettings(),
         publicMenuService.getActivePromotions().catch(() => []),
       ]);
 
       return {
-        categories: Array.isArray(categoriesRes) ? categoriesRes : [],
-        menuItems: Array.isArray(menuRes) ? menuRes : [],
-        combos: (Array.isArray(combosRes) ? combosRes : []).filter((c) => c.active !== false),
+        categories: Array.isArray(catalogRes?.categories) ? catalogRes.categories : [],
+        menuItems: Array.isArray(catalogRes?.menuItems) ? catalogRes.menuItems : [],
+        combos: (Array.isArray(catalogRes?.combos) ? catalogRes.combos : []).filter(
+          (c) => c.active !== false,
+        ),
         settings: settingsRes,
         promotions: Array.isArray(promotionsRes) ? promotionsRes : [],
       };

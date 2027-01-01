@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,6 @@ test('orderService drops dead order wrappers and stops sending unused userId to 
   assert.doesNotMatch(source, /\bcancelOrder\s*:/);
   assert.doesNotMatch(source, /\buserId\b/);
 
-  assert.match(source, /markItemPrepared:\s*\(itemId\)\s*=>\s*api\.patch\(`\/kitchen\/items\/\$\{itemId\}\/prepared`\)/);
   assert.match(
     source,
     /updateItemStatus:\s*\(itemId,\s*status\)\s*=>\s*api\.patch\(`\/kitchen\/items\/\$\{itemId\}\/status`,\s*\{\s*status\s*\}\)/,
@@ -28,7 +27,6 @@ test('orderService drops dead order wrappers and stops sending unused userId to 
 test('kitchen and order-detail callers no longer pass userId and useKitchenOrders drops useAuth', () => {
   const orderDetailActions = readFrontend('src/widgets/order-modals/model/useOrderDetailActions.js');
   assert.doesNotMatch(orderDetailActions, /\buserId\b/);
-  assert.match(orderDetailActions, /orderService\.markItemPrepared\(itemId\)/);
 
   const orderDetailModal = readFrontend('src/widgets/order-modals/ui/OrderDetailModal.jsx');
   assert.doesNotMatch(orderDetailModal, /userId\s*:\s*user\?\.userId/);
@@ -64,4 +62,47 @@ test('dead wrappers are removed from inventory, analytics, auth, and profile ser
   const profileExport = profileService.slice(profileService.indexOf('export const profileService'));
   assert.doesNotMatch(profileExport, /\bclearCache\s*:/);
   assert.match(profileService, /clearProfileCache\(\)/);
+});
+
+const collectSourceFiles = (dir) => {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = resolve(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+    } else if (/\.(js|jsx)$/.test(entry.name)) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+};
+
+test('AuthContext uses refreshAccessToken and no removed wrapper calls remain anywhere in src/', () => {
+  const authContext = readFrontend('src/entities/session/model/AuthContext.jsx');
+  assert.match(
+    authContext,
+    /import\s*\{[^}]*\brefreshAccessToken\b[^}]*\}\s*from\s*'@shared\/api\/httpClient\.js'/,
+  );
+  assert.match(authContext, /\brefreshAccessToken\(\)/);
+  assert.doesNotMatch(authContext, /authService\s*\.\s*refresh\s*\(/);
+
+  const forbiddenPatterns = [
+    /authService\s*\.\s*refresh\s*\(/,
+    /orderService\s*\.\s*(updateOrderStatus|cancelOrder|markItemPrepared|cancelKitchenItem)\s*\(/,
+    /inventoryService\s*\.\s*getItems\s*\(/,
+    /analyticsService\s*\.\s*(getDishTrend|getRevenueForecast|getPopularDishesForecast|clearCache)\s*\(/,
+    /profileService\s*\.\s*clearCache\s*\(/,
+  ];
+
+  const srcRoot = resolve(testDir, '../..', 'src');
+  const violations = [];
+  for (const filePath of collectSourceFiles(srcRoot)) {
+    const content = readFileSync(filePath, 'utf8');
+    for (const pattern of forbiddenPatterns) {
+      if (pattern.test(content)) {
+        violations.push(`${filePath}: ${pattern}`);
+      }
+    }
+  }
+  assert.deepEqual(violations, []);
 });

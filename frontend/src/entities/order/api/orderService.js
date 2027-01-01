@@ -55,14 +55,11 @@ export const orderService = {
   updateOrderItem: (itemId, data) => api.patch(`/orders/items/${itemId}`, data),
   deleteOrderItem: (itemId, reason = null) =>
     api.delete(`/orders/items/${itemId}`, reason ? { params: { reason } } : undefined),
-  markItemPrepared: (itemId) => api.patch(`/kitchen/items/${itemId}/prepared`),
   previewOrder: (data) => previewOrderDeduped(data),
   getKitchenOrders: () => getKitchenOrdersDeduped(),
   updateItemStatus: (itemId, status) => api.patch(`/kitchen/items/${itemId}/status`, { status }),
   batchUpdateItemStatus: (itemIds, status) =>
     api.patch('/kitchen/items/batch-status', { itemIds, status }),
-  cancelKitchenItem: (itemId, reason = null) =>
-    api.delete(`/kitchen/items/${itemId}`, reason ? { params: { reason } } : undefined),
   createPublicOrder: (orderData) =>
     api.post('/public/orders', orderData, sessionHeaderConfig(orderData?.sessionToken)),
   reconcileOrder: (orderId) => api.post(`/orders/${orderId}/reconcile`),

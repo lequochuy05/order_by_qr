@@ -13,7 +13,6 @@ import com.qros.modules.menu.model.ItemOption;
 import com.qros.modules.menu.model.ItemOptionValue;
 import com.qros.modules.menu.model.MenuItem;
 import com.qros.modules.menu.service.MenuCatalogLookupService;
-import com.qros.modules.order.dto.request.CustomerCreateOrderRequest;
 import com.qros.modules.order.dto.request.OrderComboRequest;
 import com.qros.modules.order.dto.request.OrderItemRequest;
 import com.qros.modules.order.dto.request.StaffCreateOrderRequest;
@@ -82,27 +81,26 @@ class OrderPricingServiceTest {
         when(voucherCheckoutService.previewVoucher(isNull(), any(BigDecimal.class)))
                 .thenAnswer(invocation -> noDiscount(invocation.getArgument(1)));
 
-        OrderPreviewResponse response = orderPricingService.previewCustomerOrder(new CustomerCreateOrderRequest(
-                "T1",
-                "SESSION",
-                "req-1",
+        OrderPreviewResponse response = orderPricingService.previewStaffOrder(new StaffCreateOrderRequest(
+                1L,
                 null,
                 List.of(
                         new OrderItemRequest(1L, 2, null, List.of(11L)),
-                        new OrderItemRequest(2L, 3, null, List.of(21L)))));
+                        new OrderItemRequest(2L, 3, null, List.of(21L))),
+                null,
+                OrderType.DINE_IN));
 
         assertThat(response.subtotalItems()).isEqualByComparingTo("51000");
-        verify(tableSessionService).requireOpenSessionForRead("T1", "SESSION");
         verify(menuCatalogLookupService)
                 .findItemOptionValuesByIterableIds(argThat(ids -> idsEqual(ids, Set.of(11L, 21L))));
     }
 
     @Test
     void previewRejectsInvalidComboQuantity() {
-        CustomerCreateOrderRequest request = new CustomerCreateOrderRequest(
-                "T1", "SESSION", "req-invalid-combo", List.of(new OrderComboRequest(1L, 0, null)), null);
+        StaffCreateOrderRequest request = new StaffCreateOrderRequest(
+                1L, List.of(new OrderComboRequest(1L, 0, null)), null, null, OrderType.DINE_IN);
 
-        assertThatThrownBy(() -> orderPricingService.previewCustomerOrder(request))
+        assertThatThrownBy(() -> orderPricingService.previewStaffOrder(request))
                 .isInstanceOfSatisfying(BusinessException.class, ex -> {
                     assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.INVALID_REQUEST);
                     assertThat(ex.getMessage()).isEqualTo("Combo quantity must be at least 1");
