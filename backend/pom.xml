@@ -11,7 +11,7 @@
 
     <groupId>com.qros</groupId>
     <artifactId>qros-backend</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
     <name>QROS</name>
     <description>QROS - QR Ordering Platform</description>
 
