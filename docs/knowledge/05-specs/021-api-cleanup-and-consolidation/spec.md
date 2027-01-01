@@ -2,7 +2,7 @@
 
 - **Type:** `Refactor / API Contract Standardization & RBAC Defense-in-Depth`
 - **Branch / Track:** `Nhánh A (Full SDD)`
-- **Status:** `Implemented (Pending Review)` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
 - **Git Branch:** `refactor/api-cleanup-and-consolidation` *(tách từ `master` @ `b291771`, đã bao gồm PR #27 / Spec `020`)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F1.1..F6.8`)

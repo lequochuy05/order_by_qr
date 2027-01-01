@@ -69,4 +69,4 @@
   - Mở `/:tableCode/menu`: Network chỉ bắn **1** call `GET /api/v1/public/catalog` (không còn gọi lẻ `categories`/`menu-items`/`combos`); thử tắt 1 món hoặc đổi giá bên quản trị rồi tải lại menu xác nhận cache cập nhật tức thời.
   - Đăng nhập `CHEF` tại `/admin/kitchen`: hủy món gọi `DELETE /api/v1/orders/items/{id}` trả `200`.
   - Mở chi tiết đơn (`OrderDetailModal`) bấm hoàn tất món: gọi `PATCH /api/v1/kitchen/items/{id}/status` (`{ status: 'FINISHED' }`) trả `200`.
-- [ ] *(Sau khi duyệt & merge PR 2)* Đổi [spec.md](./spec.md) sang `Implemented (Pending Review)`, lập **Change Proposal** cập nhật `docs/knowledge/04-tech/SYSTEM_DESIGN.md` và thêm 1 dòng `Sync Changelog` tại `docs/knowledge/KNOWLEDGE_HUB.md`, rồi chuyển `spec.md` sang `Archived`.
+- [x] *(Đã duyệt `2027-01-01`)* Đã cập nhật `docs/knowledge/04-tech/SYSTEM_DESIGN.md`, thêm 1 dòng `Sync Changelog` tại `docs/knowledge/KNOWLEDGE_HUB.md`, và chuyển [spec.md](./spec.md) sang `Archived`.
