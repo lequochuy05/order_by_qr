@@ -4,6 +4,33 @@ Tài liệu ghi nhận lịch sử phát hành, các tính năng chính đã đ�
 
 ---
 
+## Release `v1.5.0` *(Tag `v1.5.0` · `master` @ `be0f563` · build `10500` · `2027-01-01`)*
+
+> **Trạng thái:** Đã phát hành từ nhánh `master` (`be0f563`), đánh dấu **`Latest`** trên GitHub Releases kèm `QROS-android-debug.apk` (label `QROS-v1.5.0-android.apk`, `SHA-256: 0ee183eadce9ef9438d9a469e92ed3494d3e4459b279c5c83987de3d112826af`) và `QROS-ios-unsigned.ipa` (label `QROS-v1.5.0-ios-unsigned.ipa`, `SHA-256: 7174e83913d236ad823663b37304fc752e88ed49eb5383ff58e379442134c986`). Hợp nhất toàn bộ thay đổi từ sau `v1.4.0` (`01d40aa`), gồm **Spec 019**, **Spec 020**, **Spec 021**, hotfix `AuthContext`, đồng bộ version `1.5.0` (build `10500`) và tự động hóa build **Android APK** trên GitHub Actions.
+
+- **Dọn dẹp, Gom nhóm & Chuẩn hóa API (`Spec 021` · PR `#28`):**
+  - Bổ sung `@PreAuthorize` defense-in-depth cho **30 endpoint ghi non-public** trên **8 controller** kèm `WriteEndpointMethodSecurityGuardTest` & `WriteEndpointRbacSecurityTest`.
+  - Gom menu khách về **1 call `GET /api/v1/public/catalog`** (`PUBLIC_MENU` evict `AFTER_COMMIT` đủ 4 nguồn); chuyển thao tác bếp sang `PATCH /api/v1/kitchen/items/{id}/status` (`FINISHED`) và `DELETE /api/v1/orders/items/{id}` (bỏ gửi `userId` thừa).
+  - Đánh dấu `@Deprecated(since = "1.4.1", forRemoval = true)` 5 endpoint cũ (`/public/categories`, `/public/menu-items`, `/public/combos`, `PATCH /kitchen/items/{id}/prepared`, `DELETE /kitchen/items/{id}`); xóa 13 endpoint trùng / `0` caller FE (`ForecastController`, `/analytics/sales-trend`, `/combos/active`, `/inventory/items/low-stock`, `/promotions/active`, `/promotions/management-summary`, `/public/tables/by-code/{tableCode}`, `/tables/code/{tableCode}`, `/recommendations/item/{itemId}`, `/orders/table/{tableId}/preview`, `/public/orders/preview`, `/orders/active`) và dọn route chết ở `SecurityRoutes.java` (giữ nguyên toàn bộ wildcard `MANAGER_*`).
+  - Refactor `SystemSettingsResponse.withoutWifiPassword()`; hotfix `AuthContext.jsx` dùng `refreshAccessToken()` từ `@shared/api/httpClient.js` kèm test hồi quy quét đa dòng trong `apiCleanupPhase1.test.js`.
+- **Bảo mật JWT `jti` & Thu hồi phiên tức thời (`Spec 020` · `V1.33` · PR `#27`):**
+  - Thêm claim `jti` cho Access Token, cột `users.token_version` (`V1.33`) tăng nguyên tử & đọc trực tiếp từ DB tại 4 điểm xác thực (`JwtAuthFilter`, WS `CONNECT`, WS `SUBSCRIBE`, `RefreshTokenService`), `WebSocketSessionRegistry` ngắt WS chọn lọc (`1008`) và nút thu hồi toàn bộ phiên (`ADMIN`-only) tại `/admin/staffs` (`SCR-21`).
+- **Cấu hình thời tiết & Bản đồ MapLibre (`Spec 019` · `V1.32` · PR `#26`):**
+  - Lưu tọa độ & bật/tắt widget thời tiết trong `system_settings` (`V1.32`), danh sách 34 tỉnh/thành sau 01/07/2025, proxy geocode `ADMIN` (`GET /api/v1/settings/geocode`), GPS 3 ngưỡng sai số, bản đồ vector `maplibre-gl` lazy-load và fallback **MET Norway** khi Open-Meteo trả HTTP `429` (`d14cbef`).
+- **Build & Đóng gói Mobile (`v1.5.0`, build `10500`):**
+  - Đồng bộ `1.5.0` / `10500` trên `backend/pom.xml`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/android/app/build.gradle`, `frontend/ios/App/App.xcodeproj/project.pbxproj`.
+  - Thêm workflow `.github/workflows/android-build.yml` (actions ghim commit SHA) tự động build APK debug-signed, xác minh embedded web bundle (`https://api.wqros.app`, `wss://api.wqros.app/ws`, `/public/catalog`, `0` chuỗi cũ) và đính kèm lên GitHub Release.
+- **Kiểm chứng & Assets:**
+  - Backend: `mvn -f backend/pom.xml --batch-mode -o verify` — **`515/515` PASS** (`504` Surefire + `11` Failsafe PG16 & Redis 7, Spotless sạch `679` Java + `1` POM, ArchUnit `11/11`).
+  - Frontend: **`259/259` PASS**, ESLint `0` lỗi, Vite + PWA build `4.53s` (`92 entries / 1500.66 KiB`).
+  - Playwright E2E (môi trường cô lập): Batch 1 `6/6` PASS; Batch 2 `30/32` PASS (`0` console/page/HTTP errors trên cả 6 vai trò; `TC-000-039` `200`, `TC-000-051` `400` đúng `BR-14`, `TC-000-081` đủ 8 tab).
+  - DB: Flyway **`34` migrations** (`V1`–`V1.33`).
+  - GitHub Actions: `CI` (`53098096889`), `Build Android APK` (`53098601085`), `Build iOS IPA` (`53098601067`) đều **PASS**.
+  - Android APK: `QROS-android-debug.apk` / label `QROS-v1.5.0-android.apk` (`6,259,052` bytes, `SHA-256: 0ee183eadce9ef9438d9a469e92ed3494d3e4459b279c5c83987de3d112826af`, `versionCode 10500`, `versionName "1.5.0"`).
+  - iOS IPA (unsigned): `QROS-ios-unsigned.ipa` / label `QROS-v1.5.0-ios-unsigned.ipa` (`2,292,813` bytes, `SHA-256: 7174e83913d236ad823663b37304fc752e88ed49eb5383ff58e379442134c986`).
+
+---
+
 ## Release `v1.4.0` *(Tag `v1.4.0` · `master` @ `01d40aa` · `2026-12-27`)*
 
 > **Trạng thái:** Đã phát hành từ nhánh `master` (`01d40aa`, PR `#25`), đánh dấu **`Latest`** trên GitHub Releases kèm `QROS-v1.4.0-android.apk` (`SHA-256: 0fcbbc42a61a253898833f23be29f89da9921c708a71c03cf4d3a6492b80c571`). Hợp nhất toàn bộ thay đổi từ sau GitHub Release `v1.2.1` (bao gồm `v1.3.0`, Security P0, gỡ Twilio SMS, Group 2, Group 3 / `Spec 017`, hotfix Production PWA/chunk recovery và Group 4 Part A / `Spec 018`).

@@ -71,11 +71,16 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
 
 ## 5. Build Capacitor Android APK & Phát hành GitHub Release
 1. **Khi nào cần build lại APK:** mỗi khi frontend đổi giao thức WebSocket, auth/session header (`X-Session-Token`), route API, `sw.js`/`preloadRecovery`, hoặc phát hành bản mới (Capacitor đóng gói tĩnh `dist/` bên trong APK).
-2. **Lệnh build & kiểm nội dung APK:**
-   - Build: `npm --prefix frontend run build:android && ANDROID_HOME=/home/qhuy/Android/Sdk frontend/android/gradlew -p frontend/android assembleDebug`
-   - Xác minh bên trong `frontend/android/app/build/outputs/apk/debug/app-debug.apk` (`assets/public/`): có đủ endpoint/protocol mới (`wss://api.wqros.app/ws`, `https://api.wqros.app`, feature strings mới) và **`0`** chuỗi đã gỡ (`sockjs-client`, `CACHEABLE_PUBLIC_API_PATHS`, `navigate-to`).
-   - Lấy mã băm bằng `sha256sum` trước khi upload.
-3. **Tạo GitHub Release & gắn iOS IPA tự động:**
-   - Chạy `git tag -l --sort=-creatordate | head -n 10` và `gh release list --limit 5` trước khi chọn số phiên bản để tránh trùng tag đã có (ví dụ `v1.3.0` tồn tại dạng tag dù chưa có Release).
-   - `gh release create vX.Y.Z --target master --latest --title "..." --notes-file ... <apk-path>` — thao tác đẩy tag `v*` sẽ tự kích hoạt `.github/workflows/ios-build.yml` đính kèm `QROS-ios-unsigned.ipa`.
-   - Chờ/xác nhận cả `CI` trên `master` và `Build iOS IPA` trên tag đều `PASS`, rồi cập nhật SHA-256 của cả APK & IPA vào `RELEASE_NOTES.md` (chỉ commit/push khi chủ dự án yêu cầu).
+2. **Đồng bộ phiên bản trước khi tag (đủ 5 file):**
+   - `backend/pom.xml` (`<version>X.Y.Z</version>`)
+   - `frontend/package.json` & `frontend/package-lock.json` (root + `packages[""]`)
+   - `frontend/android/app/build.gradle` (`versionCode`, `versionName`)
+   - `frontend/ios/App/App.xcodeproj/project.pbxproj` (`CURRENT_PROJECT_VERSION`, `MARKETING_VERSION` ở cả `Debug` & `Release`)
+3. **Build & kiểm nội dung APK:**
+   - **Ưu tiên GitHub Actions (`.github/workflows/android-build.yml`, không cần Android SDK local):** đẩy tag `v*` sẽ tự chạy Java 21 + Node 22 (`npm run build:android` → `./gradlew --no-daemon assembleDebug`), xác minh `assets/public/` chứa `https://api.wqros.app`, `wss://api.wqros.app/ws`, `/public/catalog` và `0` chuỗi cũ (`sockjs-client`, `CACHEABLE_PUBLIC_API_PATHS`, `navigate-to`), rồi upload `QROS-android-debug.apk` (label `QROS-vX.Y.Z-android.apk`).
+   - **Fallback local (khi máy có Android SDK):** `npm --prefix frontend run build:android && ANDROID_HOME=<sdk-path> frontend/android/gradlew -p frontend/android assembleDebug`, kiểm tra chuỗi trong `assets/public/` và tính `sha256sum`.
+4. **Tạo GitHub Release & xác nhận checksum:**
+   - Chạy `git tag -l --sort=-creatordate | head -n 10`, `gh release list --limit 5`, và xác nhận `CI` trên `master` đã `success` trước khi tạo release.
+   - `gh release create vX.Y.Z --target <commit-sha> --latest --title "..." --notes-file ...` *(nếu build APK local thì đính kèm đường dẫn file APK; nếu dùng workflow `Build Android APK` thì không cần truyền file APK — cả `android-build.yml` và `ios-build.yml` sẽ tự upload khi tag `v*` được đẩy)*.
+   - Kiểm tra trạng thái `Latest` qua `gh release list --limit 3` (`gh release view --json` không hỗ trợ trường `isLatest`).
+   - Chờ `CI`, `Build Android APK` và `Build iOS IPA` đều `PASS`, lấy `digest` SHA-256 thật qua `gh release view vX.Y.Z --json tagName,url,assets` để cập nhật lại body Release (`gh release edit`) và `RELEASE_NOTES.md` (chỉ commit/push `RELEASE_NOTES.md` khi chủ dự án yêu cầu; nếu có thay đổi ngoài phạm vi xuất hiện trong `git status`, giữ nguyên và không stage chung).

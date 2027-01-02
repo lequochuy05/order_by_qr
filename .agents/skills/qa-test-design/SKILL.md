@@ -78,6 +78,13 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 - Bắt buộc dọn sạch trong `finally`: hủy/xóa đơn test, đóng phiên bàn mở, trả bàn test về `AVAILABLE`, xóa mềm tài khoản tạm `@example.test`, và xóa mọi file `/tmp/qros_*`.
 - **Hậu kiểm DB sau chạy E2E:** Kiểm tra trực tiếp `users`, `tables`, `table_sessions` (đảm bảo không còn phiên `OPEN` hoặc bàn kẹt `OCCUPIED` nếu lần chạy trước dừng giữa chừng).
 - **Không** chạy `mvn verify` ghi đè `backend/target/*.jar` khi backend local đang chạy từ file JAR đó (cần dừng/khởi động lại backend sau khi build).
+- **Môi trường local cô lập (không chạm `order_by_qr_dev` / Redis DB `0`):**
+  - Tạo DB tạm `order_by_qr_qa_tmp`, dùng Redis DB `15` (không `FLUSHDB` giữa bước lưu `/tmp/qros_admin_token.json` và chạy `batch2`), truyền `--app.subscription.free-max-users=20` để không chạm trần 5 user gói `FREE`.
+  - Khi dùng mock SMTP local (`127.0.0.1:10255`), bắt buộc truyền `--spring.mail.username=noreply@example.test` (để trống sẽ gây `AddressException` ở `SmtpEmailService`).
+  - Nếu Playwright chưa cài trong workspace, cài tạm vào `/tmp/qros-pw-e2e` (`npm --prefix /tmp/qros-pw-e2e install --no-save playwright && .../playwright install chromium`) và nạp bằng Node ESM loader (`--import pw-register.mjs`) — không sửa `package.json`. Khi shell không nhận `node`/`npm` từ `fnm`, chạy qua `bash -lc '...'`.
+  - Dữ liệu seed nhanh: bảng bàn trong SQL tên là `tables` (không phải `dining_tables`); `MenuItemRequest` yêu cầu `maxSelection <= optionValues.size()`; `ComboRequest` yêu cầu `>= 2` món; `PUT /api/v1/settings` cần `GET` rồi merge đủ trường + `version`.
+  - Script UI: trên `/admin/settings` của `ADMIN`, `MapLibreLocationMap` tải vector tiles ngoài OpenFreeMap nên tránh `waitUntil: 'networkidle'` (dùng `domcontentloaded` + chờ `aside nav button` hiển thị; dùng regex `/wi-?fi/i` cho nhãn `WiFi & QR`).
+  - Dọn dẹp bắt buộc sau chạy: tắt toàn bộ tiến trình nền (xác nhận cổng `8080`/`5173`/`10255` trống), `DROP DATABASE IF EXISTS order_by_qr_qa_tmp WITH (FORCE)`, `redis-cli -n 15 FLUSHDB`, xóa `/tmp/qros_*` và khôi phục `artifacts/qa-e2e/000-baseline/`.
 
 ### Pha 6 — Report  →  `06-qa/<NNN-feature>/test-report.md`
 - Tóm tắt: số TC `PASS / FAIL / BLOCKED / NOT RUN`, độ bao phủ AC, lỗi theo mức độ.
