@@ -11,6 +11,7 @@ import com.qros.modules.user.service.UserLookupService;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.security.JwtService;
+import com.qros.shared.transaction.TransactionExecutor;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -19,10 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional(readOnly = true)
 public class AuthService {
 
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
@@ -34,6 +33,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final AccountLockoutService accountLockoutService;
     private final Admin2faService admin2faService;
+    private final TransactionExecutor transactionExecutor;
     private final String dummyPasswordHash;
 
     public AuthService(
@@ -41,7 +41,22 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             AccountLockoutService accountLockoutService) {
-        this(userRepository, passwordEncoder, jwtService, accountLockoutService, null);
+        this(userRepository, passwordEncoder, jwtService, accountLockoutService, null, TransactionExecutor.direct());
+    }
+
+    public AuthService(
+            UserLookupService userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            AccountLockoutService accountLockoutService,
+            Admin2faService admin2faService) {
+        this(
+                userRepository,
+                passwordEncoder,
+                jwtService,
+                accountLockoutService,
+                admin2faService,
+                TransactionExecutor.direct());
     }
 
     @Autowired
@@ -50,12 +65,14 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             AccountLockoutService accountLockoutService,
-            Admin2faService admin2faService) {
+            Admin2faService admin2faService,
+            TransactionExecutor transactionExecutor) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.accountLockoutService = accountLockoutService;
         this.admin2faService = admin2faService;
+        this.transactionExecutor = transactionExecutor != null ? transactionExecutor : TransactionExecutor.direct();
         String generatedHash = null;
         try {
             generatedHash = passwordEncoder.encode("qros-dummy-timing-defense-password");
@@ -94,7 +111,8 @@ public class AuthService {
             throw ex;
         }
 
-        User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        User user = transactionExecutor.readOnly(
+                () -> userRepository.findByEmailIgnoreCase(email).orElse(null));
 
         boolean passwordMatches;
         try {
@@ -158,9 +176,9 @@ public class AuthService {
     }
 
     public LoginResult complete2faLogin(@NonNull String email, String clientIp) {
-        User user = userRepository
+        User user = transactionExecutor.readOnly(() -> userRepository
                 .findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND)));
 
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw new BusinessException(ErrorCode.ACCOUNT_INACTIVE);

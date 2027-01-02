@@ -27,10 +27,19 @@ import com.qros.modules.order.model.enums.OrderType;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
 import com.qros.modules.order.service.OrderCreationService;
+import com.qros.modules.order.service.OrderItemWorkflowService;
+import com.qros.modules.order.service.OrderStatusService;
+import com.qros.modules.payment.dto.request.PaymentCreateRequest;
+import com.qros.modules.payment.service.PaymentPersistenceService;
 import com.qros.modules.promotion.model.Voucher;
 import com.qros.modules.promotion.model.enums.VoucherType;
 import com.qros.modules.promotion.repository.VoucherRepository;
 import com.qros.modules.settings.service.SystemSettingsService;
+import com.qros.modules.table.dto.request.TableMergeRequest;
+import com.qros.modules.table.model.DiningTable;
+import com.qros.modules.table.model.enums.TableStatus;
+import com.qros.modules.table.repository.DiningTableRepository;
+import com.qros.modules.table.service.TableMergeService;
 import com.qros.modules.user.dto.request.UpdateUserRequest;
 import com.qros.modules.user.model.User;
 import com.qros.modules.user.model.enums.UserRole;
@@ -167,6 +176,21 @@ class PostgresFlywayAndDomainIT {
 
     @Autowired
     private OrderCreationService orderCreationService;
+
+    @Autowired
+    private OrderItemWorkflowService orderItemWorkflowService;
+
+    @Autowired
+    private OrderStatusService orderStatusService;
+
+    @Autowired
+    private PaymentPersistenceService paymentPersistenceService;
+
+    @Autowired
+    private DiningTableRepository diningTableRepository;
+
+    @Autowired
+    private TableMergeService tableMergeService;
 
     @Test
     void flywayV1ToV126IndexesColumnWidthsAndCheckConstraintsAreEnforcedOnPostgres16() {
@@ -605,5 +629,157 @@ class PostgresFlywayAndDomainIT {
         assertThat(UserAccountValidator.isFreshForPasswordVersion(
                         oldToken, staleCached, jwtService, dbVersionAfterRevoke))
                 .isFalse();
+    }
+
+    @Test
+    void flywayV134AddsMissingUserFkIndexesOnPostgres16() {
+        List<String> expectedIndexes = List.of(
+                "idx_order_status_history_changed_by",
+                "idx_order_item_status_history_changed_by",
+                "idx_table_sessions_created_by_user_id",
+                "idx_table_session_tables_joined_by_user_id",
+                "idx_table_service_requests_claimed_by_user_id",
+                "idx_table_service_requests_resolved_by_user_id");
+        Integer indexCount = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM pg_indexes
+                WHERE schemaname = 'public'
+                  AND indexname IN (
+                      'idx_order_status_history_changed_by',
+                      'idx_order_item_status_history_changed_by',
+                      'idx_table_sessions_created_by_user_id',
+                      'idx_table_session_tables_joined_by_user_id',
+                      'idx_table_service_requests_claimed_by_user_id',
+                      'idx_table_service_requests_resolved_by_user_id'
+                  )
+                """, Integer.class);
+        assertThat(indexCount)
+                .as("Expected V1.34 FK indexes %s", expectedIndexes)
+                .isEqualTo(6);
+    }
+
+    @Test
+    void concurrentTableOrderPaymentAndKitchenUpdatesDoNotDeadlock() throws Exception {
+        long suffix = System.nanoTime();
+        Category category = categoryRepository.saveAndFlush(Category.builder()
+                .name("IT Deadlock Cat " + suffix)
+                .active(true)
+                .build());
+        MenuItem dish = menuItemRepository.saveAndFlush(MenuItem.builder()
+                .name("IT Deadlock Dish " + suffix)
+                .price(BigDecimal.valueOf(50000))
+                .available(true)
+                .category(category)
+                .build());
+        DiningTable tableA = diningTableRepository.saveAndFlush(DiningTable.builder()
+                .tableNumber("DLA-" + (suffix % 10000))
+                .tableCode("DL_A_" + suffix)
+                .qrCodeUrl("https://qros.test/qr/dl-a-" + suffix)
+                .qrCodePublicId("dl-a-" + suffix)
+                .capacity(4)
+                .status(TableStatus.AVAILABLE)
+                .build());
+        DiningTable tableB = diningTableRepository.saveAndFlush(DiningTable.builder()
+                .tableNumber("DLB-" + (suffix % 10000))
+                .tableCode("DL_B_" + suffix)
+                .qrCodeUrl("https://qros.test/qr/dl-b-" + suffix)
+                .qrCodePublicId("dl-b-" + suffix)
+                .capacity(4)
+                .status(TableStatus.AVAILABLE)
+                .build());
+        tableMergeService.merge(
+                new TableMergeRequest(tableA.getId(), List.of(tableA.getId(), tableB.getId()), 4), null);
+
+        var orderResp = orderCreationService.createStaffOrder(new StaffCreateOrderRequest(
+                tableB.getId(),
+                List.of(),
+                List.of(
+                        new OrderItemRequest(dish.getId(), 1, "item-1", List.of()),
+                        new OrderItemRequest(dish.getId(), 1, "item-2", List.of())),
+                null,
+                OrderType.DINE_IN,
+                "it-deadlock-" + suffix));
+        Long orderId = orderResp.id();
+        List<Long> itemIds = transactionTemplate.execute(
+                status -> orderRepository.findDetailById(orderId).orElseThrow().getOrderItems().stream()
+                        .map(OrderItem::getId)
+                        .sorted()
+                        .toList());
+        assertThat(itemIds).hasSize(2);
+
+        java.util.List<Throwable> unexpectedErrors = new java.util.concurrent.CopyOnWriteArrayList<>();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(4);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            List<java.util.concurrent.Future<?>> futures = List.of(
+                    pool.submit(() -> runConcurrencyTask(
+                            ready,
+                            start,
+                            unexpectedErrors,
+                            () -> orderItemWorkflowService.updateItemStatus(
+                                    itemIds.get(0), OrderItemStatus.COOKING, null))),
+                    pool.submit(() -> runConcurrencyTask(
+                            ready,
+                            start,
+                            unexpectedErrors,
+                            () -> orderItemWorkflowService.updateItemStatus(
+                                    itemIds.get(1), OrderItemStatus.FINISHED, null))),
+                    pool.submit(() -> runConcurrencyTask(
+                            ready,
+                            start,
+                            unexpectedErrors,
+                            () -> orderStatusService.updateStatus(orderId, OrderStatus.SERVING))),
+                    pool.submit(() -> runConcurrencyTask(
+                            ready,
+                            start,
+                            unexpectedErrors,
+                            () -> paymentPersistenceService.settleCash(
+                                    new PaymentCreateRequest(
+                                            orderId,
+                                            PaymentMethod.CASH,
+                                            null,
+                                            "it-dl-cash-" + suffix,
+                                            BigDecimal.valueOf(200000),
+                                            null,
+                                            true),
+                                    null))));
+            ready.await();
+            start.countDown();
+            for (java.util.concurrent.Future<?> future : futures) {
+                future.get();
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        // BusinessException rejections are expected under races; SQL deadlocks (40P01) are never allowed.
+        for (Throwable err : unexpectedErrors) {
+            if (err instanceof BusinessException) {
+                continue;
+            }
+            String msg = err.toString();
+            assertThat(msg)
+                    .as("Unexpected non-business failure under concurrent locking: %s", msg)
+                    .doesNotContainIgnoringCase("deadlock")
+                    .doesNotContain("40P01");
+            throw new AssertionError("Unexpected concurrency exception", err);
+        }
+
+        Order finalOrder = orderRepository.findById(orderId).orElseThrow();
+        assertThat(finalOrder.getStatus()).isNotNull();
+    }
+
+    private void runConcurrencyTask(
+            java.util.concurrent.CountDownLatch ready,
+            java.util.concurrent.CountDownLatch start,
+            java.util.List<Throwable> errors,
+            Runnable task) {
+        ready.countDown();
+        try {
+            start.await();
+            task.run();
+        } catch (Throwable ex) {
+            errors.add(ex);
+        }
     }
 }

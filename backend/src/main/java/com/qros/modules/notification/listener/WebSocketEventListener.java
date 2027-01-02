@@ -69,7 +69,7 @@ public class WebSocketEventListener {
      * Attempts to send the WebSocket message with retry and exponential backoff.
      */
     private void sendWithRetry(String destination, Object payload, String logMessage) {
-        Throwable lastException = null;
+        Exception lastException = null;
 
         for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
             try {
@@ -80,7 +80,7 @@ public class WebSocketEventListener {
                 }
                 sentCounter.increment();
                 return; // success
-            } catch (Throwable e) {
+            } catch (Exception e) {
                 lastException = e;
                 if (attempt < MAX_RETRIES) {
                     long delay = BASE_DELAY_MS * (1L << (attempt - 1)); // 100ms, 200ms, 400ms

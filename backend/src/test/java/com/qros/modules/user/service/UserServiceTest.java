@@ -138,12 +138,13 @@ class UserServiceTest {
 
         userService.update(staff.getId(), request);
 
+        verify(userRepository).incrementTokenVersionAndGet(staff.getId());
         verify(userAuthSessionPort).revokeUserTokens(staff.getId());
         verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, true));
     }
 
     @Test
-    void updateRevokesTokensWhenUserRoleChanged() {
+    void updateRevokesTokensAndDisconnectsWebSocketsWhenUserRoleChanged() {
         User staff = user(5L, "staff@example.com", UserRole.STAFF, UserStatus.ACTIVE);
         UpdateUserRequest request =
                 new UpdateUserRequest("Staff", staff.getEmail(), null, UserRole.CHEF, UserStatus.ACTIVE);
@@ -151,7 +152,22 @@ class UserServiceTest {
 
         userService.update(staff.getId(), request);
 
+        verify(userRepository).incrementTokenVersionAndGet(staff.getId());
         verify(userAuthSessionPort).revokeUserTokens(staff.getId());
+        verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, true));
+    }
+
+    @Test
+    void updateDoesNotRevokeTokensOrDisconnectWebSocketsForProfileOnlyEdit() {
+        User staff = user(5L, "staff@example.com", UserRole.STAFF, UserStatus.ACTIVE);
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Staff Updated", staff.getEmail(), "0901234567", UserRole.STAFF, UserStatus.ACTIVE);
+        when(userRepository.findById(staff.getId())).thenReturn(Optional.of(staff));
+
+        userService.update(staff.getId(), request);
+
+        verify(userRepository, never()).incrementTokenVersionAndGet(staff.getId());
+        verify(userAuthSessionPort, never()).revokeUserTokens(staff.getId());
         verify(eventPublisher).publishEvent(new UserAuthChangeEvent(staff.getEmail(), null, false));
     }
 

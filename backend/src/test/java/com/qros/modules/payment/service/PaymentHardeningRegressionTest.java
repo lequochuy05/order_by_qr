@@ -295,4 +295,229 @@ class PaymentHardeningRegressionTest {
         verify(transactionRepository, never()).findWithOrderByIdForUpdate(123L);
         verifyNoInteractions(completionService);
     }
+
+    @Test
+    void prepareOnlineDoesNotReusePendingTransactionWhenVoucherCodeDiffersWithSameAmount() {
+        PaymentTransactionRepository transactionRepository = mock(PaymentTransactionRepository.class);
+        OrderSettlementService orderSettlementService = mock(OrderSettlementService.class);
+        PaymentCompletionService completionService = mock(PaymentCompletionService.class);
+        UserLookupService userLookupService = mock(UserLookupService.class);
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        VoucherService voucherService = mock(VoucherService.class);
+
+        when(settingsService.getSettingsEntity())
+                .thenReturn(SystemSettings.builder()
+                        .onlinePaymentEnabled(true)
+                        .paymentQrExpiresInMinutes(20)
+                        .build());
+
+        Order orderWithNewVoucher = Order.builder()
+                .id(61L)
+                .status(OrderStatus.AWAITING_PAYMENT)
+                .paymentStatus(PaymentStatus.PENDING)
+                .subtotalAmount(BigDecimal.valueOf(100_000))
+                .discountAmount(BigDecimal.valueOf(10_000))
+                .finalAmount(BigDecimal.valueOf(90_000))
+                .paidAmount(BigDecimal.ZERO)
+                .voucherCode("OTHER10")
+                .businessDate(AppTime.today())
+                .build();
+
+        PaymentTransaction oldPendingTx = PaymentTransaction.builder()
+                .id(610L)
+                .order(orderWithNewVoucher)
+                .amount(BigDecimal.valueOf(90_000))
+                .status(PaymentTransactionStatus.PENDING)
+                .paymentMethod(PaymentMethod.PAYOS)
+                .checkoutUrl("https://pay.payos.vn/web/old")
+                .expiresAt(AppTime.now().plusMinutes(10))
+                .voucherUsageReserved(true)
+                .voucherCodeSnapshot("SAVE10")
+                .build();
+
+        when(orderSettlementService.prepareForPayment(61L, "OTHER10")).thenReturn(orderWithNewVoucher);
+        when(transactionRepository.findFirstByOrderIdAndPaymentMethodAndStatusInOrderByCreatedAtDesc(
+                        61L,
+                        PaymentMethod.PAYOS,
+                        List.of(PaymentTransactionStatus.CREATING, PaymentTransactionStatus.PENDING)))
+                .thenReturn(Optional.of(oldPendingTx));
+        when(transactionRepository.findPendingOnlineTransactionsByOrderId(61L)).thenReturn(List.of(oldPendingTx));
+        when(voucherService.tryReserveUsageByCode("OTHER10")).thenReturn(true);
+        when(transactionRepository.saveAndFlush(any(PaymentTransaction.class))).thenAnswer(inv -> {
+            PaymentTransaction tx = inv.getArgument(0);
+            if (tx.getId() == null) {
+                tx.setId(611L);
+            }
+            return tx;
+        });
+
+        PaymentPersistenceService persistenceService = new PaymentPersistenceService(
+                transactionRepository,
+                orderSettlementService,
+                completionService,
+                userLookupService,
+                settingsService,
+                voucherService);
+
+        var prep = persistenceService.prepareOnline(
+                new PaymentCreateRequest(61L, PaymentMethod.PAYOS, "OTHER10", null, null, null, false));
+
+        assertThat(prep.gatewayCallRequired()).isTrue();
+        assertThat(prep.transaction().getId()).isEqualTo(611L);
+        assertThat(prep.transaction().getVoucherCodeSnapshot()).isEqualTo("OTHER10");
+        assertThat(oldPendingTx.getStatus()).isEqualTo(PaymentTransactionStatus.CANCELLED);
+        verify(voucherService).releaseReservedUsageByCode("SAVE10");
+        verify(voucherService).tryReserveUsageByCode("OTHER10");
+    }
+
+    @Test
+    void applyGatewayStatusDoesNotOverwriteAlreadyPaidTransaction() {
+        PaymentTransactionRepository transactionRepository = mock(PaymentTransactionRepository.class);
+        OrderSettlementService orderSettlementService = mock(OrderSettlementService.class);
+        PaymentCompletionService completionService = mock(PaymentCompletionService.class);
+        UserLookupService userLookupService = mock(UserLookupService.class);
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        VoucherService voucherService = mock(VoucherService.class);
+
+        Order order = Order.builder()
+                .id(62L)
+                .status(OrderStatus.COMPLETED)
+                .paymentStatus(PaymentStatus.PAID)
+                .finalAmount(BigDecimal.valueOf(100_000))
+                .build();
+        PaymentTransaction paidTx = PaymentTransaction.builder()
+                .id(620L)
+                .order(order)
+                .amount(BigDecimal.valueOf(100_000))
+                .status(PaymentTransactionStatus.PAID)
+                .paymentMethod(PaymentMethod.PAYOS)
+                .expiresAt(AppTime.now().minusMinutes(5))
+                .build();
+
+        when(transactionRepository.findWithOrderByIdForUpdate(620L)).thenReturn(Optional.of(paidTx));
+        when(orderSettlementService.loadForPayment(62L)).thenReturn(order);
+
+        PaymentPersistenceService persistenceService = new PaymentPersistenceService(
+                transactionRepository,
+                orderSettlementService,
+                completionService,
+                userLookupService,
+                settingsService,
+                voucherService);
+
+        PaymentTransaction result = persistenceService.applyGatewayStatus(
+                620L,
+                new com.qros.modules.payment.dto.internal.PaymentGatewayStatusResult(
+                        PaymentTransactionStatus.EXPIRED, "ref-old", "{}", "expired"));
+
+        assertThat(result.getStatus()).isEqualTo(PaymentTransactionStatus.PAID);
+        verify(transactionRepository, never()).save(any());
+        verifyNoInteractions(voucherService, completionService);
+    }
+
+    @Test
+    void prepareOnlineLocksOrderBeforeExpiringPendingTransactions() {
+        PaymentTransactionRepository transactionRepository = mock(PaymentTransactionRepository.class);
+        OrderSettlementService orderSettlementService = mock(OrderSettlementService.class);
+        PaymentCompletionService completionService = mock(PaymentCompletionService.class);
+        UserLookupService userLookupService = mock(UserLookupService.class);
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        VoucherService voucherService = mock(VoucherService.class);
+
+        when(settingsService.getSettingsEntity())
+                .thenReturn(SystemSettings.builder()
+                        .onlinePaymentEnabled(true)
+                        .paymentQrExpiresInMinutes(20)
+                        .build());
+        Order order = Order.builder()
+                .id(77L)
+                .status(OrderStatus.AWAITING_PAYMENT)
+                .paymentStatus(PaymentStatus.PENDING)
+                .subtotalAmount(BigDecimal.valueOf(50_000))
+                .discountAmount(BigDecimal.ZERO)
+                .finalAmount(BigDecimal.valueOf(50_000))
+                .paidAmount(BigDecimal.ZERO)
+                .businessDate(AppTime.today())
+                .build();
+
+        when(orderSettlementService.loadForPayment(77L)).thenReturn(order);
+        when(transactionRepository.findPendingOnlineTransactionsByOrderId(77L)).thenReturn(List.of());
+        when(orderSettlementService.prepareForPayment(77L, null)).thenReturn(order);
+        when(transactionRepository.findFirstByOrderIdAndPaymentMethodAndStatusInOrderByCreatedAtDesc(
+                        77L,
+                        PaymentMethod.PAYOS,
+                        List.of(PaymentTransactionStatus.CREATING, PaymentTransactionStatus.PENDING)))
+                .thenReturn(Optional.empty());
+        when(transactionRepository.saveAndFlush(any(PaymentTransaction.class))).thenAnswer(inv -> {
+            PaymentTransaction tx = inv.getArgument(0);
+            if (tx.getId() == null) {
+                tx.setId(771L);
+            }
+            return tx;
+        });
+
+        PaymentPersistenceService persistenceService = new PaymentPersistenceService(
+                transactionRepository,
+                orderSettlementService,
+                completionService,
+                userLookupService,
+                settingsService,
+                voucherService);
+
+        persistenceService.prepareOnline(
+                new PaymentCreateRequest(77L, PaymentMethod.PAYOS, null, null, null, null, false));
+
+        var ordered = org.mockito.Mockito.inOrder(orderSettlementService, transactionRepository);
+        ordered.verify(orderSettlementService).loadForPayment(77L);
+        ordered.verify(transactionRepository).findPendingOnlineTransactionsByOrderId(77L);
+        ordered.verify(orderSettlementService).prepareForPayment(77L, null);
+    }
+
+    @Test
+    void applyGatewayStatusLocksOrderBeforeTransaction() {
+        PaymentTransactionRepository transactionRepository = mock(PaymentTransactionRepository.class);
+        OrderSettlementService orderSettlementService = mock(OrderSettlementService.class);
+        PaymentCompletionService completionService = mock(PaymentCompletionService.class);
+        UserLookupService userLookupService = mock(UserLookupService.class);
+        SystemSettingsService settingsService = mock(SystemSettingsService.class);
+        VoucherService voucherService = mock(VoucherService.class);
+
+        Order order = Order.builder()
+                .id(88L)
+                .status(OrderStatus.AWAITING_PAYMENT)
+                .paymentStatus(PaymentStatus.PENDING)
+                .finalAmount(BigDecimal.valueOf(100_000))
+                .build();
+        PaymentTransaction tx = PaymentTransaction.builder()
+                .id(880L)
+                .order(order)
+                .amount(BigDecimal.valueOf(100_000))
+                .status(PaymentTransactionStatus.PENDING)
+                .paymentMethod(PaymentMethod.PAYOS)
+                .expiresAt(AppTime.now().plusMinutes(10))
+                .build();
+
+        when(transactionRepository.findOrderIdById(880L)).thenReturn(Optional.of(88L));
+        when(orderSettlementService.loadForPayment(88L)).thenReturn(order);
+        when(transactionRepository.findWithOrderByIdForUpdate(880L)).thenReturn(Optional.of(tx));
+        when(transactionRepository.save(any(PaymentTransaction.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        PaymentPersistenceService persistenceService = new PaymentPersistenceService(
+                transactionRepository,
+                orderSettlementService,
+                completionService,
+                userLookupService,
+                settingsService,
+                voucherService);
+
+        persistenceService.applyGatewayStatus(
+                880L,
+                new com.qros.modules.payment.dto.internal.PaymentGatewayStatusResult(
+                        PaymentTransactionStatus.CANCELLED, "ref-c", "{}", "cancelled"));
+
+        var ordered = org.mockito.Mockito.inOrder(transactionRepository, orderSettlementService);
+        ordered.verify(transactionRepository).findOrderIdById(880L);
+        ordered.verify(orderSettlementService).loadForPayment(88L);
+        ordered.verify(transactionRepository).findWithOrderByIdForUpdate(880L);
+    }
 }

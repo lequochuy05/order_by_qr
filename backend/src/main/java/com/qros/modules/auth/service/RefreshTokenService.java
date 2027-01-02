@@ -127,7 +127,16 @@ public class RefreshTokenService {
         }
 
         String email = jwtService.extractSubject(refreshToken);
-        Long userId = Long.valueOf(jwtService.extractClaim(refreshToken, "uid").toString());
+        Object rawUid = jwtService.extractClaim(refreshToken, "uid");
+        if (rawUid == null) {
+            throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN);
+        }
+        final Long userId;
+        try {
+            userId = Long.valueOf(rawUid.toString().trim());
+        } catch (NumberFormatException ex) {
+            throw new BusinessException(ErrorCode.INVALID_REFRESH_TOKEN);
+        }
         String jti = Objects.toString(jwtService.extractJti(refreshToken), "");
         String familyId = extractFamilyId(refreshToken);
 

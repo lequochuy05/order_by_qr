@@ -34,6 +34,11 @@ public class AuthRateLimitService {
         requireAllowed("auth:refresh:ip", clientAddress, properties.getRefreshIp());
     }
 
+    public void checkTwoFactorManagement(@NonNull String clientAddress, @NonNull String email) {
+        requireAllowed("auth:2fa-manage:ip", clientAddress, properties.getTwoFactorManageIp());
+        requireAllowed("auth:2fa-manage:account", normalize(email), properties.getTwoFactorManageAccount());
+    }
+
     private void requireAllowed(String scope, String subject, Policy policy) {
         rateLimiter.requireAllowed(scope, subject, policy.getMaxRequests(), policy.getWindow());
     }

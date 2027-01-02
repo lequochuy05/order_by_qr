@@ -269,4 +269,33 @@ class JwtAuthFilterTest {
         verify(chain).doFilter(request, response);
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
     }
+
+    @Test
+    void doFilterInternalUsesFailClosedBlacklistCheckForSensitivePostRoutes() throws Exception {
+        for (String path : new String[] {
+            "/api/v1/orders",
+            "/api/v1/subscription/checkout",
+            "/api/v1/inventory/items/batch-stock-in",
+            "/api/v1/auth/sessions/revoke-others"
+        }) {
+            SecurityContextHolder.clearContext();
+            HttpServletRequest request = mock(HttpServletRequest.class);
+            HttpServletResponse response = mock(HttpServletResponse.class);
+            FilterChain chain = mock(FilterChain.class);
+
+            when(request.getHeader("Authorization")).thenReturn("Bearer sensitive-token");
+            when(request.getMethod()).thenReturn("POST");
+            when(request.getRequestURI()).thenReturn(path);
+            when(request.getServletPath()).thenReturn(path);
+            when(jwtService.isValid("sensitive-token")).thenReturn(true);
+            when(jwtService.extractTokenType("sensitive-token")).thenReturn("access");
+            when(tokenBlacklistService.isBlacklisted("sensitive-token", true)).thenReturn(true);
+
+            jwtAuthFilter.doFilter(request, response, chain);
+
+            verify(tokenBlacklistService, org.mockito.Mockito.atLeastOnce()).isBlacklisted("sensitive-token", true);
+            verify(chain).doFilter(request, response);
+            assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        }
+    }
 }

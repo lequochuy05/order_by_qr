@@ -63,4 +63,17 @@ class AnalyticsServiceTest {
         assertThat(result.totalOrders()).isZero();
         assertThat(result.totalRevenue()).isEqualByComparingTo("0.00");
     }
+
+    @Test
+    void orderAnalyticsRejectsInvertedDateRange() {
+        LocalDate from = LocalDate.of(2026, 6, 20);
+        LocalDate to = LocalDate.of(2026, 6, 10);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> analyticsService.getOrderAnalytics(null, from, to, null, null))
+                .isInstanceOfSatisfying(
+                        com.qros.shared.exception.BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode())
+                                .isEqualTo(com.qros.shared.exception.ErrorCode.INVALID_DATE_RANGE));
+    }
 }

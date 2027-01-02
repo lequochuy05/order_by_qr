@@ -14,6 +14,7 @@ import com.qros.modules.order.model.enums.OrderItemStatus;
 import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.repository.projection.OrderLockScopeProjection;
 import com.qros.modules.order.state.OrderState;
 import com.qros.modules.order.state.OrderStateFactory;
 import com.qros.modules.promotion.dto.internal.DiscountResult;
@@ -384,5 +385,37 @@ class OrderSettlementServiceTest {
         assertThat(order.getStatus()).isEqualTo(OrderStatus.SERVING);
         assertThat(order.getPaymentStatus()).isEqualTo(PaymentStatus.PAID);
         verify(orderStateFactory).validateTransition(OrderStatus.AWAITING_PAYMENT, OrderStatus.SERVING);
+    }
+
+    @Test
+    void loadForPaymentPreLocksTablesAndSessionBeforeOrder() {
+        Order order =
+                Order.builder().id(55L).status(OrderStatus.AWAITING_PAYMENT).build();
+        OrderLockScopeProjection scope = new OrderLockScopeProjection() {
+            @Override
+            public Long getOrderId() {
+                return 55L;
+            }
+
+            @Override
+            public Long getTableSessionId() {
+                return 12L;
+            }
+
+            @Override
+            public Long getTableId() {
+                return 4L;
+            }
+        };
+        when(orderRepository.findLockScopeById(55L)).thenReturn(Optional.of(scope));
+        when(orderRepository.findPaymentByIdForUpdate(55L)).thenReturn(Optional.of(order));
+
+        Order result = settlementService.loadForPayment(55L);
+
+        assertThat(result).isSameAs(order);
+        var lockOrder = org.mockito.Mockito.inOrder(orderRepository, tableSessionService);
+        lockOrder.verify(orderRepository).findLockScopeById(55L);
+        lockOrder.verify(tableSessionService).lockTablesAndSessionForOrder(12L, 4L);
+        lockOrder.verify(orderRepository).findPaymentByIdForUpdate(55L);
     }
 }

@@ -19,6 +19,7 @@ import com.qros.shared.event.DomainEvents.*;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.time.AppTime;
+import java.util.Comparator;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -135,6 +136,8 @@ public class OrderStatusService {
             throw new BusinessException(ErrorCode.ORDER_INVALID_STATE, "Use cancel endpoint to cancel an order");
         }
 
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC)
+        preLockTableAndSessionForOrder(id);
         Order order = orderRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
@@ -180,6 +183,8 @@ public class OrderStatusService {
 
     @Transactional
     public OrderResponse cancelOrder(@NonNull Long id, String actorEmail, String reason) {
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC)
+        preLockTableAndSessionForOrder(id);
         Order order = orderRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
@@ -199,6 +204,7 @@ public class OrderStatusService {
         order.getOrderItems().stream()
                 .filter(item -> item.getStatus() != OrderItemStatus.FINISHED)
                 .filter(item -> item.getStatus() != OrderItemStatus.CANCELLED)
+                .sorted(Comparator.comparing(OrderItem::getId, Comparator.nullsLast(Long::compareTo)))
                 .forEach(item -> {
                     OrderItemStatus fromItemStatus = item.getStatus();
 
@@ -234,6 +240,8 @@ public class OrderStatusService {
 
     @Transactional
     public void deleteOrder(@NonNull Long id) {
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC)
+        preLockTableAndSessionForOrder(id);
         Order order = orderRepository
                 .findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
@@ -329,10 +337,21 @@ public class OrderStatusService {
         log.info("Order #{} auto-transitioned from {} to {} ({})", order.getId(), fromStatus, targetStatus, reason);
     }
 
+    private void preLockTableAndSessionForOrder(Long orderId) {
+        if (tableSessionService == null) {
+            return;
+        }
+        orderRepository
+                .findLockScopeById(orderId)
+                .ifPresent(scope -> tableSessionService.lockTablesAndSessionForOrder(
+                        scope.getTableSessionId(), scope.getTableId()));
+    }
+
     private void restoreReservableItems(Order order) {
         order.getOrderItems().stream()
                 .filter(item -> item.getStatus() != OrderItemStatus.FINISHED)
                 .filter(item -> item.getStatus() != OrderItemStatus.CANCELLED)
+                .sorted(Comparator.comparing(OrderItem::getId, Comparator.nullsLast(Long::compareTo)))
                 .forEach(inventoryReservationService::restoreOrderItem);
     }
 }

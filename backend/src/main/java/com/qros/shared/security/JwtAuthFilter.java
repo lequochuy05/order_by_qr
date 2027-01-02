@@ -197,7 +197,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String servletPath = request.getServletPath();
         return isPathPrefix(path, servletPath, ApiRoutes.SECURITY)
                 || isPathPrefix(path, servletPath, ApiRoutes.AUTH + "/2fa")
+                || isPathPrefix(path, servletPath, ApiRoutes.AUTH + "/sessions")
                 || isPathPrefix(path, servletPath, ApiRoutes.PAYMENTS)
+                || isPathPrefix(path, servletPath, ApiRoutes.SUBSCRIPTION)
+                || isPathPrefix(path, servletPath, ApiRoutes.ORDERS)
+                || isPathPrefix(path, servletPath, ApiRoutes.INVENTORY)
                 || isPathPrefix(path, servletPath, ApiRoutes.SETTINGS)
                 || isPathPrefix(path, servletPath, ApiRoutes.USERS);
     }

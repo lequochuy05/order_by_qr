@@ -616,4 +616,60 @@ class TableSessionServiceTest {
         assertThat(state.canStartSession()).isFalse();
         assertThat(state.canOrder()).isFalse();
     }
+
+    @Test
+    void requireOpenSessionLocksTablesBeforeSession() {
+        DiningTable tableA = DiningTable.builder()
+                .id(3L)
+                .tableNumber("03")
+                .tableCode("BAN_03")
+                .status(TableStatus.OCCUPIED)
+                .build();
+        DiningTable tableB = DiningTable.builder()
+                .id(7L)
+                .tableNumber("07")
+                .tableCode("BAN_07")
+                .status(TableStatus.OCCUPIED)
+                .build();
+        TableSession session = TableSession.builder()
+                .id(150L)
+                .table(tableA)
+                .status(TableSessionStatus.OPEN)
+                .build();
+        TableSessionToken token = TableSessionToken.builder()
+                .id(250L)
+                .session(session)
+                .tokenHash("HASHED")
+                .issuedAt(AppTime.now())
+                .lastSeenAt(AppTime.now())
+                .build();
+
+        when(tokenRepository.findFirstByTokenHashAndRevokedAtIsNull(anyString()))
+                .thenReturn(Optional.of(token));
+        when(membershipRepository.findActiveTableIdsBySessionId(150L)).thenReturn(List.of(3L, 7L));
+        when(tableRepository.findAllByIdInForUpdate(List.of(3L, 7L))).thenReturn(List.of(tableA, tableB));
+        when(sessionRepository.findByIdForUpdate(150L)).thenReturn(Optional.of(session));
+        when(membershipRepository.findActiveBySessionId(150L))
+                .thenReturn(List.of(membership(session, tableA), membership(session, tableB)));
+
+        TableSession result = tableSessionService.requireOpenSession("SESSION");
+
+        assertThat(result).isSameAs(session);
+        InOrder lockOrder = inOrder(membershipRepository, tableRepository, sessionRepository);
+        lockOrder.verify(membershipRepository).findActiveTableIdsBySessionId(150L);
+        lockOrder.verify(tableRepository).findAllByIdInForUpdate(List.of(3L, 7L));
+        lockOrder.verify(sessionRepository).findByIdForUpdate(150L);
+    }
+
+    @Test
+    void lockTablesAndSessionsForOrdersLocksSortedTablesBeforeSortedSessions() {
+        when(membershipRepository.findActiveTableIdsBySessionId(10L)).thenReturn(List.of(9L, 2L));
+        when(membershipRepository.findActiveTableIdsBySessionId(20L)).thenReturn(List.of(5L));
+
+        tableSessionService.lockTablesAndSessionsForOrders(List.of(20L, 10L), List.of(4L));
+
+        InOrder lockOrder = inOrder(tableRepository, sessionRepository);
+        lockOrder.verify(tableRepository).findAllByIdInForUpdate(List.of(2L, 4L, 5L, 9L));
+        lockOrder.verify(sessionRepository).findAllByIdInForUpdate(List.of(10L, 20L));
+    }
 }

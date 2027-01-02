@@ -15,16 +15,21 @@ import com.qros.modules.order.model.enums.OrderItemStatus;
 import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.repository.OrderItemRepository;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.repository.projection.OrderLockScopeProjection;
+import com.qros.modules.table.service.TableSessionService;
 import com.qros.modules.user.service.UserLookupService;
 import com.qros.shared.event.DomainEvents.OrderChangeEvent;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -191,5 +196,81 @@ class OrderItemWorkflowServiceTest {
 
         verify(inventoryReservationService, never()).restoreOrderItem(any());
         verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void updateItemStatusAndBatchPreLockTableSessionAndOrdersBeforeItems() {
+        TableSessionService tableSessionService = Mockito.mock(TableSessionService.class);
+        OrderItemWorkflowService serviceWithSession = new OrderItemWorkflowService(
+                orderItemRepository,
+                orderRepository,
+                userRepository,
+                inventoryReservationService,
+                orderPricingService,
+                orderAuditService,
+                orderStatusService,
+                orderTableSyncService,
+                orderCacheInvalidationService,
+                eventPublisher,
+                orderMapper,
+                null,
+                tableSessionService);
+
+        Order orderA = Order.builder().id(10L).status(OrderStatus.SERVING).build();
+        Order orderB = Order.builder().id(20L).status(OrderStatus.SERVING).build();
+        OrderItem itemA = OrderItem.builder()
+                .id(101L)
+                .order(orderA)
+                .status(OrderItemStatus.PENDING)
+                .quantity(1)
+                .lineTotal(BigDecimal.valueOf(30000))
+                .build();
+        OrderItem itemB = OrderItem.builder()
+                .id(102L)
+                .order(orderB)
+                .status(OrderItemStatus.PENDING)
+                .quantity(1)
+                .lineTotal(BigDecimal.valueOf(40000))
+                .build();
+        orderA.getOrderItems().add(itemA);
+        orderB.getOrderItems().add(itemB);
+
+        OrderLockScopeProjection scopeA = lockScope(10L, 2L, 3L);
+        OrderLockScopeProjection scopeB = lockScope(20L, 1L, 1L);
+
+        when(orderItemRepository.findOrderLockScopesByItemIds(List.of(101L, 102L)))
+                .thenReturn(List.of(scopeB, scopeA));
+        when(orderItemRepository.findDetailByIdForUpdate(101L)).thenReturn(Optional.of(itemA));
+        when(orderItemRepository.findDetailByIdForUpdate(102L)).thenReturn(Optional.of(itemB));
+        when(orderRepository.findWorkflowByIdForUpdate(10L)).thenReturn(Optional.of(orderA));
+        when(orderRepository.findWorkflowByIdForUpdate(20L)).thenReturn(Optional.of(orderB));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        serviceWithSession.updateBatchItemStatus(List.of(102L, 101L), OrderItemStatus.COOKING, null);
+
+        InOrder lockOrder = Mockito.inOrder(tableSessionService, orderRepository, orderItemRepository);
+        lockOrder.verify(tableSessionService).lockTablesAndSessionsForOrders(List.of(1L, 2L), List.of(1L, 3L));
+        lockOrder.verify(orderRepository).findAllByIdInForUpdate(List.of(10L, 20L));
+        lockOrder.verify(orderItemRepository).findDetailByIdForUpdate(101L);
+        lockOrder.verify(orderItemRepository).findDetailByIdForUpdate(102L);
+    }
+
+    private OrderLockScopeProjection lockScope(Long orderId, Long sessionId, Long tableId) {
+        return new OrderLockScopeProjection() {
+            @Override
+            public Long getOrderId() {
+                return orderId;
+            }
+
+            @Override
+            public Long getTableSessionId() {
+                return sessionId;
+            }
+
+            @Override
+            public Long getTableId() {
+                return tableId;
+            }
+        };
     }
 }

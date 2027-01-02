@@ -8,6 +8,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -85,7 +87,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         if (path == null) {
             return null;
         }
-        PathContainer pathContainer = PathContainer.parsePath(path);
+        String normalizedPath = normalizePath(path);
+        PathContainer pathContainer = PathContainer.parsePath(normalizedPath);
         for (CompiledRule rule : rules) {
             if (rule.methodPattern != null && !rule.methodPattern.equals(method)) {
                 continue;
@@ -95,6 +98,28 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             }
         }
         return null;
+    }
+
+    static String normalizePath(String rawPath) {
+        String decoded = rawPath;
+        if (decoded.indexOf('%') >= 0) {
+            try {
+                // Decode percent-encoded characters safely (e.g. /%61i/chat -> /ai/chat) without treating '+' as space.
+                decoded = URLDecoder.decode(decoded.replace("+", "%2B"), StandardCharsets.UTF_8);
+            } catch (IllegalArgumentException ignored) {
+                // Keep raw path if percent-encoding is malformed.
+            }
+        }
+        StringBuilder cleaned = new StringBuilder(decoded.length());
+        for (String segment : decoded.split("/", -1)) {
+            int semiIdx = segment.indexOf(';');
+            String bareSegment = semiIdx >= 0 ? segment.substring(0, semiIdx) : segment;
+            if (bareSegment.isEmpty()) {
+                continue;
+            }
+            cleaned.append('/').append(bareSegment);
+        }
+        return cleaned.isEmpty() ? "/" : cleaned.toString();
     }
 
     private void writeRateLimitResponse(HttpServletResponse response, AppException exception) throws IOException {
@@ -111,6 +136,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 .build();
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         objectMapper.writeValue(response.getWriter(), ApiResponse.error(status, exception.getMessage(), error));
     }
 

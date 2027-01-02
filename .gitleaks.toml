@@ -1,0 +1,42 @@
+title = "QROS gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exclude local dev/test env files and generated artifacts (Production Cloudinary credentials rotated; local .env intentionally retains old test key)"
+paths = [
+    '''^\.env$''',
+    '''^\.env\.local$''',
+    '''^backend/target/''',
+    '''^frontend/dist/''',
+    '''^artifacts/qa-e2e/''',
+]
+
+[[allowlists]]
+description = "Exclude already-rotated historical Git commits documented in SECURITY_AUDIT.md (SEC-01, SEC-02)"
+commits = [
+    "6814d9b420a6cfb795b2cecff84a5fef43e5c71b",
+    "04a4b639ae0dcab716720134576ad111cbda5b70",
+    "33ec2f58b3f67d929765ea566829bd629ca462af",
+    "db71ec069c26e5170ce7241d05141a5661de9c63",
+    "1e0765dd484aa87f53b91a4c09e1bbfaa9c538e1",
+    "95b7e487a7f37e93602cffd2a18fd71692ef9273",
+    "731224cbf158310fe8d3c47a80c9976166e28ff6",
+    "825a87c258133f8afeedab03d1b53c9ccd54b271",
+    "44c95846d2e9808dbbbfebcba14b97c15486d5f1",
+    "471eb3056170e56f99b34f1952248dec850a199c",
+    "ee3ac8bd27ece3d0fa60918f4c8ab0e80b9f1e6d",
+]
+
+[[allowlists]]
+description = "Exclude synthetic unit/integration test fixtures"
+paths = [
+    '''^backend/src/test/''',
+]
+
+[[allowlists]]
+description = "Exclude dummy BCrypt hash used in AuthService for timing-attack defense"
+regexes = [
+    '''\$2a\$10\$dXJ3SW6G7P50lGmMkkmwe\.20cQQubK3\.HZWzG3YB1tlRy\.fqvM/BG''',
+]

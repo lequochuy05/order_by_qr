@@ -11,7 +11,7 @@ import java.util.List;
 public record AiRecipeAssistantRequest(
         @NotNull(message = "Menu item id is required") Long menuItemId,
 
-        @Valid @Size(max = 50, message = "Current recipe items cannot exceed 50 items") List<DraftRecipeLine> currentItems,
+        @Size(max = 50, message = "Current recipe items cannot exceed 50 items") List<@NotNull @Valid DraftRecipeLine> currentItems,
 
         @Pattern(regexp = "^(vi|en)$", message = "Language must be vi or en")
         String language) {

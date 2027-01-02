@@ -50,6 +50,11 @@ public class OrderSettlementService {
 
     @Transactional
     public Order loadForPayment(@NonNull Long orderId) {
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC)
+        orderRepository
+                .findLockScopeById(orderId)
+                .ifPresent(scope -> tableSessionService.lockTablesAndSessionForOrder(
+                        scope.getTableSessionId(), scope.getTableId()));
         return orderRepository
                 .findPaymentByIdForUpdate(orderId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));

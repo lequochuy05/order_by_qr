@@ -74,9 +74,12 @@ public class OriginVerificationFilter extends OncePerRequestFilter {
     }
 
     private static boolean isExemptPath(String uri) {
-        return uri != null
-                && !uri.contains("..")
-                && ("/actuator/health".equals(uri) || uri.startsWith("/actuator/health/"));
+        if (uri == null || uri.isEmpty()) {
+            return false;
+        }
+        return "/actuator/health".equals(uri)
+                || "/actuator/health/liveness".equals(uri)
+                || "/actuator/health/readiness".equals(uri);
     }
 
     private static boolean isSecretMatch(String expectedSecret, String providedSecret) {
@@ -95,6 +98,7 @@ public class OriginVerificationFilter extends OncePerRequestFilter {
                 .build();
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         objectMapper.writeValue(
                 response.getWriter(), ApiResponse.error(HttpServletResponse.SC_FORBIDDEN, FORBIDDEN_MESSAGE, error));
     }

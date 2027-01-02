@@ -19,7 +19,10 @@ import com.qros.modules.user.service.UserLookupService;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.security.JwtService;
+import com.qros.shared.transaction.TransactionExecutor;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +30,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 
 @ExtendWith(OutputCaptureExtension.class)
 class AuthServiceTest {
@@ -248,6 +252,59 @@ class AuthServiceTest {
         assertThat(claimsCaptor.getValue()).containsEntry("tv", 3L);
         assertThat(claimsCaptor.getValue().get("jti")).isInstanceOf(String.class);
         assertThat((String) claimsCaptor.getValue().get("jti")).isNotBlank();
+    }
+
+    @Test
+    void loginRunsBcryptAnd2faOutsideReadOnlyTransaction() {
+        assertThat(AuthService.class.isAnnotationPresent(Transactional.class)).isFalse();
+
+        AtomicBoolean inReadOnlyTx = new AtomicBoolean(false);
+        AtomicBoolean lookupInsideTx = new AtomicBoolean(false);
+        AtomicBoolean bcryptInsideTx = new AtomicBoolean(true);
+        AtomicBoolean twoFactorInsideTx = new AtomicBoolean(true);
+
+        TransactionExecutor trackingExecutor = mock(TransactionExecutor.class);
+        when(trackingExecutor.readOnly(org.mockito.ArgumentMatchers.<Supplier<User>>any()))
+                .thenAnswer(invocation -> {
+                    Supplier<User> supplier = invocation.getArgument(0);
+                    inReadOnlyTx.set(true);
+                    try {
+                        return supplier.get();
+                    } finally {
+                        inReadOnlyTx.set(false);
+                    }
+                });
+
+        AuthService txDecoupledService = new AuthService(
+                userRepository, passwordEncoder, jwtService, accountLockoutService, admin2faService, trackingExecutor);
+
+        User admin = createUser(
+                99L,
+                "owner@qros.vn",
+                "Owner Admin",
+                "$2a$10$realAdminHashedPassword",
+                UserRole.ADMIN,
+                UserStatus.ACTIVE,
+                false);
+        when(userRepository.findByEmailIgnoreCase("owner@qros.vn")).thenAnswer(invocation -> {
+            lookupInsideTx.set(inReadOnlyTx.get());
+            return Optional.of(admin);
+        });
+        when(passwordEncoder.matches("AdminSecret123!", admin.getPassword())).thenAnswer(invocation -> {
+            bcryptInsideTx.set(inReadOnlyTx.get());
+            return true;
+        });
+        when(admin2faService.initiate2fa(admin)).thenAnswer(invocation -> {
+            twoFactorInsideTx.set(inReadOnlyTx.get());
+            return "pre-auth-uuid-999";
+        });
+
+        LoginResult result = txDecoupledService.login(new LoginRequest("owner@qros.vn", "AdminSecret123!"));
+
+        assertThat(result.response().requires2fa()).isTrue();
+        assertThat(lookupInsideTx.get()).isTrue();
+        assertThat(bcryptInsideTx.get()).isFalse();
+        assertThat(twoFactorInsideTx.get()).isFalse();
     }
 
     private User createUser(

@@ -160,6 +160,21 @@ class RefreshTokenServiceTest {
                         exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
     }
 
+    @Test
+    void refreshTokenWithMissingOrInvalidUidClaimThrowsInvalidRefreshToken() {
+        String missingUidToken = jwtService.generateRefreshToken(user.getEmail(), Map.of("role", "MANAGER"));
+        String badUidToken = jwtService.generateRefreshToken(user.getEmail(), Map.of("uid", "not-a-number"));
+
+        assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(missingUidToken))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
+        assertThatThrownBy(() -> refreshTokenService.refreshAccessToken(badUidToken))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.INVALID_REFRESH_TOKEN));
+    }
+
     private boolean attemptRefresh(String refreshToken, CountDownLatch ready, CountDownLatch start) throws Exception {
         ready.countDown();
         start.await();

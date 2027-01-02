@@ -114,6 +114,12 @@ auth:
     refresh-ip:
       max-requests: 30
       window: 1m
+    two-factor-manage-ip:
+      max-requests: 10
+      window: 15m
+    two-factor-manage-account:
+      max-requests: 5
+      window: 15m
 
 server:
   address: 0.0.0.0

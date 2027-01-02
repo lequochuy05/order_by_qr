@@ -38,12 +38,16 @@ export const useScreenWakeLock = (enabled = true) => {
       sentinelRef.current = sentinel;
       setIsActive(true);
 
-      sentinel.addEventListener('release', () => {
-        if (sentinelRef.current === sentinel) {
-          sentinelRef.current = null;
-          setIsActive(false);
-        }
-      });
+      sentinel.addEventListener(
+        'release',
+        () => {
+          if (sentinelRef.current === sentinel) {
+            sentinelRef.current = null;
+            setIsActive(false);
+          }
+        },
+        { once: true },
+      );
 
       return true;
     } catch (error) {

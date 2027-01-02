@@ -7,6 +7,7 @@ import com.qros.modules.order.model.enums.OrderType;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.projection.ActiveOrderLockProjection;
 import com.qros.modules.order.repository.projection.ActiveOrderSummary;
+import com.qros.modules.order.repository.projection.OrderLockScopeProjection;
 import com.qros.modules.table.model.TableSession;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
@@ -36,7 +37,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
                         SELECT o FROM Order o
                         WHERE o.tableSession.id = :sessionId
                           AND o.status IN :statuses
-                        ORDER BY o.createdAt DESC
+                        ORDER BY o.id ASC
                         """)
     List<Order> findActiveByTableSessionIdForUpdate(
             @Param("sessionId") Long sessionId, @Param("statuses") List<OrderStatus> statuses);
@@ -48,7 +49,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
                         WHERE o.table_id = :tableId
                           AND o.status IN (:statuses)
                           AND o.is_deleted = false
-                        ORDER BY o.created_at DESC
+                        ORDER BY o.id ASC
                         FOR UPDATE
                         """, nativeQuery = true)
     List<ActiveOrderLockProjection> findActiveOrderLocksByTableIdForUpdate(
@@ -61,7 +62,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
                         WHERE o.table_session_id = :sessionId
                           AND o.status IN (:statuses)
                           AND o.is_deleted = false
-                        ORDER BY o.created_at DESC
+                        ORDER BY o.id ASC
                         FOR UPDATE
                         """, nativeQuery = true)
     List<ActiveOrderLockProjection> findActiveOrderLocksByTableSessionIdForUpdate(
@@ -130,7 +131,7 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
                         WHERE o.table_id IN (:tableIds)
                           AND o.status IN (:statuses)
                           AND o.is_deleted = false
-                        ORDER BY o.created_at DESC
+                        ORDER BY o.id ASC
                         FOR UPDATE
                         """, nativeQuery = true)
     List<ActiveOrderLockProjection> findActiveOrderLocksByTableIdsForUpdate(
@@ -152,6 +153,21 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
             """)
     int cancelEmptyActiveOrdersByTableSessionId(
             @Param("sessionId") Long sessionId, @Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query("""
+            SELECT o.id AS orderId,
+                   ts.id AS tableSessionId,
+                   t.id AS tableId
+            FROM Order o
+            LEFT JOIN o.tableSession ts
+            LEFT JOIN o.table t
+            WHERE o.id = :id
+            """)
+    Optional<OrderLockScopeProjection> findLockScopeById(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT o FROM Order o WHERE o.id IN :ids ORDER BY o.id ASC")
+    List<Order> findAllByIdInForUpdate(@Param("ids") Collection<Long> ids);
 
     /**
      * Lock one order for payment/cancel/update flow.

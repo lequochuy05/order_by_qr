@@ -10,6 +10,7 @@ import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderItemRepository;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.repository.projection.OrderLockScopeProjection;
 import com.qros.modules.order.state.OrderStateFactory;
 import com.qros.modules.table.model.enums.TableSessionStatus;
 import com.qros.modules.table.service.TableSessionService;
@@ -18,6 +19,7 @@ import com.qros.modules.user.service.UserLookupService;
 import com.qros.shared.event.DomainEvents.*;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -142,6 +144,8 @@ public class OrderItemWorkflowService {
 
     @Transactional
     public void cancelOrderItem(@NonNull Long itemId, String actorEmail, String reason) {
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC) -> order_item
+        preLockOrderScopesForItems(List.of(itemId));
         OrderItem item = orderItemRepository
                 .findDetailByIdForUpdate(itemId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_ITEM_NOT_FOUND));
@@ -174,6 +178,8 @@ public class OrderItemWorkflowService {
 
     @Transactional
     public void updateItemStatus(@NonNull Long itemId, @NonNull OrderItemStatus newStatus, Long userId) {
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC) -> order_item
+        preLockOrderScopesForItems(List.of(itemId));
         OrderItem item = orderItemRepository
                 .findDetailByIdForUpdate(itemId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_ITEM_NOT_FOUND));
@@ -236,6 +242,9 @@ public class OrderItemWorkflowService {
         if (sortedItemIds.isEmpty()) {
             return;
         }
+
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC) -> order_item (id ASC)
+        preLockOrderScopesForItems(sortedItemIds);
 
         User changedBy = resolveUser(userId);
         java.util.Map<Long, Boolean> dirtyTotalsByOrderId = new java.util.TreeMap<>();
@@ -301,6 +310,8 @@ public class OrderItemWorkflowService {
 
     @Transactional
     public OrderResponse updateOrderItem(@NonNull Long itemId, Integer quantity, String notes) {
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC) -> orders (id ASC) -> order_item
+        preLockOrderScopesForItems(List.of(itemId));
         OrderItem item = orderItemRepository
                 .findDetailByIdForUpdate(itemId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_ITEM_NOT_FOUND));
@@ -336,6 +347,40 @@ public class OrderItemWorkflowService {
         eventPublisher.publishEvent(new OrderChangeEvent());
 
         return orderMapper.toResponse(saved);
+    }
+
+    private void preLockOrderScopesForItems(Collection<Long> itemIds) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            return;
+        }
+        List<OrderLockScopeProjection> scopes = orderItemRepository.findOrderLockScopesByItemIds(itemIds);
+        if (scopes == null || scopes.isEmpty()) {
+            return;
+        }
+        if (tableSessionService != null) {
+            List<Long> sessionIds = scopes.stream()
+                    .map(OrderLockScopeProjection::getTableSessionId)
+                    .filter(java.util.Objects::nonNull)
+                    .distinct()
+                    .sorted()
+                    .toList();
+            List<Long> tableIds = scopes.stream()
+                    .map(OrderLockScopeProjection::getTableId)
+                    .filter(java.util.Objects::nonNull)
+                    .distinct()
+                    .sorted()
+                    .toList();
+            tableSessionService.lockTablesAndSessionsForOrders(sessionIds, tableIds);
+        }
+        List<Long> sortedOrderIds = scopes.stream()
+                .map(OrderLockScopeProjection::getOrderId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .sorted()
+                .toList();
+        if (!sortedOrderIds.isEmpty()) {
+            orderRepository.findAllByIdInForUpdate(sortedOrderIds);
+        }
     }
 
     private ReconciledOrder reconcileOrderAfterItemMutation(Order order, User changedBy, boolean totalsDirty) {

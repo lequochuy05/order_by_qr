@@ -212,13 +212,16 @@ public class UserService {
         }
 
         userRepository.save(u);
-        if (statusDeactivated || roleChanged || emailChanged) {
+        boolean revokeSessions = statusDeactivated || roleChanged || emailChanged;
+        if (revokeSessions) {
+            userRepository.flush();
+            userRepository.incrementTokenVersionAndGet(u.getId());
             userAuthSessionPort.revokeUserTokens(u.getId());
         }
         // log.info("User updated: {}", u.getEmail());
         eventPublisher.publishEvent(new UserChangeEvent());
         eventPublisher.publishEvent(
-                new UserAuthChangeEvent(u.getEmail(), emailChanged ? previousEmail : null, statusDeactivated));
+                new UserAuthChangeEvent(u.getEmail(), emailChanged ? previousEmail : null, revokeSessions));
         if (roleChanged || statusDeactivated || emailChanged) {
             eventPublisher.publishEvent(new SecurityAuditEvent(
                     roleChanged ? "USER_ROLE_CHANGED" : statusDeactivated ? "USER_STATUS_CHANGED" : "USER_UPDATED",

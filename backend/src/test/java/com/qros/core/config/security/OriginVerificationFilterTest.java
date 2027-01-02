@@ -90,7 +90,13 @@ class OriginVerificationFilterTest {
             verify(filterChain).doFilter(request, response);
         }
 
-        for (String guardedPath : new String[] {"/actuator/prometheus", "/actuator/health/../api/v1/public/settings"}) {
+        for (String guardedPath : new String[] {
+            "/actuator/prometheus",
+            "/actuator/health/../api/v1/public/settings",
+            "/actuator/health/%2e%2e/api/v1/public/settings",
+            "/actuator/health;jsessionid=abc",
+            "/actuator/health/extra"
+        }) {
             MockHttpServletRequest request = new MockHttpServletRequest("GET", guardedPath);
             MockHttpServletResponse response = new MockHttpServletResponse();
             FilterChain filterChain = mock(FilterChain.class);

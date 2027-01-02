@@ -298,6 +298,8 @@ class PaymentServiceTest {
                 .paymentMethod(PaymentMethod.PAYOS)
                 .build();
 
+        when(transactionRepository.findOrderIdByGatewayOrderCode(gatewayOrderCode))
+                .thenReturn(Optional.of(1L));
         when(transactionRepository.findWithOrderByGatewayOrderCodeForUpdate(gatewayOrderCode))
                 .thenReturn(Optional.of(lockedTransaction));
         when(orderSettlementService.loadForPayment(1L)).thenReturn(lockedOrder);
@@ -306,8 +308,9 @@ class PaymentServiceTest {
                 new PaymentWebhookResult(gatewayOrderCode, BigDecimal.valueOf(125_000), "payos-ref", "{}"));
 
         var ordered = inOrder(transactionRepository, orderSettlementService, paymentCompletionService);
-        ordered.verify(transactionRepository).findWithOrderByGatewayOrderCodeForUpdate(gatewayOrderCode);
+        ordered.verify(transactionRepository).findOrderIdByGatewayOrderCode(gatewayOrderCode);
         ordered.verify(orderSettlementService).loadForPayment(1L);
+        ordered.verify(transactionRepository).findWithOrderByGatewayOrderCodeForUpdate(gatewayOrderCode);
         ordered.verify(paymentCompletionService).completeSuccessfulTransaction(lockedTransaction);
 
         assertThat(lockedTransaction.getOrder()).isSameAs(lockedOrder);

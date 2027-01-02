@@ -2,6 +2,7 @@ package com.qros.modules.ai.dto.request;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
 public record AiChatRequest(
         @NotBlank(message = "Message cannot be empty") @Size(max = 1000, message = "Message cannot exceed 1000 characters") String message,
 
-        @Valid @Size(max = 10, message = "History cannot exceed 10 messages") List<ChatMessage> history) {
+        @Size(max = 10, message = "History cannot exceed 10 messages") List<@NotNull @Valid ChatMessage> history) {
 
     public record ChatMessage(
             @NotBlank(message = "Role cannot be empty") @Pattern(regexp = "(?i)^(user|assistant|model)$", message = "Role must be user, assistant, or model")

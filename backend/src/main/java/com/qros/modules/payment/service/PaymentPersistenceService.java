@@ -88,6 +88,10 @@ public class PaymentPersistenceService {
             }
         }
 
+        // Canonical lock order: tables -> table_sessions -> orders -> payment_transactions -> vouchers.
+        // Lock the order before expiring lapsed online transactions so retries never deadlock with webhooks.
+        orderSettlementService.loadForPayment(orderId);
+
         // Expire any already-lapsed active online transactions for this order before validating voucher capacity,
         // so retrying with a single-use voucher does not falsely fail while waiting for the 5-minute cleanup cron.
         List<PaymentTransaction> expiredOnOrder = expireLapsedOnlineTransactions(orderId);
@@ -119,7 +123,7 @@ public class PaymentPersistenceService {
                 .findFirstByOrderIdAndPaymentMethodAndStatusInOrderByCreatedAtDesc(
                         order.getId(), method, ONLINE_ACTIVE_STATUSES)
                 .orElse(null);
-        if (active != null && isReusableActive(active, payableAmount)) {
+        if (active != null && isReusableActive(active, payableAmount, order.getVoucherCode())) {
             return new OnlinePaymentPreparation(active, false, expiredOnOrder);
         }
 
@@ -172,6 +176,7 @@ public class PaymentPersistenceService {
     @Transactional
     public PaymentTransaction completeOnlineCreation(
             @NonNull Long transactionId, @NonNull PaymentGatewayCreateResult result) {
+        lockOrderBeforeTransactionById(transactionId);
         PaymentTransaction transaction = lockTransaction(transactionId);
         if (transaction.getStatus() == PaymentTransactionStatus.PAID) {
             return transaction;
@@ -191,6 +196,7 @@ public class PaymentPersistenceService {
 
     @Transactional
     public void markOnlineCreationFailed(@NonNull Long transactionId, String failureReason) {
+        lockOrderBeforeTransactionById(transactionId);
         PaymentTransaction transaction = lockTransaction(transactionId);
         if (transaction.getStatus() != PaymentTransactionStatus.CREATING) {
             return;
@@ -203,6 +209,7 @@ public class PaymentPersistenceService {
 
     @Transactional
     public PaymentTransaction expireOrphanedCreatingTransaction(@NonNull Long transactionId, String reason) {
+        lockOrderBeforeTransactionById(transactionId);
         PaymentTransaction transaction = lockTransaction(transactionId);
         if (!ONLINE_ACTIVE_STATUSES.contains(transaction.getStatus())) {
             return transaction;
@@ -259,6 +266,7 @@ public class PaymentPersistenceService {
 
     @Transactional
     public PaymentTransaction markCancelled(@NonNull Long transactionId, @NonNull String reason) {
+        lockOrderBeforeTransactionById(transactionId);
         PaymentTransaction transaction = lockTransaction(transactionId);
         if (transaction.getStatus() == PaymentTransactionStatus.PAID) {
             return transaction;
@@ -276,8 +284,13 @@ public class PaymentPersistenceService {
     @Transactional
     public PaymentTransaction applyGatewayStatus(
             @NonNull Long transactionId, @NonNull PaymentGatewayStatusResult result) {
+        Order preLockedOrder = lockOrderBeforeTransactionById(transactionId);
         PaymentTransaction transaction = lockTransaction(transactionId);
-        lockTransactionOrder(transaction);
+        attachOrLockTransactionOrder(transaction, preLockedOrder);
+
+        if (transaction.getStatus() == PaymentTransactionStatus.PAID) {
+            return transaction;
+        }
 
         if (result.status() == PaymentTransactionStatus.PAID) {
             transaction.setExternalReference(result.externalReference());
@@ -316,8 +329,9 @@ public class PaymentPersistenceService {
             return;
         }
 
+        Order preLockedOrder = lockOrderBeforeTransactionByGatewayOrderCode(webhookResult.gatewayOrderCode());
         PaymentTransaction transaction = lockTransactionByGatewayOrderCode(webhookResult.gatewayOrderCode());
-        lockTransactionOrder(transaction);
+        attachOrLockTransactionOrder(transaction, preLockedOrder);
 
         if (transaction.getStatus() == PaymentTransactionStatus.PAID) {
             return;
@@ -393,13 +407,25 @@ public class PaymentPersistenceService {
         return currentFinalAmount(order);
     }
 
-    private boolean isReusableActive(PaymentTransaction transaction, BigDecimal payableAmount) {
+    private boolean isReusableActive(PaymentTransaction transaction, BigDecimal payableAmount, String voucherCode) {
         if (transaction.getExpiresAt() == null
                 || !transaction.getExpiresAt().isAfter(AppTime.now())
                 || transaction.getAmount().compareTo(payableAmount) != 0) {
             return false;
         }
+        if (!Objects.equals(
+                normalizeVoucherSnapshot(transaction.getVoucherCodeSnapshot()),
+                normalizeVoucherSnapshot(voucherCode))) {
+            return false;
+        }
         return transaction.getStatus() == PaymentTransactionStatus.CREATING || transaction.getCheckoutUrl() != null;
+    }
+
+    private String normalizeVoucherSnapshot(String voucherCode) {
+        if (voucherCode == null || voucherCode.isBlank()) {
+            return null;
+        }
+        return voucherCode.trim().toUpperCase(java.util.Locale.ROOT);
     }
 
     private PaymentTransaction lockTransaction(Long transactionId) {
@@ -412,6 +438,31 @@ public class PaymentPersistenceService {
         return transactionRepository
                 .findWithOrderByGatewayOrderCodeForUpdate(gatewayOrderCode)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PAYMENT_TRANSACTION_NOT_FOUND));
+    }
+
+    private Order lockOrderBeforeTransactionById(Long transactionId) {
+        return transactionRepository
+                .findOrderIdById(transactionId)
+                .map(orderSettlementService::loadForPayment)
+                .orElse(null);
+    }
+
+    private Order lockOrderBeforeTransactionByGatewayOrderCode(Long gatewayOrderCode) {
+        return transactionRepository
+                .findOrderIdByGatewayOrderCode(gatewayOrderCode)
+                .map(orderSettlementService::loadForPayment)
+                .orElse(null);
+    }
+
+    private void attachOrLockTransactionOrder(PaymentTransaction transaction, Order preLockedOrder) {
+        if (preLockedOrder != null
+                && transaction.getOrder() != null
+                && preLockedOrder.getId() != null
+                && preLockedOrder.getId().equals(transaction.getOrder().getId())) {
+            transaction.setOrder(preLockedOrder);
+            return;
+        }
+        lockTransactionOrder(transaction);
     }
 
     private void lockTransactionOrder(PaymentTransaction transaction) {

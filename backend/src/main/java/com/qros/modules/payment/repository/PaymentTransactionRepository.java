@@ -18,6 +18,12 @@ import org.springframework.lang.NonNull;
 
 public interface PaymentTransactionRepository extends JpaRepository<PaymentTransaction, Long> {
 
+    @Query("SELECT t.order.id FROM PaymentTransaction t WHERE t.id = :id")
+    Optional<Long> findOrderIdById(@Param("id") @NonNull Long id);
+
+    @Query("SELECT t.order.id FROM PaymentTransaction t WHERE t.gatewayOrderCode = :gatewayOrderCode")
+    Optional<Long> findOrderIdByGatewayOrderCode(@Param("gatewayOrderCode") @NonNull Long gatewayOrderCode);
+
     @EntityGraph(attributePaths = {"order", "order.table", "createdBy"})
     @Query("SELECT t FROM PaymentTransaction t WHERE t.id = :id")
     Optional<PaymentTransaction> findWithOrderById(@Param("id") @NonNull Long id);
@@ -61,6 +67,7 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
                               com.qros.modules.payment.model.enums.PaymentTransactionStatus.PENDING
                           )
                           AND t.paymentMethod <> com.qros.shared.enums.PaymentMethod.CASH
+                        ORDER BY t.id ASC
                         """)
     List<PaymentTransaction> findPendingOnlineTransactionsByOrderId(@Param("orderId") Long orderId);
 

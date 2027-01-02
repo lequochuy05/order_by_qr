@@ -91,6 +91,25 @@ public class Admin2faService {
             return 'OK:' .. email
             """, String.class);
 
+    private static final DefaultRedisScript<Long> RESEND_OTP_SCRIPT = new DefaultRedisScript<>("""
+            if redis.call('EXISTS', KEYS[1]) == 0 then
+                return 0
+            end
+            local method = redis.call('HGET', KEYS[1], 'method') or 'EMAIL_OTP'
+            if method == 'TOTP' then
+                return -1
+            end
+            local resends = tonumber(redis.call('HGET', KEYS[1], 'resends') or '0')
+            local maxResends = tonumber(ARGV[3])
+            if resends >= maxResends then
+                return -2
+            end
+            redis.call('HSET', KEYS[1], 'otpHash', ARGV[1])
+            redis.call('HINCRBY', KEYS[1], 'resends', 1)
+            redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
+            return 1
+            """, Long.class);
+
     private final StringRedisTemplate redisTemplate;
     private final EmailService emailService;
     private final AdminTotpService adminTotpService;
@@ -291,10 +310,27 @@ public class Admin2faService {
                     e);
         }
 
-        // Update only otpHash and atomically increment resends so concurrent verify2fa attempts are never overwritten.
-        redisTemplate.opsForHash().put(ticketKey, FIELD_OTP_HASH, hashOtp(newOtp));
-        redisTemplate.opsForHash().increment(ticketKey, FIELD_RESENDS, 1L);
-        redisTemplate.expire(ticketKey, Duration.ofSeconds(Math.max(1L, remainingSeconds)));
+        // Atomically update otpHash, increment resends, and preserve remaining TTL only if the ticket still exists.
+        Long updated = redisTemplate.execute(
+                RESEND_OTP_SCRIPT,
+                List.of(ticketKey),
+                hashOtp(newOtp),
+                Long.toString(Math.max(1L, remainingSeconds)),
+                Integer.toString(MAX_RESENDS));
+        if (Long.valueOf(0L).equals(updated) || updated == null) {
+            redisTemplate.delete(cooldown);
+            throw new BusinessException(ErrorCode.EXPIRED_2FA_TICKET);
+        }
+        if (Long.valueOf(-1L).equals(updated)) {
+            redisTemplate.delete(cooldown);
+            throw new BusinessException(
+                    ErrorCode.INVALID_REQUEST, "Resend is only available for email OTP verification");
+        }
+        if (Long.valueOf(-2L).equals(updated)) {
+            redisTemplate.delete(cooldown);
+            throw new BusinessException(
+                    ErrorCode.TOO_MANY_2FA_ATTEMPTS, "Maximum 2FA code resend limit reached. Please log in again");
+        }
     }
 
     public String getTicketEmail(@NonNull String preAuthToken) {

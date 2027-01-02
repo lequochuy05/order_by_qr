@@ -2,8 +2,10 @@ package com.qros.modules.order.repository;
 
 import com.qros.modules.menu.model.MenuItem;
 import com.qros.modules.order.model.OrderItem;
+import com.qros.modules.order.repository.projection.OrderLockScopeProjection;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +16,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
+
+    @Query("""
+            SELECT o.id AS orderId,
+                   ts.id AS tableSessionId,
+                   t.id AS tableId
+            FROM OrderItem oi
+            JOIN oi.order o
+            LEFT JOIN o.tableSession ts
+            LEFT JOIN o.table t
+            WHERE oi.id IN :itemIds
+            ORDER BY o.id ASC
+            """)
+    List<OrderLockScopeProjection> findOrderLockScopesByItemIds(@Param("itemIds") Collection<Long> itemIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT oi FROM OrderItem oi WHERE oi.id = :id")

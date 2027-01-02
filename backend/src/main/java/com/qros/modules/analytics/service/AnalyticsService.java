@@ -50,7 +50,9 @@ public class AnalyticsService {
     private final AnalyticsForecastService analyticsForecastService;
     private final OrderService orderService;
 
-    @Cacheable(value = CacheNames.STATS_DASHBOARD, key = "'dashboard:' + #from + ':' + #to")
+    @Cacheable(
+            value = CacheNames.STATS_DASHBOARD,
+            key = "'dashboard:' + T(com.qros.shared.time.AppTime).today() + ':' + #from + ':' + #to")
     public DashboardSummaryResponse getDashboardSummary(LocalDate from, LocalDate to) {
         DateRange range = normalizeDateRange(from, to, DASHBOARD_DAYS);
 
@@ -86,12 +88,16 @@ public class AnalyticsService {
                 getRecentOrders(todayStart, tomorrowStart, 5));
     }
 
-    @Cacheable(value = CacheNames.ANALYTICS, key = "'revenue:' + #from + ':' + #to")
+    @Cacheable(
+            value = CacheNames.ANALYTICS,
+            key = "'revenue:' + T(com.qros.shared.time.AppTime).today() + ':' + #from + ':' + #to")
     public List<RevenuePointResponse> getRevenueSeries(LocalDate from, LocalDate to) {
         return loadRevenueSeries(normalizeDateRange(from, to, DEFAULT_DAYS));
     }
 
-    @Cacheable(value = CacheNames.ANALYTICS, key = "'users:' + #from + ':' + #to + ':' + #limit")
+    @Cacheable(
+            value = CacheNames.ANALYTICS,
+            key = "'users:' + T(com.qros.shared.time.AppTime).today() + ':' + #from + ':' + #to + ':' + #limit")
     public List<UserPerformanceResponse> getUserPerformance(LocalDate from, LocalDate to, int limit) {
         return loadUserPerformance(normalizeDateRange(from, to, DEFAULT_DAYS), limit);
     }
@@ -100,7 +106,9 @@ public class AnalyticsService {
         return loadOrderDetails(normalizeDateRange(from, to, DEFAULT_DAYS), pageable);
     }
 
-    @Cacheable(value = CacheNames.ANALYTICS, key = "'topItems:' + #from + ':' + #to + ':' + #limit")
+    @Cacheable(
+            value = CacheNames.ANALYTICS,
+            key = "'topItems:' + T(com.qros.shared.time.AppTime).today() + ':' + #from + ':' + #to + ':' + #limit")
     public List<TopSellingItemResponse> getTopSellingItems(LocalDate from, LocalDate to, int limit) {
         return loadTopSellingItems(normalizeDateRange(from, to, DEFAULT_DAYS), limit);
     }
@@ -162,6 +170,9 @@ public class AnalyticsService {
 
     public com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse getOrderAnalytics(
             String status, LocalDate from, LocalDate to, String orderId, String tableNumber) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new BusinessException(ErrorCode.INVALID_DATE_RANGE);
+        }
         Long parsedOrderId = parseOrderId(orderId);
         if (orderId != null && !orderId.isBlank() && parsedOrderId == null) {
             return new com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse(

@@ -17,6 +17,7 @@ import com.qros.modules.order.model.enums.OrderItemStatus;
 import com.qros.modules.order.model.enums.OrderStatus;
 import com.qros.modules.order.model.enums.PaymentStatus;
 import com.qros.modules.order.repository.OrderRepository;
+import com.qros.modules.order.repository.projection.OrderLockScopeProjection;
 import com.qros.modules.order.state.CancelledState;
 import com.qros.modules.order.state.OrderState;
 import com.qros.modules.order.state.OrderStateFactory;
@@ -203,5 +204,50 @@ class OrderStatusServiceTest {
         verify(inventoryReservationService).restoreOrderItem(pending);
         verify(inventoryReservationService, never()).restoreOrderItem(finished);
         verify(orderRepository).delete(order);
+    }
+
+    @Test
+    void cancelOrderPreLocksTablesAndSessionAndRestoresItemsInAscendingIdOrder() {
+        Order order = Order.builder()
+                .id(15L)
+                .status(OrderStatus.SERVING)
+                .paymentStatus(PaymentStatus.PENDING)
+                .tableSession(TableSession.builder().id(99L).build())
+                .build();
+        OrderItem itemHigh =
+                OrderItem.builder().id(500L).status(OrderItemStatus.PENDING).build();
+        OrderItem itemLow =
+                OrderItem.builder().id(100L).status(OrderItemStatus.COOKING).build();
+        order.addItem(itemHigh);
+        order.addItem(itemLow);
+
+        OrderLockScopeProjection scope = new OrderLockScopeProjection() {
+            @Override
+            public Long getOrderId() {
+                return 15L;
+            }
+
+            @Override
+            public Long getTableSessionId() {
+                return 99L;
+            }
+
+            @Override
+            public Long getTableId() {
+                return 7L;
+            }
+        };
+        when(orderRepository.findLockScopeById(15L)).thenReturn(Optional.of(scope));
+        when(orderRepository.findByIdForUpdate(15L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+
+        orderStatusService.cancelOrder(15L);
+
+        var lockOrder = org.mockito.Mockito.inOrder(orderRepository, tableSessionService, inventoryReservationService);
+        lockOrder.verify(orderRepository).findLockScopeById(15L);
+        lockOrder.verify(tableSessionService).lockTablesAndSessionForOrder(99L, 7L);
+        lockOrder.verify(orderRepository).findByIdForUpdate(15L);
+        lockOrder.verify(inventoryReservationService).restoreOrderItem(itemLow);
+        lockOrder.verify(inventoryReservationService).restoreOrderItem(itemHigh);
     }
 }

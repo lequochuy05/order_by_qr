@@ -26,11 +26,13 @@ import com.qros.shared.time.AppTime;
 import com.qros.shared.transaction.TransactionSideEffectService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
@@ -250,9 +252,32 @@ public class TableSessionService {
 
     @Transactional
     public TableSession getOrCreateStaffSession(@NonNull Long tableId) {
-        DiningTable table = tableRepository
-                .findByIdForUpdate(tableId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND, "Table ID invalid"));
+        // Peek any active merged session membership so all member tables are locked in canonical ID order.
+        List<Long> observedTableIds = membershipRepository
+                .findActiveOpenMembershipByTableId(tableId, TableSessionStatus.OPEN)
+                .map(TableSessionTable::getSession)
+                .map(observed -> membershipRepository.findActiveTableIdsBySessionId(observed.getId()))
+                .orElse(List.of());
+
+        boolean hasMergedMembers = observedTableIds.stream().anyMatch(id -> id != null && !id.equals(tableId));
+        DiningTable table;
+        Set<Long> lockedTableIds;
+        if (hasMergedMembers) {
+            TreeSet<Long> sortedIds = new TreeSet<>();
+            sortedIds.add(tableId);
+            observedTableIds.stream().filter(java.util.Objects::nonNull).forEach(sortedIds::add);
+            List<DiningTable> lockedTables = tableRepository.findAllByIdInForUpdate(new ArrayList<>(sortedIds));
+            table = lockedTables.stream()
+                    .filter(candidate -> tableId.equals(candidate.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND, "Table ID invalid"));
+            lockedTableIds = sortedIds;
+        } else {
+            table = tableRepository
+                    .findByIdForUpdate(tableId)
+                    .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_NOT_FOUND, "Table ID invalid"));
+            lockedTableIds = Set.of(table.getId());
+        }
 
         if (table.getStatus() == TableStatus.INACTIVE) {
             throw new BusinessException(
@@ -262,20 +287,17 @@ public class TableSessionService {
         TableSession session = membershipRepository
                 .findActiveOpenMembershipByTableId(table.getId(), TableSessionStatus.OPEN)
                 .map(TableSessionTable::getSession)
-                .flatMap(observed -> sessionRepository.findByIdForUpdate(observed.getId()))
+                .flatMap(observed -> {
+                    List<Long> currentMemberIds = membershipRepository.findActiveTableIdsBySessionId(observed.getId());
+                    if (currentMemberIds.stream().anyMatch(id -> id != null && !lockedTableIds.contains(id))) {
+                        throw new BusinessException(
+                                ErrorCode.CONCURRENT_MODIFICATION,
+                                "Table membership changed while creating the session. Refresh and try again.");
+                    }
+                    return sessionRepository.findByIdForUpdate(observed.getId());
+                })
                 .filter(TableSession::isOpen)
                 .orElse(null);
-
-        if (session != null) {
-            List<TableSessionTable> activeMemberships =
-                    membershipRepository.findActiveBySessionIdForUpdate(session.getId());
-            boolean stillMember = activeMemberships.stream()
-                    .anyMatch(m -> m.getTable() != null
-                            && table.getId().equals(m.getTable().getId()));
-            if (!stillMember) {
-                session = null;
-            }
-        }
 
         if (session == null) {
             session = createOpenSession(table, TableSessionSource.STAFF);
@@ -343,11 +365,60 @@ public class TableSessionService {
     }
 
     @Transactional
+    public void lockTablesAndSessionForOrder(Long tableSessionId, Long fallbackTableId) {
+        List<Long> sessionIds = tableSessionId != null ? List.of(tableSessionId) : List.of();
+        List<Long> tableIds = fallbackTableId != null ? List.of(fallbackTableId) : List.of();
+        lockTablesAndSessionsForOrders(sessionIds, tableIds);
+    }
+
+    @Transactional
+    public void lockTablesAndSessionsForOrders(Collection<Long> tableSessionIds, Collection<Long> fallbackTableIds) {
+        TreeSet<Long> sessionIds = new TreeSet<>();
+        if (tableSessionIds != null) {
+            tableSessionIds.stream().filter(java.util.Objects::nonNull).forEach(sessionIds::add);
+        }
+
+        TreeSet<Long> tableIds = new TreeSet<>();
+        if (fallbackTableIds != null) {
+            fallbackTableIds.stream().filter(java.util.Objects::nonNull).forEach(tableIds::add);
+        }
+
+        if (sessionIds.isEmpty() && !tableIds.isEmpty()) {
+            List<Long> openSessionIds = membershipRepository.findActiveOpenSessionIdsByTableIds(
+                    new ArrayList<>(tableIds), TableSessionStatus.OPEN);
+            if (openSessionIds != null) {
+                openSessionIds.stream().filter(java.util.Objects::nonNull).forEach(sessionIds::add);
+            }
+        }
+
+        for (Long sessionId : sessionIds) {
+            List<Long> memberTableIds = membershipRepository.findActiveTableIdsBySessionId(sessionId);
+            if (memberTableIds != null) {
+                memberTableIds.stream().filter(java.util.Objects::nonNull).forEach(tableIds::add);
+            }
+        }
+
+        // Canonical lock order: tables (id ASC) -> table_sessions (id ASC)
+        if (!tableIds.isEmpty()) {
+            tableRepository.findAllByIdInForUpdate(new ArrayList<>(tableIds));
+        }
+        if (!sessionIds.isEmpty()) {
+            sessionRepository.findAllByIdInForUpdate(new ArrayList<>(sessionIds));
+        }
+    }
+
+    @Transactional
     public TableSession requireOpenSession(@NonNull String sessionToken) {
         TableSessionToken token = requireActiveToken(sessionToken);
+        Long sessionId = token.getSession() != null ? token.getSession().getId() : null;
+        if (sessionId == null) {
+            throw new BusinessException(ErrorCode.TABLE_SESSION_NOT_FOUND);
+        }
 
+        // Canonical lock order: tables (id ASC) -> table_sessions
+        lockActiveMemberTables(sessionId);
         TableSession session = sessionRepository
-                .findByIdForUpdate(token.getSession().getId())
+                .findByIdForUpdate(sessionId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TABLE_SESSION_NOT_FOUND));
 
         validateOpenSession(session);

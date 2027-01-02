@@ -30,6 +30,10 @@ public class AuthRateLimitProperties {
 
     @Valid private Policy refreshIp = new Policy(30, Duration.ofMinutes(1));
 
+    @Valid private Policy twoFactorManageIp = new Policy(10, Duration.ofMinutes(15));
+
+    @Valid private Policy twoFactorManageAccount = new Policy(5, Duration.ofMinutes(15));
+
     @Getter
     @Setter
     @NoArgsConstructor

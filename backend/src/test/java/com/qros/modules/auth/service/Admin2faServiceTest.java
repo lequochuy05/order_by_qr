@@ -217,7 +217,8 @@ class Admin2faServiceTest {
     }
 
     @Test
-    void resend2faSuccessPreservesAttemptsAndFixedExpiryAndIncrementsResends() {
+    @SuppressWarnings("unchecked")
+    void resend2faSuccessUsesAtomicLuaScriptAndPreservesFixedExpiry() {
         String token = "resend-valid-token";
         long expiresAt = Instant.now().plusSeconds(180).getEpochSecond();
         when(valueOperations.setIfAbsent(
@@ -230,17 +231,49 @@ class Admin2faServiceTest {
                         "attempts", "2",
                         "resends", "1",
                         "expiresAt", Long.toString(expiresAt)));
+        when(redisTemplate.execute(
+                        any(RedisScript.class), eq(List.of("qros:2fa:ticket:" + token)), any(), any(), any()))
+                .thenReturn(1L);
 
         admin2faService.resend2fa(token);
 
         ArgumentCaptor<String> otpCaptor = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<Duration> ttlCaptor = ArgumentCaptor.forClass(Duration.class);
+        ArgumentCaptor<String> ttlCaptor = ArgumentCaptor.forClass(String.class);
         verify(emailService).sendAdmin2faOtpEmail(eq("admin@qros.vn"), otpCaptor.capture());
-        verify(hashOperations)
-                .put(eq("qros:2fa:ticket:" + token), eq("otpHash"), eq(Admin2faService.hashOtp(otpCaptor.getValue())));
-        verify(hashOperations).increment("qros:2fa:ticket:" + token, "resends", 1L);
-        verify(redisTemplate).expire(eq("qros:2fa:ticket:" + token), ttlCaptor.capture());
-        assertThat(ttlCaptor.getValue().getSeconds()).isBetween(1L, 180L);
+        verify(redisTemplate)
+                .execute(
+                        any(RedisScript.class),
+                        eq(List.of("qros:2fa:ticket:" + token)),
+                        eq(Admin2faService.hashOtp(otpCaptor.getValue())),
+                        ttlCaptor.capture(),
+                        eq(String.valueOf(Admin2faService.MAX_RESENDS)));
+        assertThat(Long.parseLong(ttlCaptor.getValue())).isBetween(1L, 180L);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void resend2faThrowsExpiredAndClearsCooldownWhenTicketDisappearsConcurrently() {
+        String token = "race-expired-token";
+        long expiresAt = Instant.now().plusSeconds(180).getEpochSecond();
+        String cooldownKey = Admin2faService.cooldownKeyForEmail("admin@qros.vn");
+        when(valueOperations.setIfAbsent(cooldownKey, "1", Duration.ofSeconds(60)))
+                .thenReturn(true);
+        when(hashOperations.entries("qros:2fa:ticket:" + token))
+                .thenReturn(Map.of(
+                        "email", "admin@qros.vn",
+                        "otpHash", Admin2faService.hashOtp("111111"),
+                        "attempts", "0",
+                        "resends", "0",
+                        "expiresAt", Long.toString(expiresAt)));
+        when(redisTemplate.execute(
+                        any(RedisScript.class), eq(List.of("qros:2fa:ticket:" + token)), any(), any(), any()))
+                .thenReturn(0L);
+
+        assertThatThrownBy(() -> admin2faService.resend2fa(token))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        ex -> assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.EXPIRED_2FA_TICKET));
+        verify(redisTemplate).delete(cooldownKey);
     }
 
     @Test

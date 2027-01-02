@@ -25,6 +25,6 @@ public record ComboRequest(
 
         @Min(value = 0, message = "Display order cannot be negative") Integer displayOrder,
 
-        @Valid @NotEmpty(message = "Combo must contain at least one item") @Size(min = 2, message = "Combo must contain at least two items") List<ComboItemRequest> items,
+        @NotEmpty(message = "Combo must contain at least one item") @Size(min = 2, max = 50, message = "Combo must contain between 2 and 50 items") List<@NotNull @Valid ComboItemRequest> items,
 
         Long version) {}
