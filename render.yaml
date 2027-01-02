@@ -79,17 +79,16 @@ services:
         value: https://app.wqros.app,https://wqros.app,https://wqros.vercel.app,https://localhost,capacitor://localhost
       - key: APP_TRUST_PROXY_HEADERS
         value: true
-      # 2-step rollout (see docs/DEPLOYMENT_PRODUCTION.md §7):
-      # 1) Create Cloudflare Transform Rule on api.wqros.app injecting X-Origin-Verify, then set APP_ORIGIN_VERIFY_SECRET on Render Dashboard.
-      # 2) Only after APP_ORIGIN_VERIFY_SECRET is active, switch APP_TRUST_CLOUDFLARE_HEADER=true and APP_TRUSTED_PROXY_HOPS=1 (validated on startup in prod).
+      # 2-step rollout completed & live-verified on Production (2027-01-02):
+      # Cloudflare Transform Rule on api.wqros.app injects X-Origin-Verify, APP_ORIGIN_VERIFY_SECRET is set on Render Dashboard.
       - key: APP_ORIGIN_VERIFY_HEADER
         value: X-Origin-Verify
       - key: APP_ORIGIN_VERIFY_SECRET
         sync: false
       - key: APP_TRUST_CLOUDFLARE_HEADER
-        value: false
+        value: true
       - key: APP_TRUSTED_PROXY_HOPS
-        value: 0
+        value: 1
       - key: PAYOS_CLIENT_ID
         sync: false
       - key: PAYOS_API_KEY
