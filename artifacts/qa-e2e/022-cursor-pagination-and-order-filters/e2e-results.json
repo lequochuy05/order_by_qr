@@ -1,0 +1,205 @@
+{
+  "executedAt": "2027-01-02T07:01:38.377Z",
+  "commit": "b07ed64",
+  "branch": "feat/cursor-pagination-and-order-filters",
+  "environment": "Isolated local ephemeral (order_by_qr_qa_tmp, Redis DB 15, mock SMTP :10255)",
+  "cases": {
+    "TC-022-001": {
+      "status": "PASS",
+      "evidence": {
+        "p1TableRowsInclHeaders": 27,
+        "dayHeaderCount": 2,
+        "uniqueDayHeaders": 2,
+        "relativeLabels": [
+          "Thứ 7 · 02/01/2027 · Hôm nay",
+          "Thứ 6 · 01/01/2027 · Hôm qua"
+        ],
+        "totalLoadedAfterLoadMore": 36,
+        "duplicates": 0,
+        "liveOrderExcludedFromCursorWalk": true,
+        "screenshot": "tc-022-001-history-grouped-loadmore.png"
+      }
+    },
+    "TC-022-002": {
+      "status": "PASS",
+      "evidence": {
+        "allCount": 37,
+        "completedCount": 25,
+        "awaitingCount": 4,
+        "preparingCount": 6,
+        "cancelledCount": 2,
+        "softDeletedInFact": 0,
+        "parityVerifiedForAll4Chips": true,
+        "screenshot": "tc-022-002-status-chips-parity.png"
+      }
+    },
+    "TC-022-003": {
+      "status": "PASS",
+      "evidence": {
+        "dineInCount": 24,
+        "takeawayCount": 13,
+        "hashIdMatched": 1,
+        "accentedSanMatched": 24,
+        "mangVeMatched": 13,
+        "wildcardMatched": 0,
+        "overflowStatuses": [
+          200,
+          200
+        ]
+      }
+    },
+    "TC-022-004": {
+      "status": "PASS",
+      "evidence": {
+        "anon": 401,
+        "staff": 403,
+        "chef": 403,
+        "cashier": 200,
+        "manager": 200,
+        "admin": 200
+      }
+    },
+    "TC-022-005": {
+      "status": "PASS",
+      "evidence": {
+        "rbacDenied": {
+          "staff": 403,
+          "chef": 403,
+          "cashier": 403
+        },
+        "page1Rows": 20,
+        "totalRowsAfterLoadMore": 25,
+        "screenshot": "tc-022-005-revenue-cursor.png"
+      }
+    },
+    "TC-022-006": {
+      "status": "PASS",
+      "evidence": {
+        "rbacDenied": {
+          "staff": 403,
+          "cashier": 403
+        },
+        "byType": {
+          "STOCK_IN": 36,
+          "ADJUSTMENT": 36,
+          "CONSUME": 36
+        },
+        "uiBadge": "108 giao dịch",
+        "screenshot": "tc-022-006-inventory-movements-over100.png"
+      }
+    },
+    "TC-022-007": {
+      "status": "PASS",
+      "evidence": {
+        "rbacDenied": {
+          "anon": 401,
+          "staff": 403,
+          "chef": 403,
+          "cashier": 403,
+          "manager": 403
+        },
+        "wildcardEscapedEmails": [
+          "user_pct%@example.test"
+        ],
+        "page1Rows": 25,
+        "totalRowsAfterLoadMore": 44,
+        "noSecretsLeaked": true,
+        "screenshot": "tc-022-007-security-audit-cursor.png"
+      }
+    },
+    "TC-022-008": {
+      "status": "PASS",
+      "evidence": {
+        "enLoadMoreVisible": true,
+        "enAllItemsLoadedVisible": true,
+        "darkModeActive": true,
+        "emptyStateVisible": true,
+        "mobileHorizontalOverflow": false,
+        "screenshot": "tc-022-008-mobile-en-dark.png"
+      }
+    },
+    "TC-017-007": {
+      "status": "PASS",
+      "evidence": {
+        "rbacNonAdmin403": true,
+        "totpEnabled": true,
+        "badDisableStatus": 400,
+        "rateLimit429Triggered": true
+      }
+    },
+    "TC-017-008": {
+      "status": "PASS",
+      "evidence": {
+        "twoFactorMethod": "TOTP",
+        "resendEmailButtonHiddenOnUi": true,
+        "firstTotpLoginStatus": 200,
+        "replayRejectedStatus": 400
+      }
+    },
+    "TC-017-009": {
+      "status": "PASS",
+      "evidence": {
+        "recoveryCodesIssued": 10,
+        "notReexposedByStatus": true,
+        "firstUseStatus": 200,
+        "remainingAfterFirstUse": 9,
+        "secondUseRejectedStatus": 400,
+        "cleanlyDisabledStatus": 200
+      }
+    },
+    "TC-017-010": {
+      "status": "PASS",
+      "evidence": {
+        "ipALockedAfter5": 423,
+        "ipBAllowedWhileALocked": 200,
+        "ipCLockedAtGlobalCap25": 423
+      }
+    },
+    "TC-018-005": {
+      "status": "PASS",
+      "evidence": {
+        "listedCount": 7,
+        "revokedSingleStatus": 200,
+        "device2RefreshAfter": 401,
+        "device3RefreshBeforeRevokeOthers": 200,
+        "device3RefreshAfterRevokeOthers": 401,
+        "device1AliveAfter": 200
+      }
+    },
+    "TC-018-006": {
+      "status": "PASS",
+      "evidence": {
+        "managerDeniedStatus": 403,
+        "adminRevokeStatus": 200,
+        "staffOldSessionsAfter": {
+          "s1Me": 401,
+          "s2Me": 401,
+          "s1Ref": 401
+        },
+        "staffReloginStatus": 200
+      }
+    },
+    "TC-018-007": {
+      "status": "PASS",
+      "evidence": {
+        "chefWifiPassword": null,
+        "staffVisible": true,
+        "cashierVisible": true,
+        "managerVisible": true
+      }
+    },
+    "TC-018-008": {
+      "status": "PASS",
+      "evidence": {
+        "httpRejected": 400,
+        "jsRejected": 400,
+        "httpsPreserved": "https://cdn.example.test/logo.png"
+      }
+    }
+  },
+  "summary": {
+    "total": 16,
+    "pass": 16,
+    "fail": 0
+  }
+}

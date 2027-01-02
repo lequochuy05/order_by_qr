@@ -63,14 +63,14 @@ function OrderHistoryFilters({
             type="date"
             value={customStartDate}
             onChange={(event) => onCustomStartDateChange(event.target.value)}
-            className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 px-3.5 py-1.5 text-xs font-bold text-[var(--qros-ink)] outline-none transition focus:border-[var(--qros-forest)]"
+            className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 px-3.5 py-1.5 text-xs font-bold text-[var(--qros-ink)] outline-none transition focus:border-[var(--qros-forest-ink)]"
           />
           <span className="font-bold text-[var(--qros-muted)]">→</span>
           <input
             type="date"
             value={customEndDate}
             onChange={(event) => onCustomEndDateChange(event.target.value)}
-            className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 px-3.5 py-1.5 text-xs font-bold text-[var(--qros-ink)] outline-none transition focus:border-[var(--qros-forest)]"
+            className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/60 px-3.5 py-1.5 text-xs font-bold text-[var(--qros-ink)] outline-none transition focus:border-[var(--qros-forest-ink)]"
           />
         </div>
       )}
@@ -87,7 +87,7 @@ function OrderHistoryFilters({
             value={searchTerm}
             onChange={(event) => onSearchTermChange(event.target.value)}
             placeholder={isEn ? 'Order ID or table...' : 'Mã đơn hoặc số bàn...'}
-            className="h-10 w-full rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] pl-9 pr-4 text-xs font-semibold text-[var(--qros-ink)] outline-none transition placeholder:text-[var(--qros-muted)] focus:border-[var(--qros-forest)]"
+            className="h-10 w-full rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] pl-9 pr-4 text-xs font-semibold text-[var(--qros-ink)] outline-none transition placeholder:text-[var(--qros-muted)] focus:border-[var(--qros-forest-ink)]"
           />
         </div>
 

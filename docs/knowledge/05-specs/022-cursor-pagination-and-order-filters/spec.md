@@ -2,7 +2,7 @@
 
 - **Type:** `Enhancement / Performance & Query Accuracy`
 - **Branch / Track:** `Nhánh A (Full SDD)`
-- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Archived)*
+- **Status:** `Archived` *(Draft → In Progress → Implemented (Pending Review) → Implemented (Pending QA Gate 4) → Archived · đóng Gate 4 `Đạt` bởi Lê Quốc Huy ngày `2027-01-02`)*
 - **Git Branch:** `feat/cursor-pagination-and-order-filters` *(tách từ `fix/audit-hardening-and-concurrency` @ `f7e56b2` để giữ chuỗi migration `V1.34 → V1.35` và sự kiện audit `AUD-07` liền mạch)*
 - **Source of Truth:**
   - PO: [journey-features.md](../../01-po/journey-features.md) (`F3.3`, `F3.5`, `F5.1`, `F5.3`, `F6.3`, `F6.4`)

@@ -1,7 +1,7 @@
 # Test Report — `018-group4-audit-logs-sessions-polish`
 
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 6)
-> **Trạng thái cổng:** ✅ **GATE 4 — ĐÃ XÁC NHẬN (`Đạt` — Run #2)** bởi **Lê Quốc Huy** (`2026-12-31` — **`4/4` PASS**, đã đóng `BUG-004` & `BUG-005` sang `Verified` sau `Spec 020`).
+> **Trạng thái cổng:** ✅ **GATE 4 — ĐÃ XÁC NHẬN (`Đạt` — `8/8` TC `Approved` `PASS`: Run #2 gốc `4/4` + Run #3 mở rộng `4/4`)** bởi **Lê Quốc Huy** (`2027-01-02`, đã đóng `BUG-004`/`BUG-005` sang `Verified`).
 
 ## 1. Thông tin lần chạy
 
@@ -69,3 +69,21 @@
 |---|---|---|---|---|
 | **GATE 4 (Run #1)** | **`Không đạt`** | Lê Quốc Huy | `2026-12-29` | `2 PASS / 2 FAIL` (`BUG-004`, `BUG-005` mức `Major/P0`); đã giao `sdd-coding-sync` xử lý qua `Spec 020`. |
 | **GATE 4 (Run #2)** | ✅ **`Đạt`** | Lê Quốc Huy | `2026-12-31` | **`4/4 PASS`**, `0` lỗi mở (`BUG-004`/`BUG-005` → `Verified`), gói `017` tái chạy `6/6 PASS`, Backend `504/504`, Frontend `252/252`, lưu trữ `Spec 020`. |
+
+---
+
+## 6. Run #3 — Đợt mở rộng `TC-018-005..008` *(Phiên thiết bị, Admin thu hồi phiên, ẩn Wi-Fi `CHEF`, HTTPS logo)*
+
+- **Ngày chạy / Commit:** `2027-01-02` · commit `b07ed64` (`feat/cursor-pagination-and-order-filters`)
+- **Môi trường:** Local cô lập (`order_by_qr_qa_tmp`, Redis DB `15`, mock SMTP `:10255`).
+- **Bằng chứng lưu trữ:** [e2e-results.json](../../../../artifacts/qa-e2e/022-cursor-pagination-and-order-filters/e2e-results.json)
+
+| TC | Ưu tiên | Kết quả | Bằng chứng chính |
+|---|---|---|---|
+| `TC-018-005` | P0 | **`PASS`** | Liệt kê `7` phiên; thu hồi lẻ Thiết bị 2 `200` (refresh Thiết bị 2 `401`, Thiết bị 3 vẫn `200`); thu hồi thiết bị khác `200` (Thiết bị 3 `401`, Thiết bị 1 `200`). |
+| `TC-018-006` | P0 | **`PASS`** | `MANAGER` bị chặn `403`; `ADMIN` thu hồi phiên `STAFF` `200` (2 phiên cũ + refresh `401`), đăng nhập lại `200`. |
+| `TC-018-007` | P1 | **`PASS`** | `CHEF` nhận `wifiPassword=null`; `STAFF`/`CASHIER`/`MANAGER` nhận đúng giá trị cấu hình. |
+| `TC-018-008` | P1 | **`PASS`** | Từ chối `http://` (`400`) và `javascript:` (`400`), giữ nguyên `https://cdn.example.test/logo.png`. |
+
+- **Tổng Run #3 mở rộng:** **`4/4 PASS`** (`P0`: `2/2`, `P1`: `2/2`), `0` lỗi mở → Tổng gói `018`: **`8/8 PASS`**.
+- **✅ GATE 4 mở rộng — ĐÃ XÁC NHẬN (`Đạt`):** Xác nhận bởi **Lê Quốc Huy** (`2027-01-02`).

@@ -5,8 +5,8 @@
 > **Kế thừa bắt buộc từ:**
 > - **PO (`01-po/`):** [personas.md](../01-po/personas.md) (`PER-01` → `PER-06`) · [journey-features.md](../01-po/journey-features.md) (`STG-01` → `STG-06`, `F1.1` → `F6.8`)
 > - **Design (`02-design/`):** [PROTOTYPE_SCREEN_MAP.md](../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-01` → `SCR-28`) · [DESIGN_SYSTEM.md](../02-design/DESIGN_SYSTEM.md)
-> - **BA PRD (`03-ba/`):** [PRD_BY_USER_STAGE.md](./PRD_BY_USER_STAGE.md) (`BR-01` → `BR-38`)  
-> **Bàn giao cho:** [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md) (Tầng 4 — SE thiết kế kỹ thuật) & QA *(Tổng: 36 User Stories `US-001` → `US-036` · 108 Acceptance Criteria · `P0`: 13 US / `P1`: 15 US / `P2`: 8 US)*
+> - **BA PRD (`03-ba/`):** [PRD_BY_USER_STAGE.md](./PRD_BY_USER_STAGE.md) (`BR-01` → `BR-39`)  
+> **Bàn giao cho:** [SYSTEM_DESIGN.md](../04-tech/SYSTEM_DESIGN.md) (Tầng 4 — SE thiết kế kỹ thuật) & QA *(Tổng: 36 User Stories `US-001` → `US-036` · 119 Acceptance Criteria · `P0`: 13 US / `P1`: 15 US / `P2`: 8 US)*
 
 ---
 
@@ -27,10 +27,12 @@
 - **Story:** Là một **Nhân sự nhà hàng**, tôi muốn đăng nhập tại `SCR-02` và được đưa thẳng tới màn hình làm việc đúng vai trò của mình, để vào ca nhanh chóng mà không lạc hướng.
 - **Acceptance Criteria:**
   1. **Given** tôi nhập đúng tài khoản của `PER-03 (Chef)`, **When** tôi đăng nhập thành công trên `SCR-02`, **Then** hệ thống đưa tôi thẳng tới màn hình Bếp `SCR-12` *(tương tự: `PER-02`/`PER-04` → `SCR-11`, `PER-05` → `SCR-10`)*.
-  2. **Given** tôi nhập sai mật khẩu **5 lần liên tiếp trong vòng 15 phút**, **When** tôi thử đăng nhập tiếp, **Then** tài khoản bị khóa tạm thời **15 phút** và `SCR-02` thông báo rõ thời điểm có thể thử lại (`BR-03`).
+  2. **Given** tôi nhập sai mật khẩu **5 lần liên tiếp trong vòng 15 phút** từ cùng một cặp email và địa chỉ mạng (IP), **When** tôi thử đăng nhập tiếp từ IP đó, **Then** cặp `(email + IP)` bị khóa tạm thời **15 phút** và `SCR-02` thông báo rõ thời điểm có thể thử lại, trong khi đăng nhập hợp lệ từ một IP khác vẫn hoạt động bình thường; nếu tổng số lần sai từ nhiều IP phân tán đạt trần **25 lần trong 15 phút**, tài khoản bị khóa tạm thời trên diện rộng (`BR-03`).
   3. **Given** tôi là `PER-02 (Staff)` nhưng cố mở màn hình báo cáo doanh thu `SCR-22` hoặc kho nguyên liệu `SCR-18`, **When** hệ thống kiểm tra quyền, **Then** chuyển hướng ngay sang `SCR-06` (Không có quyền truy cập).
   4. **Given** tôi là `PER-06 (Admin)` đang quản trị nhân sự trên `SCR-21`, **When** tôi cố tự hạ quyền, tự vô hiệu hóa chính mình hoặc khóa tài khoản Chủ quán đang hoạt động cuối cùng, **Then** hệ thống chặn thao tác và hiển thị thông báo bảo vệ quyền quản trị tối thiểu (`BR-04`).
-  5. **Given** tôi đăng nhập cùng một tài khoản nhân sự trên nhiều thiết bị (tối đa 10 thiết bị), **When** thiết bị thứ 2 đăng nhập hoặc thiết bị thứ 1 bấm đăng xuất, **Then** phiên trên các thiết bị còn lại vẫn hoạt động bình thường không bị đá văng; ngược lại, khi đổi mật khẩu, đặt lại mật khẩu hoặc tài khoản bị khóa thì toàn bộ phiên trên mọi thiết bị lập tức mất hiệu lực; riêng màn hình Bếp KDS `SCR-12` được miễn tự động đăng xuất sau 20 phút không tương tác (`BR-03`).
+  5. **Given** tôi đăng nhập cùng một tài khoản nhân sự trên nhiều thiết bị (tối đa 10 thiết bị), **When** thiết bị thứ 2 đăng nhập hoặc thiết bị thứ 1 bấm đăng xuất, **Then** phiên trên các thiết bị còn lại vẫn hoạt động bình thường không bị đá văng; ngược lại, khi đổi mật khẩu, đặt lại mật khẩu hoặc tài khoản bị khóa thì toàn bộ phiên trên mọi thiết bị lập tức mất hiệu lực (kể cả trong cùng giây đăng nhập); riêng màn hình Bếp KDS `SCR-12` được miễn tự động đăng xuất sau 20 phút không tương tác (`BR-03`).
+  6. **Given** tôi đang đăng nhập bằng tài khoản nhân sự (`PER-02..06`) trên nhiều thiết bị và mở mục *Phiên đăng nhập đang hoạt động* tại `SCR-26`, **When** tôi thu hồi một phiên thiết bị lẻ hoặc bấm *"Đăng xuất các thiết bị khác"*, **Then** đúng phiên đã chọn (hoặc toàn bộ thiết bị khác) mất hiệu lực ngay lập tức trong khi phiên thiết bị hiện tại vẫn duy trì bình thường (`BR-03`).
+  7. **Given** tôi là `PER-06 (Admin)` trên `SCR-21` và chọn một nhân sự khác đang đăng nhập, **When** tôi bấm *"Thu hồi toàn bộ phiên"* và xác nhận, **Then** mọi phiên đang hoạt động của nhân sự đó bị thu hồi tức thì mà **không** khóa hoặc ngưng hoạt động tài khoản; thao tác này bị ẩn và chặn quyền đối với `PER-02..05` và chính tài khoản đang đăng nhập (`BR-03`, `BR-04`).
 
 ### `US-003`: Xác thực 2 lớp (2FA OTP) cho tài khoản Chủ nhà hàng
 - **Stage:** `STG-01` | **Persona:** `PER-06 (Admin)` | **Priority:** `P0`
@@ -40,6 +42,8 @@
   1. **Given** tôi nhập đúng email và mật khẩu của `PER-06`, **When** bấm đăng nhập trên `SCR-02`, **Then** hệ thống gửi mã OTP 6 số có thời hạn ngắn và chuyển giao diện sang bước nhập 6 ô OTP.
   2. **Given** tôi nhập đúng mã OTP còn hiệu lực, **When** bấm xác nhận, **Then** tôi được cấp phiên làm việc và chuyển vào Dashboard `SCR-10`.
   3. **Given** tôi bấm "Gửi lại OTP" trong thời gian chờ **cooldown 60 giây**, vượt quá **3 lần gửi lại** trong thời hạn tuyệt đối **5 phút**, hoặc nhập sai mã OTP đủ **5 lần**, **When** chạm ngưỡng tương ứng, **Then** nút gửi lại tạm khóa kèm đồng hồ đếm ngược 60 giây (nếu còn trong cooldown) hoặc phiên chờ 2FA bị khóa/hủy yêu cầu đăng nhập lại từ đầu (nếu quá 3 lần gửi lại hoặc sai đủ 5 lần); nếu dịch vụ gửi email gặp sự cố, hệ thống hủy phiên chờ 2FA và hiển thị thông báo tạm gián đoạn thân thiện (`BR-02`).
+  4. **Given** tôi là `PER-06 (Admin)` bật xác thực 2 lớp bằng **ứng dụng Authenticator** trên `SCR-26`, **When** tôi thiết lập, xác nhận, xem trạng thái, tắt tính năng hoặc đăng nhập bằng mã 6 số trên `SCR-02`, **Then** hệ thống ẩn nút gửi lại email OTP khi đã bật, cho phép đăng nhập bằng mã Authenticator hợp lệ, **từ chối dùng lại (replay)** cùng một mã trong cửa sổ hiệu lực, và chặn mọi vai trò `PER-02..05` thao tác quản lý Authenticator (`BR-02`).
+  5. **Given** tôi vừa kích hoạt Authenticator thành công trên `SCR-26`, **When** hệ thống cấp bộ **10 mã khôi phục dùng một lần**, **Then** danh sách 10 mã chỉ hiển thị duy nhất **1 lần** để tôi lưu giữ, mỗi mã dùng đăng nhập thay thế được khi mất thiết bị và lập tức mất hiệu lực sau khi sử dụng thành công lần đầu (`BR-02`).
 
 ### `US-004`: Khôi phục mật khẩu an toàn & bắt buộc đổi mật khẩu lần đầu
 - **Stage:** `STG-01` | **Persona:** `PER-02..06` | **Priority:** `P1`
@@ -148,6 +152,7 @@
 - **Acceptance Criteria:**
   1. **Given** tôi đăng nhập bằng `PER-03 (Chef)` trên `SCR-18`, **When** tôi thực hiện nhập kho hoặc điều chỉnh tồn kèm lý do hợp lệ, **Then** số lượng tồn cập nhật tức thì và lưu đầy đủ dấu vết người thực hiện + thời gian.
   2. **Given** tôi là `PER-03 (Chef)`, **When** xem giao diện kho và thực đơn, **Then** tôi không có quyền xóa nguyên liệu (thuộc `PER-06`) và không được sửa công thức định lượng BOM (thuộc `PER-05`/`PER-06`).
+  3. **Given** lịch sử biến động kho trên `SCR-18` có hơn `100` giao dịch gồm nhiều loại (*Nhập kho / Kiểm kê / Trừ theo đơn*), **When** tôi mở tab *Lịch sử kho*, lọc theo một loại biến động và bấm **Tải thêm**, **Then** danh sách tải nối tiếp từng lượt `20` giao dịch mới nhất trước, hiển thị đúng loại đã lọc, vượt được mốc `100` dòng mà không trùng hay sót (`BR-39`).
 
 ---
 
@@ -238,6 +243,8 @@
 - **Acceptance Criteria:**
   1. **Given** tôi đăng nhập bằng `PER-04 (Cashier)`, **When** tôi mở `SCR-14`, **Then** hệ thống tải thành công danh sách hóa đơn phân trang kèm bộ lọc ngày, trạng thái và phương thức thanh toán.
   2. **Given** tôi chọn một hóa đơn bất kỳ trên `SCR-14`, **When** mở chi tiết, **Then** hiển thị đầy đủ danh sách món, ưu đãi/voucher, phương thức thanh toán, tiền khách đưa/tiền thối và nút in lại hóa đơn.
+  3. **Given** tôi mở `SCR-14` với nhiều đơn rải rác qua nhiều ngày và có đơn mới phát sinh trong lúc tra cứu, **When** tôi lọc theo loại đơn (*Tại bàn / Mang về*), trạng thái (*Tất cả / Đã thanh toán / Chờ thanh toán / Đang chuẩn bị / Đã hủy*), nhập từ khóa tìm kiếm (mã đơn `#id`, tên bàn có dấu như *"sân"*, từ khóa *"mang ve"*, ký tự đặc biệt `%`/`_`/`\` hoặc chuỗi số quá dài) và bấm **Tải thêm**, **Then** các đơn cùng ngày gom gọn dưới **1 dòng tiêu đề ngày** (*Hôm nay / Hôm qua*), mỗi lượt tải tối đa `25` đơn không trùng/không sót, khớp đúng tên bàn có dấu và từ khóa mang về, ký tự đặc biệt không khớp sai và chuỗi số quá dài trả rỗng an toàn không lỗi hệ thống (`BR-39`).
+  4. **Given** tôi đang xem các thẻ/chip thống kê trạng thái trên `SCR-14` và trong khoảng ngày có cả đơn đã bị xóa mềm, **When** tôi bấm chuyển lần lượt từng chip trạng thái (*Đã thanh toán / Chờ thanh toán / Đang chuẩn bị / Đã hủy*), **Then** số đếm trên **3 chip còn lại không bị đưa về `0`**, tổng số đơn khớp đúng giữa danh sách và thống kê, và đơn xóa mềm bị loại trừ khỏi cả hai nơi (`BR-39`).
 
 ---
 
@@ -259,6 +266,7 @@
 - **Acceptance Criteria:**
   1. **Given** tôi tạo khuyến mãi theo khung giờ/ngày trong tuần trên `SCR-20` hoặc voucher trên `SCR-19`, **When** lưu thành công, **Then** ưu đãi tự đồng bộ sang màn hình đặt món & thanh toán theo đúng điều kiện cấu hình.
   2. **Given** tôi tạo tài khoản nhân sự mới trên `SCR-21`, **When** gán 1 trong 5 vai trò nội bộ và lưu, **Then** tài khoản có đúng quyền của vai trò đó và áp dụng chính sách đổi mật khẩu lần đầu khi cần.
+  3. **Given** tôi đăng nhập bằng `PER-06 (Admin)` trên `SCR-21`, **When** tôi bấm *"Thu hồi toàn bộ phiên"* trên một tài khoản nhân sự khác và xác nhận, **Then** mọi phiên đang mở của nhân sự đó bị ngắt hiệu lực ngay mà không khóa tài khoản; nút này bị ẩn với `PER-05 (Manager)` và trên chính tài khoản của tôi (`BR-03`, `BR-04`).
 
 ### `US-022`: Xem Dashboard tổng quan, Top món bán chạy & Hiệu suất nhân sự
 - **Stage:** `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-06 (Admin)` | **Priority:** `P1`
@@ -275,6 +283,7 @@
 - **Acceptance Criteria:**
   1. **Given** tôi đăng nhập bằng `PER-05 (Manager)` hoặc `PER-06 (Admin)`, **When** mở `SCR-22` và `SCR-25`, **Then** hiển thị đầy đủ dữ liệu doanh thu thực thu, so sánh kỳ trước và khuyến nghị dự báo nhu cầu từ AI (tính cả nguyên liệu từ các món nằm trong Combo).
   2. **Given** nhân sự có vai trò thấp hơn (`PER-04 Cashier`, `PER-03 Chef`, `PER-02 Staff`) cố mở `SCR-22` hoặc `SCR-25`, **When** hệ thống kiểm tra quyền, **Then** bị từ chối truy cập và chuyển sang `SCR-06` (`BR-22`).
+  3. **Given** tôi đang xem khoảng ngày có nhiều hơn `20` đơn hoàn tất đã thanh toán trên `SCR-22`, **When** tôi mở bảng *Chi tiết giao dịch* và bấm **Tải thêm**, **Then** mỗi lượt tải nối tiếp tối đa `20` đơn (đầy đủ thời gian thanh toán, nhân viên, trạng thái, tổng tiền) không trùng lặp và khớp đúng khoảng ngày đã chọn (`BR-22`, `BR-39`).
 
 ### `US-024`: Tùy chọn cá nhân (VI/EN, Sáng/Tối) & Cấu hình Hệ thống 7 tab (tổng 8 tab)
 - **Stage:** `STG-06` | **Persona:** `PER-02..06` (Cá nhân) · `PER-06 (Admin)` (Hệ thống) | **Priority:** `P1`
@@ -282,8 +291,9 @@
 - **Story:** Là một **Nhân sự / Chủ nhà hàng**, tôi muốn tự tùy chỉnh ngôn ngữ `VI/EN` và chế độ Sáng/Tối theo sở thích cá nhân, đồng thời Chủ quán quản trị trọn vẹn 7 nhóm cấu hình nhà hàng (bao gồm bật/tắt tự thanh toán tại bàn) tại `SCR-26`.
 - **Acceptance Criteria:**
   1. **Given** bất kỳ nhân sự nào (`PER-02..06`) mở tab Tùy chọn cá nhân trên `SCR-26`, **When** chuyển đổi `Tiếng Việt ↔ English` hoặc `Light ↔ Dark Mode`, **Then** toàn bộ giao diện cập nhật tức thì đạt chuẩn tương phản `DESIGN_SYSTEM.md` và ghi nhớ cho lần truy cập sau.
-  2. **Given** tôi là `PER-06 (Admin)`, **When** tôi bật/tắt tùy chọn *Cho phép khách tự thanh toán tại bàn* hoặc cập nhật thông tin quán/logo/hóa đơn ở 7 tab hệ thống trên `SCR-26`, **Then** cấu hình được lưu và đồng bộ tức thời sang màn hình khách & nhân sự; nếu vai trò khác cố sửa cấu hình hệ thống sẽ bị chặn quyền.
-  3. **Given** tôi là `PER-06 (Admin)` cấu hình vị trí & widget thời tiết trên `SCR-26`, **When** tôi chọn tỉnh/thành *(34 đơn vị hành chính sau 01/07/2025)*, tìm theo địa chỉ quán, nhấp lên bản đồ tương tác hoặc bấm lấy vị trí hiện tại, **Then** hệ thống áp dụng kiểm soát sai số GPS 3 mức *(> 1000m từ chối ghi đè và cảnh báo vàng theo `km`; 200m < sai số ≤ 1000m cập nhật tọa độ kèm cảnh báo; ≤ 200m cập nhật bình thường)*, giữ nguyên tên khu vực đã nhập *(hoặc để trống)* mà không tự suy tên tỉnh từ khoảng cách, chặn lưu nếu bật widget khi thiếu cặp tọa độ hợp lệ, và khi widget bị tắt thì `SCR-05` hiển thị lời chào mặc định mà không hiển thị dữ liệu thời tiết.
+  2. **Given** tôi là `PER-06 (Admin)`, **When** tôi bật/tắt tùy chọn *Cho phép khách tự thanh toán tại bàn* hoặc cập nhật thông tin quán/logo/hóa đơn ở 7 tab hệ thống trên `SCR-26`, **Then** cấu hình được lưu và đồng bộ tức thời sang màn hình khách & nhân sự; đường dẫn logo bắt buộc dùng giao thức `https://` (từ chối `http://` hoặc định dạng không an toàn); mật khẩu Wi-Fi quán bị ẩn riêng với `PER-03 (Chef)` và hiển thị cho `PER-02` trở lên; nếu vai trò khác cố sửa cấu hình hệ thống sẽ bị chặn quyền (`BR-04`, `BR-22`).
+  3. **Given** tôi là `PER-06 (Admin)` cấu hình vị trí & widget thời tiết trên `SCR-26`, **When** tôi chọn tỉnh/thành *(34 đơn vị hành chính sau 01/07/2025)*, tìm theo địa chỉ quán *(giới hạn `30 lượt/phút`, tên khu vực tối đa `100 ký tự`)*, nhấp lên bản đồ tương tác hoặc bấm lấy vị trí hiện tại, **Then** hệ thống áp dụng kiểm soát sai số GPS 3 mức *(> 1000m từ chối ghi đè và cảnh báo vàng theo `km`; 200m < sai số ≤ 1000m cập nhật tọa độ kèm cảnh báo; ≤ 200m cập nhật bình thường)*, giữ nguyên tên khu vực đã nhập *(hoặc để trống)* mà không tự suy tên tỉnh từ khoảng cách, chặn lưu nếu bật widget khi thiếu cặp tọa độ hợp lệ, và khi widget bị tắt thì `SCR-05` hiển thị lời chào mặc định mà không hiển thị dữ liệu thời tiết (`BR-22`).
+  4. **Given** tôi mở khu vực *Nhật ký bảo mật hệ thống* trên `SCR-26`, **When** tôi đăng nhập bằng `PER-06 (Admin)`, lọc theo loại sự kiện (bao gồm lỗi thiết lập/xác nhận/tắt 2FA), mức độ cảnh báo, tìm email người thực hiện (có độ trễ nhẹ `300ms`, khớp nguyên văn `%`/`_`/`\`) và bấm **Tải thêm**, **Then** danh sách tải nối tiếp từng lượt `25` sự kiện mới nhất trước không trùng lặp, không chứa mật khẩu/OTP/token; các vai trò `PER-01..05` không thấy mục này và bị chặn truy cập (`BR-04`, `BR-39`).
 
 ### `US-029`: Xem AI Tóm tắt ca & Phân tích điều hành thông minh trên Dashboard
 - **Stage:** `STG-06` | **Persona:** `PER-05 (Manager)`, `PER-06 (Admin)` | **Priority:** `P2`

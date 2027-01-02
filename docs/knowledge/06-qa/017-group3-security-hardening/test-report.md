@@ -1,7 +1,7 @@
 # Test Report — `017-group3-security-hardening`
 
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 6)
-> **Trạng thái cổng:** 🛑 **GATE 4 — CHỜ XÁC NHẬN** bởi **Lê Quốc Huy** (`Đề xuất kết luận: Đạt` cho `6/6` TC đã Approved).
+> **Trạng thái cổng:** ✅ **GATE 4 — ĐÃ XÁC NHẬN (`Đạt` — `10/10` TC `Approved` `PASS`: `TC-017-001..006` gốc + `TC-017-007..010` mở rộng)** bởi **Lê Quốc Huy** (`2027-01-02`).
 
 ## 1. Thông tin lần chạy
 
@@ -20,7 +20,7 @@
 | Tổng TC `Approved` | **`6`** (`P0`: `6`) |
 | **`PASS` / `FAIL` / `BLOCKED` / `NOT RUN`** | **`6` PASS · `0` FAIL · `0` BLOCKED · `0` NOT RUN** |
 | Lỗi mở (`BUG-xxx`) | **`0`** |
-| Phạm vi chưa có TC (thiếu nguồn `03-ba`) | `OQ-017-01..05` (TOTP Authenticator, 10 mã khôi phục, khóa `(email + IP)` / trần `25`, chi tiết hạ tầng) — chờ duyệt Change Proposal `CP-QA-01..08` để bổ sung `03-ba/` trước khi viết TC. |
+| Phạm vi chưa có TC (thiếu nguồn `03-ba`) | `OQ-017-01..04` đã được đồng bộ vào `BR-02`/`BR-03`, `US-002`/`US-003` và `SCR-02`/`SCR-26` (`2027-01-02`), sinh đợt mở rộng **`TC-017-007..010` (`Draft`, chờ duyệt Gate 3)**. `OQ-017-05` là kiểm chứng ops/CI/security. |
 
 ## 3. Chi tiết từng Test Case
 
@@ -33,8 +33,25 @@
 | `TC-017-005` | P0 | **`PASS`** | `CHEF`→`/admin/kitchen`, `STAFF`/`CASHIER`→`/admin/tables`, `MANAGER`→`/admin/dashboard`; token giả mạo `401`; `STAFF` vào `/admin/inventory` & `/admin/statistics/revenue` chuyển về `/unauthorized` · [tc-017-005-staff-unauthorized.png](../../../../artifacts/qa-e2e/017-group3-security-hardening/tc-017-005-staff-unauthorized.png) · `JwtServiceTest` `2/2`, `CoreApiSecurityIntegrationTest` `13/13`, `RbacHardeningSecurityTest` `6/6`. |
 | `TC-017-006` | P0 | **`PASS`** | QR PNG cục bộ `200 image/png` (`989` bytes), `session-state` QR hợp lệ `qrValid=true`, QR sai chữ ký `qrValid=false`/`canOrder=false`, bàn `INACTIVE` `canOrder=false`, `VI/EN` & khóa nút đặt món đúng · [tc-017-006-qr-invalid-blocked.png](../../../../artifacts/qa-e2e/017-group3-security-hardening/tc-017-006-qr-invalid-blocked.png) · `TableQrServiceTest` `2/2`, `PublicTableQrControllerTest` `2/2`, `TableSessionServiceTest` `15/15`. |
 
-## 4. Kết luận đề xuất *(🛑 GATE 4)*
+## 4. Kết luận & Nhật ký Gate 4
 
-- **Đề xuất:** **`Đạt`** cho phạm vi `6/6` TC đã `Approved` có nguồn `03-ba/` (`BR-01..04`, `US-001..003`).
-- **Lưu ý phạm vi:** Phần TOTP Authenticator, mã khôi phục và cô lập khóa `(email + IP)` / trần `25` chưa được tính vào kết luận này vì còn nằm trong `OQ-017-01..04` chờ duyệt Change Proposal `CP-QA-01..08`.
-- **Chờ Lê Quốc Huy xác nhận Gate 4.**
+- **Kết luận đã xác nhận (`2027-01-02`, Lê Quốc Huy):** ✅ **`Đạt`** cho phạm vi `6/6` TC gốc đã `Approved` (`TC-017-001..006`, `BR-01..04`, `US-001..003`).
+- **Đợt mở rộng tiếp theo (`Run #2` bên dưới):** `TC-017-007..010` đã thực thi **`4/4 PASS`** và **đã xác nhận `Đạt` Gate 4 mở rộng** (`2027-01-02`, Lê Quốc Huy).
+
+---
+
+## 5. Run #2 — Đợt mở rộng `TC-017-007..010` *(TOTP, 10 mã khôi phục, khóa `(email + IP)`)*
+
+- **Ngày chạy / Commit:** `2027-01-02` · commit `b07ed64` (`feat/cursor-pagination-and-order-filters`)
+- **Môi trường:** Local cô lập (`order_by_qr_qa_tmp`, Redis DB `15`, mock SMTP `:10255`, `--app.security.trust-proxy-headers=true --app.security.trusted-proxy-hops=0`, Playwright Chromium).
+- **Bằng chứng lưu trữ:** [e2e-results.json](../../../../artifacts/qa-e2e/022-cursor-pagination-and-order-filters/e2e-results.json)
+
+| TC | Ưu tiên | Kết quả | Bằng chứng chính |
+|---|---|---|---|
+| `TC-017-007` | P0 | **`PASS`** | `PER-02..05` bị từ chối `403`; `ADMIN` bật TOTP `200`, sai mã tắt bị từ chối `400` và kích hoạt rate-limit `429`. |
+| `TC-017-008` | P0 | **`PASS`** | `twoFactorMethod=TOTP`, UI `SCR-02` ẩn nút gửi lại email OTP, xác minh lần đầu `200`, replay cùng mã bị từ chối `400`. |
+| `TC-017-009` | P0 | **`PASS`** | Sinh `10` mã khôi phục không lộ lại ở trạng thái, dùng lần 1 `200` (`remainingRecoveryCodes=9`), dùng lại `400`, tắt TOTP sạch `200`. |
+| `TC-017-010` | P0 | **`PASS`** | IP A sai `5` lần bị khóa `423`, IP B vẫn `200`; chạm trần toàn tài khoản `25` lần sai thì IP mới C bị khóa `423`. |
+
+- **Tổng Run #2 mở rộng:** **`4/4 PASS`** (`P0`: `4/4`), `0` lỗi mở → Tổng gói `017`: **`10/10 PASS`**.
+- **✅ GATE 4 mở rộng — ĐÃ XÁC NHẬN (`Đạt`):** Xác nhận bởi **Lê Quốc Huy** (`2027-01-02`).

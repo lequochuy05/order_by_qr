@@ -1,0 +1,62 @@
+{
+  "verifiedAt": "2027-01-02T07:13:20.409Z",
+  "bug006": {
+    "status": "VERIFIED",
+    "darkActive": true,
+    "mobileHorizontalOverflow": false,
+    "emptyStateVisible": true,
+    "wcagRatiosDark": {
+      "refreshBtn": {
+        "text": "Refresh",
+        "color": "rgb(195, 214, 47)",
+        "bg": "rgb(22, 42, 29)",
+        "ratio": 9.39
+      },
+      "totalEl": {
+        "text": "1.500.000 VND",
+        "color": "rgb(195, 214, 47)",
+        "bg": "rgb(22, 42, 29)",
+        "ratio": 9.39
+      },
+      "dayHeaderEl": {
+        "text": "Sat · 02/01/2027 · Today",
+        "color": "rgb(195, 214, 47)",
+        "bg": "rgb(17, 33, 23)",
+        "ratio": 10.35
+      },
+      "orderIdEl": {
+        "text": "#90",
+        "color": "rgb(195, 214, 47)",
+        "bg": "rgb(22, 42, 29)",
+        "ratio": 9.39
+      },
+      "tableBadgeEl": {
+        "text": "Table Sân 1",
+        "color": "rgb(195, 214, 47)",
+        "bg": "rgb(17, 34, 23)",
+        "ratio": 10.26
+      },
+      "takeawayBadgeEl": {
+        "text": "Takeaway",
+        "color": "rgb(242, 130, 87)",
+        "bg": "rgb(40, 45, 29)",
+        "ratio": 5.46
+      }
+    },
+    "lightSanity": {
+      "darkActive": false,
+      "totalColor": "rgb(23, 72, 42)",
+      "totalBg": "rgb(255, 255, 255)",
+      "ratio": 10.52
+    },
+    "screenshot": "tc-022-008-mobile-en-dark-fixed.png"
+  },
+  "bug007": {
+    "status": "VERIFIED",
+    "rawConsumeCount": 0,
+    "truTheoDonCount": 8,
+    "nhapKhoCount": 7,
+    "kiemKeCount": 8,
+    "screenshot": "tc-022-006-consume-label-fixed.png"
+  }
+}

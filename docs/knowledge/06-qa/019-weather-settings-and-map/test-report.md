@@ -1,7 +1,7 @@
 # Test Report — `019-weather-settings-and-map`
 
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 6)
-> **Trạng thái cổng:** 🛑 **GATE 4 — CHỜ XÁC NHẬN** bởi **Lê Quốc Huy** (`Đề xuất kết luận: Đạt` cho `7/7` TC đã Approved).
+> **Trạng thái cổng:** ✅ **GATE 4 — ĐÃ XÁC NHẬN (`Đạt` — `7/7 PASS`)** bởi **Lê Quốc Huy** (`2027-01-02`).
 
 ## 1. Thông tin lần chạy
 
@@ -20,7 +20,7 @@
 | Tổng TC `Approved` | **`7`** (`P1`: `7`) |
 | **`PASS` / `FAIL` / `BLOCKED` / `NOT RUN`** | **`7` PASS · `0` FAIL · `0` BLOCKED · `0` NOT RUN** |
 | Lỗi mở (`BUG-xxx`) | **`0`** |
-| Phạm vi chưa có TC (thiếu nguồn `03-ba`) | `OQ-019-01..02` (rate-limit geocode `30/1m`, giới hạn `100` ký tự tên vị trí, cache thời tiết 30p & fallback MET Norway) — theo dõi qua Change Proposal `CP-QA-05` / `CP-QA-07`. |
+| Phạm vi chưa có TC (thiếu nguồn `03-ba`) | `OQ-019-01` (rate-limit `30/1m`, `<= 100` ký tự) & `OQ-019-02` (cache `30` phút, fallback **MET Norway**) đã được đồng bộ vào `BR-22`, `US-024 AC#3` và `SYSTEM_DESIGN.md` (`2027-01-02`). |
 
 ## 3. Chi tiết từng Test Case
 
@@ -34,8 +34,7 @@
 | `TC-019-006` | P1 | **`PASS`** | Ẩn danh `401`; `STAFF`/`CHEF`/`CASHIER`/`MANAGER` gọi tìm địa chỉ & sửa cấu hình `403`; cấu hình công khai `SCR-05` có `leakedKeys=[]` (không lộ tọa độ quán) · `SettingsGeocodeServiceTest` `3/3`, `Group4SecurityHardeningTest` `3/3`. |
 | `TC-019-007` | P1 | **`PASS`** | Ép lỗi tải bản đồ → hiện `[role="alert"]`, nút **`Thử tải lại bản đồ`** (VI) / **`Retry loading map`** (EN), liên kết Google Maps ngoài, dòng ghi công `© OpenStreetMap contributors · OpenFreeMap`; dropdown 34 tỉnh/thành (`Hà Nội` → `21.0278`), tìm địa chỉ & nhập lat/lon vẫn hoạt động trên cả `VI/EN` & `Light/Dark` · [tc-019-007-map-error-vi-light.png](../../../../artifacts/qa-e2e/019-weather-settings-and-map/tc-019-007-map-error-vi-light.png) · [tc-019-007-map-error-en-dark.png](../../../../artifacts/qa-e2e/019-weather-settings-and-map/tc-019-007-map-error-en-dark.png). |
 
-## 4. Kết luận đề xuất *(🛑 GATE 4)*
+## 4. Kết luận & Nhật ký Gate 4
 
-- **Đề xuất:** **`Đạt`** (`7/7` TC `PASS`, `0` bug mở, đủ bằng chứng tự động & trực quan cho `US-024 AC3`).
+- **Kết luận đã xác nhận (`2027-01-02`, Lê Quốc Huy):** ✅ **`Đạt`** (`7/7` TC `PASS`, `0` bug mở, đủ bằng chứng tự động & trực quan cho `US-024 AC3`).
 - **Ghi chú:** Lần chạy đầu (`task-204`) ghi nhận `TC-019-007` fail giả do regex script tìm `Thử lại` thay vì nhãn thật `Thử tải lại bản đồ`; tái kiểm chứng (`task-239`) xác nhận **`PASS`** đầy đủ trên cả `VI/Light` và `EN/Dark`.
-- **Chờ Lê Quốc Huy xác nhận Gate 4.**

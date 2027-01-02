@@ -3,7 +3,7 @@
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 4)
 > **Kế thừa từ:** [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-001`, `US-002`, `US-003`) · [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-01`, `BR-02`, `BR-03`, `BR-04`) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-02`, `SCR-05`, `SCR-06`, `SCR-10`, `SCR-11`, `SCR-12`, `SCR-18`, `SCR-22`) · [spec.md](../../05-specs/017-group3-security-hardening/spec.md)
 > **Dữ liệu kiểm thử tham chiếu:** [test-data.md](../000-baseline/test-data.md) (`TD-ACC-01..06`, `TD-TBL-01`, `TD-TBL-03`, `TD-MAIL-01`)
-> **Trạng thái cổng:** ✅ **GATE 3 — ĐÃ DUYỆT (`6/6` TC `Approved`)** bởi **Lê Quốc Huy** (`2026-12-29`) · 🛑 **GATE 4 — CHỜ XÁC NHẬN** ([test-report.md](./test-report.md): `6/6 PASS` · `0 FAIL` · `0 BLOCKED`).
+> **Trạng thái cổng:** ✅ **GATE 3 & GATE 4 ĐÃ ĐÓNG (`10/10 PASS` — `TC-017-001..006` gốc + `TC-017-007..010` mở rộng)** bởi **Lê Quốc Huy** (`2027-01-02`).
 
 ## Lưu ý phạm vi & nguyên tắc chống bịa
 
@@ -112,33 +112,84 @@
 
 ---
 
-## Ma trận bao phủ (`US/AC → TC`)
+## Nhóm mở rộng — TOTP Authenticator, 10 mã khôi phục & khóa `(email + IP)` *(Đã đóng Gate 4 `2027-01-02`)*
+
+### TC-017-007: Chủ quán thiết lập, xác nhận, xem trạng thái và tắt Authenticator trên `SCR-26`; chặn vai trò `PER-02..05`
+- **Loại:** Happy / Permission
+- **Mức:** API / E2E · **Ưu tiên:** P0
+- **Traceability:** `US-003` (AC #4) · `BR-02`, `BR-04` · `SCR-26` · `F6.4` · `PER-02..06`
+- **Điều kiện tiên quyết:** Tài khoản `TD-ACC-06` (`ADMIN`) đang đăng nhập và tài khoản `TD-ACC-02..05` (`STAFF`/`CHEF`/`CASHIER`/`MANAGER`).
+- **Các bước:**
+  1. Đăng nhập bằng `PER-02..05`, kiểm tra `SCR-26` không hiển thị mục Authenticator và gửi thử yêu cầu thiết lập/xác nhận/tắt Authenticator.
+  2. Đăng nhập bằng `PER-06 (Admin)` tại `SCR-26`, xem trạng thái Authenticator, thực hiện thiết lập, nhập đúng mã 6 số để xác nhận bật, sau đó nhập sai mã nhiều lần để kiểm tra giới hạn tần suất thao tác quản lý, rồi tắt Authenticator bằng mã hợp lệ.
+- **Kết quả mong đợi:** Các vai trò `PER-02..05` không thấy khu vực này và bị từ chối quyền khi thao tác trực tiếp; `PER-06` thiết lập/xác nhận/xem trạng thái/tắt thành công; các lần xác nhận/tắt thất bại bị giới hạn tần suất và được ghi nhận vào Nhật ký bảo mật. *(Nguồn: US-003 AC#4 / BR-02, BR-04)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2027-01-02)
+- **Kết quả chạy:** PASS — *(2027-01-02, commit `b07ed64`: `PER-02..05` bị chặn `403`; `ADMIN` thiết lập/xác nhận bật TOTP `200`, sai mã tắt bị từ chối `400` và kích hoạt giới hạn tần suất `429` — [e2e-results.json](../../../../artifacts/qa-e2e/022-cursor-pagination-and-order-filters/e2e-results.json))*
+
+### TC-017-008: Đăng nhập bằng mã TOTP 6 số trên `SCR-02` (ẩn nút gửi lại email OTP) & chống dùng lại (replay)
+- **Loại:** Happy / Edge
+- **Mức:** API / E2E · **Ưu tiên:** P0
+- **Traceability:** `US-003` (AC #4) · `BR-02` · `SCR-02`, `SCR-10` · `F6.4` · `PER-06`
+- **Điều kiện tiên quyết:** `TD-ACC-06` đã bật Authenticator (`TD-17-TOTP-01`).
+- **Các bước:**
+  1. Nhập đúng email/mật khẩu `TD-ACC-06` trên `SCR-02`.
+  2. Quan sát giao diện bước 2FA: kiểm tra nút gửi lại email OTP đã bị ẩn.
+  3. Nhập mã Authenticator 6 số hợp lệ để đăng nhập vào `SCR-10`.
+  4. Đăng xuất và thử đăng nhập lại ngay bằng **cùng mã 6 số** vừa dùng trong cùng cửa sổ hiệu lực.
+- **Kết quả mong đợi:** Bước 2FA ẩn nút gửi lại email; lần nhập đầu thành công chuyển vào `SCR-10`; lần dùng lại cùng mã 6 số bị từ chối để chống replay. *(Nguồn: US-003 AC#4 / BR-02)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2027-01-02)
+- **Kết quả chạy:** PASS — *(2027-01-02, commit `b07ed64`: `twoFactorMethod=TOTP`, UI `SCR-02` ẩn nút gửi lại email OTP, lần đầu xác minh mã TOTP `200`, dùng lại cùng mã bị từ chối `400` — [e2e-results.json](../../../../artifacts/qa-e2e/022-cursor-pagination-and-order-filters/e2e-results.json))*
+
+### TC-017-009: Sinh và hiển thị 1 lần bộ 10 mã khôi phục; đăng nhập thay thế & tự hủy sau 1 lần dùng
+- **Loại:** Happy / Edge
+- **Mức:** API / E2E · **Ưu tiên:** P0
+- **Traceability:** `US-003` (AC #5) · `BR-02` · `SCR-02`, `SCR-26` · `F6.4` · `PER-06`
+- **Điều kiện tiên quyết:** `TD-ACC-06` vừa xác nhận bật Authenticator thành công (`TD-17-TOTP-01`).
+- **Các bước:**
+  1. Kiểm tra danh sách **10 mã khôi phục** hiển thị ngay sau khi kích hoạt Authenticator; tải lại trang `SCR-26` và kiểm tra mã không còn hiển thị lại.
+  2. Đăng xuất, đăng nhập `TD-ACC-06` trên `SCR-02`, chọn đăng nhập bằng 1 mã khôi phục chưa sử dụng.
+  3. Đăng xuất và thử đăng nhập lại bằng **chính mã khôi phục vừa dùng**.
+- **Kết quả mong đợi:** Hệ thống cấp đúng 10 mã và chỉ hiển thị duy nhất 1 lần; lần đăng nhập đầu bằng mã khôi phục thành công; lần dùng lại mã đó bị từ chối ngay. *(Nguồn: US-003 AC#5 / BR-02)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2027-01-02)
+- **Kết quả chạy:** PASS — *(2027-01-02, commit `b07ed64`: sinh đúng `10` mã khôi phục và không hiển thị lại qua trạng thái, dùng mã lần 1 `200` (còn `9`), dùng lại mã đó bị từ chối `400`, tắt TOTP sạch `200` — [e2e-results.json](../../../../artifacts/qa-e2e/022-cursor-pagination-and-order-filters/e2e-results.json))*
+
+### TC-017-010: Cô lập khóa đăng nhập theo `(email + IP)` (5/15 phút) & trần khóa toàn tài khoản (25/15 phút)
+- **Loại:** Edge / Permission
+- **Mức:** API · **Ưu tiên:** P0
+- **Traceability:** `US-002` (AC #2) · `BR-03` · `SCR-02` · `F6.4` · `PER-02..06`
+- **Điều kiện tiên quyết:** Tài khoản kiểm thử (`TD-ACC-02`) chưa bị khóa, môi trường kiểm thử giả lập được nhiều địa chỉ IP khác nhau qua proxy tin cậy.
+- **Các bước:**
+  1. Từ IP A, nhập sai mật khẩu của `TD-ACC-02` 5 lần liên tiếp trong 15 phút.
+  2. Thử đăng nhập đúng mật khẩu từ IP A (kiểm tra bị khóa).
+  3. Thử đăng nhập đúng mật khẩu từ IP B khác hoàn toàn.
+  4. Tiếp tục gửi sai mật khẩu từ các IP phân tán khác nhau tới tổng 25 lần trong 15 phút, rồi thử đăng nhập đúng mật khẩu từ một IP mới C.
+- **Kết quả mong đợi:** Cặp `(email + IP A)` bị khóa tạm thời **15 phút**; IP B vẫn đăng nhập thành công bình thường (không bị DoS chéo IP); khi chạm trần toàn tài khoản **25 lần sai / 15 phút**, ngay cả IP mới C cũng bị khóa tạm thời. *(Nguồn: US-002 AC#2 / BR-03)*
+- **Trạng thái duyệt:** Approved (Lê Quốc Huy, 2027-01-02)
+- **Kết quả chạy:** PASS — *(2027-01-02, commit `b07ed64`, `--app.security.trust-proxy-headers=true --app.security.trusted-proxy-hops=0`: IP A sai `5` lần bị khóa `423`, IP B vẫn đăng nhập `200`; đạt trần toàn tài khoản `25` lần sai từ các IP phân tán thì IP mới C cũng bị khóa `423` — [e2e-results.json](../../../../artifacts/qa-e2e/022-cursor-pagination-and-order-filters/e2e-results.json))*
 
 | User Story | Ưu tiên | AC có nguồn ở `03-ba` được phủ | TC ánh xạ |
 |---|---|---|---|
 | `US-001` | P0 | AC #1, AC #2 | `TC-017-006` |
-| `US-002` | P0 | AC #1, AC #2, AC #3 | `TC-017-004`, `TC-017-005` |
-| `US-003` | P0 | AC #1, AC #2, AC #3 | `TC-017-001`, `TC-017-002`, `TC-017-003` |
+| `US-002` | P0 | AC #1, AC #2 (`(email+IP)` + trần `25`), AC #3 | `TC-017-004`, `TC-017-005`, `TC-017-010` *(Draft)* |
+| `US-003` | P0 | AC #1, AC #2, AC #3, AC #4 (TOTP), AC #5 (10 mã khôi phục) | `TC-017-001`, `TC-017-002`, `TC-017-003`, `TC-017-007..009` *(Draft)* |
 
-**Tổng:** `6` TC (`P0`: `6`, `P1`: `0`, `P2`: `0`) · **Trạng thái:** `6/6` `Approved` (`2026-12-29`) · **Kết quả chạy:** `6/6` `PASS` · `0` `FAIL` · `0` `BLOCKED` ([test-report.md](./test-report.md)).
+**Tổng:** `10` TC (`P0`: `10`) · **Gốc:** `6/6` `Approved` & **`PASS` (Gate 4 đóng `2027-01-02`)** · **Mở rộng:** `4/4` `Approved` & **`PASS` (Gate 4 đóng `2027-01-02`, tổng `10/10 PASS`)**.
 
 ---
 
-## Danh mục hành vi của Spec 017 thiếu nguồn ở `03-ba` (Chưa viết TC — Open Questions)
+## Tình trạng `OQ-017-01..05` *(Đã khép `OQ-017-01..04` ngày `2027-01-02`)*
 
-> Theo nguyên tắc chống bịa của `qa-test-design`, các hành vi sau hiện mới chỉ xuất hiện ở `04-tech/SYSTEM_DESIGN.md` và `05-specs/017-group3-security-hardening/spec.md`, **chưa có `US-*` / `BR-*` / `AC` ở `03-ba/` (hoặc mô tả màn hình ở `02-design/`)**. Cần chạy `ba-prd` / `ba-user-story` (qua Change Proposal trình chủ dự án duyệt) trước khi viết thành Test Case:
-
-| Mã | Hành vi trong Spec 017 | Tình trạng nguồn hiện tại | Đề xuất bổ sung nguồn |
+| Mã | Hành vi trong Spec 017 | Trạng thái | Ánh xạ |
 |---|---|---|---|
-| `OQ-017-01` | Thiết lập, xác nhận, xem trạng thái và tắt **TOTP Authenticator** trên `SCR-26` (gồm chặn vai trò `PER-02..05` thao tác) | **Thiếu nguồn ở `03-ba` và `02-design`** (`SCR-26`, `BR-02`, `US-003` mới chỉ nói OTP email) | Bổ sung vào `BR-02`, `US-003` (hoặc US mới) và `SCR-26` |
-| `OQ-017-02` | Đăng nhập 2FA trên `SCR-02` bằng **mã TOTP 6 số từ ứng dụng** (ẩn nút gửi lại email OTP) & **chống dùng lại (replay)** mã TOTP | **Thiếu nguồn ở `03-ba` và `02-design`** | Bổ sung vào `BR-02`, `US-003`, `SCR-02` |
-| `OQ-017-03` | Sinh, hiển thị 1 lần và tiêu hủy **10 mã khôi phục dùng một lần** (đăng nhập bằng mã khôi phục, chặn dùng lại mã đã dùng) | **Thiếu nguồn ở `03-ba` và `02-design`** | Bổ sung vào `BR-02`, `US-003`, `SCR-02`, `SCR-26` |
-| `OQ-017-04` | Cô lập khóa đăng nhập theo **`(email + địa chỉ IP)`** (5 lần / 15 phút) để 1 IP tấn công không khóa được IP hợp lệ khác + **trần khóa toàn cục `25 lần / 15 phút`** từ nhiều IP | **Thiếu nguồn ở `03-ba`** (`BR-03` & `US-002 AC2` chỉ quy định khóa tài khoản sau 5 lần / 15 phút) | Bổ sung chi tiết vào `BR-03` & `US-002 AC2` |
-| `OQ-017-05` | Các chi tiết hạ tầng/supply-chain (`GET` ảnh PNG QR cục bộ `60 req/phút`, tắt SMTP fallback ở `prod`, ghim SHA CI / digest Docker, mã hóa bản sao lưu DB) | Thuần kỹ thuật / vận hành (`04-tech`), **không phải AC nghiệp vụ `03-ba`** | Kiểm chứng qua checklist ops/CI/security, không cần TC nghiệp vụ `03-ba` |
+| `OQ-017-01` | Thiết lập, xác nhận, xem trạng thái và tắt **TOTP Authenticator** trên `SCR-26` (chặn `PER-02..05`) | ✅ Đã bổ sung `BR-02`, `US-003 AC#4`, `SCR-26` | `TC-017-007` (`Draft`) |
+| `OQ-017-02` | Đăng nhập 2FA trên `SCR-02` bằng **mã TOTP 6 số** (ẩn nút gửi lại email OTP) & **chống replay** | ✅ Đã bổ sung `BR-02`, `US-003 AC#4`, `SCR-02` | `TC-017-008` (`Draft`) |
+| `OQ-017-03` | Sinh, hiển thị 1 lần và tiêu hủy **10 mã khôi phục dùng một lần** | ✅ Đã bổ sung `BR-02`, `US-003 AC#5`, `SCR-02`/`SCR-26` | `TC-017-009` (`Draft`) |
+| `OQ-017-04` | Cô lập khóa đăng nhập theo **`(email + IP)`** (5/15p) + **trần toàn tài khoản `25/15p`** | ✅ Đã bổ sung `BR-03`, `US-002 AC#2` | `TC-017-010` (`Draft`) |
+| `OQ-017-05` | Các chi tiết hạ tầng/supply-chain (`GET` ảnh PNG QR cục bộ `60 req/phút`, tắt SMTP fallback ở `prod`, ghim SHA CI / digest Docker, mã hóa bản sao lưu DB) | ℹ️ Thuần kỹ thuật / vận hành (`04-tech`) | Kiểm chứng qua ops/CI/security |
 
 ---
 
-## Automation Mapping *(chỉ nêu ánh xạ kỹ thuật sẵn có trong repo — chưa chạy trong lượt này)*
+## Automation Mapping
 
 | TC | Kiểm thử tự động liên quan sẵn có trong repo |
 |---|---|
@@ -148,4 +199,7 @@
 | `TC-017-004` | `AccountLockoutServiceTest`, `AuthServiceTest` |
 | `TC-017-005` | `JwtServiceTest`, `CoreApiSecurityIntegrationTest`, `RbacHardeningSecurityTest`, `AuthServiceTest` |
 | `TC-017-006` | `TableQrServiceTest`, `PublicTableQrControllerTest`, `TableSessionServiceTest`, `TableQrSecurityServiceTest` |
-| *(Tham chiếu kỹ thuật ngoài `03-ba`, phục vụ khi bổ sung AC cho `OQ-017-01..03`)* | `TotpServiceTest`, `AdminTotpServiceTest`, `frontend/tests/unit/group3TotpHardening.test.js` |
+| `TC-017-007` | `AdminTotpServiceTest`, `Admin2faController` (AUD-07 rate-limit & audit), `frontend/tests/unit/group3TotpHardening.test.js` |
+| `TC-017-008` | `TotpServiceTest`, `AdminTotpServiceTest`, `RedisAuthAndConcurrencyIT` |
+| `TC-017-009` | `AdminTotpServiceTest`, `PostgresFlywayAndDomainIT` (`user_recovery_codes`) |
+| `TC-017-010` | `AccountLockoutServiceTest`, `AuthServiceTest` |

@@ -3,7 +3,7 @@
 > **Tầng Knowledge:** `06-qa` · **Sinh bởi Skill:** `.agents/skills/qa-test-design/SKILL.md` (Pha 4)
 > **Kế thừa từ:** [USER_STORIES.md](../../03-ba/USER_STORIES.md) (`US-024` AC #1, #2, #3) · [PRD_BY_USER_STAGE.md](../../03-ba/PRD_BY_USER_STAGE.md) (`BR-04`, `BR-20`, `BR-22`, `BR-24`) · [PROTOTYPE_SCREEN_MAP.md](../../02-design/PROTOTYPE_SCREEN_MAP.md) (`SCR-05`, `SCR-26`) · [spec.md](../../05-specs/019-weather-settings-and-map/spec.md)
 > **Dữ liệu kiểm thử tham chiếu:** [test-data.md](../000-baseline/test-data.md) (`TD-ACC-01..06`, `TD-TBL-01`)
-> **Trạng thái cổng:** ✅ **GATE 3 — ĐÃ DUYỆT (`7/7` TC `Approved`)** bởi **Lê Quốc Huy** (`2026-12-29`) · 🛑 **GATE 4 — CHỜ XÁC NHẬN** ([test-report.md](./test-report.md): `7/7 PASS` · `0 FAIL` · `0 BLOCKED`).
+> **Trạng thái cổng:** ✅ **GATE 3 & GATE 4 ĐÃ ĐÓNG (`7/7` TC `Approved` & `PASS`)** bởi **Lê Quốc Huy** (`2027-01-02`, [test-report.md](./test-report.md)).
 
 ## Lưu ý phạm vi & nguyên tắc chống bịa
 
@@ -139,14 +139,12 @@
 
 ---
 
-## Danh mục hành vi của Spec 019 thiếu nguồn ở `03-ba` (Chưa viết TC — Open Questions)
+## Tình trạng `OQ-019-01..02` *(Đã đồng bộ `2027-01-02`)*
 
-> Các thông số và cơ chế dưới đây hiện chỉ có ở `04-tech/SYSTEM_DESIGN.md`, `05-specs/019-weather-settings-and-map/` hoặc commit sửa lỗi sau Spec `019`, **chưa được ghi thành AC/BR ở `03-ba/`**:
-
-| Mã | Hành vi / thông số trong Spec 019 | Tình trạng nguồn hiện tại | Đề xuất bổ sung nguồn |
-|---|---|---|---|
-| `OQ-019-01` | Giới hạn tần suất tìm kiếm địa chỉ **`30 lần/phút`** và giới hạn độ dài tên khu vực **`100` ký tự** | Chỉ có ở `04-tech/` & `05-specs/019`, **chưa có trong `BR-22` / `US-024 AC3`** | Nếu muốn kiểm thử như yêu cầu nghiệp vụ, bổ sung ngưỡng vào `BR-22` |
-| `OQ-019-02` | Cache thời tiết **30 phút** theo khóa tọa độ làm tròn, xóa cache khi đổi cấu hình & chuyển dự phòng sang nguồn thời tiết thứ hai khi nguồn chính bị quá tải | Thuần kỹ thuật / độ tin cậy (`04-tech/`), **chưa ghi trong `03-ba/`** (riêng nguồn thời tiết thứ hai cũng chưa ghi vào `SYSTEM_DESIGN.md`) | Cập nhật `SYSTEM_DESIGN.md` (Change Proposal riêng) và chỉ đưa thành TC nghiệp vụ nếu BA bổ sung AC |
+| Mã | Hành vi / thông số trong Spec 019 | Trạng thái |
+|---|---|---|
+| `OQ-019-01` | Giới hạn tần suất tìm kiếm địa chỉ **`30 lần/phút`** và giới hạn độ dài tên khu vực **`100` ký tự** | ✅ Đã bổ sung vào `BR-22` & `US-024 AC#3` |
+| `OQ-019-02` | Cache thời tiết **30 phút** theo khóa tọa độ làm tròn, xóa cache khi đổi cấu hình & fallback **MET Norway** | ✅ Đã bổ sung vào `SYSTEM_DESIGN.md` (§6.1 & §8) |
 
 ---
 

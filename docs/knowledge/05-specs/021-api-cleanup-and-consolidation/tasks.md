@@ -61,4 +61,4 @@
   - Đăng nhập `CHEF`: thao tác KDS (cập nhật trạng thái món, batch, hủy món) và bật/tắt hết món/combo; xác nhận `wifiPassword` bị ẩn khi gọi `GET /api/v1/settings`.
   - Đăng nhập `STAFF`: gộp bàn trên sơ đồ bàn và hủy món; xác nhận không tạo được combo/bàn (`403`).
   - Đăng nhập `MANAGER`/`ADMIN`: tạo/sửa combo, danh mục, món, bàn bình thường.
-- [ ] *(Sau khi chủ dự án duyệt & merge Đợt 1)* Lập `plan.md` / `tasks.md` riêng cho **Đợt 2 (PR 2)** và lập **Change Proposal** cập nhật `docs/knowledge/04-tech/SYSTEM_DESIGN.md` & `docs/knowledge/KNOWLEDGE_HUB.md` khi đóng toàn bộ Spec `021`.
+- [x] *(Hoàn tất Đợt 2 & Change Proposal `2027-01-01`)* Lập `plan.md` / `tasks.md` cho Đợt 2 và đồng bộ `docs/knowledge/04-tech/SYSTEM_DESIGN.md` & `docs/knowledge/KNOWLEDGE_HUB.md` khi đóng toàn bộ Spec `021`.

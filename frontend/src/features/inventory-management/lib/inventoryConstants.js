@@ -10,6 +10,7 @@ export const STOCK_FILTER_OPTIONS = [
 export const movementLabels = {
   STOCK_IN: 'Nhập kho',
   ADJUSTMENT: 'Kiểm kê',
+  CONSUME: 'Trừ theo đơn',
   ORDER_RESERVE: 'Trừ theo đơn',
   ORDER_RELEASE: 'Hoàn theo đơn',
 };

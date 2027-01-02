@@ -26,7 +26,7 @@ const OrderHistoryContent = () => {
           type="button"
           onClick={history.refreshData}
           disabled={history.loading}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-5 text-xs font-extrabold text-[var(--qros-forest)] shadow-xs transition hover:border-[var(--qros-forest)]/40 hover:bg-[var(--qros-cream)] active:scale-[0.98] disabled:opacity-50 sm:w-auto"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-5 text-xs font-extrabold text-[var(--qros-forest-ink)] shadow-xs transition hover:border-[var(--qros-forest-ink)]/45 hover:bg-[var(--qros-cream)] active:scale-[0.98] disabled:opacity-50 sm:w-auto"
         >
           <RefreshCcw size={15} className={history.loading ? 'animate-spin text-[var(--qros-orange)]' : ''} />
           <span>{isEn ? 'Refresh' : 'Làm mới'}</span>

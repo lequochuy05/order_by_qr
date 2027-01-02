@@ -140,7 +140,8 @@ Hệ thống chỉ sử dụng **3 kiểu chữ chuẩn** hỗ trợ đầy đ�
 | **Thẻ Thông tin Bàn & Trực tuyến** | Khối Kem bo `20px` gồm badge số bàn Xanh Chanh (`Bàn 01` số `Anton`), thời tiết thực tế khu vực nhà hàng và pill trắng hiển thị trạng thái kết nối trực tuyến (`● Trực tuyến`). |
 | **Quick-Reason Chip Group & Service Queue Card** | Lưới chip lý do chọn nhanh (2 cột, icon tròn Xanh Rừng/Xanh Chanh, viền Cam Đỏ khi đang chọn), ô ghi chú bo `12px`, nút `GỬI YÊU CẦU NGAY` hiển thị đếm ngược chống bấm lặp; Thẻ hàng đợi yêu cầu bàn gồm nhãn trạng thái Live, đồng hồ chờ `tabular`, chip lý do, tên nhân viên đang phụ trách và 1 nút hành động chính nổi bật. |
 | **Biểu đồ (Area, Bar & Donut)** | Màu biểu đồ dùng biến thích ứng `--qros-chart-primary` / `--qros-chart-accent`, đường lưới dùng Viền Kem `--qros-line`, chữ trục dùng `--qros-muted`, tooltip nền `--qros-white` viền `--qros-line` đảm bảo đọc rõ ở cả Light & Dark Mode. |
-| **Bảng Dữ liệu (Data Table)** | Header chữ hoa nhỏ tương phản nhẹ, hàng đổi màu mượt khi hover, huy hiệu Top 1–3 hài hòa bảng màu QROS và phân trang viên thuốc tối giản. |
+| **Bảng Dữ liệu (Data Table)** | Header chữ hoa nhỏ tương phản nhẹ, hàng đổi màu mượt khi hover, huy hiệu Top 1–3 hài hòa bảng màu QROS và phân trang viên thuốc tối giản *(dành cho danh mục có số lượng giới hạn)*. |
+| **Thanh Tải thêm (Load More Bar)** | Dùng cho các danh sách nhật ký/lịch sử tăng dần theo thời gian (khác với phân trang đánh số trang). Hiển thị tổng số mục đang xem (`tabular/mono`), nút viên thuốc viền Kem nền Trắng *"Tải thêm"* / *"Load more"* (khóa + spinner khi đang tải), và dòng thông báo *"Đã hiển thị toàn bộ"* / *"All items loaded"* khi hết dữ liệu; hỗ trợ đầy đủ Light/Dark WCAG 2.1 AA và `VI`/`EN`. |
 
 ### 5.1 Quy chuẩn Định dạng Hiển thị & Thuật ngữ Dùng chung (Data Display & Microcopy Standards)
 

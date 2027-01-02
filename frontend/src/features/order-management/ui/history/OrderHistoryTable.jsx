@@ -37,7 +37,7 @@ function OrderHistoryTable({
       {dateGroups.map((group) => (
         <div key={group.dateKey}>
           <div className="flex items-center justify-between gap-2 border-b border-[var(--qros-line)]/75 bg-[var(--qros-cream)]/85 px-4 py-2.5">
-            <span className="text-xs font-extrabold text-[var(--qros-forest)]">{group.label}</span>
+            <span className="text-xs font-extrabold text-[var(--qros-forest-ink)]">{group.label}</span>
             <span className="text-xs font-bold text-[var(--qros-muted)]">
               {formatNumber(group.orders.length)} {isEn ? 'orders' : 'đơn'} ·{' '}
               {formatCurrency(group.totalAmount)}
@@ -79,7 +79,7 @@ function OrderHistoryTable({
       {dateGroups.map((group) => (
         <Fragment key={group.dateKey}>
           <tr className="bg-[var(--qros-cream)]/85">
-            <td colSpan={4} className="px-5 py-2.5 text-xs font-extrabold text-[var(--qros-forest)]">
+            <td colSpan={4} className="px-5 py-2.5 text-xs font-extrabold text-[var(--qros-forest-ink)]">
               {group.label}
             </td>
             <td

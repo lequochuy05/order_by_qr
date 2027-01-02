@@ -8,7 +8,7 @@ const MOVEMENT_TYPE_OPTIONS = [
   { value: '', label: 'Tất cả loại biến động' },
   { value: 'STOCK_IN', label: movementLabels.STOCK_IN || 'Nhập kho' },
   { value: 'ADJUSTMENT', label: movementLabels.ADJUSTMENT || 'Kiểm kê' },
-  { value: 'CONSUME', label: 'Trừ theo đơn' },
+  { value: 'CONSUME', label: movementLabels.CONSUME || 'Trừ theo đơn' },
 ];
 
 const MovementList = ({

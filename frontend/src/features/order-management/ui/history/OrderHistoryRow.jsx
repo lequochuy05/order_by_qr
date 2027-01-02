@@ -56,16 +56,16 @@ export function OrderHistoryMobileCard({ order, onSelect }) {
       className="flex w-full flex-col gap-2 border-b border-[var(--qros-line)]/80 bg-[var(--qros-white)] px-4 py-3.5 text-left transition active:bg-[var(--qros-cream)]/60 last:border-b-0"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-sm font-black text-[var(--qros-forest)]">
+        <span className="font-mono text-sm font-black text-[var(--qros-forest-ink)]">
           {formatOrderCode(order)}
         </span>
 
         {hasTable ? (
-          <span className="inline-flex rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/80 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-forest)]">
+          <span className="inline-flex rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/80 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-forest-ink)]">
             {sourceLabel}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--qros-orange)]/10 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-orange)]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--qros-orange)]/10 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--qros-orange)] dark:text-[var(--brand-secondary-hover)]">
             <ShoppingBag size={11} />
             {sourceLabel}
           </span>
@@ -75,7 +75,7 @@ export function OrderHistoryMobileCard({ order, onSelect }) {
           className={`font-mono text-sm font-black ${
             isCancelled
               ? 'line-through text-[var(--qros-muted)]'
-              : 'text-[var(--qros-forest)]'
+              : 'text-[var(--qros-forest-ink)]'
           }`}
         >
           {formatCurrency(getOrderFinalAmount(order))}
@@ -136,7 +136,7 @@ function OrderHistoryRow({ order, isReconciling, onSelect, onPrint, onReconcile 
       className="group cursor-pointer bg-[var(--qros-white)] transition-colors hover:bg-[var(--qros-cream)]/45"
       onClick={() => onSelect(order)}
     >
-      <td className="px-5 py-3.5 font-mono text-xs font-black text-[var(--qros-forest)]">
+      <td className="px-5 py-3.5 font-mono text-xs font-black text-[var(--qros-forest-ink)]">
         {formatOrderCode(order)}
       </td>
       <td className="px-4 py-3.5 font-mono text-xs font-bold text-[var(--qros-ink)]">
@@ -144,11 +144,11 @@ function OrderHistoryRow({ order, isReconciling, onSelect, onPrint, onReconcile 
       </td>
       <td className="px-4 py-3.5">
         {hasTable ? (
-          <span className="inline-flex rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/80 px-3 py-1 text-xs font-extrabold text-[var(--qros-forest)]">
+          <span className="inline-flex rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/80 px-3 py-1 text-xs font-extrabold text-[var(--qros-forest-ink)]">
             {sourceLabel}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--qros-orange)]/10 px-3 py-1 text-xs font-extrabold text-[var(--qros-orange)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--qros-orange)]/10 px-3 py-1 text-xs font-extrabold text-[var(--qros-orange)] dark:text-[var(--brand-secondary-hover)]">
             <ShoppingBag size={12} /> {sourceLabel}
           </span>
         )}
@@ -164,7 +164,7 @@ function OrderHistoryRow({ order, isReconciling, onSelect, onPrint, onReconcile 
       </td>
       <td
         className={`px-4 py-3.5 text-right font-mono text-xs font-black ${
-          isCancelled ? 'line-through text-[var(--qros-muted)]' : 'text-[var(--qros-forest)]'
+          isCancelled ? 'line-through text-[var(--qros-muted)]' : 'text-[var(--qros-forest-ink)]'
         }`}
       >
         {formatCurrency(getOrderFinalAmount(order))}
@@ -189,7 +189,7 @@ function OrderHistoryRow({ order, isReconciling, onSelect, onPrint, onReconcile 
             <button
               type="button"
               disabled={isReconciling}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--qros-muted)] transition hover:bg-[var(--qros-cream)] hover:text-[var(--qros-forest)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--qros-muted)] transition hover:bg-[var(--qros-cream)] hover:text-[var(--qros-forest-ink)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               title={isEn ? 'Reconcile payment' : 'Tra soát thanh toán'}
               onClick={() => onReconcile(order.id)}
             >

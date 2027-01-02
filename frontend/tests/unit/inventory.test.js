@@ -61,6 +61,7 @@ test('inventory constants define pagination and filters', () => {
 test('inventory movement labels cover stock operations', () => {
   assert.equal(movementLabels.STOCK_IN, 'Nhập kho');
   assert.equal(movementLabels.ADJUSTMENT, 'Kiểm kê');
+  assert.equal(movementLabels.CONSUME, 'Trừ theo đơn');
   assert.equal(movementLabels.ORDER_RESERVE, 'Trừ theo đơn');
   assert.equal(movementLabels.ORDER_RELEASE, 'Hoàn theo đơn');
 });

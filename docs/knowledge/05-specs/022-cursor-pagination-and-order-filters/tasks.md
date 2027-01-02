@@ -41,6 +41,6 @@
 ## Nhóm 4 — Verification, QA Handoff & Knowledge Alignment (Đã duyệt & Lưu trữ)
 - [x] Đối chiếu Acceptance Criteria của `US-012`, `US-019`, `US-023`, `US-024` và kiểm tra tương thích kịch bản QA E2E (`SCR-14`, `SCR-18`)
 - [x] Điểm dừng cho chủ dự án tự kiểm thử tay trên UI thật (`/admin/history`, `/admin/statistics/revenue`, `/admin/inventory`, `/admin/profile`) — đã xác nhận và sửa gom ngày `formatBusinessDate`/`groupOrdersByDate` trên `/admin/history`
-- [~] Bàn giao QA (`qa-test-design` Pha 5–6): *(bỏ qua — chưa kích hoạt gói `docs/knowledge/06-qa/022-cursor-pagination-and-order-filters/` trong phiên này)*
+- [x] Bàn giao QA (`qa-test-design` Pha 1–6): hoàn tất `docs/knowledge/06-qa/022-cursor-pagination-and-order-filters/` (`8/8 PASS`, `BUG-006` & `BUG-007` `Verified`) và đã chốt **Gate 4 (`Đạt`)** ngày `2027-01-02` bởi **Lê Quốc Huy**
 - [x] Lập **Change Proposal** cho `docs/knowledge/04-tech/SYSTEM_DESIGN.md` (`V1.35`, 4 endpoint `/cursor`, `OrderAnalyticsSummaryResponse`) và `KNOWLEDGE_HUB.md` — đã duyệt bởi **Lê Quốc Huy** (`2027-01-02`)
 - [x] *(Chỉ tick sau khi người dùng duyệt)* Ghi diff đã duyệt vào `docs/knowledge/`, thêm 1 dòng `Sync Changelog` tại `KNOWLEDGE_HUB.md`, chuyển `spec.md` sang `Status: Archived`

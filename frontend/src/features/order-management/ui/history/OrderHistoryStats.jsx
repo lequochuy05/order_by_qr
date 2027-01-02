@@ -20,12 +20,12 @@ function OrderHistoryStats({ summary, status, onStatusChange }) {
     {
       key: 'PREPARING',
       count: summary.preparingCount,
-      colorClass: 'bg-[var(--qros-forest)]',
+      colorClass: 'bg-[var(--qros-forest)] dark:bg-[var(--qros-chart-series-5)]',
     },
     {
       key: ORDER_STATUSES.CANCELLED,
       count: summary.cancelledCount,
-      colorClass: 'bg-[var(--qros-line)]',
+      colorClass: 'bg-[var(--qros-line)] dark:bg-[var(--qros-muted)]/60',
     },
   ];
 
@@ -55,14 +55,14 @@ function OrderHistoryStats({ summary, status, onStatusChange }) {
       id: 'PREPARING',
       label: isEn ? 'Preparing' : 'Đang chuẩn bị',
       count: summary.preparingCount,
-      dotClass: 'bg-[var(--qros-forest)]',
+      dotClass: 'bg-[var(--qros-forest)] dark:bg-[var(--qros-chart-series-5)]',
       extra: null,
     },
     {
       id: ORDER_STATUSES.CANCELLED,
       label: isEn ? 'Cancelled' : 'Đã hủy',
       count: summary.cancelledCount,
-      dotClass: 'bg-[var(--qros-line)]',
+      dotClass: 'bg-[var(--qros-line)] dark:bg-[var(--qros-muted)]',
       extra: null,
     },
   ];
@@ -79,7 +79,7 @@ function OrderHistoryStats({ summary, status, onStatusChange }) {
             {isEn ? 'Collected in selected range' : 'Đã thu trong khoảng lọc'}
           </p>
           <div className="mt-1 flex flex-wrap items-baseline gap-2">
-            <span className="font-['Anton'] text-3xl leading-none tracking-wide text-[var(--qros-forest)] sm:text-4xl">
+            <span className="font-['Anton'] text-3xl leading-none tracking-wide text-[var(--qros-forest-ink)] sm:text-4xl">
               {formatCurrency(summary.completedRevenue)}
             </span>
             <span className="text-xs font-semibold text-[var(--qros-muted)]">
@@ -114,8 +114,8 @@ function OrderHistoryStats({ summary, status, onStatusChange }) {
                   onClick={() => onStatusChange(chip.id)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
                     isSelected
-                      ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-white shadow-xs'
-                      : 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] hover:border-[var(--qros-forest)]/40'
+                      ? 'border-[var(--qros-forest)] bg-[var(--qros-forest)] text-white shadow-xs dark:border-[var(--qros-forest-ink)]/50'
+                      : 'border-[var(--qros-line)] bg-[var(--qros-white)] text-[var(--qros-ink)] hover:border-[var(--qros-forest-ink)]/45'
                   }`}
                 >
                   {chip.dotClass && (
