@@ -40,12 +40,13 @@ app  ->  pages  ->  widgets  ->  features  ->  entities  ->  shared
 ## 4. UI Tokens & i18n
 
 - **Design Tokens & Light/Dark:** Dùng semantic theme tokens trong `frontend/src/app/styles/tokens.css` (`@theme`, `:root`, `.dark`, được import qua `frontend/src/app/styles/index.css`) hỗ trợ đầy đủ Light/Dark đạt tương phản WCAG AA; **không hardcode mã màu hex** trong component. Ưu tiên tái sử dụng component & style chuẩn trong `@shared/ui` (kiểm tra tự động một phần qua `frontend/tests/unit/designSystem.test.js`).
+  - **Tương phản chữ Dark Mode:** Với chữ/viền nhấn xanh trên nền thẻ (`--qros-white` / `--qros-cream`), **bắt buộc dùng `--qros-forest-ink`** (tự đổi `#17482a` ↔ `#c3d62f`), **không** dùng `--qros-forest` cho chữ trực tiếp; với nhãn nền cam nhạt (`bg-[var(--qros-orange)]/10`), thêm `dark:text-[var(--brand-secondary-hover)]` để đạt WCAG AA (`≥ 4.5:1`).
+  - **Khớp nhãn enum Backend ↔ Frontend:** Mọi map nhãn hiển thị cho enum backend (vd. `StockMovementType`, `OrderStatus`) phải đối chiếu trực tiếp file enum Java tương ứng và có unit test khóa đủ từng giá trị (tránh lộ mã thô như `CONSUME`).
 - **Song ngữ i18n (`VI`/`EN`):** Mọi chuỗi hiển thị mới cho người dùng bắt buộc đi qua hook `useTranslation` từ `@shared/lib/i18n` và cập nhật đồng bộ đủ cả 2 từ điển `frontend/src/shared/lib/i18n/locales/vi.js` và `frontend/src/shared/lib/i18n/locales/en.js`.
 
-### 4.1. Phân trang Chuẩn (`PaginationControls` & `PageResponse`)
-- **Kích thước trang mặc định:** Các màn danh sách/bảng quản trị và nhật ký dùng **`24` dòng/trang** (đồng bộ Danh mục, Combo, Thực đơn, Kho, Voucher, Billing, Nhật ký bảo mật, Sơ đồ bàn chi tiết; chế độ sơ đồ gọn dùng `48`). **Không** tự đặt `10` hoặc `20` khi tạo màn mới.
-- **Component bắt buộc:** Tái sử dụng `PaginationControls` từ `@shared/ui` (không tự dựng nút Trước/Sau riêng lẻ).
-- **Đúng tên trường từ backend:** `PageResponse<T>` trả về **`number`** (`0`-indexed), **`totalPages`**, **`totalElements`**, **`size`** — **không** phải `page` (luôn đọc `data?.number`).
+### 4.1. Phân trang Chuẩn (Offset vs Cursor)
+- **Offset (`PaginationControls` + `PageResponse<T>`):** Dùng cho danh mục hữu hạn/quản trị theo trang (Danh mục, Combo, Thực đơn, Kho, Voucher, Billing, Sơ đồ bàn chi tiết **`24`**, sơ đồ gọn **`48`**). Luôn đọc `data?.number` (`0`-indexed), `totalPages`, `totalElements`, `size` — **không** phải `page`.
+- **Cursor / Keyset (`CursorLoadMoreBar` + `CursorPageResponse<T>`):** Dùng cho luồng dữ liệu tăng vô hạn theo thời gian (`OrderHistory=25`, `RevenueStats=20`, `StockMovement=20`, `SecurityAuditLog=25`, tối đa `100`). Tái sử dụng `CursorLoadMoreBar` từ `@shared/ui` và `deduplicate` theo `id` ở phía client; với bảng có nhóm theo ngày, chuẩn hóa `createdAt` về `YYYY-MM-DD` trước khi gom để tránh lặp tiêu đề ngày.
 
 ## 5. Kiểm chứng Bắt buộc trước khi Hoàn tất
 

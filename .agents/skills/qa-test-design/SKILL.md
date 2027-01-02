@@ -52,7 +52,7 @@ Dùng `templates` bên dưới. Mỗi task có: ID `QT-xx`, mô tả, `US/BR` li
 > Đây là **artifact**, không phải ghi chú chung chung: ai làm gì, khi nào, xong thì kiểm tra thế nào.
 
 ### Pha 3 — Test Data  →  `06-qa/<NNN-feature>/test-data.md`
-- Liệt kê dữ liệu cần có: bàn mẫu (`T01`…), tài khoản theo 6 vai trò, món/combo/voucher/tồn kho, trạng thái đơn.
+- Liệt kê dữ liệu cần có: bàn mẫu (`T01`…), tài khoản cho **5 system roles nội bộ** (`STAFF`, `CHEF`, `CASHIER`, `MANAGER`, `ADMIN`) + **phiên khách công khai** (`PER-01` Customer qua QR/bàn), món/combo/voucher/tồn kho, trạng thái đơn.
 - **Cấm** ghi mật khẩu hay secret thật vào tài liệu. Dùng biến môi trường (`DEV_ADMIN_EMAIL`, `AUDIT_ADMIN_PASSWORD`…); tài khoản vai trò khác tạo qua màn hình quản trị nhân sự.
 - Mỗi bộ dữ liệu ghi rõ: dùng cho `TC-*` nào, cách tạo, cách dọn dẹp, giá trị biên (rỗng, tối đa, trùng lặp, hết hàng).
 - **🛑 GATE 2 — DỪNG, chờ người duyệt test data.**
@@ -66,32 +66,19 @@ Dùng chuẩn bên dưới. Mỗi Acceptance Criteria của mỗi `US` phải c�
 ### Pha 5 — Execute  (chỉ sau khi bên coding báo xong)
 - Chỉ chạy các `TC` đã `Approved`. Ghi lệnh chạy và phiên bản/commit đang test.
 - Tự động hóa khi hợp lý (unit/API/Playwright), thủ công khi cần; ghi rõ loại.
+- **Rà soát trực quan ảnh chụp PNG (Visual Inspection):** Với mọi TC có giao diện (`E2E`), không chỉ dựa vào assertion DOM — **bắt buộc mở kiểm tra trực tiếp ảnh PNG** để phát hiện lỗi tương phản Light/Dark (WCAG AA), tràn layout Mobile, thiếu bản dịch hoặc lộ mã enum thô (tránh đánh `PASS` sót lỗi UI).
 - Mỗi lỗi → Bug Report (`BUG-xxx`) theo mẫu bên dưới, kèm bằng chứng, truy vết `TC/US/BR`.
 - Không sửa test case để "cho pass". Muốn đổi test case phải quay lại Gate 3.
 
 ### Lưu ý thực thi Playwright E2E trên Local
-- Luôn dùng **`http://localhost:5173`** và **`http://localhost:8080`** (không dùng `127.0.0.1` tránh bị CORS chặn).
-- **Biến môi trường & Java:** Parse `.env` bằng Python/Node (không dùng `source .env` trong bash vì dễ lỗi với giá trị có khoảng trắng như `SMS_OTP_MESSAGE_TEMPLATE`). Yêu cầu **Java 25** trên `PATH` (hoặc tự đặt `JAVA_HOME` trỏ tới JDK 25) và chọn đúng JAR khớp version `pom.xml` trong `backend/target/` (tránh file `*-SNAPSHOT.jar` cũ).
-- **Đối chiếu contract trước khi viết script:** Đọc nhanh DTO/Controller/`ApiRoutes` liên quan (vd. `Verify2faRequest.otp`, `OrderResponse.orderItems`, `ServiceRequestReason`) thay vì đoán tên trường/route; nếu chạy script ESM ngoài workspace, resolve Playwright qua `createRequire('<workspace>/package.json')('playwright')`.
-- Tôn trọng giới hạn tần suất đăng nhập Redis (`/api/v1/auth/login`: `10 req/phút/IP`): giãn nhịp giữa các đợt đăng nhập hoặc tái sử dụng cookie `refreshToken` đã xác thực (đặc biệt với tài khoản `ADMIN` có 2FA).
-- **Tái sử dụng phiên 2FA Admin trong cùng lần chạy:** Sau `POST /api/v1/auth/verify-2fa`, lưu cả `accessToken` và cookie `refreshToken` vào `/tmp/qros_admin_token.json` (`chmod 600`), nạp lại qua `context.addCookies(...)` để tránh xin OTP lặp lại.
-- Bắt buộc dọn sạch trong `finally`: hủy/xóa đơn test, đóng phiên bàn mở, trả bàn test về `AVAILABLE`, xóa mềm tài khoản tạm `@example.test`, và xóa mọi file `/tmp/qros_*`.
-- **Hậu kiểm DB sau chạy E2E:** Kiểm tra trực tiếp `users`, `tables`, `table_sessions` (đảm bảo không còn phiên `OPEN` hoặc bàn kẹt `OCCUPIED` nếu lần chạy trước dừng giữa chừng).
-- **Không** chạy `mvn verify` ghi đè `backend/target/*.jar` khi backend local đang chạy từ file JAR đó (cần dừng/khởi động lại backend sau khi build).
-- **Môi trường local cô lập (không chạm `order_by_qr_dev` / Redis DB `0`):**
-  - Tạo DB tạm `order_by_qr_qa_tmp`, dùng Redis DB `15` (không `FLUSHDB` giữa bước lưu `/tmp/qros_admin_token.json` và chạy `batch2`), truyền `--app.subscription.free-max-users=20` để không chạm trần 5 user gói `FREE`.
-  - Khi dùng mock SMTP local (`127.0.0.1:10255`), bắt buộc truyền `--spring.mail.username=noreply@example.test` (để trống sẽ gây `AddressException` ở `SmtpEmailService`).
-  - Nếu Playwright chưa cài trong workspace, cài tạm vào `/tmp/qros-pw-e2e` (`npm --prefix /tmp/qros-pw-e2e install --no-save playwright && .../playwright install chromium`) và nạp bằng Node ESM loader (`--import pw-register.mjs`) — không sửa `package.json`. Khi shell không nhận `node`/`npm` từ `fnm`, chạy qua `bash -lc '...'`.
-  - Dữ liệu seed nhanh: bảng bàn trong SQL tên là `tables` (không phải `dining_tables`); `MenuItemRequest` yêu cầu `maxSelection <= optionValues.size()`; `ComboRequest` yêu cầu `>= 2` món; `PUT /api/v1/settings` cần `GET` rồi merge đủ trường + `version`.
-  - Script UI: trên `/admin/settings` của `ADMIN`, `MapLibreLocationMap` tải vector tiles ngoài OpenFreeMap nên tránh `waitUntil: 'networkidle'` (dùng `domcontentloaded` + chờ `aside nav button` hiển thị; dùng regex `/wi-?fi/i` cho nhãn `WiFi & QR`).
-  - Dọn dẹp bắt buộc sau chạy: tắt toàn bộ tiến trình nền (xác nhận cổng `8080`/`5173`/`10255` trống), `DROP DATABASE IF EXISTS order_by_qr_qa_tmp WITH (FORCE)`, `redis-cli -n 15 FLUSHDB`, xóa `/tmp/qros_*` và khôi phục `artifacts/qa-e2e/000-baseline/`.
+Trước khi chạy script Playwright E2E cục bộ, đọc đầy đủ runbook tại [local-e2e-runbook.md](./references/local-e2e-runbook.md) (URL `localhost`, Java 25, đối chiếu DTO, tái sử dụng phiên 2FA Admin, DB tạm `order_by_qr_qa_tmp` + Redis DB `15` + mock SMTP `10255`, tránh `networkidle` với MapLibre, và checklist dọn dẹp/hậu kiểm DB).
 
 ### Pha 6 — Report  →  `06-qa/<NNN-feature>/test-report.md`
 - Tóm tắt: số TC `PASS / FAIL / BLOCKED / NOT RUN`, độ bao phủ AC, lỗi theo mức độ.
 - Đối chiếu **Exit Criteria** của test plan → kết luận `Đạt / Không đạt / Đạt có điều kiện` **chỉ mang tính đề xuất**.
 - Mục `Discrepancies` (tài liệu ≠ hành vi thực tế) và `Change Proposal` nếu có.
 - **Tinh gọn bằng chứng (`artifacts/qa-e2e/`):** Chỉ giữ JSON kết quả đầy đủ, CI log và **ảnh PNG tiêu biểu**; xóa ảnh phụ trùng lặp và trỏ các link cũ về file JSON log tương ứng.
-- **🛑 GATE 4 — DỪNG, chờ người xác nhận kết luận.**
+- **🛑 GATE 4 — DỪNG, chờ người xác nhận kết luận.** Trước khi hỏi chốt Gate 4, **bắt buộc liệt kê rõ ràng** trong phản hồi: (1) những gì đã thay đổi theo từng nhóm (tài liệu nguồn, mã nguồn/bugfix, TC & kết quả từng case, bằng chứng/dọn dẹp), (2) các file cục bộ giữ nguyên ngoài phạm vi, và (3) các việc sẽ làm tiếp ngay sau khi người dùng xác nhận (đóng Gate 4, archive spec, commit/push).
 
 ## Chuẩn Test Case (QROS Standard)
 ```markdown

@@ -4,7 +4,8 @@ description: >-
   Workflow for capturing, designing, organizing, and prototyping QROS screens in Figma via
   Figma MCP (`generate_figma_design` and `use_figma`). Use when asked to sync live frontend
   pages into Figma role pages (0 - Share, 1 - Customer, 2 - Admin, etc.), build missing screen
-  states/modals from the codebase, clean up Figma layouts, or wire prototype flows.
+  states/modals from the codebase, clean up Figma layouts, or wire prototype flows. Do NOT
+  activate for general coding, backend work, or standalone documentation updates.
 ---
 
 # QROS Figma Live Sync & Prototyping Runbook
@@ -24,6 +25,7 @@ description: >-
 
 ## 2. Live Capture Workflow (`generate_figma_design` — Preferred)
 Use this whenever the screen already exists and runs in `frontend/`:
+0. **Figma MCP & target pre-check:** Verify the Figma MCP plugin (`figma_figma`) is signed in (`list_plugin_accounts` / `whoami`) and confirm the exact target `fileKey` and destination page `nodeId` before touching `frontend/index.html` (never hardcode or guess a file key).
 1. **Check running app:** Confirm frontend (`http://localhost:5173`) and backend (`http://localhost:8080/actuator/health`) are up.
 2. **Auth gate (human-in-the-loop):** Open the login page in the browser subagent at `1600×1000` (desktop) or `390×840` (mobile). If login or 2FA is required, pause and let the user sign in directly — never enter credentials or bypass 2FA.
 3. **Script injection (ask permission first):** After explicit user approval, temporarily insert `<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>` into `frontend/index.html` (and remember to keep a clean revert step).

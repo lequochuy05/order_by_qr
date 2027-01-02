@@ -6,9 +6,9 @@ File này được nạp tự động ở mọi phiên làm việc mới để c
 
 ## 1. Tổng quan Kiến trúc & Tech Stack
 
-- **Backend (`backend/`):** Java 25, Spring Boot 4.1.2 (Modular Monolith), PostgreSQL 16+, Flyway 12.4 (`ddl-auto: validate`, `baseline-on-migrate: false` — luôn kiểm tra phiên bản mới nhất trong `backend/src/main/resources/db/migration/` rồi tạo tiếp `V1.xx__*.sql`, cấm sửa hoặc xóa migration đã apply), Redis 7, Caffeine, STOMP/SockJS WebSocket, Spotless, ArchUnit, GraalVM native profile.
+- **Backend (`backend/`):** Java 25, Spring Boot 4.1.4 (Modular Monolith), PostgreSQL 16+, Flyway 12.4 (`ddl-auto: validate`, `baseline-on-migrate: false` — luôn kiểm tra phiên bản mới nhất trong `backend/src/main/resources/db/migration/` rồi tạo tiếp `V1.xx__*.sql`, cấm sửa hoặc xóa migration đã apply), Redis 7, Caffeine, STOMP native WebSocket (`/ws`, đã gỡ `sockjs-client`), Spotless, ArchUnit, GraalVM native profile.
 - **Frontend (`frontend/`):** React 19.2, Vite 7, Tailwind CSS v4, TanStack Query v5, Zustand v5, PWA, Capacitor 8.6 (Android/iOS), kiến trúc Feature-Sliced Design (FSD).
-- **Tích hợp ngoài:** Brevo REST API (fallback SMTP), Google Gemini Flash AI, VietQR PayOS (payment link + webhook), Cloudinary.
+- **Tích hợp ngoài:** Brevo REST API (`prod` tắt SMTP fallback; SMTP chỉ dùng ở `dev`), Google Gemini Flash AI, VietQR PayOS (payment link + webhook), Cloudinary, ZXing (QR bàn cục bộ), Open-Meteo/MET Norway (proxy thời tiết backend).
 - **Phân tầng Backend (`com.qros.*`):**
   - `com.qros.core` — Bootstrap, Security (`SecurityConfig`, `SecurityRoutes`, `RuntimeEndpointValidator`, `CorsConfig`).
   - `com.qros.modules` — 16 domain module nghiệp vụ.
@@ -42,9 +42,9 @@ Tất cả các luật dưới đây được kiểm tra tự động bởi **Ar
 
 ---
 
-## 3. Workflow 7 Skill (`.agents/skills/`) & Knowledge Governance
+## 3. Workflow Skill (`.agents/skills/` — 7 chiều thuận + 4 bổ trợ) & Knowledge Governance
 
-Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục tại `docs/knowledge/KNOWLEDGE_HUB.md`) theo chuỗi chiều thuận của **7 skill** trong `.agents/skills/`:
+Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục tại `docs/knowledge/KNOWLEDGE_HUB.md`) theo chuỗi chiều thuận của **7 skill chiều thuận** trong tổng số **11 skill** tại `.agents/skills/`:
 
 1. `po-product-discovery` → `docs/knowledge/01-po/`
 2. `design-system-prototype` → `docs/knowledge/02-design/`
@@ -55,7 +55,13 @@ Toàn bộ tri thức dự án tập trung tại `docs/knowledge/` (chỉ mục 
 7. `qa-test-design` → `docs/knowledge/06-qa/<NNN-feature>/` (`test-plan.md`, `qa-tasks.md`, `test-data.md`, `test-cases.md`, `test-report.md`; cùng mã `NNN` với `05-specs/`; `000-baseline/` là gói kiểm thử nền cho toàn bộ 36 US)
 
 > QA đọc **chiều thuận**: test case sinh từ `US-*`/`BR-*`/`SCR-*` ở `03-ba/` + `02-design/`, **không** sinh từ code. `qa-test-design` Pha 1–4 (plan, task, data, test case) có thể chạy khi `03-ba/` đã chốt; Pha 5–6 (chạy test, báo cáo) chỉ chạy **sau khi bên coding báo xong**.
-> **Skill vận hành bổ trợ:** `release-deploy-ops` (`.agents/skills/release-deploy-ops/SKILL.md`) chuẩn hóa release, cấu hình `Cloudflare`/`Vercel`/`Render` và smoke-test sau deploy Production. Chủ dự án hiện hành duy nhất: **Lê Quốc Huy**.
+> **4 Skill vận hành / kỹ thuật bổ trợ (`.agents/skills/`):**
+> - `qros-figma-sync` (`.agents/skills/qros-figma-sync/SKILL.md`) — đồng bộ live capture UI & dựng prototype/layout Figma qua Figma MCP.
+> - `release-deploy-ops` (`.agents/skills/release-deploy-ops/SKILL.md`) — release, deploy Production (`Cloudflare`/`Vercel`/`Render`), Capacitor APK/IPA & smoke-test live.
+> - `security-audit-hardening` (`.agents/skills/security-audit-hardening/SKILL.md`) — kiểm toán bảo mật OWASP Top 10:2025, `gitleaks`, Trivy/OSV, RBAC & origin/CSP hardening.
+> - `postgres-flyway-performance` (`.agents/skills/postgres-flyway-performance/SKILL.md`) — tối ưu PostgreSQL 16+ & Flyway migration an toàn (FK/composite/keyset index, `EXPLAIN`, locking, PL/pgSQL `search_path`).
+>
+> Chủ dự án hiện hành duy nhất: **Lê Quốc Huy**.
 
 ### Quy định thực thi bắt buộc
 - **Khi làm việc với QA (`qa-test-design`)** — chỉ kích hoạt khi người dùng yêu cầu rõ (lập kế hoạch test, viết test case, chuẩn bị dữ liệu, chạy QA, báo cáo kết quả):

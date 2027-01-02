@@ -4,6 +4,8 @@ description: >-
   Business Analyst (BA) User Story & Acceptance Criteria skill for QROS. Breaks down PO features,
   Design Prototype screens, and stage-by-stage PRD business rules into actionable, testable User
   Stories (Given/When/Then) in docs/knowledge/03-ba/USER_STORIES.md ready for System Design and coding.
+  Activate ONLY when the user asks to create or update User Stories or Acceptance Criteria in
+  docs/knowledge/03-ba/USER_STORIES.md. Do NOT activate for general coding or Q&A.
 ---
 
 # BA Skill #2 — User Story & Acceptance Criteria (`03-ba`)
@@ -39,7 +41,8 @@ Mỗi User Story phải được nhóm theo **User Stage (`STG-01` → `STG-06`)
 - [ ] Không có User Story nào mô tả nút/màn hình không tồn tại trong `PROTOTYPE_SCREEN_MAP.md`.
 - [ ] **Thuần ngôn ngữ BA:** Không chèn REST endpoint (`/api/v1/...`), tên bảng SQL, số migration hay tên component `.jsx` (phần ánh xạ kỹ thuật thuộc `04-tech/SYSTEM_DESIGN.md`).
 - [ ] Acceptance Criteria viết theo `Given / When / Then`, kiểm thử được trực tiếp ở góc độ nghiệp vụ & QA (bao gồm đủ 5 trạng thái UI chuẩn).
-- [ ] Bao phủ đủ cả 6 vai trò (`PER-01` → `PER-06`) và đủ 6 User Stages (`STG-01` → `STG-06`).
+- [ ] Bao phủ đủ cả 6 vai trò (`PER-01` → `PER-06`) và đủ 6 User Stages (`STG-01` → `STG-06`), đối chiếu mã `F*.*`/`SCR-*`/`BR-*` mới nhất tại `docs/knowledge/KNOWLEDGE_HUB.md`.
+- [ ] Mọi ngưỡng/giới hạn số liệu (thời hạn OTP, ngưỡng khóa đăng nhập, hạn mức gói cước, kích thước trang) đều trích từ `BR-xx`; nếu chưa chốt phải ghi rõ vào `Open Questions` trước khi bàn giao sang QA.
 
 ## Output Contract & Handoff
 - Ghi/cập nhật `docs/knowledge/03-ba/USER_STORIES.md`.

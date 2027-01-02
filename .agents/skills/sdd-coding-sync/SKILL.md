@@ -33,15 +33,15 @@ Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch s�
 - **Vòng đời bắt buộc:** `Draft` → `In Progress` → `Implemented (Pending Review)` → `Archived` *(chỉ chuyển `Archived` sau khi người dùng duyệt thay đổi tài liệu liên quan nếu có, đã ghi changelog, và với Nhánh A đã hoàn tất bàn giao QA `qa-test-design` Pha 5–6 qua Gate 4)*.
 - **Header bắt buộc trong `spec.md`:** `Type`, `Status`, `Source of Truth` (trỏ link tới `03-ba/` & `04-tech/`).
 
-### Pha 1 — `specify` (dùng `templates/spec.template.md`)
+### Pha 1 — `specify` (dùng [spec.template.md](./templates/spec.template.md))
 - Tạo `docs/knowledge/05-specs/<NNN-feature>/spec.md`.
 - Chỉ **tham chiếu ID** (`F*.*`, `SCR-*`, `BR-*`, `US-*`) từ `docs/knowledge/`, không sao chép lại toàn văn PRD/User Story.
 - Liệt kê câu hỏi mở cần chốt (`Clarifications`) trước khi sang `plan`.
 
-### Pha 2 — `plan` (dùng `templates/plan.template.md`)
+### Pha 2 — `plan` (dùng [plan.template.md](./templates/plan.template.md))
 - Tạo `plan.md`: liệt kê chính xác file thêm/sửa ở `backend/` và `frontend/`, hợp đồng REST/WS, migration Flyway (kiểm tra số phiên bản mới nhất trong `backend/src/main/resources/db/migration/` rồi tạo tiếp `V1.xx__*.sql`), và bảng rà soát nhanh với `05-specs/CONSTITUTION.md`.
 
-### Pha 3 — `tasks` (dùng `templates/tasks.template.md`)
+### Pha 3 — `tasks` (dùng [tasks.template.md](./templates/tasks.template.md))
 - Tạo `tasks.md` chia theo lớp, **test bắt buộc đi kèm ngay trong từng nhóm** (không dồn test về cuối):
   1. **Nhóm 1 — Database & Migration** (+ test verify schema/migration).
   2. **Nhóm 2 — Backend** (với bugfix/bảo mật: tách bước TDD 2 pha — thêm seam hỗ trợ test như `Clock` không đổi hành vi, xác nhận test hồi quy **FAIL ở assertion** rồi mới implement; + Unit / Integration / Security test ngay trong nhóm + `mvn verify`).
@@ -50,7 +50,10 @@ Mọi thư mục `docs/knowledge/05-specs/<NNN-feature>/` chỉ là **lịch s�
 
 ### Pha 4 — `implement`
 - Đổi `Status` sang `In Progress`.
-- **Kỷ luật Git trước & sau khi code:** Báo `git status` trước khi sửa file đầu tiên; chỉ `git add <paths>` đúng file trong phạm vi spec (tuyệt đối không `git add -A`).
+- **Kỷ luật Git trước & sau khi code:** Chạy `git branch --show-current` và `git status` trước khi sửa file đầu tiên (tuân thủ [git-branching-rules.md](../../rules/git-branching-rules.md) — không tự ý tạo nhánh mới hay commit/push thẳng lên `master`/`main`); chỉ `git add <paths>` đúng file trong phạm vi spec (tuyệt đối không `git add -A`).
+- **Quy chuẩn bắt buộc theo tầng code:**
+  - *Backend:* tuân thủ [backend-core-patterns.md](../../rules/backend-core-patterns.md) — gắn `@PreAuthorize(...)` trên mọi endpoint ghi không công khai (`WriteEndpointMethodSecurityGuardTest`), dùng cập nhật nguyên tử cho security counter (`users.token_version`), và giữ đúng thứ tự khóa tránh deadlock.
+  - *Frontend:* tuân thủ [frontend-fsd.md](../../rules/frontend-fsd.md) — khi thêm file test mới trong `frontend/tests/unit/*.test.js` bắt buộc đăng ký `import` vào `frontend/tests/run-tests.js`; khi xóa/đổi tên hàm trong `*Service.js` hoặc export dùng chung phải quét đệ quy bằng regex đa dòng (`\s*\.\s*`) trên toàn bộ `frontend/src/**/*.{js,jsx}`.
 - Code tuần tự theo từng nhóm task, chạy kiểm thử ngay sau mỗi nhóm và tick `[x]` chỉ khi lệnh verify thực sự pass.
 - **TDD 2 bước cho bugfix/bảo mật:** Thêm hỗ trợ test (VD `Clock` injection) trước mà không đổi hành vi → xác nhận test hồi quy biên dịch sạch (`0` compile error) và **FAIL ở assertion** → triển khai bản vá → xác nhận chuyển **PASS**.
 - Chạy trọn bộ DoD khớp CI trong `05-specs/CONSTITUTION.md` (`mvn -f backend/pom.xml --batch-mode verify` và `npm --prefix frontend test && npm --prefix frontend run lint && npm --prefix frontend run build`).

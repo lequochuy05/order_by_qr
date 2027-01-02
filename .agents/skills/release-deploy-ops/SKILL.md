@@ -31,20 +31,10 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
    - `APP_TRUST_CLOUDFLARE_HEADER`: chỉ bật `true` khi backend thực sự đứng sau `Cloudflare Proxied` và đã khóa origin tránh bypass trực tiếp header `CF-Connecting-IP`.
    - Kiểm tra giá gói Pro thương mại cho profile `prod` (`SubscriptionStartupValidator` chặn giá test/không dương).
    - **Flyway:** chỉ chấp nhận migration thêm mới (`V1.xx__*.sql`); cấm sửa/xóa migration đã apply (`ddl-auto: validate`, `baseline-on-migrate: false`).
-3. **Không lộ bí mật:** không commit `.env`, API key, mật khẩu hoặc token; kiểm tra `git status` & `git diff` trước khi push.
+3. **Không lộ bí mật & rà soát lỗ hổng:** không commit `.env`, API key, mật khẩu hoặc token; kiểm tra `git status` & `git diff` trước khi push; chạy `gitleaks detect --config .gitleaks.toml` (nếu đã cài) và rà soát dependency/CVE (Trivy/OSV/`npm audit`) khi nâng cấp thư viện hoặc phát hành bản lớn.
 
 ## 2.5. Quy tắc Docker / Maven Build trên Render & Gỡ lỗi `429`
-1. **Bắt buộc giữ Maven Mirror GCS trong `Dockerfile`:**
-   - Dải IP build dùng chung của Render hay bị `repo.maven.apache.org` chặn `HTTP 429 Too Many Requests` (biểu hiện: `MojoExecutionException` hoặc `ProjectBuildingException` / `UnresolvableModelException` sau ~30s–120s khi mất cache layer).
-   - Giữ cấu hình `/root/.m2/settings.xml` trỏ `<mirrorOf>central</mirrorOf>` về `https://maven-central.storage-download.googleapis.com/maven2` để tránh gọi trực tiếp `repo.maven.apache.org`.
-2. **Cache đủ `annotationProcessorPaths` & build JAR offline:**
-   - `mvn dependency:go-offline` **không** tải các dependency trong `<annotationProcessorPaths>` (`lombok-mapstruct-binding`, `mapstruct-processor`).
-   - Giữ bước warmup (`_Warmup.java` + `dependency:go-offline compile`) ở layer `pom.xml` rồi xóa file tạm trước khi đóng layer, và chạy bước `package` với `-Dmaven.test.skip=true -Dspotless.check.skip=true -B -o` để hoàn toàn offline khi `pom.xml` không đổi.
-3. **Tránh rebuild không cần thiết:**
-   - Giữ `buildFilter.paths` (`backend/**`, `Dockerfile`) trong `render.yaml` và loại trừ `docs`, `.agents`, `.codegraph`, `backend/target`, `frontend`, `scripts` trong `.dockerignore`.
-4. **Kiểm chứng bắt buộc khi sửa `Dockerfile` hoặc `backend/pom.xml` (deploy build):**
-   - Chạy `docker build --no-cache -t qros-backend:verify .` (không chỉ dựa vào cached build ở local vì máy local không bị Maven Central rate-limit như Render).
-   - Xác nhận log có `0` request tới `repo.maven.apache.org`, bước `mvn clean package ... -B -o` pass hoàn toàn offline, sau đó dọn image tạm (`docker rmi qros-backend:verify`).
+Khi sửa `Dockerfile` / `backend/pom.xml` hoặc gặp lỗi `HTTP 429` từ `repo.maven.apache.org` trên Render, đọc đầy đủ runbook tại [docker-maven-and-mobile-release.md](./references/docker-maven-and-mobile-release.md#1-quy-tắc-docker--maven-build-trên-render--gỡ-lỗi-429) (giữ GCS Maven mirror, warmup `annotationProcessorPaths`, build JAR offline `-B -o`, `buildFilter.paths`, và verify bắt buộc `docker build --no-cache`).
 
 ## 2.6. Checklist Chống Sự Cố Production (`Cloudflare` · `Render` · `Vercel` · `PWA`)
 1. **Khóa Origin `Cloudflare → Render`:**
@@ -59,7 +49,7 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
 
 ## 3. Checklist Smoke-Test Sau khi Deploy Live
 1. **Health Check:** `GET https://api.wqros.app/actuator/health` → HTTP `200`, `status: UP` (`liveness`, `readiness`). Với route ảnh/public (`qr.png`, `catalog`, `settings`), kiểm tra bằng **`GET`** (`curl -sS -o /dev/null -w "%{http_code}"`), **không** dùng `curl -I` (`HEAD` trả `401` vì `PUBLIC_GET` chỉ mở `GET`).
-2. **CORS & Auth:** Mở `https://app.wqros.app/login`, kiểm tra preflight OPTIONS, đăng nhập, `/auth/refresh` cookie `Secure`/`SameSite`, và kết nối WebSocket (`Trực tuyến`).
+2. **CORS, Auth, WebSocket & QR Domain:** Mở `https://app.wqros.app/login`, kiểm tra preflight OPTIONS, đăng nhập, `/auth/refresh` cookie `Secure`/`SameSite`, kết nối **native WebSocket `wss://api.wqros.app/ws`** (`Trực tuyến`), và xác nhận link QR sinh mới dùng đúng domain `https://app.wqros.app`.
 3. **Customer QR Flow (`SCR-05`):**
    - QR chữ ký hợp lệ tải đúng bàn/thực đơn, đổi `VI ↔ EN`, `Sáng ↔ Đêm`, thao tác giỏ hàng.
    - QR sai chữ ký (`?sig=` giả) khóa đặt món và `Gọi NV` ngay khi tải.
@@ -69,18 +59,5 @@ Chuẩn hóa quy trình phát hành và vận hành Production cho **QROS** sau 
 - Cập nhật [RELEASE_NOTES.md](../../../RELEASE_NOTES.md), [docs/DEPLOYMENT_PRODUCTION.md](../../../docs/DEPLOYMENT_PRODUCTION.md) và [docs/UAT_RESULTS.md](../../../docs/UAT_RESULTS.md) kèm commit hash/tag và ngày kiểm chứng live.
 - **Không** tự ý sửa `docs/knowledge/01-po..04-tech/` hay `KNOWLEDGE_HUB.md` nếu phát sinh thay đổi hợp đồng — xuất **Change Proposal** trình **Lê Quốc Huy** duyệt trước.
 
-## 5. Build Capacitor Android APK & Phát hành GitHub Release
-1. **Khi nào cần build lại APK:** mỗi khi frontend đổi giao thức WebSocket, auth/session header (`X-Session-Token`), route API, `sw.js`/`preloadRecovery`, hoặc phát hành bản mới (Capacitor đóng gói tĩnh `dist/` bên trong APK).
-2. **Đồng bộ phiên bản trước khi tag (đủ 5 file):**
-   - `backend/pom.xml` (`<version>X.Y.Z</version>`)
-   - `frontend/package.json` & `frontend/package-lock.json` (root + `packages[""]`)
-   - `frontend/android/app/build.gradle` (`versionCode`, `versionName`)
-   - `frontend/ios/App/App.xcodeproj/project.pbxproj` (`CURRENT_PROJECT_VERSION`, `MARKETING_VERSION` ở cả `Debug` & `Release`)
-3. **Build & kiểm nội dung APK:**
-   - **Ưu tiên GitHub Actions (`.github/workflows/android-build.yml`, không cần Android SDK local):** đẩy tag `v*` sẽ tự chạy Java 21 + Node 22 (`npm run build:android` → `./gradlew --no-daemon assembleDebug`), xác minh `assets/public/` chứa `https://api.wqros.app`, `wss://api.wqros.app/ws`, `/public/catalog` và `0` chuỗi cũ (`sockjs-client`, `CACHEABLE_PUBLIC_API_PATHS`, `navigate-to`), rồi upload `QROS-android-debug.apk` (label `QROS-vX.Y.Z-android.apk`).
-   - **Fallback local (khi máy có Android SDK):** `npm --prefix frontend run build:android && ANDROID_HOME=<sdk-path> frontend/android/gradlew -p frontend/android assembleDebug`, kiểm tra chuỗi trong `assets/public/` và tính `sha256sum`.
-4. **Tạo GitHub Release & xác nhận checksum:**
-   - Chạy `git tag -l --sort=-creatordate | head -n 10`, `gh release list --limit 5`, và xác nhận `CI` trên `master` đã `success` trước khi tạo release.
-   - `gh release create vX.Y.Z --target <commit-sha> --latest --title "..." --notes-file ...` *(nếu build APK local thì đính kèm đường dẫn file APK; nếu dùng workflow `Build Android APK` thì không cần truyền file APK — cả `android-build.yml` và `ios-build.yml` sẽ tự upload khi tag `v*` được đẩy)*.
-   - Kiểm tra trạng thái `Latest` qua `gh release list --limit 3` (`gh release view --json` không hỗ trợ trường `isLatest`).
-   - Chờ `CI`, `Build Android APK` và `Build iOS IPA` đều `PASS`, lấy `digest` SHA-256 thật qua `gh release view vX.Y.Z --json tagName,url,assets` để cập nhật lại body Release (`gh release edit`) và `RELEASE_NOTES.md` (chỉ commit/push `RELEASE_NOTES.md` khi chủ dự án yêu cầu; nếu có thay đổi ngoài phạm vi xuất hiện trong `git status`, giữ nguyên và không stage chung).
+## 5. Build Capacitor Android APK, iOS IPA & Phát hành GitHub Release
+Quy trình đồng bộ 5 file version, build CI (`android-build.yml` / `ios-build.yml`), audit mobile local (`npm run audit:android`, Java 21 vs Java 25, `.env.capacitor`), tạo GitHub Release và kiểm SHA-256 checksum nằm đầy đủ tại [docker-maven-and-mobile-release.md](./references/docker-maven-and-mobile-release.md#2-build-capacitor-android-apk-ios-ipa--phát-hành-github-release).

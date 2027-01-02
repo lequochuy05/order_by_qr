@@ -1,6 +1,6 @@
 # Tài Liệu Triển Khai Production — QROS (`Vercel` · `Render` · `Cloudflare`)
 
-> **Dự án:** **QROS** — *Smart QR Order & Restaurant Operating System* (Mốc phát hành `v1.3.0`, `2026-12-26` · cấu hình custom domain từ commit `d5e27b1`)  
+> **Dự án:** **QROS** — *Smart QR Order & Restaurant Operating System* (Mốc phát hành `v1.5.0`, `2027-01-01` · cập nhật vận hành `2027-01-02` · cấu hình custom domain từ commit `d5e27b1`)  
 > **Mục tiêu:** Tổng hợp kiến trúc triển khai thực tế trên **Cloudflare DNS**, **Vercel (Frontend)**, **Render (Backend + DB + Redis)**, **Docker** và **GitHub Actions CI/CD**, kèm checklist kiểm chứng & các điểm lệch cấu hình cần đồng bộ.  
 > **Nguồn đối chiếu trực tiếp:** [render.yaml](../render.yaml) · [Dockerfile](../Dockerfile) · [frontend/vercel.json](../frontend/vercel.json) · [frontend/Dockerfile](../frontend/Dockerfile) · [application-prod.yml](../backend/src/main/resources/application-prod.yml) · [ClientAddressResolver.java](../backend/src/main/java/com/qros/shared/ratelimit/ClientAddressResolver.java) · [.github/workflows/ci.yml](../.github/workflows/ci.yml) · ảnh chụp bảng DNS Cloudflare (`2026-12-25`).
 
@@ -16,7 +16,7 @@ flowchart LR
     CF_API["Cloudflare DNS + Proxy<br/>api.wqros.app<br/>(Proxied · TLS)"]
     VC["Vercel Edge<br/>Frontend Vite (React 19)<br/>+ Rewrites /api/v1 & /ws"]
     RD["Render Web Service<br/>wqros-backend.onrender.com<br/>Docker · Spring Boot 4.1.4 / Java 25"]
-    PG[("Render PostgreSQL<br/>qros-db · Flyway V1–V1.29")]
+    PG[("Render PostgreSQL<br/>qros-db · Flyway (ddl-auto: validate)")]
     RS[("Render Redis<br/>qros-redis · allkeys-lru")]
     EXT["Dịch vụ ngoài<br/>PayOS · Gemini · Cloudinary · Brevo"]
 
@@ -30,7 +30,7 @@ flowchart LR
     RD --> EXT
 ```
 
-- **Lợi thế của cùng origin trên Vercel (`VITE_API_URL=""`):** REST call từ trình duyệt gọi `/api/v1/*` ngay trên `app.wqros.app` rồi Vercel rewrite sang `https://api.wqros.app/api/v1/*`, giảm CORS preflight cho REST; riêng kết nối WebSocket (`VITE_WS_URL="https://api.wqros.app/ws"`) và app Capacitor đi tới `api.wqros.app` (đã mở CSP `connect-src` cho cả `https://` và `wss://`).
+- **Lợi thế của cùng origin trên Vercel (`VITE_API_URL=""`):** REST call từ trình duyệt gọi `/api/v1/*` ngay trên `app.wqros.app` rồi Vercel rewrite sang `https://api.wqros.app/api/v1/*`, giảm CORS preflight cho REST; riêng kết nối WebSocket (`VITE_WS_URL="wss://api.wqros.app/ws"`) và app Capacitor đi thẳng tới `api.wqros.app` (đã mở CSP `connect-src` cho cả `https://` và `wss://`). Lưu ý: `frontend/.env.production` để trống `VITE_WS_URL=` nên bắt buộc đặt `VITE_WS_URL=wss://api.wqros.app/ws` trên **Vercel Dashboard → Environment Variables (Production)** vì Vercel rewrites không nâng cấp WebSocket handshake.
 - **Tách Proxy theo vai trò domain:** Vercel tự quản lý edge/SSL nên 2 bản ghi frontend để **`DNS only`**; backend trên Render đi qua **`Proxied`** của Cloudflare để bổ sung lớp TLS/edge proxy trước `wqros-backend.onrender.com`.
 
 ---
@@ -39,7 +39,7 @@ flowchart LR
 
 | Name | Type | Content | Proxy status | TTL | Vai trò |
 |---|---|---|---|---|---|
-| `api.wqros.app` | `CNAME` | `wqros-backend.onrender.com` | **Proxied** *(bật cam)* | `Auto` | Backend REST API & WebSocket STOMP/SockJS |
+| `api.wqros.app` | `CNAME` | `wqros-backend.onrender.com` | **Proxied** *(bật cam)* | `Auto` | Backend REST API & WebSocket STOMP thuần (native WebSocket `/ws`) |
 | `app.wqros.app` | `CNAME` | `c173c216f1f8500f.vercel-dns-017.com` | **DNS only** *(xám)* | `Auto` | Ứng dụng web / PWA chính (Khách hàng & Quản trị) |
 | `wqros.app` | `CNAME` | `c173c216f1f8500f.vercel-dns-017.com` | **DNS only** *(xám)* | `Auto` | Domain gốc trỏ cùng Frontend Vercel |
 
@@ -55,12 +55,12 @@ flowchart LR
 | Hạng mục | Cấu hình thực tế |
 |---|---|
 | **Framework & Build** | `vite` · `installCommand`: `npm ci` · `buildCommand`: `npm ci && npm run build` · `outputDirectory`: `dist` (Node.js `22.x`) |
-| **Biến môi trường build** | `VITE_API_URL: ""` (dùng rewrite cùng origin) · `VITE_WS_URL: "https://api.wqros.app/ws"` |
-| **Rewrites** | `/api/v1/(.*)` → `https://api.wqros.app/api/v1/$1`<br/>`/ws` → `https://api.wqros.app/ws`<br/>`/ws/(.*)` → `https://api.wqros.app/ws/$1`<br/>`/(.*)` → `/index.html` *(SPA fallback)* |
-| **Cache Headers** | `/assets/*`: `public, immutable, max-age=31536000`<br/>`/sw.js`: `no-store, no-cache, must-revalidate, max-age=0` + `Service-Worker-Allowed: /` |
-| **Security Headers (`/*`)** | `CSP` (chỉ cho `connect-src` tới `self`, `https://api.wqros.app`, `wss://api.wqros.app`, Cloudinary, UI Avatars, Open-Meteo; `navigate-to` PayOS) · `X-Frame-Options: SAMEORIGIN` · `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `Permissions-Policy` khóa camera/mic/geolocation/payment/usb |
+| **Biến môi trường build** | `VITE_API_URL: ""` (dùng rewrite cùng origin) · `VITE_WS_URL: "wss://api.wqros.app/ws"` *(bắt buộc đặt trong Vercel Dashboard Production để ghi đè `frontend/.env.production` để trống)* |
+| **Rewrites** | `/api/v1/(.*)` → `https://api.wqros.app/api/v1/$1`<br/>`/ws` → `https://api.wqros.app/ws`<br/>`/ws/(.*)` → `https://api.wqros.app/ws/$1`<br/>`/((?!assets/\|api/v1/\|ws(?:/\|$)).*)` → `/index.html` *(SPA fallback loại trừ assets/API/WS)* |
+| **Cache Headers** | `/assets/*`: `public, immutable, max-age=31536000`<br/>`/sw.js`: `no-store, no-cache, must-revalidate, max-age=0` + `Service-Worker-Allowed: /` + CSP riêng (`connect-src` `self`, `api.wqros.app`, `wss://api.wqros.app`, `res.cloudinary.com`) |
+| **Security Headers (`/*`)** | `CSP` (`default-src 'self'`; `script-src 'self'`; `style-src 'self' 'unsafe-inline'`; `img-src` `self`, `data:`, `blob:`, `res.cloudinary.com`, `api.wqros.app`, `tiles.openfreemap.org`; `font-src 'self' data:` tự host `@fontsource/*`; `connect-src` `self`, `https://api.wqros.app`, `wss://api.wqros.app`, `res.cloudinary.com`, `tiles.openfreemap.org`; `worker-src`/`child-src 'self' blob:`; `object-src 'none'`; `base-uri 'self'`; `frame-ancestors 'self'`; `form-action 'self'`) · `X-Frame-Options: SAMEORIGIN` · `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `Permissions-Policy` khóa `camera`, `microphone`, `payment`, `usb` (cho phép `geolocation=(self)`, `fullscreen=(self)`) |
 
-- **Mobile App (Capacitor `8.6`):** `frontend/.env.capacitor` cũng đã trỏ trực tiếp sang `VITE_API_URL=https://api.wqros.app` và `VITE_WS_URL=https://api.wqros.app/ws` (commit `d5e27b1`).
+- **Mobile App (Capacitor `8.6`):** `frontend/.env.capacitor` đã trỏ trực tiếp sang `VITE_API_URL=https://api.wqros.app` và `VITE_WS_URL=wss://api.wqros.app/ws`.
 - **Phương án tự host Docker (tùy chọn):** `frontend/Dockerfile` dùng `nginxinc/nginx-unprivileged:stable-alpine` (non-root cổng `8080`, `HEALTHCHECK` HTTP `GET /`), cùng bộ CSP `api.wqros.app` trong `frontend/nginx.conf`.
 
 ---
@@ -71,8 +71,8 @@ flowchart LR
 
 | Service | Loại | Cấu hình chính |
 |---|---|---|
-| `qros-backend` | Web Service (`docker`) | Repo `github.com/lequochuy05/order-by-qr`, nhánh `master`, `autoDeploy: true`, `dockerfilePath: Dockerfile`, `healthCheckPath: /actuator/health/liveness`, `SPRING_PROFILES_ACTIVE=prod` |
-| `qros-db` | PostgreSQL (`free`) | `ipAllowList: []` (chỉ cho truy cập nội bộ Render), tự bơm `DB_HOST/PORT/NAME/USERNAME/PASSWORD`, schema quản lý bởi Flyway (`V1–V1.29`, `ddl-auto: validate`) |
+| `qros-backend` | Web Service (`docker`) | Repo `github.com/lequochuy05/order-by-qr`, nhánh `master`, `autoDeploy: true`, `buildFilter.paths: [backend/**, Dockerfile]`, `dockerfilePath: Dockerfile`, `healthCheckPath: /actuator/health/liveness`, `SPRING_PROFILES_ACTIVE=prod`, `APP_SMTP_FALLBACK_ENABLED=false` |
+| `qros-db` | PostgreSQL (`free`) | `ipAllowList: []` (chỉ cho truy cập nội bộ Render), tự bơm `DB_HOST/PORT/NAME/USERNAME/PASSWORD`, schema quản lý bởi Flyway (`ddl-auto: validate`, `baseline-on-migrate: false`) |
 | `qros-redis` | Redis (`free`) | `maxmemoryPolicy: allkeys-lru`, tự bơm `REDIS_HOST/PORT`, `REDIS_SSL_ENABLED=false` cho mạng nội bộ Render *(ghi chú: `application-prod.yml` mặc định `true` để an toàn khi dùng Redis TLS bên ngoài)* |
 
 ### 4.2 Tối ưu Container & JVM cho Render `512 MiB` RAM (`Dockerfile`)
@@ -97,11 +97,11 @@ flowchart LR
 | Nhóm | Biến môi trường | Nguồn / Ghi chú |
 |---|---|---|
 | **Runtime & DB/Cache** | `SPRING_PROFILES_ACTIVE=prod`, `DB_HOST/PORT/NAME/USERNAME/PASSWORD`, `REDIS_HOST/PORT/PASSWORD`, `REDIS_SSL_ENABLED` | `qros-db` / `qros-redis` (`REDIS_PASSWORD` nhập tay `sync: false`) |
-| **Auth & QR** | `JWT_SECRET` (`generateValue: true`), `QR_SIGNING_SECRET` (`sync: false`), `JWT_EXPIRATION_MS=900000`, `JWT_REFRESH_EXPIRATION_MS=604800000` | Hai secret độc lập (sinh bằng `openssl rand -hex 32`) |
+| **Auth & QR** | `JWT_SECRET` (`generateValue: true`), `QR_SIGNING_SECRET` (`sync: false`), `APP_TOTP_ENCRYPTION_KEY` (`sync: false`), `JWT_EXPIRATION_MS=900000`, `JWT_REFRESH_EXPIRATION_MS=604800000` | Các secret độc lập (sinh bằng `openssl rand -hex 32`); rà kỹ tên biến `APP_TOTP_ENCRYPTION_KEY` |
 | **URL & CORS** | `APP_BASE_URL=https://api.wqros.app`, `APP_FRONTEND_BASE_URL=https://app.wqros.app`, `APP_CORS_ALLOWED_ORIGINS=https://app.wqros.app,https://wqros.app,https://wqros.vercel.app,https://localhost,capacitor://localhost` | Đã đồng bộ & xác minh live preflight CORS `HTTP/2 200` cho cả 3 origin (`2026-12-26`); giữ `wqros.vercel.app` để tương thích ngược *(xem mục 7)* |
 | **Proxy / IP** | `APP_TRUST_PROXY_HEADERS=true`, `APP_ORIGIN_VERIFY_HEADER=X-Origin-Verify`, `APP_ORIGIN_VERIFY_SECRET` (`sync: false`, `>= 32` ký tự), `APP_TRUST_CLOUDFLARE_HEADER`, `APP_TRUSTED_PROXY_HOPS` | Xem quy trình bật `OriginVerificationFilter` & `ClientAddressResolver.java` ở mục 7 |
 | **Thanh toán & AI** | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`, `GEMINI_ENABLED=true`, `GEMINI_API_KEY`, `GEMINI_API_URL` | `gemini-3.5-flash-lite`; các khóa bí mật đều đặt `sync: false` |
-| **Mail & Media** | `BREVO_API_KEY`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | Nhập tay trên Render Dashboard (`sync: false`) |
+| **Mail & Media** | `BREVO_API_KEY`, `MAIL_USERNAME`, `APP_SMTP_FALLBACK_ENABLED=false`, `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | Nhập tay trên Render Dashboard (`sync: false`); profile `prod` tắt SMTP fallback (`MAIL_HOST/PORT/PASSWORD` chỉ dùng ở `dev`) |
 | **Gói cước SaaS** | `SUBSCRIPTION_ENFORCEMENT_ENABLED=true`, `SUBSCRIPTION_MONTHLY_PRICE_VND=49000`, `SUBSCRIPTION_YEARLY_PRICE_VND=599000`, `SUBSCRIPTION_TRIAL_DAYS=14`, `SUBSCRIPTION_FREE_MAX_TABLES=10`, `SUBSCRIPTION_FREE_MAX_USERS=5`, `SUBSCRIPTION_INVOICE_EXPIRES_MINUTES=15` | Khớp cấu hình thương mại gói FREE / PRO |
 
 > Không ghi giá trị bí mật thật vào Git hoặc tài liệu.
@@ -116,10 +116,13 @@ flowchart LR
 2. **Đóng gói Container Image (chỉ khi push `master`/`main`):**
    - `deploy-backend`: build `Dockerfile` và push `ghcr.io/<repo>:latest` + `:<sha>`.
    - `deploy-frontend`: build `frontend/Dockerfile` (kèm `VITE_API_URL`, `VITE_WS_URL`) và push `ghcr.io/<repo>-frontend:latest` + `:<sha>`.
-3. **Auto-Deploy môi trường Production:**
+3. **Mobile Builds (tag `v*`):**
+   - `.github/workflows/android-build.yml`: Java 21 + Node 22 build Capacitor debug-signed APK (`QROS-vX.Y.Z-android.apk`), verify chuỗi production trong `assets/public/` và tự đính kèm GitHub Release.
+   - `.github/workflows/ios-build.yml`: `macos-latest` + Node 22 build unsigned Release ARM64 IPA (`QROS-vX.Y.Z-ios-unsigned.ipa`) và tự đính kèm GitHub Release.
+4. **Auto-Deploy môi trường Production:**
    - **Render** tự build & triển khai `qros-backend` từ nhánh `master` (`autoDeploy: true`), chuyển traffic sau khi `/actuator/health/liveness` đạt `UP`.
    - **Vercel** tự build từ thư mục `frontend/` theo `frontend/vercel.json` và xuất bản lên `app.wqros.app` / `wqros.app`.
-4. **Checklist kiểm chứng sau mỗi lần deploy:**
+5. **Checklist kiểm chứng sau mỗi lần deploy:**
    - `curl https://api.wqros.app/actuator/health` → trả `"status":"UP"` (`liveness` & `readiness`).
    - Mở `https://app.wqros.app` → kiểm tra 0 lỗi console, tải `/sw.js` với `Cache-Control: no-store`.
    - Kiểm tra kết nối WebSocket (`wss://api.wqros.app/ws`) và đồng bộ realtime giữa `SCR-05` ↔ `SCR-11` ↔ `SCR-12`.
