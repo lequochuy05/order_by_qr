@@ -62,11 +62,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -1124,6 +1126,110 @@ class PostgresFlywayAndDomainIT {
                     .contains("Bitmap Index Scan")
                     .contains("idx_security_audit_logs_actor_email_trgm");
         });
+    }
+
+    @Test
+    void flywayV135CreatesTrgmIndexWhenExtensionMissingOrInExternalSchema() {
+        List<String> expectedIndexes = List.of(
+                "idx_orders_cursor_created_id",
+                "idx_orders_cursor_status_created_id",
+                "idx_orders_cursor_type_created_id",
+                "idx_stock_movements_cursor_created_id",
+                "idx_stock_movements_cursor_inv_created_id",
+                "idx_stock_movements_cursor_type_created_id",
+                "idx_security_audit_logs_cursor_created_id",
+                "idx_security_audit_logs_cursor_event_created_id",
+                "idx_security_audit_logs_actor_email_trgm",
+                "idx_order_reporting_fact_cursor_payment_id",
+                "idx_order_reporting_fact_created_at_type_status");
+
+        verifyV135MigrationOnTempDb("qros_it_v135_no_trgm", false, expectedIndexes);
+        verifyV135MigrationOnTempDb("qros_it_v135_ext_trgm", true, expectedIndexes);
+    }
+
+    private void verifyV135MigrationOnTempDb(String dbName, boolean externalTrgmSchema, List<String> expectedIndexes) {
+        String baseUrl = POSTGRES.getJdbcUrl();
+        String tempUrl = baseUrl.replaceFirst("/" + POSTGRES.getDatabaseName() + "(?=\\?|$)", "/" + dbName);
+        jdbcTemplate.execute("DROP DATABASE IF EXISTS " + dbName + " WITH (FORCE)");
+        jdbcTemplate.execute("CREATE DATABASE " + dbName);
+        try {
+            DriverManagerDataSource tempDataSource =
+                    new DriverManagerDataSource(tempUrl, POSTGRES.getUsername(), POSTGRES.getPassword());
+            JdbcTemplate tempJdbc = new JdbcTemplate(tempDataSource);
+
+            if (externalTrgmSchema) {
+                tempJdbc.execute("CREATE SCHEMA extensions");
+                tempJdbc.execute("CREATE EXTENSION pg_trgm WITH SCHEMA extensions");
+            }
+
+            tempJdbc.execute("""
+                    CREATE TABLE public.orders (
+                        id BIGINT PRIMARY KEY,
+                        created_at TIMESTAMP NOT NULL,
+                        is_deleted BOOLEAN NOT NULL DEFAULT false,
+                        status VARCHAR(32) NOT NULL,
+                        order_type VARCHAR(32) NOT NULL
+                    )
+                    """);
+            tempJdbc.execute("""
+                    CREATE TABLE public.stock_movements (
+                        id BIGINT PRIMARY KEY,
+                        created_at TIMESTAMP NOT NULL,
+                        is_deleted BOOLEAN NOT NULL DEFAULT false,
+                        inventory_item_id BIGINT NOT NULL,
+                        type VARCHAR(32) NOT NULL
+                    )
+                    """);
+            tempJdbc.execute("""
+                    CREATE TABLE public.security_audit_logs (
+                        id BIGSERIAL PRIMARY KEY,
+                        event_type VARCHAR(64) NOT NULL,
+                        actor_email VARCHAR(254),
+                        created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """);
+            tempJdbc.execute("""
+                    CREATE TABLE public.order_reporting_fact (
+                        order_id BIGINT PRIMARY KEY,
+                        business_date DATE NOT NULL,
+                        payment_time TIMESTAMP,
+                        created_at TIMESTAMP NOT NULL,
+                        order_type VARCHAR(32) NOT NULL,
+                        status VARCHAR(32) NOT NULL,
+                        payment_status VARCHAR(32) NOT NULL
+                    )
+                    """);
+
+            Flyway.configure()
+                    .dataSource(tempDataSource)
+                    .defaultSchema("public")
+                    .locations("classpath:db/migration")
+                    .baselineOnMigrate(true)
+                    .baselineVersion("1.34")
+                    .load()
+                    .migrate();
+
+            String trgmSchema = tempJdbc.queryForObject("""
+                    SELECT n.nspname
+                    FROM pg_catalog.pg_extension e
+                    JOIN pg_catalog.pg_namespace n ON n.oid = e.extnamespace
+                    WHERE e.extname = 'pg_trgm'
+                    """, String.class);
+            if (externalTrgmSchema) {
+                assertThat(trgmSchema).isEqualTo("extensions");
+            } else {
+                assertThat(trgmSchema).isNotBlank();
+            }
+
+            List<String> foundIndexes = tempJdbc.queryForList("""
+                    SELECT indexname
+                    FROM pg_indexes
+                    WHERE schemaname = 'public'
+                    """, String.class);
+            assertThat(foundIndexes).as("Expected V1.35 indexes on %s", dbName).containsAll(expectedIndexes);
+        } finally {
+            jdbcTemplate.execute("DROP DATABASE IF EXISTS " + dbName + " WITH (FORCE)");
+        }
     }
 
     private String explain(String sql) {
