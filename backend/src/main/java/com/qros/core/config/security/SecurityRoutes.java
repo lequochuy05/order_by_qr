@@ -53,6 +53,7 @@ public final class SecurityRoutes {
         "/actuator/prometheus",
         ApiRoutes.AUTH + "/2fa/status",
         ApiRoutes.SECURITY + "/audit-logs",
+        ApiRoutes.SECURITY + "/audit-logs/cursor",
         ApiRoutes.SETTINGS + "/geocode"
     };
 
@@ -77,6 +78,7 @@ public final class SecurityRoutes {
 
     public static final String[] CASHIER_ORDER_HISTORY_GET = {
         ApiRoutes.ANALYTICS + "/orders/history",
+        ApiRoutes.ANALYTICS + "/orders/history/cursor",
         ApiRoutes.ANALYTICS + "/orders/summary",
         ApiRoutes.ORDERS,
         ApiRoutes.ORDERS + "/{id:\\d+}"

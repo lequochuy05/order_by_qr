@@ -1,17 +1,33 @@
 import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { INVENTORY_PAGE_SIZE } from '../lib/inventoryConstants.js';
 import { useDebouncedValue } from '@shared/hooks/useDebouncedValue.js';
 import {
   useInventoryPageQuery,
   useInventorySummaryQuery,
-  useStockMovementsQuery,
+  useStockMovementsInfiniteQuery,
 } from '@entities/inventory';
+
+const deduplicateMovements = (pages = []) => {
+  const seen = new Set();
+  const rows = [];
+  for (const page of pages) {
+    const content = Array.isArray(page?.content) ? page.content : [];
+    for (const row of content) {
+      const key = row?.id;
+      if (key != null && seen.has(key)) continue;
+      if (key != null) seen.add(key);
+      rows.push(row);
+    }
+  }
+  return rows;
+};
 
 const useInventoryData = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [stockFilter, setStockFilter] = useState('ALL');
+  const [movementTypeFilter, setMovementTypeFilter] = useState('');
   const [activeTab, setActiveTab] = useState('items');
   const [currentPage, setCurrentPage] = useState(0);
 
@@ -26,10 +42,19 @@ const useInventoryData = () => {
 
   const { data: summary } = useInventorySummaryQuery();
 
-  const { data: movementsData, isFetching: movementsLoading } = useStockMovementsQuery(
-    {},
+  const movementsQuery = useStockMovementsInfiniteQuery(
+    {
+      size: 20,
+      ...(movementTypeFilter ? { type: movementTypeFilter } : {}),
+    },
     { enabled: activeTab === 'history' },
   );
+
+  const movements = useMemo(
+    () => deduplicateMovements(movementsQuery.data?.pages || []),
+    [movementsQuery.data],
+  );
+  const movementsLoading = movementsQuery.isFetching && !movementsQuery.isFetchingNextPage;
 
   useEffect(() => {
     // eslint-disable-next-line
@@ -44,21 +69,23 @@ const useInventoryData = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
   };
 
-  // Duplicate WebSocket fix: removed local subscription to /topic/inventory.
-  // WebSocketInvalidator already handles /topic/inventory centrally.
-
   return {
     items: inventoryData?.content || [],
     summary,
-    movements: movementsData || [],
+    movements,
+    movementTypeFilter,
     searchTerm,
     stockFilter,
     activeTab,
     loading,
     movementsLoading,
+    hasNextMovements: Boolean(movementsQuery.hasNextPage),
+    fetchingMoreMovements: Boolean(movementsQuery.isFetchingNextPage),
+    fetchMoreMovements: movementsQuery.fetchNextPage,
     currentPage,
     totalPages: inventoryData?.totalPages || 0,
     totalElements: inventoryData?.totalElements || 0,
+    setMovementTypeFilter,
     setSearchTerm,
     setStockFilter,
     setActiveTab,

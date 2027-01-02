@@ -48,7 +48,10 @@ const normalizeUser = (user = {}) => ({
 const normalizeOrderDetail = (order = {}) => ({
   ...order,
   id: order.id ?? order.orderId,
+  createdAt: order.createdAt ?? order.paymentTime,
   empName: order.empName ?? order.userName,
+  paidByName: order.paidByName ?? order.userName ?? order.empName,
+  status: order.status ?? 'COMPLETED',
   finalAmount: toNumber(order.finalAmount),
 });
 
@@ -158,6 +161,25 @@ export const analyticsService = {
     return {
       ...pageData,
       content: Array.isArray(pageData.content) ? pageData.content.map(normalizeOrderDetail) : [],
+    };
+  },
+  getOrdersCursor: async (from, to, options = {}) => {
+    const size = Number.isInteger(options.size) && options.size > 0 ? options.size : 20;
+    const params = {
+      ...rangeParams(from, to),
+      size,
+      ...(options.cursor ? { cursor: options.cursor } : {}),
+    };
+    const data = await getDedupedAnalytics(
+      `orders-cursor:${stableStringify(params)}`,
+      () => api.get('/analytics/orders/cursor', { params }),
+      { content: [], size, hasNext: false, nextCursor: null },
+    );
+    return {
+      content: Array.isArray(data?.content) ? data.content.map(normalizeOrderDetail) : [],
+      size: Number(data?.size ?? size),
+      hasNext: Boolean(data?.hasNext),
+      nextCursor: data?.nextCursor || null,
     };
   },
   getTopDishes: async (from, to) => {

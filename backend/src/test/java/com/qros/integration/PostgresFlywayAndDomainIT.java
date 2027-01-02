@@ -192,6 +192,18 @@ class PostgresFlywayAndDomainIT {
     @Autowired
     private TableMergeService tableMergeService;
 
+    @Autowired
+    private com.qros.modules.analytics.service.AnalyticsService analyticsService;
+
+    @Autowired
+    private com.qros.modules.order.service.OrderQueryService orderQueryService;
+
+    @Autowired
+    private com.qros.modules.inventory.service.StockMovementService stockMovementService;
+
+    @Autowired
+    private com.qros.modules.auth.service.SecurityAuditLogService securityAuditLogService;
+
     @Test
     void flywayV1ToV126IndexesColumnWidthsAndCheckConstraintsAreEnforcedOnPostgres16() {
         List<String> droppedIndexes = List.of(
@@ -767,6 +779,355 @@ class PostgresFlywayAndDomainIT {
 
         Order finalOrder = orderRepository.findById(orderId).orElseThrow();
         assertThat(finalOrder.getStatus()).isNotNull();
+    }
+
+    @Test
+    void flywayV135IndexesExplainPlansMicrosecondCursorParitySoftDeleteAndSearchEdgeCases() {
+        List<String> expectedIndexes = List.of(
+                "idx_orders_cursor_created_id",
+                "idx_orders_cursor_status_created_id",
+                "idx_orders_cursor_type_created_id",
+                "idx_stock_movements_cursor_created_id",
+                "idx_stock_movements_cursor_inv_created_id",
+                "idx_stock_movements_cursor_type_created_id",
+                "idx_security_audit_logs_cursor_created_id",
+                "idx_security_audit_logs_cursor_event_created_id",
+                "idx_security_audit_logs_actor_email_trgm",
+                "idx_order_reporting_fact_cursor_payment_id",
+                "idx_order_reporting_fact_created_at_type_status");
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*) FROM pg_indexes
+                WHERE schemaname = 'public'
+                  AND indexname IN (
+                      'idx_orders_cursor_created_id',
+                      'idx_orders_cursor_status_created_id',
+                      'idx_orders_cursor_type_created_id',
+                      'idx_stock_movements_cursor_created_id',
+                      'idx_stock_movements_cursor_inv_created_id',
+                      'idx_stock_movements_cursor_type_created_id',
+                      'idx_security_audit_logs_cursor_created_id',
+                      'idx_security_audit_logs_cursor_event_created_id',
+                      'idx_security_audit_logs_actor_email_trgm',
+                      'idx_order_reporting_fact_cursor_payment_id',
+                      'idx_order_reporting_fact_created_at_type_status'
+                  )
+                """, Integer.class);
+        assertThat(count).as("Expected V1.35 indexes %s", expectedIndexes).isEqualTo(11);
+
+        // 1. Seed accented table + distinct order statuses + microsecond tie-breakers + soft-deleted order
+        long suffix = System.nanoTime();
+        DiningTable yardTable = diningTableRepository.saveAndFlush(DiningTable.builder()
+                .tableNumber("S\u00e2n " + (suffix % 100))
+                .tableCode("YARD_" + suffix)
+                .qrCodeUrl("https://qros.test/qr/yard-" + suffix)
+                .qrCodePublicId("yard-" + suffix)
+                .capacity(4)
+                .status(TableStatus.AVAILABLE)
+                .build());
+        DiningTable yardTable2 = diningTableRepository.saveAndFlush(DiningTable.builder()
+                .tableNumber("S\u00e2n B" + (suffix % 100))
+                .tableCode("YARD2_" + suffix)
+                .qrCodeUrl("https://qros.test/qr/yard2-" + suffix)
+                .qrCodePublicId("yard2-" + suffix)
+                .capacity(4)
+                .status(TableStatus.AVAILABLE)
+                .build());
+        DiningTable yardTable3 = diningTableRepository.saveAndFlush(DiningTable.builder()
+                .tableNumber("S\u00e2n C" + (suffix % 100))
+                .tableCode("YARD3_" + suffix)
+                .qrCodeUrl("https://qros.test/qr/yard3-" + suffix)
+                .qrCodePublicId("yard3-" + suffix)
+                .capacity(4)
+                .status(TableStatus.AVAILABLE)
+                .build());
+
+        LocalDate baseDay = LocalDate.of(2025, 3, 10);
+        LocalDateTime tiedTs = baseDay.atTime(14, 0, 0, 123_456_000);
+        LocalDateTime oneMicroEarlier = baseDay.atTime(14, 0, 0, 123_455_000);
+
+        Order oCompleted1 = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.DINE_IN)
+                .table(yardTable)
+                .status(OrderStatus.COMPLETED)
+                .paymentStatus(PaymentStatus.PAID)
+                .finalAmount(BigDecimal.valueOf(100_000))
+                .businessDate(baseDay)
+                .paymentTime(tiedTs)
+                .build());
+        Order oCompleted2 = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.TAKEAWAY)
+                .status(OrderStatus.COMPLETED)
+                .paymentStatus(PaymentStatus.PAID)
+                .finalAmount(BigDecimal.valueOf(150_000))
+                .businessDate(baseDay)
+                .paymentTime(oneMicroEarlier)
+                .build());
+        Order oAwaiting = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.DINE_IN)
+                .table(yardTable)
+                .status(OrderStatus.AWAITING_PAYMENT)
+                .paymentStatus(PaymentStatus.PENDING)
+                .finalAmount(BigDecimal.valueOf(70_000))
+                .businessDate(baseDay)
+                .build());
+        Order oPending = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.TAKEAWAY)
+                .status(OrderStatus.PENDING)
+                .paymentStatus(PaymentStatus.PENDING)
+                .finalAmount(BigDecimal.valueOf(40_000))
+                .businessDate(baseDay)
+                .build());
+        Order oServing = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.DINE_IN)
+                .table(yardTable2)
+                .status(OrderStatus.SERVING)
+                .paymentStatus(PaymentStatus.PENDING)
+                .finalAmount(BigDecimal.valueOf(50_000))
+                .businessDate(baseDay)
+                .build());
+        Order oCancelled = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.DINE_IN)
+                .table(yardTable)
+                .status(OrderStatus.CANCELLED)
+                .paymentStatus(PaymentStatus.CANCELLED)
+                .finalAmount(BigDecimal.valueOf(30_000))
+                .businessDate(baseDay)
+                .build());
+        Order oDeleted = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.DINE_IN)
+                .table(yardTable)
+                .status(OrderStatus.COMPLETED)
+                .paymentStatus(PaymentStatus.PAID)
+                .finalAmount(BigDecimal.valueOf(999_000))
+                .businessDate(baseDay)
+                .paymentTime(tiedTs.plusSeconds(10))
+                .build());
+
+        // Set exact microsecond created_at values via SQL (BaseEntity Auditing overwrites created_at on insert)
+        jdbcTemplate.update(
+                "UPDATE orders SET created_at = ? WHERE id IN (?, ?, ?)",
+                java.sql.Timestamp.valueOf(tiedTs),
+                oCompleted1.getId(),
+                oCompleted2.getId(),
+                oAwaiting.getId());
+        jdbcTemplate.update(
+                "UPDATE orders SET created_at = ? WHERE id IN (?, ?, ?, ?)",
+                java.sql.Timestamp.valueOf(oneMicroEarlier),
+                oPending.getId(),
+                oServing.getId(),
+                oCancelled.getId(),
+                oDeleted.getId());
+        // Soft-delete oDeleted and verify trigger removes it from order_reporting_fact
+        jdbcTemplate.update("UPDATE orders SET is_deleted = true WHERE id = ?", oDeleted.getId());
+        Integer deletedFactCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM order_reporting_fact WHERE order_id = ?", Integer.class, oDeleted.getId());
+        assertThat(deletedFactCount).isZero();
+
+        // 2. Walk cursor pages (size=2) with live insert at head between page 1 and page 2 -> 0 dupes, 0 gaps
+        var p1 = orderQueryService.getOrderHistoryCursor(null, baseDay, baseDay, null, null, null, null, null, 2);
+        assertThat(p1.hasNext()).isTrue();
+        assertThat(p1.content()).hasSize(2);
+
+        Order liveInserted = orderRepository.saveAndFlush(Order.builder()
+                .orderType(OrderType.DINE_IN)
+                .table(yardTable3)
+                .status(OrderStatus.PENDING)
+                .paymentStatus(PaymentStatus.PENDING)
+                .finalAmount(BigDecimal.valueOf(25_000))
+                .businessDate(baseDay)
+                .build());
+        jdbcTemplate.update(
+                "UPDATE orders SET created_at = ? WHERE id = ?",
+                java.sql.Timestamp.valueOf(tiedTs.plusMinutes(5)),
+                liveInserted.getId());
+
+        List<Long> walkedIds = new java.util.ArrayList<>();
+        p1.content().forEach(o -> walkedIds.add(o.id()));
+        String nextCursor = p1.nextCursor();
+        while (nextCursor != null) {
+            var next = orderQueryService.getOrderHistoryCursor(
+                    null, baseDay, baseDay, null, null, null, null, nextCursor, 2);
+            next.content().forEach(o -> walkedIds.add(o.id()));
+            nextCursor = next.hasNext() ? next.nextCursor() : null;
+        }
+        assertThat(walkedIds)
+                .hasSize(6)
+                .doesNotHaveDuplicates()
+                .doesNotContain(oDeleted.getId(), liveInserted.getId())
+                .containsExactlyInAnyOrder(
+                        oCompleted1.getId(),
+                        oCompleted2.getId(),
+                        oAwaiting.getId(),
+                        oPending.getId(),
+                        oServing.getId(),
+                        oCancelled.getId());
+
+        // 3. 100% parity between /orders/history/cursor and /orders/summary (including liveInserted & status chip
+        // independence)
+        var summaryAll = analyticsService.getOrderAnalytics(null, baseDay, baseDay, null, null, null, null);
+        assertThat(summaryAll.allCount()).isEqualTo(7L);
+        assertThat(summaryAll.completedCount()).isEqualTo(2L);
+        assertThat(summaryAll.completedRevenue()).isEqualByComparingTo("250000.00");
+        assertThat(summaryAll.awaitingCount()).isEqualTo(1L);
+        assertThat(summaryAll.awaitingAmount()).isEqualByComparingTo("70000.00");
+        assertThat(summaryAll.preparingCount()).isEqualTo(3L);
+        assertThat(summaryAll.cancelledCount()).isEqualTo(1L);
+        assertThat(summaryAll.allCount())
+                .isEqualTo(summaryAll.completedCount()
+                        + summaryAll.awaitingCount()
+                        + summaryAll.preparingCount()
+                        + summaryAll.cancelledCount());
+
+        var summaryFiltered = analyticsService.getOrderAnalytics("COMPLETED", baseDay, baseDay, null, null, null, null);
+        assertThat(summaryFiltered.totalOrders()).isEqualTo(2L);
+        assertThat(summaryFiltered.totalRevenue()).isEqualByComparingTo("250000.00");
+        assertThat(summaryFiltered.allCount()).isEqualTo(7L);
+        assertThat(summaryFiltered.preparingCount()).isEqualTo(3L);
+
+        // 4. Accented table search ("sân"), LIKE wildcards, takeaway keyword, and overflow numbers
+        var accented =
+                orderQueryService.getOrderHistoryCursor(null, baseDay, baseDay, null, null, null, "s\u00e2n", null, 25);
+        assertThat(accented.content()).hasSize(5);
+
+        var wildcard =
+                orderQueryService.getOrderHistoryCursor(null, baseDay, baseDay, null, null, null, "100%_\\", null, 25);
+        assertThat(wildcard.content()).isEmpty();
+
+        var overflowHash = orderQueryService.getOrderHistoryCursor(
+                null, baseDay, baseDay, null, null, null, "#99999999999999999999999999", null, 25);
+        assertThat(overflowHash.content()).isEmpty();
+
+        var overflowDigits = orderQueryService.getOrderHistoryCursor(
+                null, baseDay, baseDay, null, null, null, "99999999999999999999999999", null, 25);
+        assertThat(overflowDigits.content()).isEmpty();
+
+        var takeaway =
+                orderQueryService.getOrderHistoryCursor(null, baseDay, baseDay, null, null, null, "mang ve", null, 25);
+        assertThat(takeaway.content())
+                .extracting(com.qros.modules.order.dto.response.OrderResponse::id)
+                .containsExactlyInAnyOrder(oCompleted2.getId(), oPending.getId());
+
+        // 5. Security audit log LIKE wildcard escaping
+        securityAuditLogService.record(new com.qros.shared.event.DomainEvents.SecurityAuditEvent(
+                "LOGIN_FAILED", "WARN", null, "user_pct%@qros.test", "STAFF", "127.0.0.1", "AUTH", "1", "test"));
+        securityAuditLogService.record(new com.qros.shared.event.DomainEvents.SecurityAuditEvent(
+                "LOGIN_FAILED", "WARN", null, "userXpctY@qros.test", "STAFF", "127.0.0.1", "AUTH", "2", "test"));
+        var escapedAudit = securityAuditLogService.searchCursor("LOGIN_FAILED", null, "user_pct%", null, 25);
+        assertThat(escapedAudit.content())
+                .extracting(com.qros.modules.auth.dto.response.SecurityAuditLogResponse::actorEmail)
+                .containsExactly("user_pct%@qros.test");
+
+        // 6. Seed >= 320 rows and verify PostgreSQL 16 EXPLAIN plans with ANALYZE + SET LOCAL enable_seqscan = off
+        InventoryItem inv = inventoryItemRepository.saveAndFlush(InventoryItem.builder()
+                .name("Explain Inv " + suffix)
+                .unit("kg")
+                .quantityOnHand(new BigDecimal("500.000"))
+                .reservedQuantity(BigDecimal.ZERO)
+                .lowStockThreshold(new BigDecimal("1.000"))
+                .unitCost(new BigDecimal("10000"))
+                .active(true)
+                .build());
+        jdbcTemplate.execute("""
+                INSERT INTO orders (status, subtotal_amount, discount_amount, applied_promotion_percent,
+                    service_charge_percent_snapshot, service_charge_amount, tax_percent_snapshot, tax_amount,
+                    final_amount, paid_amount, business_date, order_type, payment_status, created_at, payment_time, is_deleted, version)
+                SELECT 'COMPLETED', 50000, 0, 0, 0, 0, 0, 0, 50000, 50000,
+                       DATE '2025-02-01' + ((g - 1) / 30), 'TAKEAWAY', 'PAID',
+                       TIMESTAMP '2025-02-01 07:55:00' + (((g - 1) / 30) * INTERVAL '1 day') + ((((g - 1) % 30) / 5) * INTERVAL '10 minutes'),
+                       TIMESTAMP '2025-02-01 08:00:00' + (((g - 1) / 30) * INTERVAL '1 day') + ((((g - 1) % 30) / 5) * INTERVAL '10 minutes'),
+                       false, 0
+                FROM generate_series(1, 600) AS g
+                """);
+        jdbcTemplate.update("""
+                INSERT INTO stock_movements (inventory_item_id, type, quantity, quantity_before, quantity_after, created_at, is_deleted)
+                SELECT ?, 'STOCK_IN', 1.000, 0.000, 1.000,
+                       TIMESTAMP '2025-02-01 08:00:00' + (g * INTERVAL '1 minute'), false
+                FROM generate_series(1, 320) AS g
+                """, inv.getId());
+        jdbcTemplate.execute("""
+                INSERT INTO security_audit_logs (event_type, severity, actor_email, created_at)
+                SELECT CASE WHEN g % 2 = 0 THEN 'LOGIN_SUCCESS' ELSE 'LOGIN_FAILED' END,
+                       'INFO',
+                       'actor' || g || '@qros.test',
+                       TIMESTAMP '2025-02-01 08:00:00' + (g * INTERVAL '1 minute')
+                FROM generate_series(1, 2000) AS g
+                """);
+        jdbcTemplate.execute("VACUUM ANALYZE order_reporting_fact");
+        jdbcTemplate.execute("VACUUM ANALYZE security_audit_logs");
+        jdbcTemplate.execute("ANALYZE orders");
+        jdbcTemplate.execute("ANALYZE stock_movements");
+
+        transactionTemplate.executeWithoutResult(tx -> {
+            jdbcTemplate.execute("SET LOCAL enable_seqscan = off");
+
+            String ordersPlan = explain("""
+                    EXPLAIN (FORMAT TEXT)
+                    SELECT id, created_at FROM orders
+                    WHERE is_deleted = false AND (created_at, id) < (TIMESTAMP '2025-02-10 12:00:00', 999999)
+                    ORDER BY created_at DESC, id DESC LIMIT 26
+                    """);
+            assertThat(ordersPlan).contains("idx_orders_cursor_created_id").doesNotContain("Sort ");
+
+            String movementsPlan = explain("""
+                    EXPLAIN (FORMAT TEXT)
+                    SELECT id, created_at FROM stock_movements
+                    WHERE is_deleted = false AND (created_at, id) < (TIMESTAMP '2025-02-10 12:00:00', 999999)
+                    ORDER BY created_at DESC, id DESC LIMIT 21
+                    """);
+            assertThat(movementsPlan)
+                    .contains("idx_stock_movements_cursor_created_id")
+                    .doesNotContain("Sort ");
+
+            String auditEventPlan = explain("""
+                    EXPLAIN (FORMAT TEXT)
+                    SELECT * FROM security_audit_logs
+                    WHERE event_type = 'LOGIN_FAILED' AND (created_at, id) < (TIMESTAMP '2025-02-10 12:00:00', 999999)
+                    ORDER BY created_at DESC, id DESC LIMIT 26
+                    """);
+            assertThat(auditEventPlan)
+                    .contains("idx_security_audit_logs_cursor_event_created_id")
+                    .doesNotContain("Sort ");
+
+            String factFirstPagePlan = explain("""
+                    EXPLAIN (FORMAT TEXT)
+                    SELECT order_id, payment_time FROM order_reporting_fact
+                    WHERE status = 'COMPLETED' AND payment_status = 'PAID' AND payment_time IS NOT NULL
+                      AND business_date >= DATE '2025-02-01' AND business_date < DATE '2025-02-15'
+                      AND payment_time >= TIMESTAMP '2025-02-01 00:00:00' AND payment_time < TIMESTAMP '2025-02-15 00:00:00'
+                    ORDER BY payment_time DESC, order_id DESC LIMIT 21
+                    """);
+            assertThat(factFirstPagePlan)
+                    .contains("idx_order_reporting_fact_cursor_payment_id")
+                    .doesNotContain("Sort ");
+
+            String factCursorPlan = explain("""
+                    EXPLAIN (FORMAT TEXT)
+                    SELECT order_id, payment_time FROM order_reporting_fact
+                    WHERE status = 'COMPLETED' AND payment_status = 'PAID' AND payment_time IS NOT NULL
+                      AND business_date >= DATE '2025-02-01' AND business_date < DATE '2025-02-15'
+                      AND payment_time >= TIMESTAMP '2025-02-01 00:00:00' AND payment_time < TIMESTAMP '2025-02-15 00:00:00'
+                      AND (payment_time, order_id) < (TIMESTAMP '2025-02-12 12:00:00', 999999)
+                    ORDER BY payment_time DESC, order_id DESC LIMIT 21
+                    """);
+            assertThat(factCursorPlan)
+                    .contains("idx_order_reporting_fact_cursor_payment_id")
+                    .doesNotContain("Sort ");
+
+            String auditEmailGinPlan = explain("""
+                    EXPLAIN (FORMAT TEXT)
+                    SELECT * FROM security_audit_logs
+                    WHERE actor_email IS NOT NULL
+                      AND LOWER(actor_email) LIKE '%actor1999%' ESCAPE '\\'
+                    ORDER BY created_at DESC, id DESC LIMIT 26
+                    """);
+            assertThat(auditEmailGinPlan)
+                    .contains("Bitmap Index Scan")
+                    .contains("idx_security_audit_logs_actor_email_trgm");
+        });
+    }
+
+    private String explain(String sql) {
+        return String.join("\n", jdbcTemplate.queryForList(sql, String.class));
     }
 
     private void runConcurrencyTask(

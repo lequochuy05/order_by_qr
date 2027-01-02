@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   Bar,
   BarChart,
@@ -17,6 +17,7 @@ import { analyticsService } from '@entities/analytics';
 import { getOrderFinalAmount, getOrderStatusMeta, ORDER_STATUSES } from '@entities/order';
 import { queryKeys } from '@shared/api/queryKeys.js';
 import { useTranslation } from '@shared/lib/i18n';
+import { CursorLoadMoreBar } from '@shared/ui';
 import {
   addDaysToBusinessDate,
   formatBusinessDate,
@@ -30,6 +31,22 @@ import {
 } from '@shared/lib';
 
 const EMPTY_LIST = [];
+const REVENUE_ORDERS_PAGE_SIZE = 20;
+
+const deduplicateOrders = (pages = []) => {
+  const seen = new Set();
+  const rows = [];
+  for (const page of pages) {
+    const content = Array.isArray(page?.content) ? page.content : [];
+    for (const order of content) {
+      const key = order?.id ?? order?.orderId;
+      if (key != null && seen.has(key)) continue;
+      if (key != null) seen.add(key);
+      rows.push(order);
+    }
+  }
+  return rows;
+};
 
 const DATE_PRESETS = [
   { id: 'today', label: 'Hôm nay', days: 1 },
@@ -86,7 +103,6 @@ const RevenueStats = () => {
   const [preset, setPreset] = useState('7days');
   const [customRange, setCustomRange] = useState(() => getPresetRange('7days'));
   const [txExpanded, setTxExpanded] = useState(true);
-  const [showAllOrders, setShowAllOrders] = useState(false);
 
   const appliedRange = useMemo(() => {
     if (preset === 'custom') {
@@ -118,19 +134,28 @@ const RevenueStats = () => {
     placeholderData: keepPreviousData,
   });
 
-  const { data: orderPage, isPending: loadingOrders } = useQuery({
-    queryKey: queryKeys.analytics.orders(appliedRange.from, appliedRange.to, 0, 50),
-    queryFn: () =>
-      analyticsService.getOrders(appliedRange.from, appliedRange.to, {
-        page: 0,
-        size: 50,
+  const ordersQuery = useInfiniteQuery({
+    queryKey: queryKeys.analytics.ordersCursor(
+      appliedRange.from,
+      appliedRange.to,
+      REVENUE_ORDERS_PAGE_SIZE,
+    ),
+    queryFn: ({ pageParam }) =>
+      analyticsService.getOrdersCursor(appliedRange.from, appliedRange.to, {
+        cursor: pageParam || undefined,
+        size: REVENUE_ORDERS_PAGE_SIZE,
       }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.hasNext ? lastPage.nextCursor : undefined),
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
 
-  const orders = orderPage?.content || EMPTY_LIST;
-  const totalElements = orderPage?.totalElements ?? orders.length;
+  const orders = useMemo(
+    () => deduplicateOrders(ordersQuery.data?.pages || EMPTY_LIST),
+    [ordersQuery.data],
+  );
+  const loadingOrders = ordersQuery.isPending;
 
   const { chartData, kpi, peakDay } = useMemo(() => {
     const currentByDay = new Map();
@@ -204,8 +229,6 @@ const RevenueStats = () => {
     };
   }, [appliedRange.from, appliedRange.to, prevRange.from, prevRange.to, prevRevenueData, revenueData]);
 
-  const visibleOrders = showAllOrders ? orders : orders.slice(0, 3);
-  const remainingCount = Math.max(0, orders.length - visibleOrders.length);
   const initialLoading =
     (loadingRevenue || loadingOrders) && revenueData.length === 0 && orders.length === 0;
 
@@ -228,7 +251,6 @@ const RevenueStats = () => {
               type="button"
               onClick={() => {
                 setPreset(item.id);
-                setShowAllOrders(false);
               }}
               className={`qros-tk-chip !min-h-[38px] shrink-0 !px-4 !text-[14px] ${
                 preset === item.id ? 'on' : ''
@@ -529,7 +551,7 @@ const RevenueStats = () => {
                   Chi tiết giao dịch
                 </h2>
                 <span className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-cream)]/70 px-3 py-0.5 text-xs font-bold text-[var(--qros-ink)]">
-                  {formatNumber(totalElements)} đơn hàng
+                  {formatNumber(kpi.totalOrd || orders.length)} đơn hàng
                 </span>
               </div>
 
@@ -564,7 +586,7 @@ const RevenueStats = () => {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[var(--qros-line)]/70 text-xs">
-                          {visibleOrders.map((order) => {
+                          {orders.map((order) => {
                             const statusMeta = getOrderStatusMeta(order.status, 'vi');
                             const isCompleted = order.status === ORDER_STATUSES.COMPLETED;
                             return (
@@ -601,7 +623,7 @@ const RevenueStats = () => {
 
                     {/* Mobile Transaction Cards */}
                     <div className="divide-y divide-[var(--qros-line)]/75 md:hidden">
-                      {visibleOrders.map((order) => {
+                      {orders.map((order) => {
                         const statusMeta = getOrderStatusMeta(order.status, 'vi');
                         const isCompleted = order.status === ORDER_STATUSES.COMPLETED;
                         return (
@@ -633,17 +655,16 @@ const RevenueStats = () => {
                       })}
                     </div>
 
-                    {remainingCount > 0 && (
-                      <div className="border-t border-[var(--qros-line)]/75 py-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => setShowAllOrders(true)}
-                          className="text-xs font-extrabold text-[var(--qros-orange)] hover:underline"
-                        >
-                          Xem thêm {formatNumber(remainingCount)} đơn
-                        </button>
-                      </div>
-                    )}
+                    <div className="border-t border-[var(--qros-line)]/75 px-4 pb-4 pt-2">
+                      <CursorLoadMoreBar
+                        loadedCount={orders.length}
+                        totalCount={kpi.totalOrd || null}
+                        hasNext={Boolean(ordersQuery.hasNextPage)}
+                        loading={Boolean(ordersQuery.isFetchingNextPage)}
+                        itemLabel="đơn hàng"
+                        onLoadMore={() => ordersQuery.fetchNextPage()}
+                      />
+                    </div>
                   </>
                 )}
               </>

@@ -1,4 +1,5 @@
 export { default as ConfirmModal } from './ConfirmModal.jsx';
+export { default as CursorLoadMoreBar } from './CursorLoadMoreBar.jsx';
 export { default as DataTable } from './DataTable.jsx';
 export { default as EmptyState } from './EmptyState.jsx';
 export { default as EditDeleteActions } from './EditDeleteActions.jsx';

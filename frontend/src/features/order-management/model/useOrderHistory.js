@@ -3,128 +3,58 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSettingsStore } from '@entities/settings';
 import { queryClient } from '@shared/api/queryClient.js';
 import { queryKeys } from '@shared/api/queryKeys.js';
-import {
-  addDaysToBusinessDate,
-  formatBusinessDate,
-  getBusinessTimeParts,
-  normalizeSearchText,
-} from '@shared/lib';
 import { showErrorToast, showSuccessToast } from '@shared/lib/toast.js';
 import {
   getOrderFinalAmount,
   ORDER_STATUSES,
   printInvoice,
   useOrderAnalyticsQuery,
-  useOrdersHistoryQuery,
+  useOrdersHistoryInfiniteQuery,
   useReconcileOrderMutation,
 } from '@entities/order';
+import { groupOrdersByDate } from '../lib/orderHistoryDates.js';
 import useOrderHistoryFilters from './useOrderHistoryFilters.js';
 
-const WEEKDAY_LABELS_VI = {
-  MONDAY: 'Thứ 2',
-  TUESDAY: 'Thứ 3',
-  WEDNESDAY: 'Thứ 4',
-  THURSDAY: 'Thứ 5',
-  FRIDAY: 'Thứ 6',
-  SATURDAY: 'Thứ 7',
-  SUNDAY: 'Chủ nhật',
-};
+const EMPTY_ANALYTICS = {};
 
-const WEEKDAY_LABELS_EN = {
-  MONDAY: 'Mon',
-  TUESDAY: 'Tue',
-  WEDNESDAY: 'Wed',
-  THURSDAY: 'Thu',
-  FRIDAY: 'Fri',
-  SATURDAY: 'Sat',
-  SUNDAY: 'Sun',
-};
-
-const isTakeawayOrder = (order) =>
-  order?.orderType === 'TAKEAWAY' ||
-  !(
-    order?.tableDisplayName ||
-    order?.tableNumber ||
-    order?.table?.displayName ||
-    order?.table?.tableNumber ||
-    order?.table?.name
-  );
-
-const isPreparingStatus = (status) =>
-  status === ORDER_STATUSES.PENDING || status === ORDER_STATUSES.SERVING;
-
-const formatDateGroupLabel = (dateKey, parts, todayKey, yesterdayKey, isEn = false) => {
-  if (!parts) return dateKey;
-  const weekdayMap = isEn ? WEEKDAY_LABELS_EN : WEEKDAY_LABELS_VI;
-  const weekday = weekdayMap[parts.weekday] || '';
-  const dd = String(parts.day).padStart(2, '0');
-  const mm = String(parts.month).padStart(2, '0');
-  const base = `${weekday} · ${dd}/${mm}/${parts.year}`;
-  if (dateKey === todayKey) return `${base} · ${isEn ? 'Today' : 'Hôm nay'}`;
-  if (dateKey === yesterdayKey) return `${base} · ${isEn ? 'Yesterday' : 'Hôm qua'}`;
-  return base;
+const deduplicateOrdersById = (pages = []) => {
+  const seen = new Set();
+  const items = [];
+  for (const page of pages) {
+    const content = Array.isArray(page?.content) ? page.content : [];
+    for (const order of content) {
+      const key = order?.id;
+      if (key != null && seen.has(key)) continue;
+      if (key != null) seen.add(key);
+      items.push(order);
+    }
+  }
+  return items;
 };
 
 const useOrderHistory = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const filters = useOrderHistoryFilters();
-  const ordersQuery = useOrdersHistoryQuery(filters.queryParams);
-  const analyticsQuery = useOrderAnalyticsQuery(filters.filterParams);
+  const ordersQuery = useOrdersHistoryInfiniteQuery(filters.cursorFilterParams);
+  const analyticsQuery = useOrderAnalyticsQuery(filters.summaryParams);
   const reconcileMutation = useReconcileOrderMutation();
 
-  const rawOrders = useMemo(() => ordersQuery.data?.content || [], [ordersQuery.data]);
-  const analytics = analyticsQuery.data || { totalOrders: 0, totalRevenue: 0 };
-  const loading = ordersQuery.isFetching || analyticsQuery.isFetching;
-
-  const baseFilteredOrders = useMemo(() => {
-    const query = normalizeSearchText(filters.searchTerm || '').replace(/^#/, '').trim();
-    return rawOrders.filter((order) => {
-      if (filters.channel === 'TAKEAWAY' && !isTakeawayOrder(order)) return false;
-      if (filters.channel === 'DINE_IN' && isTakeawayOrder(order)) return false;
-
-      if (!query) return true;
-      const orderIdStr = String(order.id || '');
-      const orderCodeStr = normalizeSearchText(order.orderCode || '');
-      const tableStr = normalizeSearchText(
-        order.tableDisplayName ||
-          order.tableNumber ||
-          order.table?.displayName ||
-          order.table?.tableNumber ||
-          order.table?.name ||
-          (isTakeawayOrder(order) ? 'mang ve takeaway' : ''),
-      );
-      return (
-        orderIdStr.includes(query) ||
-        orderCodeStr.includes(query) ||
-        tableStr.includes(query)
-      );
-    });
-  }, [rawOrders, filters.channel, filters.searchTerm]);
+  const orders = useMemo(
+    () => deduplicateOrdersById(ordersQuery.data?.pages || []),
+    [ordersQuery.data],
+  );
+  const analytics = analyticsQuery.data || EMPTY_ANALYTICS;
+  const loading =
+    (ordersQuery.isFetching && !ordersQuery.isFetchingNextPage) || analyticsQuery.isFetching;
 
   const statusSummary = useMemo(() => {
-    let completedCount = 0;
-    let completedRevenue = 0;
-    let awaitingCount = 0;
-    let awaitingAmount = 0;
-    let preparingCount = 0;
-    let cancelledCount = 0;
-
-    for (const order of baseFilteredOrders) {
-      const amount = getOrderFinalAmount(order);
-      if (order.status === ORDER_STATUSES.COMPLETED) {
-        completedCount += 1;
-        completedRevenue += amount;
-      } else if (order.status === ORDER_STATUSES.AWAITING_PAYMENT) {
-        awaitingCount += 1;
-        awaitingAmount += amount;
-      } else if (isPreparingStatus(order.status)) {
-        preparingCount += 1;
-      } else if (order.status === ORDER_STATUSES.CANCELLED) {
-        cancelledCount += 1;
-      }
-    }
-
-    const totalCount = baseFilteredOrders.length;
+    const totalCount = Number(analytics.allCount ?? analytics.totalOrders ?? 0);
+    const completedCount = Number(analytics.completedCount ?? 0);
+    const completedRevenue = Number(analytics.completedRevenue ?? analytics.totalRevenue ?? 0);
+    const awaitingCount = Number(analytics.awaitingCount ?? 0);
+    const awaitingAmount = Number(analytics.awaitingAmount ?? 0);
+    const preparingCount = Number(analytics.preparingCount ?? 0);
+    const cancelledCount = Number(analytics.cancelledCount ?? 0);
     const avgCollected = completedCount > 0 ? completedRevenue / completedCount : 0;
 
     return {
@@ -137,46 +67,28 @@ const useOrderHistory = () => {
       cancelledCount,
       avgCollected,
     };
-  }, [baseFilteredOrders]);
+  }, [analytics]);
 
-  const visibleOrders = useMemo(() => {
-    if (!filters.status) return baseFilteredOrders;
-    if (filters.status === 'PREPARING') {
-      return baseFilteredOrders.filter((order) => isPreparingStatus(order.status));
-    }
-    return baseFilteredOrders.filter((order) => order.status === filters.status);
-  }, [baseFilteredOrders, filters.status]);
+  const activeChipCount = useMemo(() => {
+    if (filters.status === ORDER_STATUSES.COMPLETED) return statusSummary.completedCount;
+    if (filters.status === ORDER_STATUSES.AWAITING_PAYMENT) return statusSummary.awaitingCount;
+    if (filters.status === 'PREPARING') return statusSummary.preparingCount;
+    if (filters.status === ORDER_STATUSES.CANCELLED) return statusSummary.cancelledCount;
+    return statusSummary.totalCount;
+  }, [filters.status, statusSummary]);
 
   const buildDateGroups = useCallback(
-    (isEn = false) => {
-      const todayKey = formatBusinessDate(new Date());
-      const yesterdayKey = addDaysToBusinessDate(todayKey, -1);
-      const groupsMap = new Map();
-
-      for (const order of visibleOrders) {
-        const dateKey = formatBusinessDate(order.createdAt) || 'unknown';
-        if (!groupsMap.has(dateKey)) {
-          const parts = getBusinessTimeParts(order.createdAt);
-          groupsMap.set(dateKey, {
-            dateKey,
-            label: formatDateGroupLabel(dateKey, parts, todayKey, yesterdayKey, isEn),
-            orders: [],
-            totalAmount: 0,
-          });
-        }
-        const group = groupsMap.get(dateKey);
-        group.orders.push(order);
-        if (order.status !== ORDER_STATUSES.CANCELLED) {
-          group.totalAmount += getOrderFinalAmount(order);
-        }
-      }
-
-      return Array.from(groupsMap.values());
-    },
-    [visibleOrders],
+    (isEn = false) =>
+      groupOrdersByDate(orders, {
+        isEn,
+        getOrderAmount: getOrderFinalAmount,
+        cancelledStatus: ORDER_STATUSES.CANCELLED,
+      }),
+    [orders],
   );
 
   const refreshData = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.orders.historyCursor() });
     queryClient.invalidateQueries({ queryKey: queryKeys.orders.history() });
     queryClient.invalidateQueries({ queryKey: ['orders', 'analytics'] });
   }, []);
@@ -217,15 +129,16 @@ const useOrderHistory = () => {
   return {
     ...filters,
     selectedOrder,
-    orders: visibleOrders,
-    rawTotalCount: rawOrders.length,
+    orders,
     analytics,
     statusSummary,
+    activeChipCount,
     buildDateGroups,
     loading,
     reconcilingId,
-    totalPages: ordersQuery.data?.totalPages || 0,
-    totalElements: ordersQuery.data?.totalElements || 0,
+    hasNextPage: Boolean(ordersQuery.hasNextPage),
+    isFetchingNextPage: Boolean(ordersQuery.isFetchingNextPage),
+    fetchNextPage: ordersQuery.fetchNextPage,
     setSelectedOrder,
     refreshData,
     printOrder,

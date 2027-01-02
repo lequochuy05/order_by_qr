@@ -1,39 +1,55 @@
-import { useMemo, useState } from 'react';
 import { ClipboardList, History } from 'lucide-react';
 
 import { movementLabels } from '@features/inventory-management/lib/inventoryConstants.js';
 import { formatNumber } from '@shared/lib';
-import { PaginationControls } from '@shared/ui';
+import { CursorLoadMoreBar } from '@shared/ui';
 
-const ITEMS_PER_PAGE = 10;
+const MOVEMENT_TYPE_OPTIONS = [
+  { value: '', label: 'Tất cả loại biến động' },
+  { value: 'STOCK_IN', label: movementLabels.STOCK_IN || 'Nhập kho' },
+  { value: 'ADJUSTMENT', label: movementLabels.ADJUSTMENT || 'Kiểm kê' },
+  { value: 'CONSUME', label: 'Trừ theo đơn' },
+];
 
-const MovementList = ({ movements = [] }) => {
-  const [page, setPage] = useState(0);
-
-  const totalElements = movements.length;
-  const totalPages = Math.ceil(totalElements / ITEMS_PER_PAGE);
-  const currentPage = totalPages > 0 ? Math.min(page, totalPages - 1) : 0;
-
-  const paginatedMovements = useMemo(() => {
-    const start = currentPage * ITEMS_PER_PAGE;
-    return movements.slice(start, start + ITEMS_PER_PAGE);
-  }, [currentPage, movements]);
-
+const MovementList = ({
+  movements = [],
+  movementType = '',
+  onMovementTypeChange,
+  hasNext = false,
+  loadingMore = false,
+  onLoadMore,
+}) => {
   return (
     <div className="space-y-4">
       <div className="qros-admin-tray overflow-hidden !p-0">
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--qros-line)] bg-[var(--qros-cream)]/75 px-6 py-4 [font-family:var(--qros-font-head)] text-lg uppercase tracking-[0.02em] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--qros-line)] bg-[var(--qros-cream)]/75 px-6 py-4 [font-family:var(--qros-font-head)] text-lg uppercase tracking-[0.02em] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
           <span className="flex items-center gap-2.5">
             <History size={18} className="text-[var(--qros-orange)]" /> Lịch sử kho gần đây
           </span>
-          {totalElements > 0 && (
-            <span className="font-sans text-xs font-bold normal-case tracking-normal text-[var(--qros-muted)]">
-              {formatNumber(totalElements)} giao dịch
-            </span>
-          )}
+          <div className="flex items-center gap-3 font-sans normal-case tracking-normal">
+            {onMovementTypeChange && (
+              <select
+                value={movementType}
+                onChange={(e) => onMovementTypeChange(e.target.value)}
+                aria-label="Lọc loại biến động kho"
+                className="rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-3.5 py-1.5 text-xs font-bold text-[var(--qros-ink)] outline-none focus:border-[var(--qros-forest)]"
+              >
+                {MOVEMENT_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value || 'all'} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
+            {movements.length > 0 && (
+              <span className="text-xs font-bold text-[var(--qros-muted)]">
+                {formatNumber(movements.length)} giao dịch
+              </span>
+            )}
+          </div>
         </div>
         <div className="divide-y divide-[var(--qros-line)]">
-          {paginatedMovements.map((movement) => (
+          {movements.map((movement) => (
             <div
               key={movement.id}
               className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 text-sm transition-colors hover:bg-[var(--qros-cream)]/45"
@@ -61,7 +77,7 @@ const MovementList = ({ movements = [] }) => {
               </div>
             </div>
           ))}
-          {paginatedMovements.length === 0 && (
+          {movements.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--qros-cream)] text-[var(--qros-forest)] dark:text-[var(--qros-lime)]">
                 <History size={24} />
@@ -72,12 +88,12 @@ const MovementList = ({ movements = [] }) => {
         </div>
       </div>
 
-      <PaginationControls
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalElements={totalElements}
+      <CursorLoadMoreBar
+        loadedCount={movements.length}
+        hasNext={hasNext}
+        loading={loadingMore}
         itemLabel="giao dịch"
-        onPageChange={setPage}
+        onLoadMore={onLoadMore}
       />
     </div>
   );

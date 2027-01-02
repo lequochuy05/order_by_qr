@@ -26,6 +26,13 @@ export const queryKeys = {
     dashboard: (filters = {}) => [...queryKeys.analytics.all, 'dashboard', filters],
     revenue: (from, to) => [...queryKeys.analytics.all, 'revenue', from, to],
     orders: (from, to, page, size) => [...queryKeys.analytics.all, 'orders', from, to, page, size],
+    ordersCursor: (from, to, size) => [
+      ...queryKeys.analytics.all,
+      'orders-cursor',
+      from,
+      to,
+      size,
+    ],
     staff: (from, to) => [...queryKeys.analytics.all, 'staff', from, to],
     topDishes: (from, to) => [...queryKeys.analytics.all, 'top-dishes', from, to],
     dishTrend: (from, to) => [...queryKeys.analytics.all, 'dish-trend', from, to],
@@ -88,10 +95,27 @@ export const queryKeys = {
             filters.from,
             filters.to,
             filters.status,
+            filters.orderType,
+            filters.search,
             filters.tableNumber,
             filters.orderId,
           ]
         : ['orders', 'history'],
+    historyCursor: (filters = null) =>
+      filters && Object.keys(filters).length > 0
+        ? [
+            'orders',
+            'history-cursor',
+            filters.size,
+            filters.from,
+            filters.to,
+            filters.status,
+            filters.orderType,
+            filters.search,
+            filters.tableNumber,
+            filters.orderId,
+          ]
+        : ['orders', 'history-cursor'],
   },
 
   categories: createQueryKeys('categories'),

@@ -13,6 +13,7 @@ import './unit/batchC2Fixes.test.js';
 import './unit/batchC3Fixes.test.js';
 import './unit/aiOperations.test.js';
 import './unit/cacheUtils.test.js';
+import './unit/cursorPagination.test.js';
 import './unit/customerMenuHelpers.test.js';
 import './unit/designSystem.test.js';
 import './unit/errorMessages.test.js';

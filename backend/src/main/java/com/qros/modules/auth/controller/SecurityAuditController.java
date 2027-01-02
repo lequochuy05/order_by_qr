@@ -6,6 +6,7 @@ import com.qros.modules.auth.service.SecurityAuditLogService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.ratelimit.ClientAddressResolver;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.CursorPageResponse;
 import com.qros.shared.response.PageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +49,18 @@ public class SecurityAuditController {
         return ApiResponse.success(
                 "Security audit logs retrieved",
                 securityAuditLogService.search(eventType, severity, actorEmail, pageable));
+    }
+
+    @GetMapping("/audit-logs/cursor")
+    public ApiResponse<CursorPageResponse<SecurityAuditLogResponse>> getAuditLogsCursor(
+            @RequestParam(required = false) String eventType,
+            @RequestParam(required = false) String severity,
+            @RequestParam(required = false) String actorEmail,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "25") int size) {
+        return ApiResponse.success(
+                "Security audit logs retrieved",
+                securityAuditLogService.searchCursor(eventType, severity, actorEmail, cursor, size));
     }
 
     @DeleteMapping("/users/{userId}/sessions")

@@ -7,12 +7,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface SecurityAuditLogRepository extends JpaRepository<SecurityAuditLog, Long> {
+public interface SecurityAuditLogRepository
+        extends JpaRepository<SecurityAuditLog, Long>, SecurityAuditLogRepositoryCustom {
 
     @Query("SELECT l FROM SecurityAuditLog l WHERE "
             + "(CAST(:eventType AS string) IS NULL OR l.eventType = :eventType) AND "
             + "(CAST(:severity AS string) IS NULL OR l.severity = :severity) AND "
-            + "(CAST(:actorEmail AS string) IS NULL OR LOWER(l.actorEmail) LIKE LOWER(CONCAT('%', CAST(:actorEmail AS string), '%'))) "
+            + "(CAST(:actorEmail AS string) IS NULL OR (l.actorEmail IS NOT NULL AND LOWER(l.actorEmail) LIKE LOWER(CONCAT('%', CAST(:actorEmail AS string), '%')) ESCAPE '\\')) "
             + "ORDER BY l.createdAt DESC, l.id DESC")
     Page<SecurityAuditLog> searchLogs(
             @Param("eventType") String eventType,

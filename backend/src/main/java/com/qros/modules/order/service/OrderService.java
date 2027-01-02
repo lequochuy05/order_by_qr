@@ -17,6 +17,7 @@ import com.qros.modules.order.repository.OrderRepository;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
 import com.qros.shared.idempotency.IdempotencyService;
+import com.qros.shared.response.CursorPageResponse;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +90,20 @@ public class OrderService {
             String tableNumber,
             @NonNull Pageable pageable) {
         return orderQueryService.getOrderHistory(status, from, to, orderId, tableNumber, pageable);
+    }
+
+    public CursorPageResponse<OrderResponse> getOrderHistoryCursor(
+            String status,
+            LocalDate from,
+            LocalDate to,
+            String orderId,
+            String tableNumber,
+            String orderType,
+            String search,
+            String cursor,
+            int size) {
+        return orderQueryService.getOrderHistoryCursor(
+                status, from, to, orderId, tableNumber, orderType, search, cursor, size);
     }
 
     public Map<String, Object> getOrderAnalytics(

@@ -68,6 +68,15 @@ public class AnalyticsController {
                 com.qros.shared.response.PageResponse.from(analyticsService.getOrderDetails(from, to, pageable)));
     }
 
+    @GetMapping("/orders/cursor")
+    public ApiResponse<com.qros.shared.response.CursorPageResponse<OrderDetailResponse>> ordersCursor(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(analyticsService.getOrderDetailsCursor(from, to, cursor, size));
+    }
+
     @GetMapping("/top-items")
     public ApiResponse<List<TopSellingItemResponse>> topItems(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -90,6 +99,22 @@ public class AnalyticsController {
                 analyticsService.getOrderHistory(status, from, to, orderId, tableNumber, pageable)));
     }
 
+    @GetMapping("/orders/history/cursor")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
+    public ApiResponse<com.qros.shared.response.CursorPageResponse<OrderResponse>> getOrderHistoryCursor(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) String orderId,
+            @RequestParam(required = false) String tableNumber,
+            @RequestParam(required = false) String orderType,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "25") int size) {
+        return ApiResponse.success(analyticsService.getOrderHistoryCursor(
+                status, from, to, orderId, tableNumber, orderType, search, cursor, size));
+    }
+
     @GetMapping("/orders/summary")
     @PreAuthorize("hasAnyRole('MANAGER', 'CASHIER')")
     public ApiResponse<com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse> getOrderAnalytics(
@@ -97,7 +122,10 @@ public class AnalyticsController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String orderId,
-            @RequestParam(required = false) String tableNumber) {
-        return ApiResponse.success(analyticsService.getOrderAnalytics(status, from, to, orderId, tableNumber));
+            @RequestParam(required = false) String tableNumber,
+            @RequestParam(required = false) String orderType,
+            @RequestParam(required = false) String search) {
+        return ApiResponse.success(
+                analyticsService.getOrderAnalytics(status, from, to, orderId, tableNumber, orderType, search));
     }
 }

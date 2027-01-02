@@ -72,6 +72,22 @@ const { requestFn: getMovementsDeduped } = createKeyedCachedRequest(
   stableStringify,
 );
 
+const { requestFn: getMovementsCursorDeduped } = createKeyedCachedRequest(
+  (options = {}) => {
+    const size = Number.isInteger(options.size) && options.size > 0 ? options.size : 20;
+    return api
+      .get('/inventory/movements/cursor', { params: { size, ...options } })
+      .then((data) => ({
+        content: Array.isArray(data?.content) ? data.content.map(normalizeStockMovement) : [],
+        size: Number(data?.size ?? size),
+        hasNext: Boolean(data?.hasNext),
+        nextCursor: data?.nextCursor || null,
+      }));
+  },
+  0,
+  stableStringify,
+);
+
 const { requestFn: getRecipeDeduped } = createKeyedCachedRequest(
   (menuItemId) => api.get(`/inventory/recipes/${menuItemId}`),
   0,
@@ -83,6 +99,8 @@ export const inventoryService = {
   getItemPage: ({ force = false, ...params } = {}) => getItemPageDeduped(params, { force }),
   getSummary: ({ force = false } = {}) => getSummaryDeduped({ force }),
   getMovements: ({ force = false, ...params } = {}) => getMovementsDeduped(params, { force }),
+  getMovementsCursor: ({ force = false, ...params } = {}) =>
+    getMovementsCursorDeduped(params, { force }),
   getRecipe: (menuItemId, options) => getRecipeDeduped(menuItemId, options),
 
   createItem: async (data) => {

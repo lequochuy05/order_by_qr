@@ -13,6 +13,12 @@ const { requestFn: getOrderHistoryDeduped } = createKeyedCachedRequest(
   stableStringify,
 );
 
+const { requestFn: getOrderHistoryCursorDeduped } = createKeyedCachedRequest(
+  (params = {}) => api.get('/analytics/orders/history/cursor', { params }),
+  0,
+  stableStringify,
+);
+
 const { requestFn: getOrderAnalyticsDeduped } = createKeyedCachedRequest(
   (params = {}) => api.get('/analytics/orders/summary', { params }),
   0,
@@ -44,6 +50,7 @@ const { requestFn: getKitchenOrdersDeduped } = createCachedRequest(
 
 export const orderService = {
   getOrderHistory: (params = {}, options) => getOrderHistoryDeduped(params, options),
+  getOrderHistoryCursor: (params = {}, options) => getOrderHistoryCursorDeduped(params, options),
   getOrderAnalytics: (params = {}, options) => getOrderAnalyticsDeduped(params, options),
   getCurrentOrder: async (tableId, options) => {
     if (!tableId) return null;

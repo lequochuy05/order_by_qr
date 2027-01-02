@@ -245,6 +245,31 @@ class RbacHardeningSecurityTest {
         verify(orderService, org.mockito.Mockito.times(4)).getActiveTakeawayOrderById(123L);
     }
 
+    @Test
+    void cursorPaginationEndpointsEnforceCashierManagerAndChefRestrictions() throws Exception {
+        for (String deniedRole : java.util.List.of("STAFF", "CHEF")) {
+            mockMvc.perform(get(ApiRoutes.ANALYTICS + "/orders/history/cursor")
+                            .with(user("d@qros.vn").roles(deniedRole)))
+                    .andExpect(status().isForbidden());
+        }
+        for (String allowedRole : java.util.List.of("CASHIER", "MANAGER", "ADMIN")) {
+            mockMvc.perform(get(ApiRoutes.ANALYTICS + "/orders/history/cursor")
+                            .with(user("c@qros.vn").roles(allowedRole)))
+                    .andExpect(status().isOk());
+        }
+
+        for (String deniedRole : java.util.List.of("STAFF", "CASHIER", "CHEF")) {
+            mockMvc.perform(get(ApiRoutes.ANALYTICS + "/orders/cursor")
+                            .with(user("d@qros.vn").roles(deniedRole)))
+                    .andExpect(status().isForbidden());
+        }
+        for (String allowedRole : java.util.List.of("MANAGER", "ADMIN")) {
+            mockMvc.perform(get(ApiRoutes.ANALYTICS + "/orders/cursor")
+                            .with(user("m@qros.vn").roles(allowedRole)))
+                    .andExpect(status().isOk());
+        }
+    }
+
     @TestConfiguration
     @EnableConfigurationProperties({AppProperties.class, RateLimitProperties.class})
     static class PropertiesConfiguration {}

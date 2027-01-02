@@ -1,4 +1,70 @@
-import { addDaysToBusinessDate, formatBusinessDate } from '@shared/lib';
+import { addDaysToBusinessDate, formatBusinessDate, getBusinessTimeParts } from '@shared/lib';
+
+const WEEKDAY_LABELS_VI = {
+  MONDAY: 'Thứ 2',
+  TUESDAY: 'Thứ 3',
+  WEDNESDAY: 'Thứ 4',
+  THURSDAY: 'Thứ 5',
+  FRIDAY: 'Thứ 6',
+  SATURDAY: 'Thứ 7',
+  SUNDAY: 'Chủ nhật',
+};
+
+const WEEKDAY_LABELS_EN = {
+  MONDAY: 'Mon',
+  TUESDAY: 'Tue',
+  WEDNESDAY: 'Wed',
+  THURSDAY: 'Thu',
+  FRIDAY: 'Fri',
+  SATURDAY: 'Sat',
+  SUNDAY: 'Sun',
+};
+
+const formatDateGroupLabel = (dateKey, parts, todayKey, yesterdayKey, isEn = false) => {
+  if (!parts) return dateKey;
+  const weekdayMap = isEn ? WEEKDAY_LABELS_EN : WEEKDAY_LABELS_VI;
+  const weekday = weekdayMap[parts.weekday] || '';
+  const dd = String(parts.day).padStart(2, '0');
+  const mm = String(parts.month).padStart(2, '0');
+  const base = `${weekday} · ${dd}/${mm}/${parts.year}`;
+  if (dateKey === todayKey) return `${base} · ${isEn ? 'Today' : 'Hôm nay'}`;
+  if (dateKey === yesterdayKey) return `${base} · ${isEn ? 'Yesterday' : 'Hôm qua'}`;
+  return base;
+};
+
+export const groupOrdersByDate = (
+  orders = [],
+  {
+    isEn = false,
+    today = new Date(),
+    getOrderAmount = (order) => Number(order?.finalAmount ?? 0),
+    cancelledStatus = 'CANCELLED',
+  } = {},
+) => {
+  const todayKey = formatBusinessDate(today);
+  const yesterdayKey = addDaysToBusinessDate(todayKey, -1);
+  const groupsMap = new Map();
+
+  for (const order of orders) {
+    const dateKey = order?.createdAt ? formatBusinessDate(order.createdAt) || 'unknown' : 'unknown';
+    if (!groupsMap.has(dateKey)) {
+      const parts = order?.createdAt ? getBusinessTimeParts(order.createdAt) : null;
+      groupsMap.set(dateKey, {
+        dateKey,
+        label: formatDateGroupLabel(dateKey, parts, todayKey, yesterdayKey, isEn),
+        orders: [],
+        totalAmount: 0,
+      });
+    }
+    const group = groupsMap.get(dateKey);
+    group.orders.push(order);
+    if (order?.status !== cancelledStatus) {
+      group.totalAmount += Number(getOrderAmount(order) || 0);
+    }
+  }
+
+  return Array.from(groupsMap.values());
+};
 
 export const getDatePresets = (language = 'vi') => [
   { label: language === 'en' ? 'All' : 'Tất cả', value: 'all' },

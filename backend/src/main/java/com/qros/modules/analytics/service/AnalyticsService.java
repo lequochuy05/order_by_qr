@@ -21,6 +21,9 @@ import com.qros.modules.order.service.OrderService;
 import com.qros.shared.cache.CacheNames;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.pagination.OrderSearchCriteria;
+import com.qros.shared.pagination.TimestampIdCursor;
+import com.qros.shared.response.CursorPageResponse;
 import com.qros.shared.time.AppTime;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -106,6 +109,48 @@ public class AnalyticsService {
         return loadOrderDetails(normalizeDateRange(from, to, DEFAULT_DAYS), pageable);
     }
 
+    public CursorPageResponse<OrderDetailResponse> getOrderDetailsCursor(
+            LocalDate from, LocalDate to, String cursor, int size) {
+        DateRange range = normalizeDateRange(from, to, DEFAULT_DAYS);
+        int safeSize = TimestampIdCursor.clampSize(size, 20, 100);
+        TimestampIdCursor decodedCursor = TimestampIdCursor.decode(cursor);
+        LocalDateTime fromStart = range.from().atStartOfDay();
+        LocalDateTime toExclusiveStart = range.toExclusive().atStartOfDay();
+
+        List<com.qros.modules.analytics.dto.projection.OrderDetailProjection> rows = decodedCursor == null
+                ? analyticsQueryRepository.orderDetailsFirstPage(
+                        range.from(), range.toExclusive(), fromStart, toExclusiveStart, safeSize + 1)
+                : analyticsQueryRepository.orderDetailsAfterCursor(
+                        range.from(),
+                        range.toExclusive(),
+                        fromStart,
+                        toExclusiveStart,
+                        decodedCursor.timestamp(),
+                        decodedCursor.id(),
+                        safeSize + 1);
+
+        if (rows.isEmpty()) {
+            return CursorPageResponse.empty(safeSize);
+        }
+        boolean hasNext = rows.size() > safeSize;
+        List<com.qros.modules.analytics.dto.projection.OrderDetailProjection> pageRows =
+                hasNext ? rows.subList(0, safeSize) : rows;
+        List<OrderDetailResponse> content = pageRows.stream()
+                .map(row -> new OrderDetailResponse(
+                        row.getOrderId(),
+                        row.getPaymentTime(),
+                        row.getUserName(),
+                        safeMoney(row.getFinalAmount()),
+                        row.getTableNumber()))
+                .toList();
+        String nextCursor = null;
+        if (hasNext) {
+            OrderDetailResponse last = content.get(content.size() - 1);
+            nextCursor = TimestampIdCursor.encode(last.paymentTime(), last.orderId());
+        }
+        return new CursorPageResponse<>(content, safeSize, hasNext, nextCursor);
+    }
+
     @Cacheable(
             value = CacheNames.ANALYTICS,
             key = "'topItems:' + T(com.qros.shared.time.AppTime).today() + ':' + #from + ':' + #to + ':' + #limit")
@@ -168,27 +213,62 @@ public class AnalyticsService {
         return orderService.getOrderHistory(status, from, to, orderId, tableNumber, pageable);
     }
 
+    public CursorPageResponse<OrderResponse> getOrderHistoryCursor(
+            String status,
+            LocalDate from,
+            LocalDate to,
+            String orderId,
+            String tableNumber,
+            String orderType,
+            String search,
+            String cursor,
+            int size) {
+        return orderService.getOrderHistoryCursor(
+                status, from, to, orderId, tableNumber, orderType, search, cursor, size);
+    }
+
     public com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse getOrderAnalytics(
             String status, LocalDate from, LocalDate to, String orderId, String tableNumber) {
+        return getOrderAnalytics(status, from, to, orderId, tableNumber, null, null);
+    }
+
+    public com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse getOrderAnalytics(
+            String status,
+            LocalDate from,
+            LocalDate to,
+            String orderId,
+            String tableNumber,
+            String orderType,
+            String search) {
         if (from != null && to != null && from.isAfter(to)) {
             throw new BusinessException(ErrorCode.INVALID_DATE_RANGE);
         }
-        Long parsedOrderId = parseOrderId(orderId);
-        if (orderId != null && !orderId.isBlank() && parsedOrderId == null) {
-            return new com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse(
-                    0L, com.qros.shared.constants.NumericDefaults.ZERO_MONEY);
+        String normalizedStatus = normalizeStatus(status);
+        String normalizedOrderType = normalizeOrderType(orderType);
+        OrderSearchCriteria searchCriteria = OrderSearchCriteria.from(search, orderId, tableNumber);
+        if (searchCriteria.impossibleMatch()) {
+            return com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse.empty();
         }
 
-        OrderFilterSummaryProjection summary = analyticsQueryRepository.orderFilterSummary(
-                normalizeStatus(status),
-                from,
-                to != null ? to.plusDays(1) : null,
-                parsedOrderId,
-                normalizeText(tableNumber));
+        LocalDateTime fromStart = from != null ? from.atStartOfDay() : null;
+        LocalDateTime toExclusiveStart = to != null ? to.plusDays(1).atStartOfDay() : null;
+        OrderFilterSummaryProjection summary = analyticsQueryRepository.orderFilterSummaryBreakdown(
+                normalizedStatus, fromStart, toExclusiveStart, normalizedOrderType, searchCriteria);
+
+        if (summary == null) {
+            return com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse.empty();
+        }
 
         return new com.qros.modules.analytics.dto.response.OrderAnalyticsSummaryResponse(
-                safeLong(summary != null ? summary.getTotalOrders() : null),
-                safeMoney(summary != null ? summary.getTotalRevenue() : null));
+                safeLong(summary.getTotalOrders()),
+                safeMoney(summary.getTotalRevenue()),
+                safeLong(summary.getAllCount()),
+                safeLong(summary.getCompletedCount()),
+                safeMoney(summary.getCompletedRevenue()),
+                safeLong(summary.getAwaitingCount()),
+                safeMoney(summary.getAwaitingAmount()),
+                safeLong(summary.getPreparingCount()),
+                safeLong(summary.getCancelledCount()));
     }
 
     private List<RecentOrderResponse> getRecentOrders(
@@ -256,6 +336,12 @@ public class AnalyticsService {
             return null;
         }
         String normalized = status.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("ALL".equals(normalized)) {
+            return null;
+        }
+        if ("PREPARING".equals(normalized)) {
+            return "PREPARING";
+        }
         try {
             com.qros.modules.order.model.enums.OrderStatus.valueOf(normalized);
             return normalized;
@@ -264,22 +350,19 @@ public class AnalyticsService {
         }
     }
 
-    private String normalizeText(String value) {
-        if (value == null || value.isBlank()) {
+    private String normalizeOrderType(String orderType) {
+        if (orderType == null || orderType.isBlank()) {
             return null;
         }
-        return value.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-    }
-
-    private Long parseOrderId(String orderId) {
-        if (orderId == null || orderId.isBlank()) {
+        String normalized = orderType.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("ALL".equals(normalized)) {
             return null;
         }
         try {
-            String normalized = orderId.trim().replaceFirst("^#+", "").trim();
-            return Long.parseLong(normalized);
-        } catch (NumberFormatException exception) {
-            return null;
+            com.qros.modules.order.model.enums.OrderType.valueOf(normalized);
+            return normalized;
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Invalid order type: " + orderType.trim());
         }
     }
 

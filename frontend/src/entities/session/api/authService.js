@@ -52,6 +52,9 @@ export const authService = {
   getSecurityAuditLogs: async (params = {}) =>
     api.get('/security/audit-logs', { params }),
 
+  getSecurityAuditLogsCursor: async (params = {}) =>
+    api.get('/security/audit-logs/cursor', { params }),
+
   revokeUserSessions: async (userId) =>
     api.delete(`/security/users/${encodeURIComponent(userId)}/sessions`),
 

@@ -5,6 +5,7 @@ import com.qros.modules.inventory.model.enums.StockMovementType;
 import com.qros.modules.inventory.service.StockMovementService;
 import com.qros.shared.constants.ApiRoutes;
 import com.qros.shared.response.ApiResponse;
+import com.qros.shared.response.CursorPageResponse;
 import com.qros.shared.response.PageResponse;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -48,5 +49,16 @@ public class StockMovementController {
         }
 
         return ApiResponse.success(PageResponse.from(stockMovementService.findAll(pageable)));
+    }
+
+    @GetMapping("/cursor")
+    @PreAuthorize("hasAnyRole('MANAGER', 'CHEF')")
+    public ApiResponse<CursorPageResponse<StockMovementResponse>> listCursor(
+            @RequestParam(required = false) @Min(value = 1, message = "Inventory item id must be positive") Long inventoryItemId,
+            @RequestParam(required = false) @Min(value = 1, message = "Order item id must be positive") Long orderItemId,
+            @RequestParam(required = false) StockMovementType type,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(stockMovementService.findCursor(inventoryItemId, orderItemId, type, cursor, size));
     }
 }

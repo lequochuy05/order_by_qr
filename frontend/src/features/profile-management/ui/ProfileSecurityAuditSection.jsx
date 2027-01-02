@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { FileSearch, Loader2, RefreshCw } from 'lucide-react';
 
 import { authService } from '@entities/session';
+import { useDebouncedValue } from '@shared/hooks/useDebouncedValue.js';
 import { formatDateTime } from '@shared/lib';
 import { showErrorToast } from '@shared/lib/toast.js';
-import { PaginationControls } from '@shared/ui';
+import { CursorLoadMoreBar } from '@shared/ui';
 
-const AUDIT_PAGE_SIZE = 24;
+const AUDIT_PAGE_SIZE = 25;
 
 const SEVERITY_STYLES = {
   CRITICAL: 'border-rose-200 bg-rose-50 text-rose-700',
@@ -21,6 +22,9 @@ const EVENT_TYPE_OPTIONS = [
   'LOGIN_2FA_FAILED',
   'TOTP_ENABLED',
   'TOTP_DISABLED',
+  'TOTP_SETUP_FAILED',
+  'TOTP_CONFIRM_FAILED',
+  'TOTP_DISABLE_FAILED',
   'SESSION_REVOKED',
   'ALL_SESSIONS_REVOKED',
   'USER_CREATED',
@@ -32,45 +36,62 @@ const EVENT_TYPE_OPTIONS = [
   'LOGO_UPDATED',
 ];
 
+const mergeUniqueById = (existing = [], incoming = []) => {
+  const seen = new Set(existing.map((item) => item?.id).filter((id) => id != null));
+  const merged = [...existing];
+  for (const item of incoming) {
+    if (item?.id != null && seen.has(item.id)) continue;
+    if (item?.id != null) seen.add(item.id);
+    merged.push(item);
+  }
+  return merged;
+};
+
 const ProfileSecurityAuditSection = ({ role }) => {
   const isAdmin = role === 'ADMIN';
   const [logs, setLogs] = useState([]);
-  const [page, setPage] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalElements, setTotalElements] = useState(0);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [hasNext, setHasNext] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [eventType, setEventType] = useState('');
   const [severity, setSeverity] = useState('');
   const [actorEmail, setActorEmail] = useState('');
 
+  const debouncedActorEmail = useDebouncedValue(actorEmail, 300);
+
   const loadLogs = useCallback(
-    async (targetPage = 0) => {
+    async ({ cursor = null, append = false } = {}) => {
       if (!isAdmin) return;
-      setLoading(true);
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
       try {
-        const data = await authService.getSecurityAuditLogs({
-          page: targetPage,
+        const data = await authService.getSecurityAuditLogsCursor({
           size: AUDIT_PAGE_SIZE,
+          ...(cursor ? { cursor } : {}),
           eventType: eventType || undefined,
           severity: severity || undefined,
-          actorEmail: actorEmail.trim() || undefined,
+          actorEmail: debouncedActorEmail.trim() || undefined,
         });
         const content = Array.isArray(data?.content) ? data.content : [];
-        setLogs(content);
-        setPage(Number(data?.number ?? targetPage));
-        setTotalPages(Number(data?.totalPages ?? 0));
-        setTotalElements(Number(data?.totalElements ?? content.length));
+        setLogs((prev) => (append ? mergeUniqueById(prev, content) : content));
+        setHasNext(Boolean(data?.hasNext));
+        setNextCursor(data?.nextCursor || null);
       } catch (err) {
         showErrorToast(err);
       } finally {
         setLoading(false);
+        setLoadingMore(false);
       }
     },
-    [isAdmin, eventType, severity, actorEmail],
+    [isAdmin, eventType, severity, debouncedActorEmail],
   );
 
   useEffect(() => {
-    loadLogs(0);
+    loadLogs({ cursor: null, append: false });
   }, [loadLogs]);
 
   if (!isAdmin) {
@@ -99,8 +120,8 @@ const ProfileSecurityAuditSection = ({ role }) => {
 
         <button
           type="button"
-          onClick={() => loadLogs(page)}
-          disabled={loading}
+          onClick={() => loadLogs({ cursor: null, append: false })}
+          disabled={loading || loadingMore}
           className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--qros-line)] bg-[var(--qros-white)] px-3.5 text-xs font-bold text-[var(--qros-ink)] hover:border-[var(--qros-forest)] disabled:opacity-60"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -199,13 +220,12 @@ const ProfileSecurityAuditSection = ({ role }) => {
             </table>
           </div>
 
-          <PaginationControls
-            currentPage={page}
-            totalPages={totalPages}
-            totalElements={totalElements}
+          <CursorLoadMoreBar
+            loadedCount={logs.length}
+            hasNext={hasNext}
+            loading={loadingMore}
             itemLabel="sự kiện"
-            loading={loading}
-            onPageChange={(nextPage) => loadLogs(nextPage)}
+            onLoadMore={() => loadLogs({ cursor: nextCursor, append: true })}
           />
         </div>
       )}

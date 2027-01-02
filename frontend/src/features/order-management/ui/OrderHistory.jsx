@@ -1,6 +1,6 @@
 import { RefreshCcw } from 'lucide-react';
 import useOrderHistory from '../model/useOrderHistory.js';
-import { ErrorBoundary, PaginationControls } from '@shared/ui';
+import { CursorLoadMoreBar, ErrorBoundary } from '@shared/ui';
 import OrderDetailsModal from './OrderDetailsModal.jsx';
 import OrderHistoryFilters from './history/OrderHistoryFilters.jsx';
 import OrderHistoryStats from './history/OrderHistoryStats.jsx';
@@ -58,7 +58,7 @@ const OrderHistoryContent = () => {
       <OrderHistoryTable
         dateGroups={dateGroups}
         visibleCount={history.orders.length}
-        totalCount={history.statusSummary.totalCount}
+        totalCount={history.activeChipCount}
         loading={history.loading}
         reconcilingId={history.reconcilingId}
         onSelect={history.setSelectedOrder}
@@ -66,16 +66,14 @@ const OrderHistoryContent = () => {
         onReconcile={history.reconcileOrder}
       />
 
-      {history.totalPages > 1 && (
-        <PaginationControls
-          currentPage={history.currentPage}
-          totalPages={history.totalPages}
-          totalElements={history.totalElements}
-          itemLabel={isEn ? 'orders' : 'đơn hàng'}
-          loading={history.loading}
-          onPageChange={history.setCurrentPage}
-        />
-      )}
+      <CursorLoadMoreBar
+        loadedCount={history.orders.length}
+        totalCount={history.activeChipCount}
+        hasNext={history.hasNextPage}
+        loading={history.isFetchingNextPage}
+        itemLabel={isEn ? 'orders' : 'đơn hàng'}
+        onLoadMore={() => history.fetchNextPage()}
+      />
 
       <OrderDetailsModal
         isOpen={Boolean(history.selectedOrder)}

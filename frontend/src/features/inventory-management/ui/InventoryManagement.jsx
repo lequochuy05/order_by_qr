@@ -222,7 +222,14 @@ const InventoryManagement = () => {
       ) : inventory.movementsLoading ? (
         <LoadingState />
       ) : (
-        <MovementList movements={inventory.movements} />
+        <MovementList
+          movements={inventory.movements}
+          movementType={inventory.movementTypeFilter}
+          onMovementTypeChange={inventory.setMovementTypeFilter}
+          hasNext={inventory.hasNextMovements}
+          loadingMore={inventory.fetchingMoreMovements}
+          onLoadMore={() => inventory.fetchMoreMovements()}
+        />
       )}
 
       {inventory.activeTab === 'items' && !inventory.loading && (

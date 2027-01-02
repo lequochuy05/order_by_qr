@@ -127,4 +127,56 @@ class OrderQueryServiceTest {
         assertThat(response.status()).isEqualTo(status);
         assertThat(response.paymentStatus()).isEqualTo(paymentStatus);
     }
+
+    @Test
+    void getOrderHistoryCursorReturnsHasNextAndPreservesOrderAndMicrosecondCursor() {
+        java.time.LocalDateTime ts1 = java.time.LocalDateTime.of(2027, 1, 2, 12, 0, 0, 123_456_000);
+        java.time.LocalDateTime ts2 = java.time.LocalDateTime.of(2027, 1, 2, 12, 0, 0, 123_455_000);
+        java.time.LocalDateTime ts3 = java.time.LocalDateTime.of(2027, 1, 2, 11, 59, 0, 0);
+
+        when(orderRepository.findHistoryCursorRows(
+                        org.mockito.ArgumentMatchers.eq("PREPARING"),
+                        org.mockito.ArgumentMatchers.isNull(),
+                        org.mockito.ArgumentMatchers.isNull(),
+                        org.mockito.ArgumentMatchers.eq("TAKEAWAY"),
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.isNull(),
+                        org.mockito.ArgumentMatchers.eq(3)))
+                .thenReturn(java.util.List.of(
+                        new com.qros.modules.order.repository.OrderCursorRow(30L, ts1),
+                        new com.qros.modules.order.repository.OrderCursorRow(20L, ts2),
+                        new com.qros.modules.order.repository.OrderCursorRow(10L, ts3)));
+        when(orderRepository.findDistinctByIdIn(java.util.List.of(30L, 20L)))
+                .thenReturn(java.util.List.of(
+                        Order.builder()
+                                .id(20L)
+                                .status(OrderStatus.SERVING)
+                                .orderType(OrderType.TAKEAWAY)
+                                .build(),
+                        Order.builder()
+                                .id(30L)
+                                .status(OrderStatus.PENDING)
+                                .orderType(OrderType.TAKEAWAY)
+                                .build()));
+
+        var page =
+                orderQueryService.getOrderHistoryCursor("preparing", null, null, null, null, "takeaway", null, null, 2);
+
+        assertThat(page.hasNext()).isTrue();
+        assertThat(page.size()).isEqualTo(2);
+        assertThat(page.content()).extracting(OrderResponse::id).containsExactly(30L, 20L);
+        var decoded = com.qros.shared.pagination.TimestampIdCursor.decode(page.nextCursor());
+        assertThat(decoded.timestamp()).isEqualTo(ts2);
+        assertThat(decoded.id()).isEqualTo(20L);
+    }
+
+    @Test
+    void getOrderHistoryCursorReturnsEmptyForOverflowHashOrderId() {
+        var page = orderQueryService.getOrderHistoryCursor(
+                null, null, null, null, null, null, "#99999999999999999999999999", null, 25);
+
+        assertThat(page.content()).isEmpty();
+        assertThat(page.hasNext()).isFalse();
+        assertThat(page.nextCursor()).isNull();
+    }
 }

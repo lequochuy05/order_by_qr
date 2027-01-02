@@ -19,6 +19,9 @@ import com.qros.modules.table.service.TableSessionService;
 import com.qros.shared.cache.CacheNames;
 import com.qros.shared.exception.BusinessException;
 import com.qros.shared.exception.ErrorCode;
+import com.qros.shared.pagination.OrderSearchCriteria;
+import com.qros.shared.pagination.TimestampIdCursor;
+import com.qros.shared.response.CursorPageResponse;
 import com.qros.shared.time.AppTime;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -122,6 +125,102 @@ public class OrderQueryService {
                 .toList();
 
         return new PageImpl<>(responses, pageable, orderPage.getTotalElements());
+    }
+
+    public CursorPageResponse<OrderResponse> getOrderHistoryCursor(
+            String status,
+            LocalDate from,
+            LocalDate to,
+            String orderId,
+            String tableNumber,
+            String orderType,
+            String search,
+            String cursor,
+            int size) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new BusinessException(ErrorCode.INVALID_DATE_RANGE);
+        }
+        int safeSize = TimestampIdCursor.clampSize(size, 25, 100);
+        String normalizedStatus = normalizeHistoryStatus(status);
+        String normalizedOrderType = normalizeOrderType(orderType);
+        TimestampIdCursor decodedCursor = TimestampIdCursor.decode(cursor);
+        OrderSearchCriteria searchCriteria = OrderSearchCriteria.from(search, orderId, tableNumber);
+        if (searchCriteria.impossibleMatch()) {
+            return CursorPageResponse.empty(safeSize);
+        }
+
+        java.time.LocalDateTime fromStart = from != null ? from.atStartOfDay() : null;
+        java.time.LocalDateTime toExclusiveStart = to != null ? to.plusDays(1).atStartOfDay() : null;
+
+        List<com.qros.modules.order.repository.OrderCursorRow> rows = orderRepository.findHistoryCursorRows(
+                normalizedStatus,
+                fromStart,
+                toExclusiveStart,
+                normalizedOrderType,
+                searchCriteria,
+                decodedCursor,
+                safeSize + 1);
+
+        if (rows.isEmpty()) {
+            return CursorPageResponse.empty(safeSize);
+        }
+
+        boolean hasNext = rows.size() > safeSize;
+        List<com.qros.modules.order.repository.OrderCursorRow> pageRows = hasNext ? rows.subList(0, safeSize) : rows;
+        List<Long> orderIds = pageRows.stream()
+                .map(com.qros.modules.order.repository.OrderCursorRow::id)
+                .toList();
+
+        Map<Long, Order> ordersById = orderRepository.findDistinctByIdIn(orderIds).stream()
+                .collect(
+                        Collectors.toMap(Order::getId, Function.identity(), (left, right) -> left, LinkedHashMap::new));
+
+        List<OrderResponse> responses = orderIds.stream()
+                .map(ordersById::get)
+                .filter(java.util.Objects::nonNull)
+                .map(orderMapper::toResponse)
+                .toList();
+
+        String nextCursor = null;
+        if (hasNext) {
+            com.qros.modules.order.repository.OrderCursorRow last = pageRows.get(pageRows.size() - 1);
+            nextCursor = TimestampIdCursor.encode(last.createdAt(), last.id());
+        }
+
+        return new CursorPageResponse<>(responses, safeSize, hasNext, nextCursor);
+    }
+
+    private String normalizeHistoryStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        String normalized = status.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("ALL".equals(normalized)) {
+            return null;
+        }
+        if ("PREPARING".equals(normalized)) {
+            return "PREPARING";
+        }
+        try {
+            return OrderStatus.valueOf(normalized).name();
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Invalid order status: " + status.trim());
+        }
+    }
+
+    private String normalizeOrderType(String orderType) {
+        if (orderType == null || orderType.isBlank()) {
+            return null;
+        }
+        String normalized = orderType.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("ALL".equals(normalized)) {
+            return null;
+        }
+        try {
+            return OrderType.valueOf(normalized).name();
+        } catch (IllegalArgumentException e) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST, "Invalid order type: " + orderType.trim());
+        }
     }
 
     @Cacheable(value = CacheNames.ORDER_STATS)

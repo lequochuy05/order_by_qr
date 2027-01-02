@@ -4,8 +4,12 @@ import com.qros.modules.auth.dto.response.SecurityAuditLogResponse;
 import com.qros.modules.auth.model.SecurityAuditLog;
 import com.qros.modules.auth.repository.SecurityAuditLogRepository;
 import com.qros.shared.event.DomainEvents.SecurityAuditEvent;
+import com.qros.shared.pagination.SearchTextNormalizer;
+import com.qros.shared.pagination.TimestampIdCursor;
+import com.qros.shared.response.CursorPageResponse;
 import com.qros.shared.response.PageResponse;
 import com.qros.shared.time.AppTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -50,9 +54,37 @@ public class SecurityAuditLogService {
     @Transactional(readOnly = true)
     public PageResponse<SecurityAuditLogResponse> search(
             String eventType, String severity, String actorEmail, @NonNull Pageable pageable) {
+        String trimmedEmail = blankToNull(actorEmail);
+        String escapedEmail = trimmedEmail != null ? SearchTextNormalizer.escapeLike(trimmedEmail) : null;
         Page<SecurityAuditLog> page =
-                repository.searchLogs(blankToNull(eventType), blankToNull(severity), blankToNull(actorEmail), pageable);
+                repository.searchLogs(blankToNull(eventType), blankToNull(severity), escapedEmail, pageable);
         return PageResponse.from(page.map(SecurityAuditLogResponse::from));
+    }
+
+    @Transactional(readOnly = true)
+    public CursorPageResponse<SecurityAuditLogResponse> searchCursor(
+            String eventType, String severity, String actorEmail, String cursor, int size) {
+        int safeSize = TimestampIdCursor.clampSize(size, 25, 100);
+        TimestampIdCursor decodedCursor = TimestampIdCursor.decode(cursor);
+        String actorEmailPattern = SearchTextNormalizer.toRawLowerLikePattern(actorEmail);
+
+        List<SecurityAuditLog> rows = repository.findAuditLogsCursor(
+                blankToNull(eventType), blankToNull(severity), actorEmailPattern, decodedCursor, safeSize + 1);
+        if (rows.isEmpty()) {
+            return CursorPageResponse.empty(safeSize);
+        }
+
+        boolean hasNext = rows.size() > safeSize;
+        List<SecurityAuditLog> pageRows = hasNext ? rows.subList(0, safeSize) : rows;
+        List<SecurityAuditLogResponse> content =
+                pageRows.stream().map(SecurityAuditLogResponse::from).toList();
+
+        String nextCursor = null;
+        if (hasNext) {
+            SecurityAuditLog last = pageRows.get(pageRows.size() - 1);
+            nextCursor = TimestampIdCursor.encode(last.getCreatedAt(), last.getId());
+        }
+        return new CursorPageResponse<>(content, safeSize, hasNext, nextCursor);
     }
 
     private static String blankToNull(String value) {

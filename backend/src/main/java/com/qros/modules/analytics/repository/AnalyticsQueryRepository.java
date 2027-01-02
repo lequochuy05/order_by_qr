@@ -24,7 +24,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-public interface AnalyticsQueryRepository extends Repository<Order, Long> {
+public interface AnalyticsQueryRepository extends Repository<Order, Long>, AnalyticsQueryRepositoryCustom {
 
     @Query(value = """
       SELECT COALESCE(SUM(summary.final_amount), 0) AS totalRevenue,
@@ -98,6 +98,57 @@ public interface AnalyticsQueryRepository extends Repository<Order, Long> {
       """, nativeQuery = true)
     Page<OrderDetailProjection> orderDetails(
             @Param("from") LocalDate from, @Param("toExclusive") LocalDate toExclusive, Pageable pageable);
+
+    @Query(value = """
+      SELECT fact.order_id AS orderId,
+             fact.payment_time AS paymentTime,
+             COALESCE(fact.paid_by_name_snapshot, '—') AS userName,
+             fact.final_amount AS finalAmount,
+             fact.table_number_snapshot AS tableNumber
+      FROM order_reporting_fact fact
+      WHERE fact.status = 'COMPLETED'
+        AND fact.payment_status = 'PAID'
+        AND fact.payment_time IS NOT NULL
+        AND fact.business_date >= :from
+        AND fact.business_date < :toExclusive
+        AND fact.payment_time >= :fromStart
+        AND fact.payment_time < :toExclusiveStart
+      ORDER BY fact.payment_time DESC, fact.order_id DESC
+      LIMIT :limit
+      """, nativeQuery = true)
+    List<OrderDetailProjection> orderDetailsFirstPage(
+            @Param("from") LocalDate from,
+            @Param("toExclusive") LocalDate toExclusive,
+            @Param("fromStart") LocalDateTime fromStart,
+            @Param("toExclusiveStart") LocalDateTime toExclusiveStart,
+            @Param("limit") int limit);
+
+    @Query(value = """
+      SELECT fact.order_id AS orderId,
+             fact.payment_time AS paymentTime,
+             COALESCE(fact.paid_by_name_snapshot, '—') AS userName,
+             fact.final_amount AS finalAmount,
+             fact.table_number_snapshot AS tableNumber
+      FROM order_reporting_fact fact
+      WHERE fact.status = 'COMPLETED'
+        AND fact.payment_status = 'PAID'
+        AND fact.payment_time IS NOT NULL
+        AND fact.business_date >= :from
+        AND fact.business_date < :toExclusive
+        AND fact.payment_time >= :fromStart
+        AND fact.payment_time < :toExclusiveStart
+        AND (fact.payment_time, fact.order_id) < (:cursorPaymentTime, :cursorOrderId)
+      ORDER BY fact.payment_time DESC, fact.order_id DESC
+      LIMIT :limit
+      """, nativeQuery = true)
+    List<OrderDetailProjection> orderDetailsAfterCursor(
+            @Param("from") LocalDate from,
+            @Param("toExclusive") LocalDate toExclusive,
+            @Param("fromStart") LocalDateTime fromStart,
+            @Param("toExclusiveStart") LocalDateTime toExclusiveStart,
+            @Param("cursorPaymentTime") LocalDateTime cursorPaymentTime,
+            @Param("cursorOrderId") Long cursorOrderId,
+            @Param("limit") int limit);
 
     @Query(value = """
       SELECT MAX(summary.menu_item_id) AS menuItemId,

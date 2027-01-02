@@ -1,15 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { useDebouncedValue } from '@shared/hooks/useDebouncedValue.js';
 import { getOrderHistoryDateRange } from '../lib/orderHistoryDates.js';
 
-const useOrderHistoryFilters = (itemsPerPage = 100) => {
-  const [currentPage, setCurrentPage] = useState(0);
+const DEFAULT_ORDER_HISTORY_PAGE_SIZE = 25;
+
+const useOrderHistoryFilters = (itemsPerPage = DEFAULT_ORDER_HISTORY_PAGE_SIZE) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [channel, setChannel] = useState('ALL'); // 'ALL' | 'DINE_IN' | 'TAKEAWAY'
   const [status, setStatus] = useState(''); // '' | 'COMPLETED' | 'AWAITING_PAYMENT' | 'PREPARING' | 'CANCELLED'
   const [datePreset, setDatePreset] = useState('7days');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
+
+  const debouncedSearch = useDebouncedValue(searchTerm, 300);
 
   const dateRange = useMemo(() => {
     if (datePreset === 'custom') {
@@ -18,49 +22,52 @@ const useOrderHistoryFilters = (itemsPerPage = 100) => {
     return getOrderHistoryDateRange(datePreset);
   }, [customEndDate, customStartDate, datePreset]);
 
-  const filterParams = useMemo(
+  const normalizedOrderType = channel === 'DINE_IN' || channel === 'TAKEAWAY' ? channel : undefined;
+  const normalizedSearch = debouncedSearch.trim() || undefined;
+
+  // Summary omits `status` so all 4 status filter chips stay populated while switching chips.
+  const summaryParams = useMemo(
     () => ({
       ...(dateRange.startDate && { from: dateRange.startDate }),
       ...(dateRange.endDate && { to: dateRange.endDate }),
+      ...(normalizedOrderType && { orderType: normalizedOrderType }),
+      ...(normalizedSearch && { search: normalizedSearch }),
     }),
-    [dateRange.endDate, dateRange.startDate],
+    [dateRange.endDate, dateRange.startDate, normalizedOrderType, normalizedSearch],
   );
 
-  const queryParams = useMemo(
+  const cursorFilterParams = useMemo(
     () => ({
-      ...filterParams,
-      page: currentPage,
+      ...summaryParams,
+      ...(status && { status }),
       size: itemsPerPage,
     }),
-    [currentPage, filterParams, itemsPerPage],
+    [itemsPerPage, status, summaryParams],
   );
 
   const handleDatePresetChange = useCallback((preset) => {
     setDatePreset(preset);
-    setCurrentPage(0);
   }, []);
 
   const handleCustomStartDateChange = useCallback((value) => {
     setCustomStartDate(value);
-    setCurrentPage(0);
   }, []);
 
   const handleCustomEndDateChange = useCallback((value) => {
     setCustomEndDate(value);
-    setCurrentPage(0);
   }, []);
 
   return {
-    currentPage,
     searchTerm,
     channel,
     status,
     datePreset,
     customStartDate,
     customEndDate,
-    filterParams,
-    queryParams,
-    setCurrentPage,
+    filterParams: summaryParams,
+    summaryParams,
+    cursorFilterParams,
+    queryParams: cursorFilterParams,
     setSearchTerm,
     setChannel,
     setStatus,
